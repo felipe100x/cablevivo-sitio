@@ -1,8 +1,10 @@
 ---
 // TOC del artículo — «En esta página» (§10, bloque 5). Plegable en móvil
-// (<details> abierto por defecto en escritorio vía CSS), sticky en
-// escritorio. Los anclajes corresponden a los H2 del artículo v7 (ids
-// generados por Astro/rehype-slug); se verifican en el build.
+// y escritorio (<details> abierto por defecto). NUNCA sticky: vive dentro
+// de la columna del artículo, no en una barra lateral (bug P0, 5 dic 2026:
+// el sticky tapaba el artículo durante todo el scroll en escritorio).
+// Los anclajes corresponden a los H2 del artículo v7 (ids generados por
+// Astro/rehype-slug); se verifican en el build.
 ---
 <details class="toc" open>
   <summary>En esta página</summary>

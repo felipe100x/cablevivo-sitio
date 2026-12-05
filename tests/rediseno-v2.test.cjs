@@ -135,3 +135,16 @@ test('V10: respuesta corta con borde cobre oscuro 4 px, callouts con color de te
   assert.match(css, /th \{ background: var\(--marca-grafito\); color: #ffffff/);
   assert.match(css, /table \{[^}]*font-variant-numeric: tabular-nums/);
 });
+
+test('V11 (regresión bug P0 5 dic 2026): el TOC NUNCA es sticky — en flujo, no tapa el artículo al hacer scroll en escritorio', () => {
+  // Fuente: ninguna regla .toc con position: sticky.
+  const css = leerSrc('src/styles/global.css');
+  assert.doesNotMatch(css, /\.toc \{[^}]*position:\s*sticky/);
+  assert.doesNotMatch(css, /@media \(min-width: 1100px\) \{\s*\.toc/);
+  // Compilado: el CSS servido tampoco tiene sticky en .toc.
+  const cssDist = fs.readdirSync(path.join(DIST, '_astro'))
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(DIST, '_astro', f), 'utf8'))
+    .join('\n');
+  assert.doesNotMatch(cssDist, /\.toc\{[^}]*position:sticky/);
+});

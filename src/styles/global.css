@@ -214,14 +214,14 @@
   .resultado a { color: #93c5fd; }
   .resultado p { margin: 0.5rem 0; }
 
-  /* TOC: plegable en móvil, sticky en escritorio. */
+  /* TOC: plegable en móvil y escritorio, siempre en flujo. NUNCA sticky:
+     el TOC vive dentro de la columna del artículo (68ch), no en una barra
+     lateral: un sticky en flujo se pega al viewport y tapa el artículo
+     durante todo el scroll (bug P0, 5 dic 2026). */
   .toc { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 0.75rem 1rem; margin: 1rem 0; }
   .toc summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; }
   .toc ul { margin: 0.5rem 0 0.25rem; padding-left: 1.25rem; }
   .toc li { margin: 0.35rem 0; }
-  @media (min-width: 1100px) {
-    .toc { position: sticky; top: 1rem; }
-  }
 
   /* Tarjeta al canal y relacionados. */
   .canal-card {
