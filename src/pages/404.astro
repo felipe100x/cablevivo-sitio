@@ -1,0 +1,26 @@
+---
+// Página 404 — CABLE VIVO (completitud 5 dic 2026, consenso GPT + Gemini).
+// Cloudflare Pages sirve dist/404.html con HTTP 404 real en rutas
+// inexistentes. noindex como señal adicional. Sin inventar contenido:
+// solo enlaces a páginas publicadas y al canal.
+import Layout from '../layouts/Layout.astro';
+const url = new URL('/404/', Astro.site).href;
+---
+<Layout
+  title="Página no encontrada (404) | CABLE VIVO"
+  description="La página que buscas se movió, cambió de nombre o no existe. Vuelve a Inicio o a la calculadora de caída de tensión."
+  canonical={url}
+  noindex
+>
+  <h1>No encontramos esta página</h1>
+  <p>
+    La dirección que buscas se movió, cambió de nombre o no existe. Revisa la
+    dirección o sigue por acá:
+  </p>
+  <ul>
+    <li><a href="/">Inicio</a></li>
+    <li><a href="/guias/fallas/">Fallas</a></li>
+    <li><a href="/calculadoras/caida-de-tension/">Calculadora de caída de tensión</a></li>
+    <li><a href="https://www.youtube.com/@cablevivo">Canal CABLE VIVO en YouTube</a></li>
+  </ul>
+</Layout>

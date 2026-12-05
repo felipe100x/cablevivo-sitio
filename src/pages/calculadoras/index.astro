@@ -1,8 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Migas from '../../components/Migas.astro';
 const url = new URL('/calculadoras/', Astro.site).href;
 ---
 <Layout title="Calculadoras | CABLE VIVO" description="Calculadoras de electricidad: caída de tensión en un cable. JavaScript vanilla, con tests." canonical={url}>
+  <Migas items={[{ name: 'Calculadoras' }]} />
   <h1>Calculadoras</h1>
   <ul>
     <li>

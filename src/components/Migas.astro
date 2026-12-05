@@ -1,0 +1,35 @@
+---
+// Migas.astro — breadcrumbs visuales + schema BreadcrumbList (consenso
+// GPT + Gemini 5 dic 2026, 2–0): en todas las páginas salvo home.
+// Uso: <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Fallas' }]} />
+// El primer ítem (Inicio) se añade siempre. El último ítem no lleva enlace:
+// es la página actual. Sin schema en home porque home no usa este componente.
+interface Props {
+  items: { name: string; href?: string }[];
+}
+const { items } = Astro.props;
+const todos = [{ name: 'Inicio', href: '/' }, ...items];
+const base = Astro.site?.href ?? 'https://cablevivo.cl/';
+const absoluto = (href: string) => new URL(href.replace(/^\//, ''), base).href;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: todos.map((it, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: it.name,
+    item: absoluto(it.href ?? Astro.url.pathname),
+  })),
+});
+---
+<nav class="breadcrumbs" aria-label="Migas de pan">
+  {
+    todos.map((it, i) => (
+      <>
+        {i > 0 && ' › '}
+        {it.href && i < todos.length - 1 ? <a href={it.href}>{it.name}</a> : it.name}
+      </>
+    ))
+  }
+</nav>
+<script type="application/ld+json" set:html={jsonLd} />

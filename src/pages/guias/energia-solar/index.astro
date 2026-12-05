@@ -1,5 +1,6 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import Migas from '../../../components/Migas.astro';
 const url = new URL('/guias/energia-solar/', Astro.site).href;
 ---
 <Layout
@@ -7,6 +8,7 @@ const url = new URL('/guias/energia-solar/', Astro.site).href;
   description="Energía solar en Chile: cuántos paneles necesita tu casa, Net Billing y qué exige la norma."
   canonical={url}
 >
+  <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Energía solar' }]} />
   <h1>Energía solar</h1>
   <p>
     La primera guía de esta categoría —cuántos paneles solares necesita una

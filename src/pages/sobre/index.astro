@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Migas from '../../components/Migas.astro';
 const url = new URL('/sobre/', Astro.site).href;
 ---
 <Layout
@@ -7,11 +8,16 @@ const url = new URL('/sobre/', Astro.site).href;
   description="Quién escribe CABLE VIVO, cómo se verifica cada artículo y el disclaimer del sitio."
   canonical={url}
 >
+  <Migas items={[{ name: 'Sobre' }]} />
   <h1>Sobre CABLE VIVO</h1>
   <p>
     CABLE VIVO es el canal de Felipe Almarcegui, ingeniero eléctrico:
     electricidad y automatización explicadas en simple, con el tablero real
     y mediciones.
+  </p>
+  <p>
+    El canal está en YouTube:
+    <a href="https://www.youtube.com/@cablevivo">CABLE VIVO en YouTube</a>.
   </p>
   <h2>Cómo se verifica</h2>
   <p>

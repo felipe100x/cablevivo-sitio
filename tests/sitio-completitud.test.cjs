@@ -1,0 +1,133 @@
+// sitio-completitud.test.cjs — Tests de completitud del sitio CABLE VIVO.
+// Se corre con: node --test tests/sitio-completitud.test.cjs
+// Requiere haber corrido antes `npm run build` (lee dist/).
+// Cubre (consenso GPT + Gemini 5 dic 2026, 2–0): desplegable «Guías»,
+// aria-current, footer en 3 bloques con iconos, favicon, 404, breadcrumbs
+// en todas las páginas salvo home, y §2 v7 del artículo SIN CAMBIOS.
+// Sin test verde, el cambio no se da por listo.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const RAIZ = path.join(__dirname, '..');
+const DIST = path.join(RAIZ, 'dist');
+const leer = (rel) => fs.readFileSync(path.join(DIST, rel), 'utf8');
+const existe = (rel) => fs.existsSync(path.join(DIST, rel));
+
+// md5 del texto visible del §2 v7, medido 5 dic 2026 antes de tocar el
+// diseño (extracción: sin frontmatter, sin imports, sin componentes
+// incrustados, sin tags HTML). Si cambia una palabra, este test cae.
+const MD5_V7 = 'f870d8c12990fe45ec8f89f2d7e44f2d';
+const textoVisibleV7 = () => {
+  let src = fs.readFileSync(
+    path.join(RAIZ, 'src/content/articulos/fallas/caida-de-tension-cable-largo.mdx'),
+    'utf8',
+  );
+  let body = src.replace(/^---.*?---\n/s, '');
+  body = body.replace(/^import .*\n/gm, '');
+  body = body.replace(/<(CalculadoraCaidaTension|Toc|DiagramaCircuito|ChannelCard)[^>]*\/>/g, '');
+  const texto = body.replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  return texto;
+};
+
+test('D1: el §2 v7 del artículo no cambió ni una palabra (md5)', () => {
+  const md5 = crypto.createHash('md5').update(textoVisibleV7(), 'utf8').digest('hex');
+  assert.equal(md5, MD5_V7);
+});
+
+test('D2: home tiene desplegable Guías con solo páginas publicadas', () => {
+  const html = leer('index.html');
+  assert.match(html, /<details class="nav-grupo">/);
+  assert.match(html, /<summary[^>]*>\s*Guías/);
+  assert.match(html, /href="\/guias\/"/);
+  assert.match(html, /href="\/guias\/fallas\/"/);
+  assert.match(html, /href="\/guias\/energia-solar\/"/);
+  // Nada de secciones futuras en el menú (la palabra «componentes» sí puede
+  // aparecer en el texto de la home; lo que no puede haber es el enlace).
+  assert.doesNotMatch(html, /href="\/guias\/(componentes|plc-automatizacion)\//);
+});
+
+test('D3: aria-current="page" marca la página exacta (Sobre y Fallas)', () => {
+  const sobre = leer('sobre/index.html');
+  assert.match(sobre, /<a href="\/sobre\/" aria-current="page">Sobre<\/a>/);
+  const fallas = leer('guias/fallas/index.html');
+  assert.match(fallas, /<a href="\/guias\/fallas\/" aria-current="page">Fallas<\/a>/);
+  const home = leer('index.html');
+  assert.doesNotMatch(home, /aria-current="page"/);
+});
+
+test('D4: footer en 3 bloques con canal, RSS y mapa del sitio', () => {
+  const html = leer('index.html');
+  assert.match(html, /Navegación/);
+  assert.match(html, /Canal y recursos/);
+  assert.match(html, /https:\/\/www\.youtube\.com\/@cablevivo/);
+  assert.match(html, /href="\/rss\.xml"/);
+  assert.match(html, /href="\/sitemap-index\.xml"/);
+  assert.match(html, /© 2026 CABLE VIVO/);
+  assert.match(html, /aria-hidden="true"/);
+});
+
+test('D5: favicon declarado y archivos en dist', () => {
+  const html = leer('index.html');
+  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
+  assert.match(html, /rel="icon" href="\/favicon\.ico" sizes="any"/);
+  assert.match(html, /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);
+  assert.ok(existe('favicon.svg'));
+  assert.ok(existe('favicon.ico'));
+  assert.ok(existe('apple-touch-icon.png'));
+});
+
+test('D6: página 404 con noindex y enlaces de rescate', () => {
+  assert.ok(existe('404.html'));
+  const html = leer('404.html');
+  assert.match(html, /noindex/);
+  assert.match(html, /No encontramos esta página/);
+  assert.match(html, /href="\/"/);
+  assert.match(html, /href="\/guias\/fallas\/"/);
+  assert.match(html, /href="\/calculadoras\/caida-de-tension\/"/);
+});
+
+test('D7: breadcrumbs + BreadcrumbList en sección, calculadora y Sobre; no en home', () => {
+  for (const rel of [
+    'guias/index.html',
+    'guias/fallas/index.html',
+    'guias/energia-solar/index.html',
+    'calculadoras/index.html',
+    'sobre/index.html',
+  ]) {
+    const html = leer(rel);
+    assert.match(html, /aria-label="Migas de pan"/, rel);
+    assert.match(html, /"@type":"BreadcrumbList"/, rel);
+  }
+  assert.doesNotMatch(leer('index.html'), /Migas de pan/);
+  // La calculadora dedicada y el artículo ya tenían migas: siguen ahí.
+  assert.match(leer('calculadoras/caida-de-tension/index.html'), /aria-label="Migas de pan"/);
+  assert.match(
+    leer('guias/fallas/caida-de-tension-cable-largo/index.html'),
+    /aria-label="Migas de pan"/,
+  );
+});
+
+test('D8: Sobre enlaza al canal de YouTube', () => {
+  assert.match(leer('sobre/index.html'), /https:\/\/www\.youtube\.com\/@cablevivo/);
+});
+
+test('D9: sin enlaces a páginas futuras ni a videos inventados', () => {
+  const paginas = [
+    'index.html',
+    'guias/index.html',
+    'guias/fallas/index.html',
+    'guias/energia-solar/index.html',
+    'calculadoras/index.html',
+    'sobre/index.html',
+    '404.html',
+  ];
+  for (const rel of paginas) {
+    const html = leer(rel);
+    assert.doesNotMatch(html, /\/guias\/componentes\/|\/guias\/plc-automatizacion\//, rel);
+    assert.doesNotMatch(html, /youtube\.com\/watch|youtu\.be\//, rel);
+  }
+});

@@ -1,5 +1,6 @@
 ---
-// Layout base — CABLE VIVO, rediseño 5 dic 2026 (estudio de diseño §12).
+// Layout base — CABLE VIVO, rediseño 5 dic 2026 (estudio de diseño §12) +
+// completitud 5 dic 2026 (consenso GPT + Gemini 2–0).
 // Paleta clara final: fondo #FFFFFF, texto #0F172A (18,9:1 AAA), secundario
 // #475569 (5,9:1 AA), enlace/botón #1D4ED8 (5,9:1 AA). Amarillo de marca
 // #FFD400 solo no-textual (sobre grafito 12,41:1). Enlaces de texto siguen
@@ -7,6 +8,11 @@
 // con medición. Sin modo oscuro en el lanzamiento (P0-7 del estudio).
 // Tipografía: Inter variable autoalojada (cuerpo/títulos/UI) + JetBrains Mono
 // para fórmulas. Español chileno/neutro, sin voseo.
+// Navegación (consenso 2–0): UN SOLO desplegable «Guías» (<details>/
+// <summary>, sin JS) con solo páginas publicadas; resto plano. Sin buscador:
+// los índices por sección cubren 1–10 páginas. aria-current="page" solo en
+// la página exacta; la sección activa se marca solo visualmente.
+// Footer en 3 bloques: navegación, canal y recursos, disclaimer.
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
@@ -21,6 +27,9 @@ interface Props {
   jsonLd?: string;
 }
 const { title, description, canonical, image, noindex, jsonLd } = Astro.props;
+const ruta = Astro.url.pathname;
+const enGuias = ruta.startsWith('/guias/');
+const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as const } : {});
 ---
 <!doctype html>
 <html lang="es-CL">
@@ -32,23 +41,65 @@ const { title, description, canonical, image, noindex, jsonLd } = Astro.props;
     <header class="site-header">
       <a class="brand" href="/">CABLE VIVO</a>
       <nav aria-label="Principal">
-        <a href="/guias/fallas/">Fallas</a>
-        <a href="/guias/energia-solar/">Energía solar</a>
-        <a href="/calculadoras/">Calculadoras</a>
-        <a href="/sobre/">Sobre</a>
+        <details class="nav-grupo">
+          <summary class={enGuias ? 'activo' : undefined}>
+            Guías
+            <svg class="chevron" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="menu">
+            <a href="/guias/" {...actual('/guias/')}>Todas las guías</a>
+            <a href="/guias/fallas/" {...actual('/guias/fallas/')}>Fallas</a>
+            <a href="/guias/energia-solar/" {...actual('/guias/energia-solar/')}>Energía solar</a>
+          </div>
+        </details>
+        <a href="/calculadoras/" {...actual('/calculadoras/')}>Calculadoras</a>
+        <a href="/sobre/" {...actual('/sobre/')}>Sobre</a>
       </nav>
     </header>
     <main id="contenido">
       <slot />
     </main>
     <footer class="site-footer">
-      <p>
-        CABLE VIVO — electricidad y automatización. Contenido educativo: no
-        reemplaza el proyecto eléctrico, la placa del equipo ni la norma de tu
-        país. El trabajo con tensión presente solo lo hace personal autorizado.
-      </p>
+      <div class="footer-grid">
+        <nav aria-label="Pie de página">
+          <p><strong>Navegación</strong></p>
+          <ul>
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/guias/">Guías</a></li>
+            <li><a href="/guias/fallas/">Fallas</a></li>
+            <li><a href="/guias/energia-solar/">Energía solar</a></li>
+            <li><a href="/calculadoras/">Calculadoras</a></li>
+            <li><a href="/sobre/">Sobre</a></li>
+          </ul>
+        </nav>
+        <div>
+          <p><strong>Canal y recursos</strong></p>
+          <ul>
+            <li>
+              <a href="https://www.youtube.com/@cablevivo" target="_blank" rel="noopener">
+                <svg class="icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 9.5v5l4.5-2.5z" fill="#ffffff"/></svg>
+                Canal de YouTube
+              </a>
+            </li>
+            <li>
+              <a href="/rss.xml">
+                <svg class="icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5.5" cy="18.5" r="1.6" fill="currentColor" stroke="none"/><path d="M4 12a8 8 0 0 1 8 8"/><path d="M4 7a13 13 0 0 1 13 13"/></svg>
+                Feed RSS
+              </a>
+            </li>
+            <li><a href="/sitemap-index.xml">Mapa del sitio</a></li>
+          </ul>
+        </div>
+        <div>
+          <p><strong>Aviso</strong></p>
+          <p>
+            CABLE VIVO — electricidad y automatización. Contenido educativo: no
+            reemplaza el proyecto eléctrico, la placa del equipo ni la norma de tu
+            país. El trabajo con tensión presente solo lo hace personal autorizado.
+          </p>
+          <p>© 2026 CABLE VIVO</p>
+        </div>
+      </div>
     </footer>
   </body>
 </html>
-
-

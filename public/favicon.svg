@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>CABLE VIVO</title>
+  <rect width="100" height="100" rx="16" fill="#17181A"/>
+  <polyline points="18,28 50,74 82,28" fill="none" stroke="#FFD400" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="82" cy="28" r="6" fill="#C8752D"/>
+</svg>
