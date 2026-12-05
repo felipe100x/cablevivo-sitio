@@ -1,0 +1,104 @@
+---
+// Calculadora 1 — Caída de tensión (PLAN §5, especificación v7; rediseño 5 dic 2026).
+// La calculadora es el componente compartido (mismo que en el artículo):
+// cálculo on-input, límites editables, avanzadas plegadas, panel marino.
+// Orden de la página dedicada (§10, variante): H1 + respuesta + calculadora
+// + cómo se calcula + relacionados. Sin cambios en el ejemplo ni en el método.
+import Layout from '../../../layouts/Layout.astro';
+import CalculadoraCaidaTension from '../../../components/CalculadoraCaidaTension.astro';
+
+const url = new URL('/calculadoras/caida-de-tension/', Astro.site).href;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: 'Calculadora de caída de tensión | CABLE VIVO',
+      description:
+        'Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable. Cálculo orientativo, no dimensionamiento.',
+      url,
+      inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/', Astro.site).href },
+        { '@type': 'ListItem', position: 2, name: 'Calculadoras', item: new URL('/calculadoras/', Astro.site).href },
+        { '@type': 'ListItem', position: 3, name: 'Calculadora de caída de tensión', item: url },
+      ],
+    },
+  ],
+});
+---
+<Layout
+  title="Calculadora de caída de tensión | CABLE VIVO"
+  description="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable. Cálculo orientativo con la recomendación del 3%."
+  canonical={url}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Migas de pan">
+    <a href="/">Inicio</a> › <a href="/calculadoras/">Calculadoras</a> › Calculadora de caída de tensión
+  </nav>
+
+  <h1>Calculadora de caída de tensión</h1>
+  <p>
+    Cuánta tensión se pierde en un tramo de cable según su largo y sección, y
+    si esa pérdida es aceptable frente a la recomendación del 3% para el tramo
+    calculado. Lee primero la explicación:
+    <a href="/guias/fallas/caida-de-tension-cable-largo/">Caída de tensión: el cable es el culpable</a>.
+  </p>
+
+  <div class="aviso" role="note">
+    <strong>Cálculo orientativo para aprender y estimar.</strong> No reemplaza
+    el proyecto, la placa del equipo ni la norma de tu país. No es
+    dimensionamiento completo de conductores ni de protecciones: la sección
+    mínima que entrega es solo por caída de tensión y no verifica la corriente
+    admisible (ampacidad).
+  </div>
+
+  <h2>Ejemplo precargado</h2>
+  <p>
+    Ilustración con supuestos declarados (CIDES, Instagram, 20 nov 2026, bomba
+    a 80 m): 220 → 165 V al arrancar con 2,5 mm²; con 6 mm², 215 V en marcha y
+    197 V al arrancar. Supuestos: 10 A en marcha, 50 A al arrancar, cos φ = 1,
+    20 °C. La corriente real de la bomba no está documentada en público, por
+    eso la calculadora muestra el caso como ejemplo y no como validación.
+  </p>
+  <p>
+    En marcha (10 A, 2,5 mm²): caída de <strong>11,0 V (5,0%)</strong>; llegan
+    <strong>209,0 V</strong>. Al arrancar (50 A supuestos, 2,5 mm²): caída de
+    <strong>55,0 V (25,0%)</strong>; llegan <strong>165,0 V</strong>. Con
+    6 mm² al arrancar: caída de <strong>22,9 V (10,4%)</strong>; llegan
+    <strong>197,1 V</strong>.
+  </p>
+
+  <CalculadoraCaidaTension comoHref="#metodo" />
+
+  <h2 id="metodo">Método, fórmulas y supuestos</h2>
+  <ul>
+    <li>Monofásico: ΔU = 2 · L · I · ρ / S. Trifásico: ΔU = √3 · L · I · ρ · cos φ / S. %ΔU = ΔU / U · 100. Tensión final: U − ΔU.</li>
+    <li>Resistividad ρ (derivada IEC, no «de tabla»): cobre 0,0172 Ω·mm²/m a 20 °C y 0,0206 a 70 °C; aluminio 0,0282 a 20 °C y 0,0340 a 70 °C.</li>
+    <li>Aproximación resistiva, sin reactancia; válida para estimar, no para dimensionar. Corriente constante: no se modela el transitorio de arranque salvo que pongas la corriente de arranque como entrada.</li>
+    <li>Todos los cálculos se hacen con valores SIN redondear; el redondeo es solo al mostrar (1 decimal en general; 2 decimales cuando el valor es menor que 1).</li>
+    <li>Advertencia: los valores de ejemplo son a 20 °C; a 70 °C la caída sube ~20% (con 2,5 mm², 13,2 V en marcha y 65,9 V al arrancar).</li>
+    <li>El 5% total requiere sumar alimentador + ramal a la misma tensión nominal; esta calculadora informa solo el tramo calculado si no le entregas el otro tramo.</li>
+  </ul>
+  <p>
+    Explicación completa:
+    <a href="/guias/fallas/caida-de-tension-cable-largo/">Caída de tensión: el cable es el culpable</a>.
+  </p>
+
+  <section aria-labelledby="relacionados-titulo">
+    <h2 id="relacionados-titulo">Sigue leyendo</h2>
+    <div class="relacionados">
+      <article>
+        <h3><a href="/guias/fallas/caida-de-tension-cable-largo/">Caída de tensión: el cable es el culpable</a></h3>
+        <p>Qué es la caída de tensión, cómo medirla y corregirla con la sección correcta en Chile.</p>
+      </article>
+      <article>
+        <h3><a href="/guias/">Todas las guías</a></h3>
+        <p>Fallas, componentes y energía solar: cada guía responde un síntoma con mediciones, tablas y la norma chilena.</p>
+      </article>
+    </div>
+  </section>
+</Layout>

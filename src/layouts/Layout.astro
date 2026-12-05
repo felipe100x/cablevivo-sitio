@@ -1,0 +1,54 @@
+---
+// Layout base — CABLE VIVO, rediseño 5 dic 2026 (estudio de diseño §12).
+// Paleta clara final: fondo #FFFFFF, texto #0F172A (18,9:1 AAA), secundario
+// #475569 (5,9:1 AA), enlace/botón #1D4ED8 (5,9:1 AA). Amarillo de marca
+// #FFD400 solo no-textual (sobre grafito 12,41:1). Enlaces de texto siguen
+// en #8A4D12 (6,66:1 AA): la P5 de Gemini (cobre #C8752D, 3,48:1) se RECHAZÓ
+// con medición. Sin modo oscuro en el lanzamiento (P0-7 del estudio).
+// Tipografía: Inter variable autoalojada (cuerpo/títulos/UI) + JetBrains Mono
+// para fórmulas. Español chileno/neutro, sin voseo.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import BaseHead from '../components/BaseHead.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  image?: string;
+  noindex?: boolean;
+  jsonLd?: string;
+}
+const { title, description, canonical, image, noindex, jsonLd } = Astro.props;
+---
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <BaseHead title={title} description={description} canonical={canonical} image={image} noindex={noindex} jsonLd={jsonLd} />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <a class="brand" href="/">CABLE VIVO</a>
+      <nav aria-label="Principal">
+        <a href="/guias/fallas/">Fallas</a>
+        <a href="/guias/energia-solar/">Energía solar</a>
+        <a href="/calculadoras/">Calculadoras</a>
+        <a href="/sobre/">Sobre</a>
+      </nav>
+    </header>
+    <main id="contenido">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>
+        CABLE VIVO — electricidad y automatización. Contenido educativo: no
+        reemplaza el proyecto eléctrico, la placa del equipo ni la norma de tu
+        país. El trabajo con tensión presente solo lo hace personal autorizado.
+      </p>
+    </footer>
+  </body>
+</html>
+
+

@@ -1,0 +1,9 @@
+# Dependencias y build (se regeneran)
+# La línea sin barra cubre también un symlink llamado node_modules.
+node_modules
+node_modules/
+dist/
+.astro/
+
+# Sistema
+.DS_Store

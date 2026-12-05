@@ -1,0 +1,355 @@
+---
+// Calculadora de caída de tensión — componente compartido (rediseño, 5 dic 2026).
+// Se usa en el artículo (tras la respuesta corta) y en la página dedicada.
+// Lógica: /js/calculadora-caida-tension.js v8 (JS vanilla, sin dependencias).
+// Flujo principal: 6 campos simples con cálculo instantáneo on-input, sin
+// botón «Calcular». Límites 3 %/5 % editables con sus valores recomendados
+// precargados. Variables extra (temperatura, cos φ, material, sección
+// personalizada, resistividad, otro tramo) en «Opciones avanzadas» plegada
+// por defecto. Nunca se pide correo. Resultado en panel marino con veredicto
+// en texto + icono (nunca solo color) y botón para copiar el resultado.
+interface Props {
+  // Ancla de «Ver cómo se calcula» (opcional): en el artículo apunta a la
+  // fórmula; en la página de la calculadora, al método.
+  comoHref?: string;
+}
+const { comoHref } = Astro.props;
+---
+
+<section class="calculadora" id="calculadora" aria-labelledby="titulo-calculadora">
+  <h2 id="titulo-calculadora">Calculadora de caída de tensión</h2>
+  <p>
+    Cambia un valor y el resultado se actualiza al instante. Los datos
+    precargados son el ejemplo de la bomba a 80 m: 220 V, monofásico, cobre,
+    80 m, 10 A, 2,5 mm², 20 °C, ramal.
+  </p>
+
+  <noscript>
+    <p class="aviso">
+      Esta calculadora necesita JavaScript para calcular con otros valores. Sin
+      JavaScript, el ejemplo trabajado es este: 220 V, monofásico, cobre,
+      80 m, 10 A, 2,5 mm², 20 °C → caída de 11,0 V (5,0%); al final del cable
+      llegan 209,0 V. Con 6 mm², la caída es 4,6 V (2,1%) y llegan 215,4 V.
+    </p>
+  </noscript>
+
+  <form id="calc-form">
+    <div class="campo-grupo dos">
+      <div>
+        <label for="calc-U">Tensión de alimentación (U)</label>
+        <select id="calc-U" name="U">
+          <option value="220" selected>220 V</option>
+          <option value="380">380 V</option>
+        </select>
+      </div>
+      <div>
+        <label for="calc-sistema">Sistema</label>
+        <select id="calc-sistema" name="sistema">
+          <option value="monofasico" selected>Monofásico</option>
+          <option value="trifasico">Trifásico</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label for="calc-tramo">Clasificación del tramo</label>
+      <select id="calc-tramo" name="tramo">
+        <option value="ramal" selected>Ramal (circuito)</option>
+        <option value="alimentador">Alimentador</option>
+        <option value="subalimentador">Subalimentador</option>
+      </select>
+      <p class="campo-ayuda">
+        Sin el tramo no hay veredicto: el criterio depende del tramo. El cable
+        hasta una bomba es un circuito (ramal).
+      </p>
+    </div>
+
+    <fieldset>
+      <legend>Corriente o potencia</legend>
+      <label>
+        <input type="radio" name="modo" value="corriente" checked /> Corriente (A)
+      </label>
+      <label>
+        <input type="radio" name="modo" value="potencia" /> Potencia (W) + cos φ
+      </label>
+      <div>
+        <label for="calc-I">Corriente (A)</label>
+        <input id="calc-I" name="I" type="number" step="0.1" min="0" value="10" inputmode="decimal" />
+        <input id="calc-I-slider" type="range" min="1" max="50" step="0.5" value="10" aria-label="Corriente en amperios (deslizador)" />
+      </div>
+      <div>
+        <label for="calc-P">Potencia activa (W)</label>
+        <input id="calc-P" name="P" type="number" step="1" min="0" value="2200" inputmode="decimal" disabled />
+        <p class="campo-ayuda">Potencia eléctrica activa; si la placa indica potencia mecánica, divide por el rendimiento antes de ingresarla, o usa la corriente de placa directamente.</p>
+      </div>
+    </fieldset>
+
+    <div>
+      <label for="calc-L">Longitud del cable (m) — solo ida</label>
+      <input id="calc-L" name="L" type="number" step="1" min="0" value="80" inputmode="decimal" />
+      <input id="calc-L-slider" type="range" min="1" max="200" step="1" value="80" aria-label="Longitud en metros (deslizador)" />
+      <p class="campo-ayuda">La etiqueta dice «solo ida»: el cálculo duplica en monofásico. No pongas ida y vuelta.</p>
+    </div>
+
+    <div>
+      <label for="calc-S">Sección (mm²)</label>
+      <select id="calc-S" name="S">
+        <option value="1.5">1,5</option>
+        <option value="2.5" selected>2,5</option>
+        <option value="4">4</option>
+        <option value="6">6</option>
+        <option value="10">10</option>
+        <option value="16">16</option>
+        <option value="25">25</option>
+        <option value="35">35</option>
+      </select>
+    </div>
+
+    <fieldset class="limites">
+      <legend>Límites (puedes cambiarlos)</legend>
+      <div class="campo-grupo dos">
+        <div>
+          <label for="calc-limite-tramo">Límite del tramo (%)</label>
+          <input id="calc-limite-tramo" name="limiteTramo" type="number" step="0.1" min="0.1" max="100" value="3" inputmode="decimal" />
+          <p class="campo-ayuda">Recomendado: 3 %.</p>
+        </div>
+        <div>
+          <label for="calc-limite-total">Límite total (%)</label>
+          <input id="calc-limite-total" name="limiteTotal" type="number" step="0.1" min="0.1" max="100" value="5" inputmode="decimal" />
+          <p class="campo-ayuda">Recomendado: 5 %.</p>
+        </div>
+      </div>
+      <button type="button" class="btn-secundario" id="calc-reset-limites">Volver a 3 % y 5 %</button>
+    </fieldset>
+
+    <details class="avanzado">
+      <summary>Opciones avanzadas: material, temperatura, cos φ, sección y resistividad</summary>
+      <div class="campo-grupo dos">
+        <div>
+          <label for="calc-material">Material</label>
+          <select id="calc-material" name="material">
+            <option value="cobre" selected>Cobre</option>
+            <option value="aluminio">Aluminio</option>
+          </select>
+        </div>
+        <div>
+          <label for="calc-tempC">Temperatura del conductor (°C)</label>
+          <input id="calc-tempC" name="tempC" type="number" step="1" min="0" max="100" value="20" inputmode="decimal" />
+          <p class="campo-ayuda">A 70 °C la caída sube ~20 % respecto a 20 °C.</p>
+        </div>
+      </div>
+      <div>
+        <label for="calc-cosPhi">cos φ (factor de potencia)</label>
+        <input id="calc-cosPhi" name="cosPhi" type="number" step="0.01" min="0.01" max="1" value="0.85" inputmode="decimal" />
+        <p class="campo-ayuda">Entra en la fórmula trifásica y al calcular la corriente desde la potencia. Si no lo conoces, usa 0,85 y anótalo como supuesto.</p>
+      </div>
+      <div>
+        <label for="calc-S-custom">Sección personalizada (mm², opcional)</label>
+        <input id="calc-S-custom" name="Scustom" type="number" step="0.1" min="0" placeholder="Vacío = usa el selector de arriba" inputmode="decimal" />
+        <p class="campo-ayuda">Para secciones fuera del selector, por ejemplo 3 mm².</p>
+      </div>
+      <div>
+        <label for="calc-rho">Resistividad ρ (Ω·mm²/m, opcional)</label>
+        <input id="calc-rho" name="rho" type="number" step="0.0001" min="0" placeholder="Vacío = cobre 0,0172 a 20 °C" inputmode="decimal" />
+        <p class="campo-ayuda">Anula la tabla IEC de la calculadora. Cobre 0,0172 a 20 °C y 0,0206 a 70 °C; aluminio 0,0282 a 20 °C y 0,0340 a 70 °C.</p>
+      </div>
+      <div>
+        <label for="calc-dUOtro">Caída en el otro tramo (V, opcional)</label>
+        <input id="calc-dUOtro" name="dUOtro" type="number" step="0.1" min="0" placeholder="Solo si conoces la caída del tramo que no estás calculando" inputmode="decimal" />
+      </div>
+      <div>
+        <label for="calc-UOtro">Tensión nominal del otro tramo</label>
+        <select id="calc-UOtro" name="UOtro">
+          <option value="" selected>Igual a U</option>
+          <option value="220">220 V</option>
+          <option value="380">380 V</option>
+        </select>
+        <p class="campo-ayuda">El 5 % total requiere sumar alimentador + ramal a la misma tensión nominal.</p>
+      </div>
+    </details>
+
+    <p>
+      <button type="button" class="btn-secundario" id="calc-preset">Cargar ejemplo CIDES</button>
+    </p>
+  </form>
+
+  <div id="calc-resultado" class="resultado" aria-live="polite">
+    <p>
+      Con los datos precargados (220 V, monofásico, cobre, 80 m, 10 A,
+      2,5 mm², 20 °C, ramal), la caída es de <strong>11,0 V (5,0%)</strong>.
+      Al final del cable llegan <strong>209,0 V</strong>. No cumple el 3% en
+      el tramo.
+    </p>
+  </div>
+  <p>
+    <button type="button" class="btn-secundario" id="calc-copiar">Copiar resultado</button>
+    {comoHref && <a class="btn-secundario" href={comoHref}>Ver cómo se calcula ↓</a>}
+  </p>
+</section>
+
+<script src="/js/calculadora-caida-tension.js" defer></script>
+<script>
+  // UI de la calculadora v8 (rediseño). La lógica vive en
+  // window.CalculadoraCaidaTension (JS vanilla, sin dependencias).
+  // Cálculo instantáneo on-input: no hay botón «Calcular».
+  window.addEventListener('DOMContentLoaded', () => {
+    const api = window.CalculadoraCaidaTension;
+    const form = document.getElementById('calc-form');
+    const out = document.getElementById('calc-resultado');
+    const $ = (id) => document.getElementById(id);
+    if (!api) {
+      out.innerHTML = '<p><strong>La calculadora no cargó.</strong> Revisa tu conexión y recarga la página. El ejemplo trabajado está en el texto de arriba.</p>';
+      return;
+    }
+
+    // Formato chileno: coma decimal (el texto estático usa coma;
+    // api.mostrar() devuelve número y JS lo escribe con punto).
+    // fmt: para límites (3 → «3», 3.5 → «3,5»). fmtNum: para valores
+    // calculados, con la convención v7 (1 decimal en general; 2 decimales
+    // cuando el valor es menor que 1): String(5.0) es «5» en JS, por eso
+    // hace falta toFixed — si no, «11,0 V (5,0%)» se mostraría «11 V (5%)».
+    const fmt = (x) => String(x).replace('.', ',');
+    const fmtNum = (x) => {
+      const n = Number(x);
+      return (Math.abs(n) < 1 ? n.toFixed(2) : n.toFixed(1)).replace('.', ',');
+    };
+    // Acepta coma o punto al ingresar (teclado chileno).
+    const num = (v) => Number(String(v).replace(',', '.'));
+    let ultimoTexto = '';
+
+    const syncModo = () => {
+      const modo = form.querySelector('input[name="modo"]:checked').value;
+      $('calc-I').disabled = modo !== 'corriente';
+      $('calc-I-slider').disabled = modo !== 'corriente';
+      $('calc-P').disabled = modo !== 'potencia';
+    };
+
+    const syncSlider = (sliderId, inputId) => {
+      $(sliderId).addEventListener('input', () => {
+        $(inputId).value = $(sliderId).value;
+        calcular();
+      });
+      $(inputId).addEventListener('input', () => {
+        const v = num($(inputId).value);
+        if (Number.isFinite(v)) $(sliderId).value = String(Math.min(Math.max(v, Number($(sliderId).min)), Number($(sliderId).max)));
+      });
+    };
+    syncSlider('calc-I-slider', 'calc-I');
+    syncSlider('calc-L-slider', 'calc-L');
+
+    function calcular() {
+      try {
+        const U = num($('calc-U').value);
+        const sistema = $('calc-sistema').value;
+        const tramo = $('calc-tramo').value;
+        const cosPhi = num($('calc-cosPhi').value);
+        const modo = form.querySelector('input[name="modo"]:checked').value;
+        let I;
+        if (modo === 'potencia') {
+          I = api.corrienteDesdePotencia(num($('calc-P').value), U, sistema, cosPhi);
+        } else {
+          I = num($('calc-I').value);
+        }
+        const L = num($('calc-L').value);
+        const sCustomRaw = $('calc-S-custom').value.trim();
+        const S = sCustomRaw !== '' ? num(sCustomRaw) : num($('calc-S').value);
+        const material = $('calc-material').value;
+        const tempC = num($('calc-tempC').value);
+        const rhoRaw = $('calc-rho').value.trim();
+        const rho = rhoRaw !== '' ? num(rhoRaw) : undefined;
+        const limiteTramoRaw = $('calc-limite-tramo').value.trim();
+        const limiteTramo = limiteTramoRaw !== '' ? num(limiteTramoRaw) : api.LIMITES_DEFECTO.tramo;
+        const limiteTotalRaw = $('calc-limite-total').value.trim();
+        const limiteTotal = limiteTotalRaw !== '' ? num(limiteTotalRaw) : api.LIMITES_DEFECTO.total;
+
+        const r = api.caidaTension({ U, sistema, I, L, S, material, tempC, cosPhi, rho });
+        const v = api.veredictoTramo(r.pct, tramo, limiteTramo);
+        const sMin = api.seccionMinima({ U, sistema, I, L, material, tempC, cosPhi, rho }, limiteTramo);
+
+        let html = '<p class="numero-grande">' + fmtNum(api.mostrarPct(r.pct)) + '%</p>';
+        html += '<p>Caída de <strong>' + fmtNum(api.mostrar(r.dU)) + ' V</strong>. Al final del cable llegan <strong>' + fmtNum(api.mostrar(r.uFinal)) + ' V</strong>.</p>';
+        if (v) {
+          const clase = v.cumple ? 'cumple' : 'no-cumple';
+          const marca = v.cumple ? '✓' : '✕';
+          html += '<p class="veredicto ' + clase + '">' + marca + ' ' + (v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(v.limite) + '% en el tramo</p>';
+          html += '<p>' + v.criterio + '</p>';
+        } else {
+          html += '<p>Declara el tramo (ramal, alimentador o subalimentador) para ver el criterio que corresponde.</p>';
+        }
+        if (sMin === null) {
+          html += '<p>Sección mínima por caída de tensión (≤' + fmt(limiteTramo) + '%): <strong>ninguna sección del selector cumple</strong>; la mínima está fuera del rango (mayor a 35 mm²) o los datos deben revisarse (largo, corriente).</p>';
+        } else {
+          html += '<p>Sección mínima por caída de tensión (≤' + fmt(limiteTramo) + '%): <strong>' + sMin + ' mm²</strong>. Solo por caída de tensión; no verifica la corriente admisible (ampacidad).</p>';
+        }
+        const dUOtroRaw = $('calc-dUOtro').value.trim();
+        if (dUOtroRaw !== '') {
+          const uOtroRaw = $('calc-UOtro').value;
+          const vt = api.veredictoTotal(r.dU, num(dUOtroRaw), U, uOtroRaw === '' ? undefined : num(uOtroRaw), limiteTotal);
+          if (vt.cumple === null) {
+            html += '<p>' + fmt(limiteTotal) + '% total: ' + vt.razon + '</p>';
+          } else {
+            html += '<p>Caída total (tramo calculado + otro tramo): <strong>' + fmtNum(api.mostrar(vt.dUTotal)) + ' V (' + fmtNum(api.mostrarPct(vt.pctTotal)) + '%)</strong> — ' + (vt.cumple ? 'cumple' : 'no cumple') + ' el ' + fmt(limiteTotal) + '% total. ' + vt.criterio + '</p>';
+          }
+        } else {
+          html += '<p>' + fmt(limiteTotal) + '% total: el ' + fmt(limiteTotal) + '% total requiere sumar alimentador + ramal a la misma tensión nominal; esta calculadora informa solo el tramo calculado.</p>';
+        }
+        out.innerHTML = html;
+        ultimoTexto = 'Caída de tensión: ' + api.mostrar(r.dU) + ' V (' + api.mostrarPct(r.pct) + '%), llegan ' + api.mostrar(r.uFinal) + ' V. ' + (v ? (v.cumple ? 'Cumple' : 'No cumple') + ' el ' + v.limite + '% en el tramo. ' : '') + 'Sección mínima: ' + (sMin === null ? 'ninguna del selector cumple' : sMin + ' mm²') + '.';
+      } catch (err) {
+        out.innerHTML = '<p><strong>No se pudo calcular:</strong> ' + err.message + ' Revisa los valores (todos deben ser mayores que 0; cos φ entre 0 y 1; temperatura entre 0 y 100 °C; límites entre 0 y 100 %).</p>';
+        ultimoTexto = '';
+      }
+    }
+
+    form.addEventListener('input', calcular);
+    form.addEventListener('change', calcular);
+    form.querySelectorAll('input[name="modo"]').forEach((r) => r.addEventListener('change', syncModo));
+    form.addEventListener('submit', (ev) => { ev.preventDefault(); calcular(); });
+    syncModo();
+
+    $('calc-reset-limites').addEventListener('click', () => {
+      $('calc-limite-tramo').value = String(api.LIMITES_DEFECTO.tramo);
+      $('calc-limite-total').value = String(api.LIMITES_DEFECTO.total);
+      calcular();
+    });
+
+    $('calc-preset').addEventListener('click', () => {
+      const c = api.CASO_PRECARGADO_CIDES;
+      $('calc-U').value = String(c.U);
+      $('calc-sistema').value = c.sistema;
+      $('calc-tramo').value = c.tramo;
+      $('calc-I').value = String(c.I);
+      $('calc-I-slider').value = String(c.I);
+      $('calc-L').value = String(c.L);
+      $('calc-L-slider').value = String(c.L);
+      $('calc-S').value = String(c.S);
+      $('calc-S-custom').value = '';
+      $('calc-material').value = c.material;
+      $('calc-tempC').value = String(c.tempC);
+      $('calc-rho').value = '';
+      form.querySelector('input[name="modo"][value="corriente"]').checked = true;
+      syncModo();
+      calcular();
+    });
+
+    $('calc-copiar').addEventListener('click', async () => {
+      const btn = $('calc-copiar');
+      if (!ultimoTexto) { btn.textContent = 'Nada que copiar: revisa los valores'; return; }
+      try {
+        await navigator.clipboard.writeText(ultimoTexto);
+        btn.textContent = 'Copiado ✓';
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = ultimoTexto;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = 'Copiado ✓';
+      }
+      setTimeout(() => { btn.textContent = 'Copiar resultado'; }, 2000);
+    });
+
+    calcular();
+  });
+</script>

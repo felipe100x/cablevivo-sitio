@@ -1,0 +1,11 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const url = new URL('/guias/', Astro.site).href;
+---
+<Layout title="Guías | CABLE VIVO" description="Guías de electricidad y automatización por categoría: fallas, componentes, PLC y energía solar." canonical={url}>
+  <h1>Guías</h1>
+  <ul>
+    <li><a href="/guias/fallas/">Fallas</a> — síntomas: no arranca, salta, se calienta.</li>
+    <li><a href="/guias/energia-solar/">Energía solar</a> — dimensionamiento y Net Billing en Chile.</li>
+  </ul>
+</Layout>

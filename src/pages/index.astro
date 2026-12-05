@@ -1,0 +1,53 @@
+---
+// Home — CABLE VIVO. Lista solo lo construido: Pieza 1 + su calculadora.
+// La solar NO aparece: es borrador (D1) y no existe en el build.
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
+const url = new URL('/', Astro.site).href;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'CABLE VIVO',
+  url,
+  inLanguage: 'es-CL',
+  description: 'Electricidad y automatización: fallas, componentes y energía solar, con calculadoras y norma chilena.',
+});
+---
+<Layout
+  title="CABLE VIVO | Electricidad y automatización"
+  description="Electricidad y automatización en simple: por qué falla un motor, cómo medir la caída de tensión y cuántos paneles solares necesita tu casa, con calculadoras y norma chilena."
+  canonical={url}
+  jsonLd={jsonLd}
+>
+  <h1>CABLE VIVO</h1>
+  <p>
+    Electricidad y automatización en simple. Cada artículo responde un
+    síntoma —por qué no arranca, por qué salta, por qué se calienta— con
+    mediciones, tablas y la norma chilena (DS N° 8 / RIC). Verifica la norma
+    de tu país.
+  </p>
+
+  <h2>Artículos</h2>
+  <ul>
+    {
+      articulos.map((a) => (
+        <li>
+          <a href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}>
+            {a.data.title.replace(' | CABLE VIVO', '')}
+          </a>
+          <p>{a.data.description}</p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Calculadoras</h2>
+  <ul>
+    <li>
+      <a href="/calculadoras/caida-de-tension/">Calculadora de caída de tensión</a>
+      <p>Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable.</p>
+    </li>
+  </ul>
+</Layout>

@@ -1,0 +1,17 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const url = new URL('/calculadoras/', Astro.site).href;
+---
+<Layout title="Calculadoras | CABLE VIVO" description="Calculadoras de electricidad: caída de tensión en un cable. JavaScript vanilla, con tests." canonical={url}>
+  <h1>Calculadoras</h1>
+  <ul>
+    <li>
+      <a href="/calculadoras/caida-de-tension/">Calculadora de caída de tensión</a>
+      <p>Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable.</p>
+    </li>
+  </ul>
+  <p>
+    La calculadora solar («cuántos paneles necesito») está especificada, no
+    construida todavía. No se enlaza como construida.
+  </p>
+</Layout>

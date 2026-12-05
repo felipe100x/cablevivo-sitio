@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+const articulos = await getCollection('articulos', ({ data }) => data.draft === false && data.category === 'fallas');
+const url = new URL('/guias/fallas/', Astro.site).href;
+---
+<Layout title="Fallas | CABLE VIVO" description="Síntomas eléctricos: por qué no arranca un motor, por qué salta el automático, caída de tensión en cables largos." canonical={url}>
+  <h1>Fallas</h1>
+  <p>Síntomas, causas y mediciones. Cada artículo responde un síntoma con una causa y una medición.</p>
+  <ul>
+    {articulos.map((a) => (
+      <li>
+        <a href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}>{a.data.title.replace(' | CABLE VIVO', '')}</a>
+        <p>{a.data.description}</p>
+      </li>
+    ))}
+  </ul>
+</Layout>

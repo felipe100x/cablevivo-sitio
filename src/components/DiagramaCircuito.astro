@@ -1,0 +1,27 @@
+---
+// Diagrama SVG del circuito de la bomba (§10, bloque 7; recomendación 9 del
+// estudio: un esquema vectorial por artículo, nunca foto de stock). Texto
+// real (no imagen), con <title> y <desc> para accesibilidad. Valores de la
+// ilustración con supuestos declarados (10 A / 50 A, cos φ = 1, 20 °C).
+---
+<figure class="diagrama">
+  <svg viewBox="0 0 720 230" role="img" aria-labelledby="diag-titulo diag-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="diag-titulo">Circuito de la bomba a 80 metros del tablero</title>
+    <desc id="diag-desc">Del tablero salen 220 V por un cable de cobre de 2,5 mm² y 80 metros hasta la bomba. En marcha llegan 209 V; al arrancar, con 50 A supuestos, llegan 165 V.</desc>
+    <rect x="20" y="70" width="130" height="90" rx="8" fill="#0f172a" />
+    <text x="85" y="105" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="700">TABLERO</text>
+    <text x="85" y="132" text-anchor="middle" fill="#ffd400" font-size="20" font-weight="800">220 V</text>
+    <line x1="150" y1="95" x2="570" y2="95" stroke="#1d4ed8" stroke-width="3" />
+    <line x1="150" y1="135" x2="570" y2="135" stroke="#1d4ed8" stroke-width="3" />
+    <text x="360" y="70" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="600">cable de cobre 2,5 mm² · 80 m</text>
+    <text x="360" y="180" text-anchor="middle" fill="#475569" font-size="15">en marcha: caen 11,0 V (5,0%) · al arrancar: caen 55,0 V (25,0%)</text>
+    <rect x="570" y="70" width="130" height="90" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2" />
+    <text x="635" y="105" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="700">BOMBA</text>
+    <text x="635" y="132" text-anchor="middle" fill="#dc2626" font-size="20" font-weight="800">165 V</text>
+    <text x="635" y="210" text-anchor="middle" fill="#475569" font-size="14">al arrancar (50 A supuestos)</text>
+  </svg>
+  <figcaption>
+    El cable se come la tensión: de 220 V en el tablero llegan 209 V en
+    marcha y 165 V al arrancar, con 2,5 mm² y los supuestos declarados.
+  </figcaption>
+</figure>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cablevivo.cl/sitemap-index.xml

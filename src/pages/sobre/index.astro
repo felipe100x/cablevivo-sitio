@@ -1,0 +1,30 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const url = new URL('/sobre/', Astro.site).href;
+---
+<Layout
+  title="Sobre CABLE VIVO | CABLE VIVO"
+  description="Quién escribe CABLE VIVO, cómo se verifica cada artículo y el disclaimer del sitio."
+  canonical={url}
+>
+  <h1>Sobre CABLE VIVO</h1>
+  <p>
+    CABLE VIVO es el canal de Felipe Almarcegui, ingeniero eléctrico:
+    electricidad y automatización explicadas en simple, con el tablero real
+    y mediciones.
+  </p>
+  <h2>Cómo se verifica</h2>
+  <p>
+    Cada artículo pasa por un verificador técnico (segundo agente) que revisa
+    cada cifra, fórmula y afirmación de norma contra sus fuentes, y solo se
+    publica con la aprobación de Felipe por nombre exacto. Las calculadoras
+    llevan tests ejecutados: sin test verde, no se publican.
+  </p>
+  <h2>Disclaimer</h2>
+  <p>
+    Contenido educativo. No reemplaza el proyecto eléctrico, la placa del
+    equipo ni la norma de tu país. La referencia chilena es el DS N° 8 y sus
+    pliegos RIC; verifica la norma vigente en tu país. El trabajo con tensión
+    presente solo lo hace personal autorizado.
+  </p>
+</Layout>
