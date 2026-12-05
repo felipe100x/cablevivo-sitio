@@ -20,11 +20,10 @@ import CasaSolar from './CasaSolar.astro';
     seguridad.
   </p>
   <p class="disclaimer-norma">
-    Cálculo orientativo para aprender y estimar. No reemplaza el proyecto, la
-    visita del instalador ni la norma. No es dimensionamiento de la
-    instalación, del inversor, de la estructura ni de las protecciones. La
-    instalación solar la hace un instalador autorizado SEC, con declaración
-    TE4.
+    Estimación educativa de paneles, inversor y baterías. No reemplaza el
+    diseño de la instalación, la estructura ni las protecciones. La
+    instalación debe realizarla un instalador autorizado SEC, con
+    declaración TE4.
   </p>
 
   <noscript>
@@ -47,9 +46,79 @@ import CasaSolar from './CasaSolar.astro';
         <div>
           <label for="solar-consumo">Consumo mensual promedio (kWh/mes)</label>
           <input id="solar-consumo" name="consumo" type="number" step="1" min="0" value="300" inputmode="decimal" data-estado="consumo" aria-describedby="ayuda-solar-consumo" />
-          <p class="campo-ayuda" id="ayuda-solar-consumo">Mira el consumo en kWh, no el monto en pesos. Es el promedio de los últimos 12 meses de la boleta. Si no tienes las 12 boletas, usa las que tengas y anota que es un promedio parcial.</p>
+          <p class="campo-ayuda" id="ayuda-solar-consumo">Energía de tu boleta, en kWh al mes. Los W son potencia instantánea: no van aquí.</p>
           <p class="error-campo" id="err-solar-consumo" hidden></p>
         </div>
+
+        <!-- Estimación por artefactos (sondeo §3 cambio 9, patrón Rayssa):
+             para quien no tiene la boleta. Plegado; no sustituye nada en
+             silencio: el total solo se usa al pulsar «Usar este consumo». -->
+        <details class="artefactos-detalle" id="solar-artefactos">
+          <summary>
+            <span class="summary-cuerpo">
+              <span class="summary-titulo">No tengo la boleta: estimar por artefactos</span>
+              <span class="summary-desc">Suma la energía de tus artefactos (potencia × horas × días).</span>
+            </span>
+          </summary>
+          <!-- La tabla lleva scroll interno (tabla-scroll) para no romper
+               la página a 390 px con texto al 200 %: el ancho lo ponen
+               los campos numéricos y la tabla no se puede estrechar más. -->
+          <div class="tabla-scroll">
+          <table class="tabla-artefactos">
+            <thead>
+              <tr>
+                <th scope="col">Artefacto</th>
+                <th scope="col">Potencia (W)</th>
+                <th scope="col">Horas/día</th>
+                <th scope="col">Días/mes</th>
+                <th scope="col">kWh/mes</th>
+              </tr>
+            </thead>
+            <tbody id="solar-artefactos-cuerpo">
+              <tr>
+                <td><input type="text" value="Refrigerador" aria-label="Artefacto 1" /></td>
+                <td><input type="number" min="0" step="1" value="150" inputmode="decimal" aria-label="Potencia del artefacto 1 en vatios" /></td>
+                <td><input type="number" min="0" max="24" step="0.5" value="24" inputmode="decimal" aria-label="Horas por día del artefacto 1" /></td>
+                <td><input type="number" min="0" max="31" step="1" value="30" inputmode="decimal" aria-label="Días por mes del artefacto 1" /></td>
+                <td class="art-kwh">108,0</td>
+              </tr>
+              <tr>
+                <td><input type="text" value="Iluminación" aria-label="Artefacto 2" /></td>
+                <td><input type="number" min="0" step="1" value="100" inputmode="decimal" aria-label="Potencia del artefacto 2 en vatios" /></td>
+                <td><input type="number" min="0" max="24" step="0.5" value="5" inputmode="decimal" aria-label="Horas por día del artefacto 2" /></td>
+                <td><input type="number" min="0" max="31" step="1" value="30" inputmode="decimal" aria-label="Días por mes del artefacto 2" /></td>
+                <td class="art-kwh">15,0</td>
+              </tr>
+              <tr>
+                <td><input type="text" value="Lavadora" aria-label="Artefacto 3" /></td>
+                <td><input type="number" min="0" step="1" value="500" inputmode="decimal" aria-label="Potencia del artefacto 3 en vatios" /></td>
+                <td><input type="number" min="0" max="24" step="0.5" value="1" inputmode="decimal" aria-label="Horas por día del artefacto 3" /></td>
+                <td><input type="number" min="0" max="31" step="1" value="12" inputmode="decimal" aria-label="Días por mes del artefacto 3" /></td>
+                <td class="art-kwh">6,0</td>
+              </tr>
+              <tr>
+                <td><input type="text" value="Televisor" aria-label="Artefacto 4" /></td>
+                <td><input type="number" min="0" step="1" value="120" inputmode="decimal" aria-label="Potencia del artefacto 4 en vatios" /></td>
+                <td><input type="number" min="0" max="24" step="0.5" value="4" inputmode="decimal" aria-label="Horas por día del artefacto 4" /></td>
+                <td><input type="number" min="0" max="31" step="1" value="30" inputmode="decimal" aria-label="Días por mes del artefacto 4" /></td>
+                <td class="art-kwh">14,4</td>
+              </tr>
+              <tr>
+                <td><input type="text" value="Calefón / termo eléctrico" aria-label="Artefacto 5" /></td>
+                <td><input type="number" min="0" step="1" value="1500" inputmode="decimal" aria-label="Potencia del artefacto 5 en vatios" /></td>
+                <td><input type="number" min="0" max="24" step="0.5" value="1" inputmode="decimal" aria-label="Horas por día del artefacto 5" /></td>
+                <td><input type="number" min="0" max="31" step="1" value="30" inputmode="decimal" aria-label="Días por mes del artefacto 5" /></td>
+                <td class="art-kwh">45,0</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+          <p>Total estimado: <strong id="solar-artefactos-total">188,4 kWh/mes</strong></p>
+          <p class="campo-ayuda">Suma estimada: potencia × horas × días ÷ 1000. Si te faltan artefactos, ajusta el consumo total en «Datos para calcular».</p>
+          <p>
+            <button type="button" class="btn-secundario" id="solar-artefactos-usar">Usar este consumo</button>
+          </p>
+        </details>
 
         <div>
           <label for="solar-potencia">Potencia nominal del panel (W)</label>
@@ -134,8 +203,131 @@ import CasaSolar from './CasaSolar.astro';
             <option value="sur">Sur</option>
             <option value="no lo sé">No lo sé</option>
           </select>
-          <p class="campo-ayuda">Sin corrección automática: si la orientación no es norte, se advierte que la generación real será menor que la calculada.</p>
+          <p class="campo-ayuda">Sin corrección automática: si no es norte, la generación real será menor.</p>
         </div>
+
+        <!-- Baterías (ronda dibujos v2, consenso 2–0): opt-in, desmarcada
+             por defecto («si quieres banco de baterías»). Al marcarla
+             aparece el <details> con los ajustes y el resultado agrega la
+             línea de baterías. -->
+        <div>
+          <label>
+            <input type="checkbox" id="solar-incluir-baterias" name="incluirBaterias" data-estado="incluirBaterias" /> Quiero agregar baterías
+          </label>
+          <p class="campo-ayuda">Si quieres respaldo con baterías, marca esta casilla y ajusta el banco.</p>
+        </div>
+        <details class="baterias-detalle" id="solar-baterias" hidden>
+          <summary>
+            <span class="summary-cuerpo">
+              <span class="summary-titulo">Baterías</span>
+              <span class="summary-desc">Cambia el modelo y los supuestos del banco.</span>
+            </span>
+          </summary>
+          <div>
+            <label for="solar-bateria">Modelo de batería</label>
+            <select id="solar-bateria" name="bateria" data-estado="bateria">
+              <optgroup label="Litio (LiFePO4)">
+                <option value="PYLON_US5000" selected>Pylontech US5000 — 48 V, 100 Ah, 4,8 kWh</option>
+                <option value="PYLON_UP5000">Pylontech UP5000 — 48 V, 100 Ah, 4,8 kWh</option>
+                <option value="PYLON_FIDUS">Pylontech Fidus — 51,2 V, 100 Ah, 5,12 kWh</option>
+                <option value="PYLON_US2000C">Pylontech US2000C — 48 V, 50 Ah, 2,4 kWh</option>
+                <option value="PYLON_UP2500">Pylontech UP2500 — 25,6 V, 111 Ah, 2,84 kWh</option>
+                <option value="DYNESS_DL50C">Dyness DL5.0C — 51,2 V, 100 Ah, 5,12 kWh</option>
+                <option value="AOKLY_ALFP48100">Aokly ALFP-48100 — 51,2 V, 100 Ah, 5,12 kWh</option>
+                <option value="NIMAC_48_100">NIMAC 48 V 100 Ah — 48 V, 100 Ah, 4,8 kWh</option>
+                <option value="NIMAC_24_100">NIMAC 24 V 100 Ah — 24 V, 100 Ah, 2,56 kWh</option>
+              </optgroup>
+              <optgroup label="Gel / AGM (ciclo profundo)">
+                <option value="ULTRA_UCG200">Ultracell UCG 200-12 (gel) — 12 V, 200 Ah, 2,4 kWh</option>
+                <option value="ULTRA_UC200">Ultracell UC200-12E (AGM) — 12 V, 200 Ah, 2,4 kWh</option>
+                <option value="AOKLY_6GFM200">Aokly 6-GFM-200G (gel) — 12 V, 200 Ah, 2,4 kWh</option>
+                <option value="KAISE_KBG200">Kaise KBG122000M8 (gel) — 12 V, 200 Ah, 2,4 kWh</option>
+                <option value="KAISE_KBL100">Kaise KBL121000 (AGM) — 12 V, 100 Ah, 1,2 kWh</option>
+                <option value="KAISE_KBL150">Kaise KBL121500 (AGM) — 12 V, 150 Ah, 1,8 kWh</option>
+                <option value="KAISE_KBL200">Kaise KBL122000 (AGM) — 12 V, 200 Ah, 2,4 kWh</option>
+                <option value="KAISE_KBG100">Kaise KBG121000 (gel) — 12 V, 100 Ah, 1,2 kWh</option>
+                <option value="ULTRA_AGM100">Ultracell AGM 12 V 100 Ah — 12 V, 100 Ah, 1,2 kWh</option>
+                <option value="ULTRA_AGM150">Ultracell AGM 12 V 150 Ah — 12 V, 150 Ah, 1,8 kWh</option>
+              </optgroup>
+              <option value="OTRA">Otra batería (ingreso manual)</option>
+            </select>
+            <p class="campo-ayuda">Elige el modelo para estimar cuántas unidades necesitas.</p>
+          </div>
+          <div id="solar-bateria-manual-wrap" hidden>
+            <div>
+              <label for="solar-bateria-manual-marca">Marca y modelo</label>
+              <input id="solar-bateria-manual-marca" name="bateriaManualMarca" type="text" placeholder="Ej.: Marca Modelo" data-estado="bateriaManualMarca" aria-describedby="ayuda-solar-bateria-manual-marca" />
+              <p class="campo-ayuda" id="ayuda-solar-bateria-manual-marca">Escribe la marca y el modelo de la batería.</p>
+            </div>
+            <div class="campo-grupo dos">
+              <div>
+                <label for="solar-bateria-manual-quimica">Química</label>
+                <select id="solar-bateria-manual-quimica" name="bateriaManualQuimica" data-estado="bateriaManualQuimica">
+                  <option value="litio" selected>Litio (LiFePO4)</option>
+                  <option value="gel">Gel</option>
+                  <option value="agm">AGM</option>
+                </select>
+                <p class="campo-ayuda">Elige litio o gel/AGM para proponer la descarga.</p>
+              </div>
+              <div>
+                <label for="solar-bateria-manual-clase">Clase de sistema</label>
+                <select id="solar-bateria-manual-clase" name="bateriaManualClase" data-estado="bateriaManualClase">
+                  <option value="12">12 V</option>
+                  <option value="24">24 V</option>
+                  <option value="48" selected>48 V</option>
+                </select>
+                <p class="campo-ayuda">Clase nominal del banco compatible: 12, 24 o 48 V.</p>
+              </div>
+            </div>
+            <div class="campo-grupo dos">
+              <div>
+                <label for="solar-bateria-manual-voltaje">Tensión de una unidad (V)</label>
+                <input id="solar-bateria-manual-voltaje" name="bateriaManualVoltaje" type="number" step="0.1" min="0" placeholder="Ej.: 12" inputmode="decimal" data-estado="bateriaManualVoltaje" aria-describedby="ayuda-solar-bateria-manual-voltaje" />
+                <p class="campo-ayuda" id="ayuda-solar-bateria-manual-voltaje">Tensión nominal de una unidad, en V.</p>
+                <p class="error-campo" id="err-solar-bateria-manual-voltaje" hidden></p>
+              </div>
+              <div>
+                <label for="solar-bateria-manual-ah">Capacidad de una unidad (Ah)</label>
+                <input id="solar-bateria-manual-ah" name="bateriaManualAh" type="number" step="1" min="0" placeholder="Ej.: 200" inputmode="decimal" data-estado="bateriaManualAh" aria-describedby="ayuda-solar-bateria-manual-ah" />
+                <p class="campo-ayuda" id="ayuda-solar-bateria-manual-ah">Capacidad de una unidad, en Ah.</p>
+                <p class="error-campo" id="err-solar-bateria-manual-ah" hidden></p>
+              </div>
+            </div>
+            <p class="campo-ayuda">Parámetros manuales (sin verificación de ficha técnica).</p>
+          </div>
+          <div class="campo-grupo dos">
+            <div>
+              <label for="solar-autonomia">Días de autonomía</label>
+              <input id="solar-autonomia" name="autonomia" type="number" step="0.5" min="0.5" max="5" value="1" inputmode="decimal" data-estado="autonomia" aria-describedby="ayuda-solar-autonomia" />
+              <p class="campo-ayuda" id="ayuda-solar-autonomia">Días que quieres cubrir con el banco.</p>
+              <p class="error-campo" id="err-solar-autonomia" hidden></p>
+            </div>
+            <div>
+              <label for="solar-dod">Profundidad de descarga, DoD (%)</label>
+              <input id="solar-dod" name="dod" type="number" step="1" min="20" max="90" value="80" inputmode="decimal" data-estado="dod" aria-describedby="ayuda-solar-dod" />
+              <p class="campo-ayuda" id="ayuda-solar-dod">Porcentaje de la batería que usarás.</p>
+              <p class="error-campo" id="err-solar-dod" hidden></p>
+            </div>
+          </div>
+          <div>
+            <label for="solar-voltaje-sistema">Tensión del sistema (V)</label>
+            <select id="solar-voltaje-sistema" name="voltajeSistema" data-estado="voltajeSistema">
+              <option value="12">12 V</option>
+              <option value="24">24 V</option>
+              <option value="48" selected>48 V</option>
+            </select>
+            <p class="campo-ayuda">Tensión nominal del banco: 12, 24 o 48 V.</p>
+            <p class="error-campo" id="err-solar-voltaje-sistema" hidden></p>
+          </div>
+          <div>
+            <label for="solar-carga-pico">Carga máxima simultánea (W, opcional)</label>
+            <input id="solar-carga-pico" name="cargaPico" type="number" step="1" min="0" placeholder="Opcional" inputmode="decimal" data-estado="cargaPico" aria-describedby="ayuda-solar-carga-pico" />
+            <p class="campo-ayuda" id="ayuda-solar-carga-pico">Potencia que usarás al mismo tiempo, en W; sirve para estimar el inversor de respaldo.</p>
+            <p class="error-campo" id="err-solar-carga-pico" hidden></p>
+          </div>
+          <p class="campo-ayuda">La estimación considera una eficiencia del inversor de 90 %.</p>
+          <p class="aviso">Esta es una estimación educativa. No comprueba corrientes máximas de carga o descarga, BMS, compatibilidad con el inversor, cableado, protecciones ni temperatura. La instalación debe realizarla un instalador autorizado SEC, con declaración TE4.</p>
+        </details>
 
         <p>
           <button type="button" class="btn-ver-resultado" id="solar-ver-resultado">Ver resultado</button>
@@ -146,10 +338,16 @@ import CasaSolar from './CasaSolar.astro';
       <!-- Resultado (visible siempre): lo esencial. -->
       <section id="resultado" aria-labelledby="solar-resultado-titulo">
         <h3 id="solar-resultado-titulo" tabindex="-1">Resultado</h3>
-        <p class="seccion-desc">Consulta los paneles necesarios, la potencia y el área estimadas.</p>
+        <p class="seccion-desc">Consulta qué necesitas: paneles, techo, inversor y, si quieres, baterías.</p>
         <div id="solar-resultado" class="resultado">
           <div id="solar-resultado-contenido">
             <p><strong>Con estos datos, necesitas 5 paneles de 550 W.</strong></p>
+            <p>Para un consumo de <strong>300 kWh al mes</strong> en Santiago, la estimación es:</p>
+            <ul class="resultado-lista">
+              <li><strong>Paneles:</strong> 5 paneles de 550 W, con 2,75 kWp de potencia instalada.</li>
+              <li><strong>Techo:</strong> 13 m² aproximadamente.</li>
+              <li><strong>Inversor:</strong> unos 2,5 kW (on-grid) como referencia inicial.</li>
+            </ul>
             <p>Generación por panel: <strong>75,6 kWh/mes</strong> sin margen; <strong>69,6 kWh/mes</strong> con margen (HSP efectiva 5,27).</p>
             <p>Potencia instalada: <strong>2,75 kWp</strong>. Techo necesario: <strong>13 m²</strong>.</p>
             <p>Generación mensual estimada del sistema: <strong>347,9 kWh/mes</strong>. Es un promedio mensual, no una garantía de generación ni de ahorro en pesos.</p>
@@ -173,7 +371,7 @@ import CasaSolar from './CasaSolar.astro';
           <span class="summary-desc">Revisa cómo se obtiene la estimación y qué condiciones utiliza.</span>
         </span>
       </summary>
-      <h4>ƒx Fórmulas empleadas</h4>
+      <h4 id="solar-formula-titulo" tabindex="-1">ƒx Fórmulas empleadas</h4>
       <div id="solar-formula-contenido">
         <p><strong>Generación por panel:</strong> kWh/panel/mes = P(kW) × HSP × 30 × PR</p>
         <p><strong>HSP efectiva con margen:</strong> HSP efectiva = HSP × 0,92</p>
@@ -181,7 +379,10 @@ import CasaSolar from './CasaSolar.astro';
         <p><strong>Potencia instalada:</strong> kWp = paneles × P(kW)</p>
         <p><strong>Techo necesario:</strong> techo = techo(paneles × A_panel) (m² enteros, hacia arriba)</p>
         <p><strong>Generación del sistema:</strong> kWh/mes = paneles × kWh por panel</p>
-        <p><strong>Supuestos:</strong> 30 días por mes; paneles sin sombras; orientación norte e inclinación óptima salvo advertencia; PR 0,80 por defecto; el área del panel es la de la ficha del modelo elegido y, si falta, la del panel de referencia de 550 W (2,58 m²) con advertencia; el resultado es energía promedio mensual; no incluye baterías, inversor, estructura, trámite ni ahorro en pesos; la inyección se paga menos que el consumo.</p>
+        <p id="solar-formula-baterias" tabindex="-1"><strong>Baterías:</strong> sin dimensionar. Marca «Quiero agregar baterías» para estimar el banco.</p>
+        <p id="solar-formula-inversor" tabindex="-1"><strong>Inversor:</strong> 2,75 kWp ÷ 1,2 = 2,29 kW, aproximadamente 2,3 kW; se toma el siguiente escalón comercial: 2,5 kW (on-grid). Es una referencia educativa, no una selección de equipo.</p>
+        <p><strong>W y kWh:</strong> los vatios (W) son potencia instantánea; la energía del mes (kWh) es potencia × tiempo. Para dimensionar paneles se necesita la energía del mes en kWh, no la potencia en W.</p>
+        <p><strong>Supuestos:</strong> 30 días por mes; paneles sin sombras; orientación norte e inclinación óptima salvo advertencia; PR 0,80 por defecto; el área del panel es la de la ficha del modelo elegido y, si falta, la del panel de referencia de 550 W (2,58 m²) con advertencia; el resultado es energía promedio mensual; las baterías y el inversor se estiman aparte (ver arriba); no incluye estructura, trámite ni ahorro en pesos; la inyección se paga menos que el consumo.</p>
         <p><strong>Caso precargado:</strong> Caso Santiago, casa de 300 kWh al mes. Dato oficial: 5,73 horas sol pico de promedio anual, en plano inclinado 28° al norte (Explorador Solar, Ministerio de Energía / Universidad de Chile). El margen (92% del dato oficial = 5,27 HSP) es una decisión de diseño declarada, no un dato medido de tu techo.</p>
         <p>Consulta tu comuna en el <a href="https://exploradorsolar.minenergia.cl" target="_blank" rel="noopener noreferrer">Explorador Solar <span class="sr-only">(abre en pestaña nueva)</span></a>.</p>
       </div>
@@ -192,7 +393,7 @@ import CasaSolar from './CasaSolar.astro';
       <summary>
         <span class="summary-cuerpo">
           <span class="summary-titulo">Explorar la casa</span>
-          <span class="summary-desc">Observa la distribución ilustrativa y selecciona un panel.</span>
+          <span class="summary-desc">Observa la distribución ilustrativa y selecciona un panel. Toca un panel para ver su ficha.</span>
         </span>
       </summary>
       <CasaSolar />
@@ -227,6 +428,7 @@ import CasaSolar from './CasaSolar.astro';
         <h3 id="titulo-presupuesto-solar">Presupuesto estimado (educativo)</h3>
         <p class="presupuesto-disclaimer">Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica.</p>
         <p>Las partidas del presupuesto solar están por definir: se completarán con partidas verificadas (paneles, inversor, estructura, protecciones, mano de obra) cuando exista su especificación. No se inventan partidas ni precios.</p>
+        <p id="solar-pres-baterias" hidden>Baterías: precio por definir.</p>
         <p class="presupuesto-disclaimer">Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica.</p>
       </section>
     </details>

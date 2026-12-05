@@ -1,17 +1,22 @@
-/* Casa solar isométrica (plan orden+3D, 5 dic 2026; decisiones 6–8, D3/D7).
+/* Casa solar isométrica (plan orden+3D, 5 dic 2026; decisiones 6–8, D3/D7;
+   dibujos v2, consenso 2–0, 5 dic 2026).
    - Retícula de paneles (máx. 5 columnas por fila; límite visual 50 +
      «Se muestran 50 de N paneles»); techo insuficiente: dibuja como máximo
      los que caben por área + «Faltan N paneles por ubicar», conservando
-     «Paneles necesarios: N».
+     «Paneles necesarios: N». Celdas: líneas interpoladas en cada
+     paralelogramo (perspectiva 2D), nunca <pattern>.
    - Seleccionar un panel NO abre la ficha ni roba el foco; despacha
      'solar:panel-seleccionado' y la UI actualiza el resumen visible a
      «Ficha del panel seleccionado: panel 3 de 5». Roving tabindex (una
      parada de Tab + flechas).
-   - Clic en la matriz acerca ~1,4× centrado en el panel; «Cerrar
-     acercamiento» o Escape vuelve a la vista completa (T99).
+   - SIN zoom automático al seleccionar un panel (A2, 2–0): la selección
+     conserva el encuadre; el zoom manual sigue disponible y «Cerrar
+     acercamiento» aparece solo con zoom distinto de 1×.
    - Modos «Vista dibujo» / «Vista números»: en números el SVG se oculta y
      queda fuera del teclado; cambiar de modo cierra el zoom.
-   - Casilla «Mostrar batería en el esquema»: símbolo decorativo.
+   - Batería: cuando la UI dimensiona un banco (detail.bateria), la fila
+     «Mostrar baterías en el esquema» aparece y el esquema muestra el
+     banco dimensionado («Banco: 3 × Pylontech US5000 (48 V)»).
    Recibe el resultado por 'solar:actualizado' (o null con error). Sin JS,
    los 5 paneles del caso precargado quedan en el HTML estático. */
 (function () {
@@ -26,7 +31,7 @@
   function punto(u, v) {
     return [130 + 220 * u + 220 * v, 230 - 110 * u + 110 * v];
   }
-  function poligonoPanel(indice, mostrar) {
+  function esquinasPanel(indice, mostrar) {
     var cols = Math.min(MAX_COLUMNAS, mostrar);
     var rows = Math.ceil(mostrar / cols);
     var d = Math.min(0.90 / cols, 0.80 / rows);
@@ -43,11 +48,26 @@
       [cu + (1 - iu) * d, cv + (1 - iv) * d],
       [cu + iu * d, cv + (1 - iv) * d]
     ];
-    var pts = esquinas.map(function (p) {
-      var xy = punto(p[0], p[1]);
+    return esquinas.map(function (p) { return punto(p[0], p[1]); });
+  }
+  function poligonoPanel(indice, mostrar) {
+    var pts = esquinasPanel(indice, mostrar).map(function (xy) {
       return xy[0].toFixed(1) + ',' + xy[1].toFixed(1);
     });
     return pts.join(' ');
+  }
+  // Celdas: 2 líneas a lo largo de u (1/3 y 2/3) + 1 a lo largo de v
+  // (1/2), interpoladas en el paralelogramo del panel (perspectiva 2D).
+  function lineasCelda(indice, mostrar) {
+    var p = esquinasPanel(indice, mostrar);
+    var lerp = function (a, b, t) {
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    };
+    return [
+      [lerp(p[0], p[1], 1 / 3), lerp(p[3], p[2], 1 / 3)],
+      [lerp(p[0], p[1], 2 / 3), lerp(p[3], p[2], 2 / 3)],
+      [lerp(p[0], p[3], 0.5), lerp(p[1], p[2], 0.5)],
+    ];
   }
 
   function fmt(n, dec) {
@@ -62,20 +82,22 @@
     if (!root) return;
     var svg = document.getElementById('casa-svg');
     var grupo = document.getElementById('casa-paneles');
+    var grupoCeldas = document.getElementById('casa-celdas');
     var numerosPanel = document.getElementById('casa-numeros');
     var contadorEl = document.getElementById('casa-contador');
     var necesariosEl = document.getElementById('casa-necesarios');
     var limiteEl = document.getElementById('casa-limite');
     var faltanEl = document.getElementById('casa-faltan');
     var btnCerrarZoom = document.getElementById('casa-cerrar-zoom');
+    var filaBateria = document.getElementById('casa-bateria-fila');
     var btnBateria = document.getElementById('casa-bateria-check');
     var bateria = document.getElementById('casa-bateria');
+    var bateriaTexto = document.getElementById('casa-bateria-texto');
 
     var ultimoResultado = null;
     var mostrar = 5;
     var total = 5;
     var seleccionado = 1;
-    var zoomParte = false;
     var campoZoom = document.getElementById('casa-zoom-campo');
 
     function paneles() {
@@ -86,12 +108,14 @@
       ultimoResultado = d;
       if (!d) {
         grupo.innerHTML = '';
+        if (grupoCeldas) grupoCeldas.innerHTML = '';
         mostrar = 0; total = 0; seleccionado = 1;
         if (contadorEl) contadorEl.textContent = 'Paneles para explorar: resultado pendiente: revisa los datos indicados';
         if (necesariosEl) necesariosEl.textContent = 'Paneles necesarios: —';
         if (limiteEl) limiteEl.hidden = true;
         if (faltanEl) faltanEl.hidden = true;
         actualizarNumeros(null);
+        actualizarBateria(null);
         return;
       }
       total = d.paneles;
@@ -103,6 +127,7 @@
       // (panel 1) y se comunica el reinicio por el resumen de la ficha.
       seleccionado = 1;
       grupo.innerHTML = '';
+      if (grupoCeldas) grupoCeldas.innerHTML = '';
       for (var i = 0; i < mostrar; i++) {
         var p = document.createElementNS(SVGNS, 'polygon');
         p.setAttribute('class', 'casa-panel' + (i === 0 ? ' seleccionado' : ''));
@@ -113,6 +138,17 @@
         p.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
         p.setAttribute('points', poligonoPanel(i, mostrar));
         grupo.appendChild(p);
+        if (grupoCeldas) {
+          lineasCelda(i, mostrar).forEach(function (l) {
+            var ln = document.createElementNS(SVGNS, 'line');
+            ln.setAttribute('class', 'casa-celda');
+            ln.setAttribute('x1', l[0][0].toFixed(1));
+            ln.setAttribute('y1', l[0][1].toFixed(1));
+            ln.setAttribute('x2', l[1][0].toFixed(1));
+            ln.setAttribute('y2', l[1][1].toFixed(1));
+            grupoCeldas.appendChild(ln);
+          });
+        }
       }
       if (contadorEl) contadorEl.textContent = 'Paneles para explorar: ' + mostrar;
       if (necesariosEl) necesariosEl.textContent = 'Paneles necesarios: ' + total;
@@ -129,7 +165,22 @@
       if (titulo) titulo.textContent = 'Casa con ' + total + ' paneles solares en el techo';
       svg.setAttribute('aria-label', 'Casa con paneles solares en el techo: ' + total + ' paneles');
       actualizarNumeros(d);
+      actualizarBateria(d.bateria || null);
       despacharSeleccion();
+    }
+
+    // Banco dimensionado en el esquema: la fila «Mostrar baterías en el
+    // esquema» solo aparece cuando la UI dimensiona un banco; el símbolo
+    // muestra su conteo real («Banco: 3 × Pylontech US5000 (48 V)»).
+    function actualizarBateria(bat) {
+      var valido = !!(bat && bat.total);
+      if (filaBateria) filaBateria.hidden = !valido;
+      if (!valido) {
+        if (bateria) bateria.hidden = true;
+        return;
+      }
+      if (bateriaTexto) bateriaTexto.textContent = 'Banco: ' + bat.total + ' × ' + bat.modelo + ' (' + bat.voltajeSistema + ' V)';
+      if (bateria) bateria.hidden = !(btnBateria && btnBateria.checked);
     }
 
     function actualizarNumeros(d) {
@@ -155,39 +206,27 @@
       }));
     }
 
-    /* --- Zoom --- */
+    /* --- Zoom manual (sin zoom automático al seleccionar, A2) --- */
     function aplicarZoom(z, origen) {
       z = Math.min(3, Math.max(0.5, Math.round(z * 10) / 10));
       if (campoZoom) campoZoom.value = z.toFixed(1);
       svg.style.transform = 'scale(' + z + ')';
       svg.style.transformOrigin = origen || 'center center';
+      if (btnCerrarZoom) btnCerrarZoom.hidden = z === 1;
     }
     function zoomActual() {
       var z = campoZoom ? parseFloat(campoZoom.value) : 1;
       return isFinite(z) ? z : 1;
     }
     function cerrarZoom(devolverFoco) {
-      zoomParte = false;
       aplicarZoom(1, 'center center');
-      if (btnCerrarZoom) btnCerrarZoom.hidden = true;
       if (devolverFoco) {
         var p = grupo.querySelector('.casa-panel[data-panel="' + seleccionado + '"]');
         if (p) p.focus();
       }
     }
-    function origenPanel(p) {
-      var pts = (p.getAttribute('points') || '').split(' ').map(function (s) {
-        var xy = s.split(',');
-        return [parseFloat(xy[0]), parseFloat(xy[1])];
-      });
-      if (pts.length === 0) return 'center center';
-      var cx = 0, cy = 0;
-      pts.forEach(function (q) { cx += q[0]; cy += q[1]; });
-      cx /= pts.length; cy /= pts.length;
-      return (cx / 640 * 100).toFixed(1) + '% ' + (cy / 460 * 100).toFixed(1) + '%';
-    }
 
-    /* --- Selección (sin abrir la ficha ni robar el foco) --- */
+    /* --- Selección (sin abrir la ficha ni robar el foco; sin zoom) --- */
     function seleccionar(n, opts) {
       opts = opts || {};
       if (n < 1 || n > mostrar) return;
@@ -200,12 +239,6 @@
       });
       actualizarNumeros(ultimoResultado);
       despacharSeleccion();
-      if (opts.zoom) {
-        var p = grupo.querySelector('.casa-panel[data-panel="' + n + '"]');
-        zoomParte = true;
-        aplicarZoom(1.4, p ? origenPanel(p) : 'center center');
-        if (btnCerrarZoom) btnCerrarZoom.hidden = false;
-      }
       if (opts.enfocar) {
         var q = grupo.querySelector('.casa-panel[data-panel="' + n + '"]');
         if (q) q.focus();
@@ -215,7 +248,7 @@
     grupo.addEventListener('click', function (ev) {
       var p = ev.target.closest ? ev.target.closest('.casa-panel') : null;
       if (!p) return;
-      seleccionar(Number(p.getAttribute('data-panel')), { zoom: true });
+      seleccionar(Number(p.getAttribute('data-panel')));
     });
     grupo.addEventListener('keydown', function (ev) {
       var p = ev.target.closest ? ev.target.closest('.casa-panel') : null;
@@ -224,7 +257,7 @@
       var cols = Math.min(MAX_COLUMNAS, mostrar);
       if (ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();
-        seleccionar(n, { zoom: true });
+        seleccionar(n);
       } else if (ev.key === 'ArrowRight') {
         ev.preventDefault();
         seleccionar(Math.min(mostrar, n + 1), { enfocar: true });
@@ -243,7 +276,7 @@
       btnCerrarZoom.addEventListener('click', function () { cerrarZoom(true); });
     }
     root.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && zoomParte) {
+      if (ev.key === 'Escape' && zoomActual() !== 1) {
         ev.preventDefault();
         cerrarZoom(true);
       }
@@ -273,18 +306,15 @@
     var btnReset = document.getElementById('casa-zoom-reset');
     if (campoZoom) {
       campoZoom.addEventListener('change', function () {
-        zoomParte = false;
         if (btnCerrarZoom) btnCerrarZoom.hidden = true;
         aplicarZoom(zoomActual(), 'center center');
       });
     }
     if (btnMenos) btnMenos.addEventListener('click', function () {
-      zoomParte = false;
       if (btnCerrarZoom) btnCerrarZoom.hidden = true;
       aplicarZoom(zoomActual() - 0.1, 'center center');
     });
     if (btnMas) btnMas.addEventListener('click', function () {
-      zoomParte = false;
       if (btnCerrarZoom) btnCerrarZoom.hidden = true;
       aplicarZoom(zoomActual() + 0.1, 'center center');
     });

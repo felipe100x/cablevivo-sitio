@@ -1,17 +1,33 @@
 /* Diagrama isométrico interactivo de la calculadora de caída de tensión.
-   Plan orden+3D (5 dic 2026), decisiones 2–4, D3/D7, 11/15.
-   - Hover realza la parte (CSS); activarla (clic o Enter/Espacio) acerca
-     ~1,4× centrado en ella, muestra su campo en contexto con el valor
-     actual y mueve el foco a ese campo (T89/T91). Escape o «Cerrar
-     acercamiento» devuelve el foco a la parte.
-   - Ficha permanente en flujo con los datos de la parte seleccionada.
+   Plan orden+3D (5 dic 2026), decisiones 2–4, D3/D7, 11/15; dibujos v2
+   (consenso 2–0, 5 dic 2026).
+   - Hover realza la parte (CSS: halo #1D4ED8 + badge «Clic para editar»);
+     activarla (clic o Enter/Espacio) abre un popover NO modal anclado a
+     la parte, con su campo en contexto y el foco en él (focus con
+     preventScroll: no desplaza la página ni hace scroll). SIN zoom
+     automático al abrir (A2, 2–0); el zoom manual sigue disponible.
+     Escape, «Cerrar», clic fuera o Tab cierran el popover y devuelven el
+     foco a la parte (solo por teclado/botón; el clic fuera no roba el
+     foco). Sin trampa de foco, sin <dialog>. El popover usa la HTML
+     Popover API (sondeo §4.1: top layer + light-dismiss + Escape
+     nativos, anclado con position-area) con fallback a <div> absoluto
+     si el navegador no la soporta.
+   - Flujo de corriente animado (sondeo §3 cambio 5, skill
+     iart-svg-animation): puntos amarillos recorren el cable; la
+     velocidad sigue a la corriente y el color pasa a rojo si la caída
+     es excesiva; respeta prefers-reduced-motion.
+   - Modo dual (corriente y potencia): el popover de la bomba muestra
+     ambos campos + el selector de dato prioritario.
+   - Ficha permanente en flujo: solo lectura, sin campo editable.
    - Estado por el LÍMITE DEL TRAMO ELEGIDO (decisión 4): con 5,0 % y
      límite 3 %, «Caída 5,0 %: supera el límite configurado de 3 %» en la
      carga; el tablero NUNCA se marca como defectuoso. Sin datos válidos:
      «Resultado pendiente: revisa los datos indicados», sin estado eléctrico.
    - Modos «Vista dibujo» / «Vista números» (D7/decisión 8): en números el
-     SVG se oculta y queda fuera del teclado; cambiar de modo cierra el zoom.
-   - Zoom global con campo numérico en contexto + botones −/+ (D7).
+     SVG se oculta y queda fuera del teclado; cambiar de modo cierra el
+     popover y el zoom.
+   - Zoom global con campo numérico en contexto + botones −/+ (D7);
+     «Cerrar acercamiento» aparece solo con zoom manual distinto de 1×.
    Lee el estado desde los campos del formulario y calcula con el motor v9
    (sin tocarlo); no depende de la UI. Sin motor, usa el ejemplo precargado.
    Sin dependencias. */
@@ -20,12 +36,10 @@
 
   var EJEMPLO = {
     U: 220, sistema: 'monofasico', tramo: 'ramal', modo: 'corriente',
+    prioridad: 'corriente',
     I: 10, P: 2200, L: 80, S: 2.5, material: 'cobre', tempC: 20,
     cosPhi: 0.85, limiteTramo: 3, dU: 11.0, dU_pct: 5.0, Ufinal: 209.0,
     rho: 0.0172, valido: true, cumple: false
-  };
-  var ORIGEN_PARTE = {
-    tablero: '18% 51%', cable: '51% 51%', bomba: '83% 56%'
   };
 
   function fmt(n, dec) {
@@ -50,6 +64,10 @@
     var r = document.querySelector('input[name="modo"]:checked');
     return r ? r.value : 'corriente';
   }
+  function radioPrioridad() {
+    var r = document.querySelector('input[name="prioridad"]:checked');
+    return r ? r.value : 'corriente';
+  }
 
   function estadoActual() {
     var est = Object.assign({}, EJEMPLO);
@@ -62,8 +80,10 @@
       var sistema = val('calc-sistema') || 'monofasico';
       var tramo = val('calc-tramo') || 'ramal';
       var modo = radioModo();
+      var prioridad = radioPrioridad();
+      var modoEf = modo === 'ambos' ? prioridad : modo;
       var cosPhi = num(val('calc-cosPhi'));
-      var I = modo === 'potencia'
+      var I = modoEf === 'potencia'
         ? M.corrienteDesdePotencia(num(val('calc-P')), U, sistema, cosPhi)
         : num(val('calc-I'));
       var L = num(val('calc-L'));
@@ -80,6 +100,7 @@
       });
       var v = M.veredictoTramo(r.pct, tramo, limiteTramo);
       est.U = U; est.sistema = sistema; est.tramo = tramo; est.modo = modo;
+      est.prioridad = prioridad; est.modoEfectivo = modoEf;
       est.I = I; est.P = num(val('calc-P')); est.L = L; est.S = S;
       est.material = material; est.tempC = tempC; est.cosPhi = cosPhi;
       est.limiteTramo = limiteTramo; est.dU = r.dU; est.dU_pct = r.pct;
@@ -99,7 +120,7 @@
       return {
         titulo: 'Tablero — alimentación',
         cuerpo: 'Tensión de alimentación: ' + fmt(est.U, 0) + ' V. Sistema: ' +
-          sistema + '. Edita la tensión en «Datos para calcular».'
+          sistema + '. Activa el tablero para editar la tensión junto al dibujo.'
       };
     }
     if (parte === 'cable') {
@@ -109,14 +130,17 @@
           fmt(est.S, 1) + ' mm². Temperatura: ' + fmt(est.tempC, 0) +
           ' °C. Caída: ' + fmt(est.dU, 1) + ' V (' + fmt(est.dU_pct, 1) +
           ' %). Resistividad efectiva: ' + fmt(est.rho, 4) +
-          ' Ω·mm²/m. Edita la longitud o la sección en «Datos para calcular».'
+          ' Ω·mm²/m. Activa el cable para editar la longitud junto al dibujo.'
       };
     }
+    var carga = est.modoEfectivo === 'potencia'
+      ? 'Potencia: ' + fmt(est.P, 0) + ' W (corriente calculada: ' + fmt(est.I, 1) + ' A)'
+      : 'Corriente: ' + fmt(est.I, 1) + ' A';
     return {
       titulo: 'Bomba — carga',
-      cuerpo: 'Corriente: ' + fmt(est.I, 1) + ' A. Tensión que llega: ' +
+      cuerpo: carga + '. Tensión que llega: ' +
         fmt(est.Ufinal, 1) + ' V. Caída: ' + fmt(est.dU, 1) + ' V (' +
-        fmt(est.dU_pct, 1) + ' %). Edita la corriente o la potencia en «Datos para calcular».'
+        fmt(est.dU_pct, 1) + ' %). Activa la bomba para editar la carga junto al dibujo.'
     };
   }
 
@@ -139,17 +163,22 @@
     var estadoEl = document.getElementById('diagrama-estado');
     var fichaTitulo = document.getElementById('diagrama-ficha-titulo');
     var fichaCuerpo = document.getElementById('diagrama-ficha-cuerpo');
-    var edicionEl = document.getElementById('diagrama-edicion');
+    var popover = document.getElementById('diagrama-popover');
+    var popoverTitulo = document.getElementById('diagrama-popover-titulo');
+    var popoverCuerpo = document.getElementById('diagrama-popover-cuerpo');
+    var btnCerrarPopover = document.getElementById('diagrama-popover-cerrar');
     var btnCerrarZoom = document.getElementById('diagrama-cerrar-zoom');
     var partes = Array.prototype.slice.call(
       root.querySelectorAll('.diagrama-parte'));
     var grupoBomba = null;
     partes.forEach(function (g) {
       if (g.getAttribute('data-parte') === 'bomba') grupoBomba = g;
+      g.setAttribute('aria-controls', 'diagrama-popover');
+      g.setAttribute('aria-expanded', 'false');
     });
 
     var seleccionada = null;
-    var zoomParte = false; // zoom ~1,4× centrado en la parte activada
+    var popoverAbierto = false;
     var modoNumeros = false;
 
     /* --- Refresco de números, estado y ficha --- */
@@ -194,6 +223,15 @@
       var conError = est.valido && est.cumple === false;
       if (grupoBomba) grupoBomba.classList.toggle('diagrama-error', conError);
       svg.classList.toggle('diagrama-con-error', conError);
+      // Flujo de corriente animado (sondeo §3 cambio 5): activo solo con
+      // cálculo válido; la duración sigue a la corriente (más corriente,
+      // más rápido; entre 0,4 y 2 s) y el color pasa a rojo si la caída
+      // es excesiva. El CSS respeta prefers-reduced-motion.
+      svg.classList.toggle('flujo-activo', !!est.valido);
+      svg.classList.toggle('flujo-excesivo', conError);
+      var dur = 2;
+      if (est.valido && est.I > 0) dur = Math.max(0.4, Math.min(2, 12 / (est.I + 2)));
+      svg.style.setProperty('--flujo-duracion', dur.toFixed(2) + 's');
     }
 
     function refrescar() {
@@ -204,26 +242,13 @@
         var t = textosFicha(seleccionada, est);
         fichaTitulo.textContent = t.titulo;
         fichaCuerpo.textContent = t.cuerpo;
-        sincronizarEdicion(est);
+        if (popoverAbierto) sincronizarPopover(est);
       }
       return est;
     }
 
-    /* --- Campo en contexto para la parte seleccionada --- */
-    function valorCampo(parte, est) {
-      if (parte === 'tablero') {
-        return { etiqueta: 'Tensión de alimentación (V)', valor: est.U, paso: '1' };
-      }
-      if (parte === 'cable') {
-        return { etiqueta: 'Distancia de ida (m)', valor: est.L, paso: '1' };
-      }
-      if (est.modo === 'potencia') {
-        return { etiqueta: 'Potencia de la carga (W)', valor: est.P, paso: '1' };
-      }
-      return { etiqueta: 'Corriente de la carga (A)', valor: est.I, paso: '0.1' };
-    }
-
-    function aplicarEdicion(parte, valor) {
+    /* --- Edición en el popover: escribe en el campo canónico --- */
+    function aplicarCampo(campo, valor) {
       var v = num(valor);
       if (!isFinite(v)) return;
       var setVal = function (id, valStr) {
@@ -234,7 +259,7 @@
         if (!el) return;
         el.dispatchEvent(new Event(tipo, { bubbles: true }));
       };
-      if (parte === 'tablero') {
+      if (campo === 'U') {
         // Opciones REALES del selector (filtradas por país y sistema,
         // decisión 20): un valor no ofrecido va a manual, no se pierde.
         var sel = document.getElementById('calc-U');
@@ -250,87 +275,259 @@
           disparar(sel, 'change'); disparar(selSim, 'change');
           disparar(document.getElementById('calc-U-manual'), 'input');
         }
-      } else if (parte === 'cable') {
+      } else if (campo === 'L') {
         setVal('calc-L', String(v)); setVal('calc-L-slider', String(v)); setVal('sim-L', String(v));
         disparar(document.getElementById('calc-L'), 'input');
-      } else { // bomba: corriente o potencia según el modo activo
-        if (radioModo() === 'potencia') {
-          setVal('calc-P', String(v)); setVal('sim-P', String(v));
-          disparar(document.getElementById('calc-P'), 'input');
-        } else {
-          setVal('calc-I', String(v)); setVal('calc-I-slider', String(v)); setVal('sim-I', String(v));
-          disparar(document.getElementById('calc-I'), 'input');
-        }
+      } else if (campo === 'P') {
+        setVal('calc-P', String(v)); setVal('sim-P', String(v));
+        disparar(document.getElementById('calc-P'), 'input');
+      } else { // 'I'
+        setVal('calc-I', String(v)); setVal('calc-I-slider', String(v)); setVal('sim-I', String(v));
+        disparar(document.getElementById('calc-I'), 'input');
       }
     }
 
-    function construirEdicion(parte, est) {
-      edicionEl.innerHTML = '';
-      var cfg = valorCampo(parte, est);
-      var label = document.createElement('label');
-      label.setAttribute('for', 'diagrama-edicion-campo');
-      label.textContent = cfg.etiqueta;
-      var input = document.createElement('input');
-      input.id = 'diagrama-edicion-campo';
-      input.type = 'number';
-      input.step = cfg.paso;
-      input.min = '0';
-      input.inputMode = 'decimal';
-      // input type=number: el valor va con punto (la coma lo vaciaría).
-      input.value = isFinite(cfg.valor) ? String(cfg.valor) : '';
-      input.setAttribute('aria-describedby', 'diagrama-edicion-ayuda');
+    function aplicarPrioridad(valor) {
+      var radios = document.querySelectorAll('input[name="prioridad"], input[name="prioridad-sim"]');
+      Array.prototype.forEach.call(radios, function (r) {
+        r.checked = r.value === valor;
+        r.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }
+
+    function camposPopover(parte, est) {
+      if (parte === 'tablero') {
+        return [{ campo: 'U', etiqueta: 'Tensión de alimentación (V)', valor: est.U, paso: '1' }];
+      }
+      if (parte === 'cable') {
+        return [{ campo: 'L', etiqueta: 'Distancia de ida (m)', valor: est.L, paso: '1' }];
+      }
+      if (est.modo === 'ambos') {
+        return [
+          { campo: 'I', etiqueta: 'Corriente de la carga (A)', valor: est.I, paso: '0.1' },
+          { campo: 'P', etiqueta: 'Potencia de la carga (W)', valor: est.P, paso: '1' },
+        ];
+      }
+      if (est.modoEfectivo === 'potencia') {
+        return [{ campo: 'P', etiqueta: 'Potencia de la carga (W)', valor: est.P, paso: '1' }];
+      }
+      return [{ campo: 'I', etiqueta: 'Corriente de la carga (A)', valor: est.I, paso: '0.1' }];
+    }
+
+    function construirPopover(parte, est) {
+      popoverCuerpo.innerHTML = '';
+      var campos = camposPopover(parte, est);
+      campos.forEach(function (cfg, i) {
+        var label = document.createElement('label');
+        label.setAttribute('for', 'diagrama-popover-campo-' + cfg.campo);
+        label.textContent = cfg.etiqueta;
+        var input = document.createElement('input');
+        input.id = 'diagrama-popover-campo-' + cfg.campo;
+        input.type = 'number';
+        input.step = cfg.paso;
+        input.min = '0';
+        input.inputMode = 'decimal';
+        input.setAttribute('data-campo', cfg.campo);
+        // input type=number: el valor va con punto (la coma lo vaciaría).
+        input.value = isFinite(cfg.valor) ? String(cfg.valor) : '';
+        input.setAttribute('aria-describedby', 'diagrama-popover-ayuda');
+        input.addEventListener('input', function () {
+          aplicarCampo(cfg.campo, input.value);
+          actualizarAyudaTablero(parte);
+        });
+        popoverCuerpo.appendChild(label);
+        popoverCuerpo.appendChild(input);
+        if (i === 0) input.setAttribute('data-primer-campo', 'true');
+      });
+      if (parte === 'bomba' && est.modo === 'ambos') {
+        var grupo = document.createElement('div');
+        grupo.className = 'diagrama-popover-prioridad';
+        var leyenda = document.createElement('p');
+        leyenda.className = 'campo-ayuda';
+        leyenda.textContent = '¿Qué dato quieres usar para calcular?';
+        grupo.appendChild(leyenda);
+        ['corriente', 'potencia'].forEach(function (valor) {
+          var lab = document.createElement('label');
+          var radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'diagrama-prioridad';
+          radio.value = valor;
+          radio.checked = est.prioridad === valor;
+          radio.addEventListener('change', function () { aplicarPrioridad(valor); });
+          lab.appendChild(radio);
+          lab.appendChild(document.createTextNode(valor === 'corriente' ? ' Corriente' : ' Potencia'));
+          grupo.appendChild(lab);
+        });
+        popoverCuerpo.appendChild(grupo);
+      }
       var ayuda = document.createElement('p');
       ayuda.className = 'campo-ayuda';
-      ayuda.id = 'diagrama-edicion-ayuda';
-      var textoAyudaBase = 'Edita el valor; la calculadora se actualiza al instante.';
-      // La ayuda del tablero indica en vivo si el valor es manual (no está
-      // en la oferta vigente del selector, filtrada por país y sistema,
-      // decisión 20). Se actualiza al escribir, no solo al re-seleccionar
-      // la parte (observación del revisor delta, 5 dic 2026).
-      var actualizarAyudaTablero = function () {
-        if (parte !== 'tablero') { ayuda.textContent = textoAyudaBase; return; }
-        var selU = document.getElementById('calc-U');
-        var opciones = selU ? Array.prototype.map.call(selU.options, function (o) { return o.value; }) : [];
-        ayuda.textContent = textoAyudaBase + (opciones.indexOf(input.value) === -1 ? ' Valor manual, sin verificar contra estándar.' : '');
-      };
-      actualizarAyudaTablero();
-      input.addEventListener('input', function () {
-        aplicarEdicion(parte, input.value);
-        actualizarAyudaTablero();
+      ayuda.id = 'diagrama-popover-ayuda';
+      ayuda.textContent = 'Edita el valor; la calculadora se actualiza al instante.';
+      popoverCuerpo.appendChild(ayuda);
+      actualizarAyudaTablero(parte);
+    }
+
+    // La ayuda del tablero indica en vivo si el valor es manual (no está
+    // en la oferta vigente del selector, filtrada por país y sistema,
+    // decisión 20). Se actualiza al escribir, no solo al re-seleccionar
+    // la parte (observación del revisor delta, 5 dic 2026).
+    function actualizarAyudaTablero(parte) {
+      var ayuda = document.getElementById('diagrama-popover-ayuda');
+      if (!ayuda) return;
+      var base = 'Edita el valor; la calculadora se actualiza al instante.';
+      if (parte !== 'tablero') { ayuda.textContent = base; return; }
+      var input = document.getElementById('diagrama-popover-campo-U');
+      var selU = document.getElementById('calc-U');
+      var opciones = selU ? Array.prototype.map.call(selU.options, function (o) { return o.value; }) : [];
+      ayuda.textContent = base + (input && opciones.indexOf(input.value) === -1 ? ' Valor manual, sin verificar contra estándar.' : '');
+    }
+
+    function sincronizarPopover(est) {
+      if (!popoverAbierto || !seleccionada) return;
+      var campos = camposPopover(seleccionada, est);
+      campos.forEach(function (cfg) {
+        var input = document.getElementById('diagrama-popover-campo-' + cfg.campo);
+        if (!input || document.activeElement === input) return; // no pisar mientras se escribe
+        var nuevo = isFinite(cfg.valor) ? String(cfg.valor) : '';
+        if (input.value !== nuevo) input.value = nuevo;
       });
-      edicionEl.appendChild(label);
-      edicionEl.appendChild(input);
-      edicionEl.appendChild(ayuda);
-      return input;
+      if (seleccionada === 'bomba' && est.modo === 'ambos') {
+        var radios = popoverCuerpo.querySelectorAll('input[name="diagrama-prioridad"]');
+        Array.prototype.forEach.call(radios, function (r) {
+          r.checked = r.value === est.prioridad;
+        });
+      }
     }
 
-    function sincronizarEdicion(est) {
-      var input = document.getElementById('diagrama-edicion-campo');
-      if (!input || !seleccionada) return;
-      if (document.activeElement === input) return; // no pisar mientras se escribe
-      var cfg = valorCampo(seleccionada, est);
-      var nuevo = isFinite(cfg.valor) ? String(cfg.valor) : '';
-      if (input.value !== nuevo) input.value = nuevo;
-      var label = edicionEl.querySelector('label');
-      if (label && label.textContent !== cfg.etiqueta) label.textContent = cfg.etiqueta;
+    /* --- Popover anclado a la parte (HTML Popover API, sondeo §4.1;
+           NO modal, sin zoom automático) --- */
+    // La API de popover (top layer + light-dismiss + Escape nativos) con
+    // posicionamiento por JS en coordenadas de viewport está en Chrome 114+,
+    // Firefox 125+ y Safari 17+. Sin ella, fallback al <div> absoluto
+    // posicionado a mano (mismo comportamiento, recortado por el visor).
+    // NOTA 5 dic 22:55: el anclaje CSS (position-anchor sobre el <g> SVG)
+    // NO funciona: el <g> no tiene caja CSS y el popover caía en la
+    // esquina superior izquierda. Por eso el posicionamiento es por JS
+    // (getBoundingClientRect), tanto en la vía API como en el fallback.
+    var usaPopoverAPI = false;
+    try {
+      usaPopoverAPI = typeof popover.showPopover === 'function';
+    } catch (e) { usaPopoverAPI = false; }
+    if (usaPopoverAPI) {
+      popover.classList.add('popover-api');
+      popover.removeAttribute('hidden');
+    }
+    var focoAlCerrar = false;
+    function sincronizarEstadoCerrado() {
+      popoverAbierto = false;
+      partes.forEach(function (p) { p.setAttribute('aria-expanded', 'false'); });
+      window.removeEventListener('resize', reponerPopoverAPI);
+      visor.removeEventListener('scroll', reponerPopoverAPI);
+      if (focoAlCerrar && seleccionada) {
+        var g = root.querySelector('.diagrama-parte[data-parte="' + seleccionada + '"]');
+        if (g) g.focus({ preventScroll: true });
+      }
+      focoAlCerrar = false;
+    }
+    if (usaPopoverAPI) {
+      // La API cierra sola (light-dismiss, Escape, hidePopover): el
+      // evento 'close' sincroniza el estado de este script.
+      popover.addEventListener('close', function () { sincronizarEstadoCerrado(); });
+    }
+    function posicionarPopover(parteEl) {
+      var rect = parteEl.getBoundingClientRect();
+      var vrect = visor.getBoundingClientRect();
+      var pw = popover.offsetWidth;
+      var ph = popover.offsetHeight;
+      var x = rect.left - vrect.left + rect.width / 2 - pw / 2;
+      x = Math.max(8, Math.min(x, vrect.width - pw - 8));
+      var y = rect.top - vrect.top - ph - 8; // arriba de la parte
+      if (y < 8) y = rect.bottom - vrect.top + 8; // no cabe arriba: abajo
+      popover.style.left = x + 'px';
+      popover.style.top = y + 'px';
+    }
+    // Vía API el popover es position: fixed (top layer): las coordenadas
+    // son de viewport, no del visor. Se repone al redimensionar o al
+    // desplazar el visor, para que siga pegado a la parte.
+    function posicionarPopoverAPI(parteEl) {
+      var rect = parteEl.getBoundingClientRect();
+      var pw = popover.offsetWidth;
+      var ph = popover.offsetHeight;
+      var x = rect.left + rect.width / 2 - pw / 2;
+      x = Math.max(8, Math.min(x, window.innerWidth - pw - 8));
+      var y = rect.top - ph - 8; // arriba de la parte
+      if (y < 8) y = rect.bottom + 8; // no cabe arriba: abajo
+      popover.style.left = x + 'px';
+      popover.style.top = y + 'px';
+    }
+    function reponerPopoverAPI() {
+      if (!popoverAbierto || !usaPopoverAPI || !seleccionada) return;
+      var g = root.querySelector('.diagrama-parte[data-parte="' + seleccionada + '"]');
+      if (g) posicionarPopoverAPI(g);
     }
 
-    /* --- Zoom --- */
+    function abrirPopover(parte, enfocarCampo) {
+      var g = root.querySelector('.diagrama-parte[data-parte="' + parte + '"]');
+      var est = estadoActual();
+      popoverTitulo.textContent = parte === 'tablero' ? 'Editar tablero'
+        : parte === 'cable' ? 'Editar cable' : 'Editar bomba';
+      construirPopover(parte, est);
+      popoverAbierto = true;
+      partes.forEach(function (p) {
+        p.setAttribute('aria-expanded', p.getAttribute('data-parte') === parte ? 'true' : 'false');
+      });
+      if (usaPopoverAPI) {
+        try {
+          popover.showPopover();
+          posicionarPopoverAPI(g);
+          window.addEventListener('resize', reponerPopoverAPI);
+          visor.addEventListener('scroll', reponerPopoverAPI);
+        } catch (e) {
+          // La API falló en este navegador: fallback al <div> absoluto.
+          popover.classList.remove('popover-api');
+          usaPopoverAPI = false;
+          popover.hidden = false;
+          posicionarPopover(g);
+        }
+      } else {
+        popover.hidden = false;
+        posicionarPopover(g);
+      }
+      if (enfocarCampo !== false) {
+        var primer = popoverCuerpo.querySelector('[data-primer-campo="true"]');
+        if (primer) primer.focus({ preventScroll: true });
+      }
+    }
+
+    function cerrarPopover(devolverFoco) {
+      if (!popoverAbierto) return;
+      focoAlCerrar = !!devolverFoco;
+      if (usaPopoverAPI) {
+        // hidePopover dispara 'close', que limpia el estado y devuelve
+        // el foco a la parte.
+        popover.hidePopover();
+      } else {
+        popover.hidden = true;
+        sincronizarEstadoCerrado();
+      }
+    }
+
+    /* --- Zoom manual --- */
     var campoZoom = document.getElementById('diagrama-zoom-campo');
     function aplicarZoom(z, origen) {
       z = Math.min(3, Math.max(0.5, Math.round(z * 10) / 10));
       if (campoZoom) campoZoom.value = z.toFixed(1);
       svg.style.transform = 'scale(' + z + ')';
       svg.style.transformOrigin = origen || 'center center';
+      if (btnCerrarZoom) btnCerrarZoom.hidden = z === 1;
     }
     function zoomActual() {
       var z = campoZoom ? parseFloat(campoZoom.value) : 1;
       return isFinite(z) ? z : 1;
     }
     function cerrarZoom(devolverFoco) {
-      zoomParte = false;
       aplicarZoom(1, 'center center');
-      if (btnCerrarZoom) btnCerrarZoom.hidden = true;
       if (devolverFoco && seleccionada) {
         var g = root.querySelector('.diagrama-parte[data-parte="' + seleccionada + '"]');
         if (g) g.focus();
@@ -345,13 +542,8 @@
         g.classList.toggle('seleccionada', activa);
         g.setAttribute('aria-pressed', activa ? 'true' : 'false');
       });
-      var est = refrescar();
-      var input = construirEdicion(parte, est);
-      // Zoom ~1,4× centrado en la parte activada (decisión 3).
-      zoomParte = true;
-      aplicarZoom(1.4, ORIGEN_PARTE[parte] || 'center center');
-      if (btnCerrarZoom) btnCerrarZoom.hidden = false;
-      if (enfocarCampo !== false && input) input.focus();
+      refrescar();
+      abrirPopover(parte, enfocarCampo);
     }
     partes.forEach(function (g) {
       g.addEventListener('click', function () {
@@ -365,16 +557,37 @@
       });
     });
 
+    if (btnCerrarPopover) {
+      btnCerrarPopover.addEventListener('click', function () {
+        cerrarPopover(true);
+      });
+    }
     if (btnCerrarZoom) {
       btnCerrarZoom.addEventListener('click', function () {
         cerrarZoom(true);
       });
     }
     root.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && zoomParte) {
+      if (ev.key === 'Escape' && popoverAbierto) {
         ev.preventDefault();
-        cerrarZoom(true);
+        cerrarPopover(true);
       }
+    });
+    // Clic fuera del popover (y fuera de las partes) lo cierra sin robar
+    // el foco: el foco queda donde el usuario clicó.
+    document.addEventListener('click', function (ev) {
+      if (!popoverAbierto) return;
+      if (popover.contains(ev.target)) return;
+      if (ev.target.closest && ev.target.closest('.diagrama-parte')) return;
+      cerrarPopover(false);
+    });
+    // Tab que sale del popover (sin pasar por una parte) lo cierra.
+    popover.addEventListener('focusout', function (ev) {
+      if (!popoverAbierto) return;
+      var siguiente = ev.relatedTarget;
+      if (siguiente && popover.contains(siguiente)) return;
+      if (siguiente && siguiente.closest && siguiente.closest('.diagrama-parte')) return;
+      cerrarPopover(false);
     });
 
     /* --- Modos vista dibujo / números --- */
@@ -390,6 +603,7 @@
       svg.setAttribute('aria-hidden', numeros ? 'true' : 'false');
       if (numerosPanel) numerosPanel.hidden = !numeros;
       if (numeros) {
+        cerrarPopover(false);
         cerrarZoom(false);
         refrescar();
       }
@@ -403,19 +617,13 @@
     var btnReset = document.getElementById('diagrama-zoom-reset');
     if (campoZoom) {
       campoZoom.addEventListener('change', function () {
-        zoomParte = false;
-        if (btnCerrarZoom) btnCerrarZoom.hidden = true;
         aplicarZoom(zoomActual(), 'center center');
       });
     }
     if (btnMenos) btnMenos.addEventListener('click', function () {
-      zoomParte = false;
-      if (btnCerrarZoom) btnCerrarZoom.hidden = true;
       aplicarZoom(zoomActual() - 0.1, 'center center');
     });
     if (btnMas) btnMas.addEventListener('click', function () {
-      zoomParte = false;
-      if (btnCerrarZoom) btnCerrarZoom.hidden = true;
       aplicarZoom(zoomActual() + 0.1, 'center center');
     });
     if (btnReset) btnReset.addEventListener('click', function () { cerrarZoom(false); });

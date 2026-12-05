@@ -99,6 +99,7 @@ const { comoHref } = Astro.props;
               <option value="480">480 V</option>
               <option value="otro">Otro valor…</option>
             </select>
+            <p class="campo-ayuda">Tensión de alimentación, en V.</p>
             <div id="calc-U-manual-wrap" hidden>
               <label for="calc-U-manual">Tensión manual (V)</label>
               <input id="calc-U-manual" name="Umanual" type="number" step="1" min="0" placeholder="Ej.: 220" inputmode="decimal" data-estado="Umanual" aria-describedby="ayuda-calc-U-manual" />
@@ -123,43 +124,57 @@ const { comoHref } = Astro.props;
             <option value="subalimentador">Subalimentador</option>
           </select>
           <p class="campo-ayuda" id="ayuda-calc-tramo">
-            Sin el tramo no hay veredicto: el criterio depende del tramo. El cable
-            hasta una bomba es un circuito (ramal).
+            Elige el tramo para aplicar su límite de caída. El cable
+            hasta una bomba es un ramal.
           </p>
         </div>
 
         <fieldset>
-          <legend>¿Qué dato tienes: corriente o potencia?</legend>
+          <legend>¿Qué datos tienes de la carga?</legend>
           <label>
             <input type="radio" name="modo" value="corriente" data-estado="modo" checked /> Corriente de la carga (A)
           </label>
           <label>
             <input type="radio" name="modo" value="potencia" data-estado="modo" /> Potencia de la carga (W)
           </label>
+          <label>
+            <input type="radio" name="modo" value="ambos" data-estado="modo" /> Corriente y potencia
+          </label>
+          <div id="calc-prioridad-wrap" hidden>
+            <p class="campo-ayuda">¿Qué dato quieres usar para calcular?</p>
+            <label>
+              <input type="radio" name="prioridad" value="corriente" data-estado="prioridad" checked /> Corriente
+            </label>
+            <label>
+              <input type="radio" name="prioridad" value="potencia" data-estado="prioridad" /> Potencia
+            </label>
+          </div>
           <div>
             <label for="calc-I">Corriente de la carga (A)</label>
             <div class="campo-fila">
               <input id="calc-I" name="I" type="number" step="0.1" min="0" value="10" inputmode="decimal" data-estado="I" aria-describedby="ayuda-calc-I" />
               <input id="calc-I-slider" type="range" min="1" max="50" step="0.5" value="10" data-estado="I" aria-label="Corriente en amperios (deslizador)" />
             </div>
-            <p class="campo-ayuda" id="ayuda-calc-I">Corriente que circula por el cable.</p>
+            <p class="campo-ayuda" id="ayuda-calc-I">Corriente de la carga, en A.</p>
             <p class="error-campo" id="err-calc-I" hidden></p>
           </div>
           <div>
             <label for="calc-P">Potencia de la carga (W)</label>
             <input id="calc-P" name="P" type="number" step="1" min="0" value="2200" inputmode="decimal" data-estado="P" aria-describedby="ayuda-calc-P" disabled />
-            <p class="campo-ayuda" id="ayuda-calc-P">Potencia eléctrica activa; si la placa indica potencia mecánica, divide por el rendimiento antes de ingresarla, o usa la corriente de placa directamente.</p>
+            <p class="campo-ayuda" id="ayuda-calc-P">Potencia eléctrica activa de la carga, en W.</p>
             <p class="error-campo" id="err-calc-P" hidden></p>
           </div>
+          <p class="aviso-discrepancia" id="calc-aviso-discrepancia" role="status" hidden></p>
         </fieldset>
 
         <div>
           <label for="calc-L">Longitud del cable (m) — solo ida</label>
           <div class="campo-fila">
             <input id="calc-L" name="L" type="number" step="1" min="0" value="80" inputmode="decimal" data-estado="L" aria-describedby="ayuda-calc-L" />
-            <input id="calc-L-slider" type="range" min="1" max="200" step="1" value="80" data-estado="L" aria-label="Longitud en metros (deslizador)" />
+            <input id="calc-L-slider" type="range" min="1" max="500" step="1" value="80" data-estado="L" aria-label="Longitud en metros (deslizador)" />
           </div>
-          <p class="campo-ayuda" id="ayuda-calc-L">La etiqueta dice «solo ida»: el cálculo duplica en monofásico. No pongas ida y vuelta.</p>
+          <p class="campo-ayuda" id="ayuda-calc-L">Distancia del tablero a la carga, en metros. Es solo ida: el cálculo duplica en monofásico.</p>
+          <p class="aviso-largo" id="aviso-calc-L-larga" hidden>Distancia mayor a 500 m: este cálculo solo considera la resistencia del cable; en tendidos tan largos, revisa la instalación con un profesional.</p>
           <p class="error-campo" id="err-calc-L" hidden></p>
         </div>
 
@@ -176,7 +191,7 @@ const { comoHref } = Astro.props;
             <option value="35">35</option>
             <option value="otro">Otro valor…</option>
           </select>
-          <p class="campo-ayuda">Secciones estándar (IEC 60228 / SEC Chile). «Otro valor» usa la sección manual de «Límites y ajustes avanzados».</p>
+          <p class="campo-ayuda">Sección del conductor, en mm². «Otro valor» usa la sección manual de «Límites y ajustes avanzados».</p>
         </div>
 
         <!-- Botón «Ver resultado» (F1.2): navegación, NO cálculo. El
@@ -237,19 +252,19 @@ const { comoHref } = Astro.props;
           <div>
             <label for="calc-cosPhi">cos φ (factor de potencia)</label>
             <input id="calc-cosPhi" name="cosPhi" type="number" step="0.01" min="0.01" max="1" value="0.85" inputmode="decimal" data-estado="cosPhi" aria-describedby="ayuda-calc-cosPhi" />
-            <p class="campo-ayuda" id="ayuda-calc-cosPhi">Entra en la fórmula trifásica y al calcular la corriente desde la potencia. Si no lo conoces, usa 0,85 y anótalo como supuesto.</p>
+            <p class="campo-ayuda" id="ayuda-calc-cosPhi">Factor de potencia del equipo: usa el dato de su placa; como referencia, 0,85 para motores y bombas, o 1,0 para cargas resistivas.</p>
             <p class="error-campo" id="err-calc-cosPhi" hidden></p>
           </div>
           <div>
             <label for="calc-S-custom">Sección manual (mm², opcional)</label>
             <input id="calc-S-custom" name="Scustom" type="number" step="0.1" min="0" placeholder="Vacío = usa el selector de arriba" inputmode="decimal" data-estado="Scustom" aria-describedby="ayuda-calc-S-custom" />
-            <p class="campo-ayuda" id="ayuda-calc-S-custom">Para secciones fuera del selector, por ejemplo 3 mm². Es el valor manual de «Otro valor» del selector de sección. Valor manual, sin verificar contra estándar.</p>
+            <p class="campo-ayuda" id="ayuda-calc-S-custom">Para secciones fuera del selector. Valor manual, sin verificar contra estándar.</p>
             <p class="error-campo" id="err-calc-S-custom" hidden></p>
           </div>
           <div>
             <label for="calc-rho">Resistividad ρ (Ω·mm²/m, opcional)</label>
             <input id="calc-rho" name="rho" type="number" step="0.0001" min="0" placeholder="Vacío = cobre 0,0172 a 20 °C" inputmode="decimal" data-estado="rho" aria-describedby="ayuda-calc-rho" />
-            <p class="campo-ayuda" id="ayuda-calc-rho">Anula la tabla IEC de la calculadora. Cobre 0,0172 a 20 °C y 0,0206 a 70 °C; aluminio 0,0282 a 20 °C y 0,0340 a 70 °C.</p>
+            <p class="campo-ayuda" id="ayuda-calc-rho">Anula la tabla IEC de la calculadora. Cobre 0,0172 a 20 °C; aluminio 0,0282 a 20 °C.</p>
             <p class="error-campo" id="err-calc-rho" hidden></p>
           </div>
           <h4>Otro tramo</h4>
@@ -288,11 +303,20 @@ const { comoHref } = Astro.props;
         <div id="calc-resultado" class="resultado">
           <div id="calc-resultado-contenido">
             <p>
-              Con los datos precargados (220 V, monofásico, cobre, 80 m, 10 A,
-              2,5 mm², 20 °C, ramal), la caída es de <strong>11,0 V (5,0%)</strong>.
-              Al final del cable llegan <strong>209,0 V</strong>. No cumple el 3% en
-              el tramo.
+              <strong>El cable de 2,5 mm² no alcanza para el límite elegido
+              de 3 %. Hay que aumentar la sección.</strong>
             </p>
+            <p>
+              Para 80 m desde el tablero hasta la carga, con 220 V y 10 A,
+              la caída es de <strong>11,0 V (5,0%)</strong> y llegan
+              <strong>209,0 V</strong> a la carga.
+            </p>
+            <p>
+              Sección mínima que cumple: <strong>6 mm²</strong>. Solo por
+              caída de tensión; no verifica la corriente admisible
+              (ampacidad).
+            </p>
+            <p>Límite aplicado: 3% en el tramo; 5% total.</p>
           </div>
         </div>
         <div id="calc-veredicto-barra" class="barra-veredicto no-cumple" role="status">✕ No cumple el 3% en el tramo</div>
@@ -347,7 +371,7 @@ const { comoHref } = Astro.props;
           <span class="summary-desc">Revisa la fórmula, los valores usados y los supuestos del cálculo.</span>
         </span>
       </summary>
-      <h4>ƒx Fórmula empleada</h4>
+      <h4 id="calc-formula-titulo" tabindex="-1">ƒx Fórmula empleada</h4>
       <div id="calc-formula-contenido">
         <p><strong>Fórmula base:</strong> ΔU = 2·L·ρ·I/S</p>
         <p class="formula-sust"><code>ΔU = 2 × 80 m × 0,0172 Ω·mm²/m × 10 A ÷ 2,5 mm² = 11,008 V ≈ 11,0 V</code></p>
@@ -365,6 +389,19 @@ const { comoHref } = Astro.props;
         <p><strong>Resistividad (ρ):</strong> ρ de tabla con corrección térmica: 0,0172 Ω·mm²/m a 20 °C (cobre). ρ_T = ρ_20·[1+α(T−20)]; α cobre 0,00393, aluminio 0,00403; ρ_20 cobre 0,017241, aluminio 0,028264 Ω·mm²/m.</p>
         <p><strong>Límites del modelo:</strong> Modelo resistivo: contempla solo la resistencia del conductor; omite reactancia y otros efectos. No es un cálculo completo de instalaciones de CA.</p>
       </div>
+    </details>
+
+    <!-- Pregunta inversa (sondeo §3 cambio 8, patrón Southwire): la
+         distancia mayor con esta sección sin superar el límite elegido. -->
+    <details class="distancia-maxima-detalle" id="calc-distancia-maxima-detalle">
+      <summary>
+        <span class="summary-cuerpo">
+          <span class="summary-titulo">¿Qué distancia máxima puedo usar con este cable?</span>
+          <span class="summary-desc">La distancia mayor con esta sección sin superar el límite elegido.</span>
+        </span>
+      </summary>
+      <p id="calc-distancia-maxima">Con 2,5 mm², 220 V y 10 A, la distancia máxima con el límite de 3 % (6,6 V) es 48,0 m.</p>
+      <p class="campo-ayuda">Solo por caída de tensión: no verifica la corriente admisible del cable.</p>
     </details>
 
     <!-- Comparador plegado, después del resultado. -->
@@ -438,13 +475,25 @@ const { comoHref } = Astro.props;
           </div>
         </div>
         <fieldset>
-          <legend>¿Qué dato tienes: corriente o potencia?</legend>
+          <legend>¿Qué datos tienes de la carga?</legend>
           <label>
             <input type="radio" name="modo-sim" value="corriente" data-estado="modo" checked /> Corriente de la carga (A)
           </label>
           <label>
             <input type="radio" name="modo-sim" value="potencia" data-estado="modo" /> Potencia de la carga (W)
           </label>
+          <label>
+            <input type="radio" name="modo-sim" value="ambos" data-estado="modo" /> Corriente y potencia
+          </label>
+          <div id="sim-prioridad-wrap" hidden>
+            <p class="campo-ayuda">¿Qué dato quieres usar para calcular?</p>
+            <label>
+              <input type="radio" name="prioridad-sim" value="corriente" data-estado="prioridad" checked /> Corriente
+            </label>
+            <label>
+              <input type="radio" name="prioridad-sim" value="potencia" data-estado="prioridad" /> Potencia
+            </label>
+          </div>
           <div>
             <label for="sim-I">Corriente de la carga (A)</label>
             <input id="sim-I" name="I-sim" type="number" step="0.1" min="0" value="10" inputmode="decimal" data-estado="I" />

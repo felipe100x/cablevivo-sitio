@@ -1,18 +1,23 @@
 ---
 // Diagrama isométrico interactivo de la calculadora de caída de tensión
-// (plan orden+3D, 5 dic 2026; decisiones 2–4, D3/D7, 11/15). Tablero →
-// cable → bomba. Hover realza la parte; activarla (clic o Enter/Espacio)
-// acerca ~1,4× centrado en ella, muestra su campo en contexto con el valor
-// actual y mueve el foco a ese campo; Escape o «Cerrar acercamiento»
-// devuelve el foco a la parte. La ficha permanente en flujo muestra los
-// datos de la parte seleccionada. El estado (supera/dentro del límite, o
-// pendiente) se marca en la carga según el límite del tramo ELEGIDO, nunca
-// por umbrales fijos; el tablero nunca se marca como defectuoso. Modos
-// «Vista dibujo» / «Vista números»: en números el SVG se oculta y queda
-// fuera del teclado, y los datos se muestran en texto. Plegado por defecto
-// en el <details> «Explorar el dibujo» (decisión D3). Sin JS el dibujo es
-// estático con el ejemplo precargado y la ficha muestra el caso Santiago.
-// Leyenda permanente: «Esquema no a escala».
+// (plan orden+3D, 5 dic 2026; dibujos v2, consenso 2–0, 5 dic 2026).
+// Tablero → cable → bomba. Paleta: tablero #334155/#CBD5E1, cable conduit
+// #64748B con luz #94A3B8 y cobre #D97706 solo en terminales, bomba
+// #1D4ED8/#075985, motor #64748B, base #E2E8F0. SVG hecho a mano con
+// gradientes y sombras, 0 KB de librerías. Hover realza la parte (halo
+// #1D4ED8 + badge «Clic para editar»); activarla (clic o Enter/Espacio)
+// abre un popover NO modal anclado a la parte, con su campo en contexto
+// y el foco en él, SIN desplazar la página ni hacer zoom automático;
+// Escape, «Cerrar», clic fuera o Tab lo cierran y devuelven el foco a la
+// parte. La ficha permanente en flujo es solo de lectura. El estado
+// (supera/dentro del límite, o pendiente) se marca en la carga según el
+// límite del tramo ELEGIDO, nunca por umbrales fijos; el tablero nunca se
+// marca como defectuoso. Modos «Vista dibujo» / «Vista números»: en
+// números el SVG se oculta y queda fuera del teclado, y los datos se
+// muestran en texto. Plegado por defecto en el <details> «Explorar el
+// dibujo». Sin JS el dibujo es estático con el ejemplo precargado y la
+// ficha muestra el caso Santiago. Leyenda permanente: «Esquema no a
+// escala».
 ---
 <div class="diagrama-caida" id="diagrama-caida">
   <div class="diagrama-barra" role="group" aria-label="Vista y acercamiento del dibujo">
@@ -33,25 +38,63 @@
     <svg id="diagrama-svg" viewBox="0 0 640 360" role="group" aria-label="Diagrama del circuito: tablero, cable de 80 metros y bomba">
       <title>Esquema del circuito: tablero, cable y bomba</title>
       <desc>El tablero alimenta con 220 V; el cable de 80 metros y 2,5 mm² pierde 11,0 V; a la bomba llegan 209,0 V. Esquema no a escala.</desc>
+      <defs>
+        <linearGradient id="grad-tablero" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#CBD5E1" />
+          <stop offset="1" stop-color="#94A3B8" />
+        </linearGradient>
+        <linearGradient id="grad-bomba" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1D4ED8" />
+          <stop offset="1" stop-color="#1E40AF" />
+        </linearGradient>
+        <linearGradient id="grad-cable" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#94A3B8" />
+          <stop offset="0.5" stop-color="#64748B" />
+          <stop offset="1" stop-color="#475569" />
+        </linearGradient>
+        <filter id="sombra-suave" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.25" />
+        </filter>
+      </defs>
       <!-- Suelo -->
       <line x1="20" y1="300" x2="620" y2="300" class="diagrama-suelo" />
+      <ellipse cx="103" cy="302" rx="70" ry="7" class="diagrama-sombra" />
+      <ellipse cx="532" cy="302" rx="66" ry="7" class="diagrama-sombra" />
       <!-- Tablero -->
       <g class="diagrama-parte" data-parte="tablero" tabindex="0" role="button" aria-label="Tablero: tensión de alimentación">
         <polygon points="48,120 70,100 180,100 158,120" class="diagrama-cara-top" />
         <polygon points="158,120 180,100 180,230 158,250" class="diagrama-cara-lado" />
-        <rect x="48" y="120" width="110" height="130" rx="6" class="diagrama-cara-frente" />
-        <rect x="72" y="140" width="62" height="34" rx="3" class="diagrama-interruptor" />
-        <line x1="103" y1="140" x2="103" y2="128" class="diagrama-palanca" />
-        <circle cx="103" cy="200" r="10" class="diagrama-led" />
+        <rect x="48" y="120" width="110" height="130" rx="6" class="diagrama-cara-frente" filter="url(#sombra-suave)" />
+        <rect x="56" y="128" width="94" height="114" rx="4" class="diagrama-puerta" />
+        <rect x="66" y="140" width="36" height="30" rx="3" class="diagrama-interruptor" />
+        <rect x="112" y="140" width="36" height="30" rx="3" class="diagrama-interruptor" />
+        <line x1="84" y1="140" x2="84" y2="130" class="diagrama-palanca" />
+        <line x1="130" y1="140" x2="130" y2="130" class="diagrama-palanca" />
+        <circle cx="103" cy="200" r="8" class="diagrama-led" />
+        <text x="103" y="292" text-anchor="middle" class="etiqueta-accion">Clic para editar</text>
         <text x="103" y="275" text-anchor="middle" class="etiqueta-dibujo">Tablero</text>
         <text x="103" y="275" text-anchor="middle" class="etiqueta-numero">U = 220 V</text>
       </g>
-      <!-- Cable (ida y vuelta) -->
+      <!-- Cable (ida y vuelta, con leve curva) -->
       <g class="diagrama-parte" data-parte="cable" tabindex="0" role="button" aria-label="Cable: longitud, sección y resistividad">
-        <line x1="180" y1="178" x2="470" y2="178" class="diagrama-cable" />
-        <line x1="180" y1="192" x2="470" y2="192" class="diagrama-cable" />
-        <line x1="180" y1="178" x2="180" y2="192" class="diagrama-cable" />
-        <line x1="470" y1="178" x2="470" y2="192" class="diagrama-cable" />
+        <path d="M180,178 C280,170 380,170 470,178" class="diagrama-cable-hitbox" />
+        <path d="M180,192 C280,200 380,200 470,192" class="diagrama-cable-hitbox" />
+        <path d="M180,178 C280,170 380,170 470,178" class="diagrama-cable-sombra" />
+        <path d="M180,192 C280,200 380,200 470,192" class="diagrama-cable-sombra" />
+        <path d="M180,178 C280,170 380,170 470,178" class="diagrama-cable" />
+        <path d="M180,192 C280,200 380,200 470,192" class="diagrama-cable" />
+        <path d="M180,178 C280,170 380,170 470,178" class="diagrama-cable-luz" />
+        <path d="M180,192 C280,200 380,200 470,192" class="diagrama-cable-luz" />
+        <!-- Flujo de corriente animado (sondeo §3 cambio 5, skill
+             iart-svg-animation): puntos amarillos recorren el cable de ida
+             (tablero → bomba) y de vuelta (bomba → tablero); la velocidad
+             sigue a la corriente y el color pasa a rojo si la caída es
+             excesiva. pathLength="1" normaliza la longitud. -->
+        <path d="M180,178 C280,170 380,170 470,178" pathLength="1" class="diagrama-flujo" />
+        <path d="M470,192 C380,200 280,200 180,192" pathLength="1" class="diagrama-flujo" />
+        <rect x="174" y="170" width="10" height="30" rx="2" class="diagrama-terminal" />
+        <rect x="466" y="170" width="10" height="30" rx="2" class="diagrama-terminal" />
+        <text x="325" y="245" text-anchor="middle" class="etiqueta-accion">Clic para editar</text>
         <text x="325" y="160" text-anchor="middle" class="etiqueta-dibujo">Cable · 80 m (solo ida)</text>
         <text x="325" y="160" text-anchor="middle" class="etiqueta-numero">L = 80 m · S = 2,5 mm²</text>
         <text x="325" y="222" text-anchor="middle" class="etiqueta-dibujo">ΔU 11,0 V (5,0 %)</text>
@@ -59,11 +102,18 @@
       </g>
       <!-- Bomba -->
       <g class="diagrama-parte" data-parte="bomba" tabindex="0" role="button" aria-label="Bomba: carga, tensión que llega">
+        <rect x="500" y="110" width="64" height="24" rx="4" class="diagrama-motor" />
+        <line x1="514" y1="110" x2="514" y2="134" class="diagrama-aleta" />
+        <line x1="532" y1="110" x2="532" y2="134" class="diagrama-aleta" />
+        <line x1="550" y1="110" x2="550" y2="134" class="diagrama-aleta" />
         <polygon points="482,150 502,130 602,130 582,150" class="diagrama-cara-top" />
         <polygon points="582,150 602,130 602,230 582,250" class="diagrama-cara-lado" />
-        <rect x="482" y="150" width="100" height="100" rx="6" class="diagrama-cara-frente" />
+        <rect x="482" y="150" width="100" height="100" rx="6" class="diagrama-cara-frente" filter="url(#sombra-suave)" />
         <circle cx="532" cy="200" r="28" class="diagrama-rotor" />
-        <circle cx="532" cy="200" r="8" class="diagrama-eje" />
+        <circle cx="532" cy="200" r="14" class="diagrama-rotor-interno" />
+        <circle cx="532" cy="200" r="5" class="diagrama-eje" />
+        <rect x="492" y="250" width="80" height="14" rx="3" class="diagrama-base" />
+        <text x="532" y="100" text-anchor="middle" class="etiqueta-accion">Clic para editar</text>
         <text x="532" y="275" text-anchor="middle" class="etiqueta-dibujo">Bomba</text>
         <text x="532" y="275" text-anchor="middle" class="etiqueta-numero">U final = 209,0 V</text>
         <text x="532" y="298" text-anchor="middle" class="diagrama-estado-svg">✕ Supera el límite</text>
@@ -72,6 +122,17 @@
       <text x="103" y="88" text-anchor="middle" class="etiqueta-dibujo">220 V</text>
       <text x="103" y="88" text-anchor="middle" class="etiqueta-numero">U = 220 V</text>
     </svg>
+
+    <!-- Popover NO modal (dibujos v2): campo en contexto junto a la parte
+         clicada; no desplaza la página ni hace scroll. -->
+    <!-- Popover anclado a la parte (HTML Popover API, sondeo §4.1; con
+         fallback a <div> posicionado si el navegador no la soporta).
+         NO modal: no desplaza la página ni hace scroll. -->
+    <section id="diagrama-popover" class="diagrama-popover" aria-labelledby="diagrama-popover-titulo" popover="auto" hidden>
+      <h4 id="diagrama-popover-titulo">Editar</h4>
+      <div id="diagrama-popover-cuerpo"></div>
+      <button type="button" class="btn-secundario" id="diagrama-popover-cerrar">Cerrar</button>
+    </section>
   </div>
 
   <!-- Vista números: todos los datos en texto, sin SVG (decisión 8). -->
@@ -90,16 +151,16 @@
     </dl>
   </div>
 
-  <p class="campo-ayuda">Esquema no a escala. Pasa el cursor sobre una parte para realzarla; actívala para acercar y editar su dato. El acercamiento va de 0,5× a 3×.</p>
+  <p class="campo-ayuda">Esquema no a escala. Pasa el cursor (o toca, en el celular) sobre una parte para realzarla; actívala para editar su dato junto al dibujo. El acercamiento va de 0,5× a 3×.</p>
 
   <!-- Estado por el límite del tramo elegido (decisión 4): en la carga,
        nunca en el tablero. Sin datos válidos, «Resultado pendiente». -->
   <p class="diagrama-estado" id="diagrama-estado" aria-live="polite">Caída 5,0 %: supera el límite configurado de 3 %</p>
 
-  <!-- Ficha permanente en flujo (decisión 11): no es modal ni popover. -->
+  <!-- Ficha permanente en flujo (decisión 11): solo lectura, sin campo
+       editable (el campo vive en el popover junto al dibujo). -->
   <div class="diagrama-ficha" id="diagrama-ficha" aria-live="polite">
     <h4 id="diagrama-ficha-titulo">Selecciona una parte del dibujo</h4>
-    <p id="diagrama-ficha-cuerpo">Selecciona el tablero, el cable o la bomba para ver sus datos y editar el valor correspondiente.</p>
-    <div id="diagrama-edicion"></div>
+    <p id="diagrama-ficha-cuerpo">Selecciona el tablero, el cable o la bomba para ver sus datos. Al activarla, el campo aparece junto al dibujo, sin desplazar la página.</p>
   </div>
 </div>

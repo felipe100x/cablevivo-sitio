@@ -21,6 +21,7 @@
     const anuncio = $('solar-anuncio');
     if (!out) return;
     const fmt1 = (x) => api.formatearNumero(x);
+    const fmtEntero = (x) => Math.round(x).toLocaleString('es-CL');
     const fmt2 = (x) => api.redondear2(x).toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtV = (x) => String(x).replace('.', ',');
     const num = (v) => Number(String(v).replace(',', '.'));
@@ -87,6 +88,13 @@
       { key: 'hsp', inputId: 'solar-hsp', etiqueta: 'Horas sol pico', validar: (e) => !(num(e.hsp) > 0) ? 'ingresa las horas sol pico de tu comuna (Explorador Solar)' : null },
       { key: 'pr', inputId: 'solar-pr', etiqueta: 'Factor de rendimiento', validar: (e) => { const p = num(e.pr); return (!Number.isFinite(p) || p < 0.7 || p > 0.9) ? 'El factor de rendimiento debe estar entre 0,70 y 0,90.' : null; } },
       { key: 'techoDisponible', inputId: 'solar-techo', etiqueta: 'Techo disponible', validar: (e) => (String(e.techoDisponible).trim() !== '' && (!Number.isFinite(num(e.techoDisponible)) || num(e.techoDisponible) < 0)) ? 'El techo disponible debe ser 0 o mayor.' : null },
+      // Baterías: solo se validan con «Quiero agregar baterías» marcado.
+      { key: 'autonomia', inputId: 'solar-autonomia', etiqueta: 'Días de autonomía', validar: (e) => { if (!e.incluirBaterias) return null; const a = num(e.autonomia); return (!Number.isFinite(a) || a < 0.5 || a > 5) ? 'La autonomía debe estar entre 0,5 y 5 días.' : null; } },
+      { key: 'dod', inputId: 'solar-dod', etiqueta: 'Profundidad de descarga', validar: (e) => { if (!e.incluirBaterias) return null; const d = num(e.dod); return (!Number.isFinite(d) || d < 20 || d > 90) ? 'La profundidad de descarga debe estar entre 20 y 90 %.' : null; } },
+      { key: 'bateriaManualVoltaje', inputId: 'solar-bateria-manual-voltaje', etiqueta: 'Tensión manual de la batería', validar: (e) => (e.incluirBaterias && String(e.bateria).trim() === 'OTRA' && !(num(e.bateriaManualVoltaje) > 0)) ? 'La tensión de la batería debe ser mayor que 0 V.' : null },
+      { key: 'bateriaManualAh', inputId: 'solar-bateria-manual-ah', etiqueta: 'Capacidad manual de la batería', validar: (e) => (e.incluirBaterias && String(e.bateria).trim() === 'OTRA' && !(num(e.bateriaManualAh) > 0)) ? 'La capacidad de la batería debe ser mayor que 0 Ah.' : null },
+      { key: 'voltajeSistema', inputId: 'solar-voltaje-sistema', etiqueta: 'Tensión del sistema', validar: (e) => { if (!e.incluirBaterias) return null; const v = num(e.voltajeSistema); return ([12, 24, 48].indexOf(v) === -1) ? 'La tensión del sistema debe ser 12, 24 o 48 V.' : null; } },
+      { key: 'cargaPico', inputId: 'solar-carga-pico', etiqueta: 'Carga máxima simultánea', validar: (e) => (String(e.cargaPico === undefined ? '' : e.cargaPico).trim() !== '' && !(num(e.cargaPico) > 0)) ? 'La carga máxima simultánea debe ser mayor que 0 W.' : null },
     ];
     function validar() {
       const errores = [];
@@ -143,22 +151,140 @@
       return String(estado.potencia).trim() === 'otro' ? num(estado.potenciaManual) : num(estado.potencia);
     }
 
+    // ---- Baterías (ronda dibujos v2, consenso 2–0) ----
+    // El DoD se propone según la química al cambiar de modelo, salvo que
+    // el usuario ya lo haya editado a mano (precedente: comuna → HSP).
+    let dodEditado = false;
+    function datosBateriaElegida() {
+      const M = window.MedidasSolar;
+      if (!M || !M.bateriasEstandar) throw new Error('Catálogo de baterías no disponible.');
+      const id = String(estado.bateria).trim();
+      if (id === 'OTRA') {
+        const marca = String(estado.bateriaManualMarca || '').trim();
+        return {
+          id: 'OTRA',
+          modelo: marca === '' ? 'Batería manual' : marca,
+          quimica: estado.bateriaManualQuimica || 'litio',
+          voltaje: num(estado.bateriaManualVoltaje),
+          clase: num(estado.bateriaManualClase),
+          ah: num(estado.bateriaManualAh),
+          energiaWh: num(estado.bateriaManualVoltaje) * num(estado.bateriaManualAh),
+          manual: true,
+        };
+      }
+      const lista = M.bateriasEstandar();
+      const b = lista.find((x) => x.id === id);
+      if (!b) throw new Error('Modelo de batería no reconocido.');
+      return {
+        id: b.id, modelo: b.modelo, quimica: b.quimica,
+        voltaje: b.voltaje, clase: b.clase, ah: b.ah,
+        energiaWh: b.energiaWh, manual: false,
+      };
+    }
+    function syncBaterias() {
+      const activa = !!estado.incluirBaterias;
+      const det = $('solar-baterias');
+      if (det) det.hidden = !activa;
+      const manual = $('solar-bateria-manual-wrap');
+      if (manual) manual.hidden = String(estado.bateria).trim() !== 'OTRA';
+    }
+    function proponerBateria() {
+      // Al cambiar de modelo: DoD según química (si no se editó a mano) y
+      // tensión del sistema propuesta (clase; 12 V → 48 V por defecto).
+      try {
+        const b = datosBateriaElegida();
+        const M = window.MedidasSolar;
+        if (!dodEditado && M && M.dodPorQuimica) {
+          const dod = M.dodPorQuimica(b.quimica);
+          estado.dod = String(dod);
+          const dodEl = $('solar-dod');
+          if (dodEl) dodEl.value = String(dod);
+        }
+        if (!b.manual) {
+          const propuesto = b.clase === 12 ? 48 : b.clase;
+          estado.voltajeSistema = String(propuesto);
+          const vsEl = $('solar-voltaje-sistema');
+          if (vsEl) vsEl.value = String(propuesto);
+        }
+      } catch (e) { /* modelo manual incompleto: no se propone nada */ }
+    }
+    function calcularBateria(d) {
+      if (!estado.incluirBaterias) return null;
+      const b = datosBateriaElegida();
+      const r = api.dimensionarBaterias({
+        consumoMensualKwh: num(estado.consumo),
+        diasAutonomia: num(estado.autonomia),
+        dod: num(estado.dod) / 100,
+        eficiencia: api.EFICIENCIA_INVERSOR,
+        voltajeSistema: num(estado.voltajeSistema),
+        voltajeUnidad: b.voltaje,
+        voltajeClase: b.clase,
+        ahUnidad: b.ah,
+        energiaNominalUnidadWh: b.energiaWh,
+      });
+      return {
+        modelo: b.modelo, quimica: b.quimica, manual: b.manual,
+        voltajeUnidad: b.voltaje, voltajeSistema: r.voltajeSistema,
+        ahUnidad: b.ah, total: r.total, configuracion: r.configuracion,
+        enSerie: r.enSerie, ramas: r.ramas,
+        bancoNominalWh: r.bancoNominalWh, ahRequeridos: r.ahRequeridos,
+        energiaNominalInstaladaWh: r.energiaNominalInstaladaWh,
+        energiaUtilWh: r.energiaUtilWh,
+        autonomiaRealDias: r.autonomiaRealDias,
+        diasAutonomia: r.diasAutonomia, dod: r.dod,
+        energiaDiariaWh: r.energiaDiariaWh,
+      };
+    }
+    function calcularInversor(d) {
+      const picoRaw = String(estado.cargaPico === undefined ? '' : estado.cargaPico).trim();
+      const picoKw = picoRaw === '' ? null : num(estado.cargaPico) / 1000;
+      return api.estimarInversor(d.potenciaKWp, {
+        cargaPicoKw: picoKw,
+        conBaterias: !!estado.incluirBaterias,
+      });
+    }
+
     // ---- Render ----
     let ultimoResultado = null;
     let ultimoValido = false;
     let ultimoTexto = '';
     let panelSeleccionado = 1;
 
+    // Enlace de un valor del resultado a su campo de origen (aclaración
+    // del usuario, 5 dic 2026): cada dato va en negrita y es cliqueable;
+    // al clicar lleva directo al campo donde se puso ese valor, con foco
+    // visible. Los valores calculados enlazan a su paso en «Método,
+    // fórmula y supuestos». «Copiar resultado» copia texto plano.
+    function enlaceValor(href, texto, destino) {
+      return '<a href="' + href + '" class="resultado-enlace" aria-label="' + texto + ': ir a ' + destino + '">' + texto + '</a>';
+    }
+
     function renderResultado(d) {
       let html = '<p><strong>' + d.frase + '</strong></p>';
+      html += '<p>Para un consumo de ' + enlaceValor('#solar-consumo', fmtEntero(num(estado.consumo)) + ' kWh al mes', 'cambiar el consumo mensual') + ' en ' + enlaceValor('#solar-comuna', nombreComuna(estado.comuna), 'cambiar la comuna') + ', la estimación es:</p>';
+      html += '<ul class="resultado-lista">';
+      html += '<li><strong>Paneles:</strong> ' + enlaceValor('#solar-formula-titulo', d.paneles + ' paneles', 'ver el cálculo de paneles') + ' de ' + enlaceValor('#solar-potencia', fmtV(d.potenciaW) + ' W', 'cambiar la potencia del panel') + ', con ' + enlaceValor('#solar-formula-titulo', fmt2(d.potenciaKWp) + ' kWp', 'ver el cálculo de la potencia instalada') + ' de potencia instalada.</li>';
+      html += '<li><strong>Techo:</strong> ' + enlaceValor('#solar-formula-titulo', d.techoNecesario + ' m²', 'ver el cálculo del techo') + ' aproximadamente.</li>';
+      const inv = d.inversor;
+      const invTxt = inv.escalonKw !== null ? 'unos ' + fmtV(inv.escalonKw) + ' kW' : 'unos ' + fmt1(inv.referenciaKw) + ' kW';
+      const invTipo = inv.tipo === 'hibrido' ? 'híbrido' : 'on-grid';
+      html += '<li><strong>Inversor:</strong> ' + enlaceValor('#solar-formula-inversor', invTxt, 'ver el cálculo del inversor') + ' (' + enlaceValor('#solar-formula-inversor', invTipo, 'ver el tipo de inversor') + ') como referencia inicial.</li>';
+      if (d.bateria && !d.bateria.error) {
+        const b = d.bateria;
+        html += '<li><strong>Baterías:</strong> ' + enlaceValor('#solar-formula-baterias', b.total + ' baterías', 'ver el cálculo de baterías') + ' ' + enlaceValor('#solar-bateria', b.modelo, 'cambiar el modelo de batería') + ' (' + enlaceValor('#solar-voltaje-sistema', b.voltajeSistema + ' V', 'cambiar la tensión del sistema') + ', ' + enlaceValor('#solar-bateria', b.ahUnidad + ' Ah', 'cambiar el modelo de batería') + '), en ' + enlaceValor('#solar-formula-baterias', b.enSerie + ' serie × ' + b.ramas + ' en paralelo', 'ver la configuración serie-paralelo') + '; aproximadamente ' + enlaceValor('#solar-formula-baterias', fmt2(b.autonomiaRealDias) + ' días', 'ver la autonomía estimada') + ' de autonomía.</li>';
+      } else if (d.bateria && d.bateria.error) {
+        html += '<li><strong>Baterías:</strong> ' + d.bateria.error + '</li>';
+      }
+      html += '</ul>';
+      html += '<p class="campo-ayuda">Cada valor en negrita es un enlace a su campo: toca uno para corregirlo.</p>';
       if (d.margen) {
         html += '<p>Generación por panel: <strong>' + fmt1(d.kwhPorPanelSinMargen) + ' kWh/mes</strong> sin margen; <strong>' + fmt1(d.kwhPorPanelConMargen) + ' kWh/mes</strong> con margen (HSP efectiva ' + fmt1(d.hspEfectiva) + ').</p>';
       } else {
         html += '<p>Generación por panel: <strong>' + fmt1(d.kwhPorPanelSinMargen) + ' kWh/mes</strong> sin margen (con margen serían ' + fmt1(d.kwhPorPanelConMargen) + ' kWh/mes, HSP efectiva ' + fmt1(d.hspEfectiva) + ').</p>';
       }
-      html += '<p>Potencia instalada: <strong>' + fmt2(d.potenciaKWp) + ' kWp</strong>. Techo necesario: <strong>' + d.techoNecesario + ' m²</strong>.</p>';
+      html += '<p>Potencia instalada: ' + enlaceValor('#solar-formula-titulo', fmt2(d.potenciaKWp) + ' kWp', 'ver el cálculo de la potencia instalada') + '. Techo necesario: ' + enlaceValor('#solar-formula-titulo', d.techoNecesario + ' m²', 'ver el cálculo del techo') + '.</p>';
       const aclaracion = d.aclaracionGeneracion.charAt(0).toUpperCase() + d.aclaracionGeneracion.slice(1);
-      html += '<p>Generación mensual estimada del sistema: <strong>' + fmt1(d.generacionMensual) + ' kWh/mes</strong>. ' + aclaracion + '.</p>';
+      html += '<p>Generación mensual estimada del sistema: ' + enlaceValor('#solar-formula-titulo', fmt1(d.generacionMensual) + ' kWh/mes', 'ver el cálculo de la generación') + '. ' + aclaracion + '.</p>';
       if (d.estacional) {
         html += '<p>Rango estacional (Santiago): junio <strong>' + fmt1(d.estacional.junio) + ' kWh</strong>; enero <strong>' + fmt1(d.estacional.enero) + ' kWh</strong>; promedio anual <strong>' + fmt1(d.estacional.promedioAnual) + ' kWh/mes</strong>.</p>';
       } else {
@@ -174,8 +300,46 @@
           advEl.hidden = true;
         }
       }
-      ultimoTexto = d.frase + ' Potencia instalada: ' + fmt2(d.potenciaKWp) + ' kWp. Techo necesario: ' + d.techoNecesario + ' m². Generación mensual estimada: ' + fmt1(d.generacionMensual) + ' kWh/mes.';
+      // Texto plano para «Copiar resultado» (sin enlaces ni marcas).
+      let texto = d.frase + ' Para un consumo de ' + fmtEntero(num(estado.consumo)) + ' kWh al mes en ' + nombreComuna(estado.comuna) + ': paneles: ' + d.paneles + ' de ' + fmtV(d.potenciaW) + ' W (' + fmt2(d.potenciaKWp) + ' kWp); techo: ' + d.techoNecesario + ' m²; inversor: ' + invTxt + ' (' + invTipo + ').';
+      if (d.bateria && !d.bateria.error) {
+        const b = d.bateria;
+        texto += ' Baterías: ' + b.total + ' ' + b.modelo + ' (' + b.voltajeSistema + ' V, ' + b.ahUnidad + ' Ah), en ' + b.enSerie + ' serie × ' + b.ramas + ' en paralelo; aproximadamente ' + fmt2(b.autonomiaRealDias) + ' días de autonomía.';
+      }
+      texto += ' Generación mensual estimada: ' + fmt1(d.generacionMensual) + ' kWh/mes.';
+      ultimoTexto = texto;
       ultimoValido = true;
+    }
+
+    function renderMetodo(d) {
+      const batEl = $('solar-formula-baterias');
+      const invEl = $('solar-formula-inversor');
+      if (batEl) {
+        if (d.bateria && !d.bateria.error) {
+          const b = d.bateria;
+          batEl.innerHTML = '<strong>Baterías:</strong> consumo diario: ' + fmtEntero(num(estado.consumo)) + ' kWh/mes ÷ 30 = ' + fmt1(b.energiaDiariaWh / 1000) + ' kWh/día. Banco nominal necesario: ' + fmt1(b.energiaDiariaWh) + ' Wh/día × ' + fmtV(b.diasAutonomia) + ' día' + (b.diasAutonomia === 1 ? '' : 's') + ' ÷ (' + fmtV(Math.round(b.dod * 100)) + ' % × 0,90) = ' + fmt1(b.bancoNominalWh) + ' Wh. Capacidad necesaria: ' + fmt1(b.bancoNominalWh) + ' Wh ÷ ' + b.voltajeSistema + ' V = ' + fmt1(b.ahRequeridos) + ' Ah. Cada rama tiene ' + b.enSerie + ' batería' + (b.enSerie === 1 ? '' : 's') + ' de ' + b.ahUnidad + ' Ah. Se necesitan ' + b.ramas + ' ramas: ' + b.configuracion + ', ' + b.total + ' baterías en total. El banco suma ' + fmt1(b.energiaNominalInstaladaWh / 1000) + ' kWh nominales. Con ' + fmtV(Math.round(b.dod * 100)) + ' % de descarga y 90 % de eficiencia, entrega aproximadamente ' + fmt1(b.energiaUtilWh / 1000) + ' kWh: ' + fmt2(b.autonomiaRealDias) + ' días para este consumo. Esta es una estimación educativa; no comprueba corrientes máximas, BMS, compatibilidad, cableado, protecciones ni temperatura. La instalación debe realizarla un instalador autorizado SEC, con declaración TE4.';
+        } else if (d.bateria && d.bateria.error) {
+          batEl.innerHTML = '<strong>Baterías:</strong> ' + d.bateria.error;
+        } else {
+          batEl.innerHTML = '<strong>Baterías:</strong> sin dimensionar. Marca «Quiero agregar baterías» para estimar el banco.';
+        }
+      }
+      if (invEl && d.inversor) {
+        const inv = d.inversor;
+        let t = '<strong>Inversor:</strong> ' + fmt2(inv.kwp) + ' kWp ÷ 1,2 = ' + fmt2(inv.porArregloKw) + ' kW, aproximadamente ' + fmt1(inv.porArregloKw) + ' kW';
+        if (inv.porRespaldoKw !== null) {
+          t += '; con carga máxima simultánea de ' + fmt1(num(estado.cargaPico)) + ' W, el respaldo necesitaría ' + fmt1(inv.porRespaldoKw) + ' kW';
+        }
+        if (inv.escalonKw !== null) {
+          t += '; se toma el siguiente escalón comercial: ' + fmtV(inv.escalonKw) + ' kW (' + (inv.tipo === 'hibrido' ? 'híbrido, opción a estudiar con baterías' : 'on-grid') + ')';
+        } else {
+          t += '. ' + inv.notaEscalon;
+        }
+        t += '. Es una referencia educativa, no una selección de equipo.';
+        invEl.innerHTML = t;
+      }
+      const presBat = $('solar-pres-baterias');
+      if (presBat) presBat.hidden = !(d.bateria && !d.bateria.error);
     }
 
     function renderError(errores) {
@@ -241,6 +405,7 @@
       const errores = validar();
       mostrarErrores(errores);
       syncManuales();
+      syncBaterias();
       if (errores.length > 0) {
         renderError(errores);
         ultimoResultado = null;
@@ -270,8 +435,23 @@
         anunciar('Revisa los valores: ' + e.message, false);
         return;
       }
+      // Baterías e inversor (estimación educativa, aditiva; no tocan S1–S10).
+      // Si el dimensionamiento de baterías falla (serie no entera, datos
+      // manuales incompletos), los paneles y el inversor se muestran igual
+      // y la línea de baterías informa el error (no se pierde el cálculo).
+      try {
+        d.bateria = calcularBateria(d);
+      } catch (e) {
+        d.bateria = { error: e.message };
+      }
+      try {
+        d.inversor = calcularInversor(d);
+      } catch (e) {
+        d.inversor = { kwp: d.potenciaKWp, porArregloKw: d.potenciaKWp / 1.2, porRespaldoKw: null, referenciaKw: d.potenciaKWp / 1.2, escalonKw: null, tipo: estado.incluirBaterias ? 'hibrido' : 'on-grid', notaEscalon: 'No se pudo estimar el escalón comercial: ' + e.message };
+      }
       ultimoResultado = d;
       renderResultado(d);
+      renderMetodo(d);
       renderFicha(d);
       despachar(d);
       anunciar(d.frase + ' Potencia instalada: ' + fmt2(d.potenciaKWp) + ' kWp. Techo necesario: ' + d.techoNecesario + ' m².', false);
@@ -284,6 +464,7 @@
       if (el.tagName === 'SELECT') return;
       const key = el.dataset.estado;
       estado[key] = el.type === 'checkbox' ? el.checked : el.value;
+      if (key === 'dod') dodEditado = true;
       calcular();
     });
     form.addEventListener('change', (ev) => {
@@ -292,9 +473,77 @@
       const key = el.dataset.estado;
       estado[key] = el.type === 'checkbox' ? el.checked : el.value;
       if (key === 'comuna') aplicarComuna(el.value);
+      if (key === 'bateria' || key === 'bateriaManualQuimica') proponerBateria();
+      // Al marcar la casilla se despliegan los ajustes del banco (solo en
+      // la transición; syncBaterias no toca 'open' para no reabrirlo en
+      // cada cálculo si el usuario lo plegó a mano).
+      if (key === 'incluirBaterias' && el.checked) {
+        const det = $('solar-baterias');
+        if (det) det.open = true;
+      }
       calcular();
     });
     form.addEventListener('submit', (ev) => { ev.preventDefault(); calcular(); });
+
+    // Enlaces de los valores del resultado (delegación): cada dato enlaza
+    // a su campo de origen (o a su paso del método, si es calculado). Con
+    // JS se abre el <details> que contiene el destino y se enfoca el campo
+    // con foco visible; sin JS, el ancla nativa desplaza la página.
+    const resultadoSec = $('resultado');
+    if (resultadoSec) {
+      resultadoSec.addEventListener('click', (ev) => {
+        const a = ev.target.closest ? ev.target.closest('a.resultado-enlace') : null;
+        if (!a) return;
+        const href = a.getAttribute('href') || '';
+        if (!href.startsWith('#')) return;
+        const destino = document.getElementById(href.slice(1));
+        if (!destino) return;
+        ev.preventDefault();
+        const det = destino.closest ? destino.closest('details') : null;
+        if (det) det.open = true;
+        destino.focus({ preventScroll: false });
+        if (typeof destino.scrollIntoView === 'function') destino.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'center' });
+      });
+    }
+
+    // Estimación por artefactos (sondeo §3 cambio 9): cada fila calcula
+    // su kWh/mes (potencia × horas × días ÷ 1000); el total solo se usa al
+    // pulsar «Usar este consumo» (nada se sustituye en silencio).
+    const artCuerpo = $('solar-artefactos-cuerpo');
+    const artTotal = $('solar-artefactos-total');
+    function recalcularArtefactos() {
+      if (!artCuerpo) return 0;
+      let total = 0;
+      for (const fila of artCuerpo.querySelectorAll('tr')) {
+        const nums = fila.querySelectorAll('input[type="number"]');
+        const celda = fila.querySelector('.art-kwh');
+        if (nums.length < 3 || !celda) continue;
+        const w = num(nums[0].value);
+        const h = num(nums[1].value);
+        const dias = num(nums[2].value);
+        const kwh = (Number.isFinite(w) && Number.isFinite(h) && Number.isFinite(dias)) ? (w * h * dias / 1000) : 0;
+        celda.textContent = fmt1(kwh);
+        total += kwh;
+      }
+      if (artTotal) artTotal.textContent = fmt1(total) + ' kWh/mes';
+      return total;
+    }
+    if (artCuerpo) {
+      artCuerpo.addEventListener('input', () => { recalcularArtefactos(); });
+    }
+    const btnArtUsar = $('solar-artefactos-usar');
+    if (btnArtUsar) {
+      btnArtUsar.addEventListener('click', () => {
+        const total = recalcularArtefactos();
+        if (!(total > 0)) return;
+        const consumoEl = $('solar-consumo');
+        if (!consumoEl) return;
+        consumoEl.value = String(Math.round(total * 10) / 10);
+        estado.consumo = consumoEl.value;
+        consumoEl.dispatchEvent(new Event('input', { bubbles: true }));
+        consumoEl.focus();
+      });
+    }
 
     // Selección de panel (llega desde la casa isométrica): actualiza la
     // ficha SIN abrirla ni robar el foco (decisión 7).

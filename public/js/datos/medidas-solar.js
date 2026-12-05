@@ -184,6 +184,66 @@ function hspMensualSantiago() {
   return Object.assign({}, HSP_MENSUAL_SANTIAGO);
 }
 
+// Baterías estándar en venta en Chile (ronda dibujos v2, 5 dic 2026;
+// verificación por deep research con fuente y fecha; nada inventado).
+// Campos: id, modelo (literal para el selector), quimica ('litio' |
+// 'gel' | 'agm'), voltaje (V nominal de la unidad), clase (tensión de
+// sistema nominal: 12/24/48 V), ah, energiaWh (nominal de la ficha =
+// voltaje × Ah, salvo UP2500: 2.840 Wh según ficha solartex.cl),
+// fuente, fechaVerificacion, estado. Regla de energía (consenso 2–0):
+// la energía nominal instalada se calcula con el voltaje NOMINAL de la
+// unidad (51,2 V), no con el de clase (48 V): 3 × Fidus = 15.360 Wh.
+// Growatt Hope 5.0L-B1 NO está en la lista: solo se verificó 5,0 kWh,
+// sin V ni Ah (pendiente, §4.1). Celdas de 2 V quedan fuera (uso
+// industrial/telecom).
+const BATERIAS = [
+  // Litio LiFePO4
+  { id: 'PYLON_US5000', modelo: 'Pylontech US5000', quimica: 'litio', voltaje: 48, clase: 48, ah: 100, energiaWh: 4800, fuente: 'Pylontech US5000, 48 V 100 Ah 4,8 kWh (solartex.cl / ficha Pylontech)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado', porDefecto: true },
+  { id: 'PYLON_UP5000', modelo: 'Pylontech UP5000', quimica: 'litio', voltaje: 48, clase: 48, ah: 100, energiaWh: 4800, fuente: 'Pylontech UP5000, 48 V 100 Ah, 4.800 Wh nominales / 4.560 Wh utilizables (solartex.cl)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'PYLON_FIDUS', modelo: 'Pylontech Fidus', quimica: 'litio', voltaje: 51.2, clase: 48, ah: 100, energiaWh: 5120, fuente: 'Pylontech Fidus, 51,2 V 100 Ah 5,12 kWh (solartex.cl)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'PYLON_US2000C', modelo: 'Pylontech US2000C', quimica: 'litio', voltaje: 48, clase: 48, ah: 50, energiaWh: 2400, fuente: 'Pylontech US2000C, 48 V 50 Ah 2,4 kWh (ficha Pylontech)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'PYLON_UP2500', modelo: 'Pylontech UP2500', quimica: 'litio', voltaje: 25.6, clase: 24, ah: 111, energiaWh: 2840, fuente: 'Pylontech UP2500, 24 V (25,6 V) 111 Ah, 2.840 Wh nominales / 2.550 Wh útiles (solares.cl)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'DYNESS_DL50C', modelo: 'Dyness DL5.0C', quimica: 'litio', voltaje: 51.2, clase: 48, ah: 100, energiaWh: 5120, fuente: 'Dyness DL5.0C, 51,2 V 100 Ah 5,12 kWh (ficha Dyness)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'AOKLY_ALFP48100', modelo: 'Aokly ALFP-48100', quimica: 'litio', voltaje: 51.2, clase: 48, ah: 100, energiaWh: 5120, fuente: 'Aokly ALFP-48100, 51,2 V 100 Ah 5,12 kWh, 6.000 ciclos al 80 % DoD (ficha Aokly)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'NIMAC_48_100', modelo: 'NIMAC 48 V 100 Ah', quimica: 'litio', voltaje: 48, clase: 48, ah: 100, energiaWh: 4800, fuente: 'NIMAC, 48 V 100 Ah 4,8 kWh (venta Chile)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'NIMAC_24_100', modelo: 'NIMAC 24 V 100 Ah', quimica: 'litio', voltaje: 24, clase: 24, ah: 100, energiaWh: 2560, fuente: 'NIMAC, 24 V 100 Ah 2,56 kWh (venta Chile)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  // Gel / AGM (ciclo profundo)
+  { id: 'ULTRA_UCG200', modelo: 'Ultracell UCG 200-12 (gel)', quimica: 'gel', voltaje: 12, clase: 12, ah: 200, energiaWh: 2400, fuente: 'Ultracell UCG 200-12 gel, 12 V 200 Ah (venta Chile)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'ULTRA_UC200', modelo: 'Ultracell UC200-12E (AGM)', quimica: 'agm', voltaje: 12, clase: 12, ah: 200, energiaWh: 2400, fuente: 'Ultracell UC200-12E AGM, 12 V 200 Ah (10 h) (venta Chile)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'AOKLY_6GFM200', modelo: 'Aokly 6-GFM-200G (gel)', quimica: 'gel', voltaje: 12, clase: 12, ah: 200, energiaWh: 2400, fuente: 'Aokly 6-GFM-200G gel, 12 V 200 Ah (venta Chile)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'KAISE_KBG200', modelo: 'Kaise KBG122000M8 (gel)', quimica: 'gel', voltaje: 12, clase: 12, ah: 200, energiaWh: 2400, fuente: 'Kaise KBG122000M8 gel, 12 V 200 Ah (venta Chile)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'KAISE_KBL100', modelo: 'Kaise KBL121000 (AGM)', quimica: 'agm', voltaje: 12, clase: 12, ah: 100, energiaWh: 1200, fuente: 'Kaise KBL121000 AGM, 12 V 100 Ah (venta Chile)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'KAISE_KBL150', modelo: 'Kaise KBL121500 (AGM)', quimica: 'agm', voltaje: 12, clase: 12, ah: 150, energiaWh: 1800, fuente: 'Kaise KBL121500 AGM, 12 V 150 Ah (venta Chile)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'KAISE_KBL200', modelo: 'Kaise KBL122000 (AGM)', quimica: 'agm', voltaje: 12, clase: 12, ah: 200, energiaWh: 2400, fuente: 'Kaise KBL122000 AGM, 12 V 200 Ah (venta Chile)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'KAISE_KBG100', modelo: 'Kaise KBG121000 (gel)', quimica: 'gel', voltaje: 12, clase: 12, ah: 100, energiaWh: 1200, fuente: 'Kaise KBG121000 gel, 12 V 100 Ah (venta Chile)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'ULTRA_AGM100', modelo: 'Ultracell AGM 12 V 100 Ah', quimica: 'agm', voltaje: 12, clase: 12, ah: 100, energiaWh: 1200, fuente: 'Ultracell AGM, 12 V 100 Ah (venta Chile)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+  { id: 'ULTRA_AGM150', modelo: 'Ultracell AGM 12 V 150 Ah', quimica: 'agm', voltaje: 12, clase: 12, ah: 150, energiaWh: 1800, fuente: 'Ultracell AGM, 12 V 150 Ah (venta Chile)', fechaVerificacion: FECHA_VERIFICACION, estado: 'verificado' },
+];
+
+// Selector «Batería»: los 19 modelos verificados, en el orden del
+// catálogo (litio primero, luego gel/AGM), + «Otra batería» al final.
+// Cada opción: copia del modelo + etiqueta «Modelo — V, Ah, kWh».
+function bateriasEstandar() {
+  const lista = BATERIAS.map((b) => Object.assign({}, b, {
+    etiqueta: b.modelo + ' — ' + String(b.voltaje).replace('.', ',') + ' V, ' + b.ah + ' Ah, ' + String(b.energiaWh / 1000).replace('.', ',') + ' kWh',
+  }));
+  lista.push({
+    id: 'OTRA', modelo: 'Otra batería', quimica: null, voltaje: null, clase: null, ah: null, energiaWh: null,
+    etiqueta: 'Otra batería (ingreso manual)',
+    fuente: 'Valor manual del usuario (sin fuente estándar)',
+    fechaVerificacion: FECHA_VERIFICACION, estado: 'pendiente',
+  });
+  return lista;
+}
+
+// DoD propuesto por química (consenso 2–0): 80 % litio, 50 % gel/AGM.
+// Editable por el usuario (20–90 %).
+function dodPorQuimica(quimica) {
+  if (quimica === 'litio') return 80;
+  if (quimica === 'gel' || quimica === 'agm') return 50;
+  return 80;
+}
+
 const api = {
   FECHA_VERIFICACION: FECHA_VERIFICACION,
   POTENCIA_POR_DEFECTO_W: POTENCIA_POR_DEFECTO_W,
@@ -196,6 +256,9 @@ const api = {
   referenciaVoltajes: referenciaVoltajes,
   hspComunas: hspComunas,
   hspMensualSantiago: hspMensualSantiago,
+  BATERIAS: BATERIAS,
+  bateriasEstandar: bateriasEstandar,
+  dodPorQuimica: dodPorQuimica,
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

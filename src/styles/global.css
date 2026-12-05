@@ -201,7 +201,12 @@
   .resultado {
     background: var(--text); color: #f1f5f9;
     border-radius: 12px; padding: 1.25rem 1.5rem; margin-top: 1rem;
+    /* A texto 200 % las palabras largas («aproximadamente.», «Generación»)
+       superan el ancho del contenido y no se parten: sin esto, la página
+       solar tiene scroll horizontal a 390 px (ver Playwright). */
+    overflow-wrap: break-word;
   }
+  .resultado-lista { padding-left: 1.25rem; }
   .resultado .numero-grande {
     font-size: clamp(2rem, 8vw, 2.5rem); font-weight: 800; line-height: 1.1;
     color: var(--marca-amarillo); font-variant-numeric: tabular-nums;
@@ -222,6 +227,10 @@
   .resultado .veredicto.no-cumple { color: #fca5a5; }
   .resultado a { color: #93c5fd; }
   .resultado p { margin: 0.5rem 0; }
+  /* La ayuda dentro de la tarjeta oscura usa gris claro: el gris
+     apagado (#475569) no pasa contraste AA sobre el fondo marino
+     (Lighthouse a11y 97 → 100, 5 dic 2026). */
+  .resultado .campo-ayuda { color: #cbd5e1; }
 
   /* TOC: plegable en móvil y escritorio, siempre en flujo. NUNCA sticky:
      el TOC vive dentro de la columna del artículo (68ch), no en una barra
@@ -300,6 +309,12 @@
   details.avanzado summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; }
   .campo-grupo { display: grid; gap: 0.75rem; }
   @media (min-width: 600px) { .campo-grupo.dos { grid-template-columns: 1fr 1fr; } }
+  /* Tabla de artefactos: scroll interno para no romper la página a 390 px
+     con texto al 200 % (los campos numéricos no se pueden estrechar más). */
+  .tabla-scroll { overflow-x: auto; }
+  .tabla-artefactos { border-collapse: collapse; }
+  .tabla-artefactos th, .tabla-artefactos td { padding: 0.25rem 0.5rem; text-align: left; }
+  .tabla-artefactos input[type="number"], .tabla-artefactos input[type="text"] { min-width: 4rem; }
   .campo-ayuda { color: var(--text-muted); font-size: 0.875rem; margin: 0.25rem 0 0; }
   .error-campo { color: var(--danger); font-weight: 600; }
 
@@ -393,22 +408,54 @@
   .diagrama-zoom { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
   .diagrama-zoom button { min-height: 44px; min-width: 44px; padding: 0.5rem 0.75rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
   .diagrama-zoom input[type="number"] { width: 4.5rem; min-height: 44px; text-align: center; }
-  .diagrama-visor { overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.5rem; }
+  .diagrama-visor { position: relative; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.5rem; }
   .diagrama-visor svg { display: block; width: 100%; height: auto; max-width: 640px; margin: 0 auto; }
   .diagrama-suelo { stroke: var(--text-muted); stroke-width: 2; }
-  .diagrama-cara-frente { fill: var(--surface); stroke: var(--marca-grafito); stroke-width: 2; }
-  .diagrama-cara-top { fill: #e5e7eb; stroke: var(--marca-grafito); stroke-width: 1.5; }
-  .diagrama-cara-lado { fill: #d1d5db; stroke: var(--marca-grafito); stroke-width: 1.5; }
-  .diagrama-interruptor { fill: var(--bg); stroke: var(--marca-grafito); stroke-width: 1.5; }
-  .diagrama-palanca { stroke: var(--marca-grafito); stroke-width: 3; }
-  .diagrama-led { fill: var(--success); stroke: var(--marca-grafito); stroke-width: 1.5; }
-  .diagrama-cable { stroke: var(--marca-grafito); stroke-width: 3; }
-  .diagrama-rotor { fill: var(--bg); stroke: var(--marca-grafito); stroke-width: 2; }
-  .diagrama-eje { fill: var(--marca-grafito); }
+  .diagrama-sombra { fill: #0f172a; opacity: 0.12; }
+  /* Paleta dibujos v2 (consenso 2–0): tablero #334155/#CBD5E1, cable
+     #64748B con luz #94A3B8 y cobre #D97706 en terminales, bomba
+     #1D4ED8/#075985, motor #64748B, base #E2E8F0. */
+  .diagrama-parte[data-parte="tablero"] .diagrama-cara-frente { fill: url(#grad-tablero); stroke: #1e293b; stroke-width: 2; }
+  .diagrama-parte[data-parte="bomba"] .diagrama-cara-frente { fill: url(#grad-bomba); stroke: #1e293b; stroke-width: 2; }
+  .diagrama-parte[data-parte="tablero"] .diagrama-cara-top { fill: #475569; stroke: #1e293b; stroke-width: 1.5; }
+  .diagrama-parte[data-parte="tablero"] .diagrama-cara-lado { fill: #1e293b; stroke: #1e293b; stroke-width: 1.5; }
+  .diagrama-parte[data-parte="bomba"] .diagrama-cara-top { fill: #075985; stroke: #0c4a6e; stroke-width: 1.5; }
+  .diagrama-parte[data-parte="bomba"] .diagrama-cara-lado { fill: #0c4a6e; stroke: #0c4a6e; stroke-width: 1.5; }
+  .diagrama-puerta { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; }
+  .diagrama-interruptor { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
+  .diagrama-palanca { stroke: #e2e8f0; stroke-width: 3; }
+  .diagrama-led { fill: #22c55e; stroke: #14532d; stroke-width: 1.5; }
+  .diagrama-cable { stroke: url(#grad-cable); stroke-width: 10; fill: none; stroke-linecap: round; }
+  .diagrama-cable-luz { stroke: #94a3b8; stroke-width: 3; fill: none; stroke-linecap: round; opacity: 0.7; }
+  /* Flujo de corriente (sondeo §3 cambio 5, skill iart-svg-animation):
+     puntos amarillos (marca #FFD400) que recorren el cable; la velocidad
+     la pone JS con --flujo-duracion según la corriente; en rojo si la
+     caída es excesiva. Apagado sin cálculo válido; con
+     prefers-reduced-motion se queda fijo (sin animación). */
+  .diagrama-flujo { fill: none; stroke: var(--marca-amarillo); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.04 0.08; opacity: 0; pointer-events: none; }
+  .flujo-activo .diagrama-flujo { opacity: 1; animation: flujo-corriente var(--flujo-duracion, 1s) linear infinite; }
+  @keyframes flujo-corriente { to { stroke-dashoffset: -0.12; } }
+  .flujo-excesivo .diagrama-flujo { stroke: var(--danger); }
+  @media (prefers-reduced-motion: reduce) {
+    .flujo-activo .diagrama-flujo { animation: none; }
+  }
+  .diagrama-cable-sombra { stroke: #334155; stroke-width: 12; fill: none; stroke-linecap: round; opacity: 0.25; }
+  .diagrama-cable-hitbox { stroke: transparent; stroke-width: 44; fill: none; stroke-linecap: round; pointer-events: stroke; }
+  .diagrama-terminal { fill: #d97706; stroke: #b45309; stroke-width: 1.5; }
+  .diagrama-motor { fill: #64748b; stroke: #475569; stroke-width: 1.5; }
+  .diagrama-aleta { stroke: #475569; stroke-width: 2; }
+  .diagrama-rotor { fill: #075985; stroke: #0c4a6e; stroke-width: 2; }
+  .diagrama-rotor-interno { fill: #e2e8f0; stroke: #0c4a6e; stroke-width: 1.5; }
+  .diagrama-eje { fill: #1e293b; }
+  .diagrama-base { fill: #e2e8f0; stroke: #cbd5e1; stroke-width: 1.5; }
   .diagrama-parte { cursor: pointer; }
-  .diagrama-parte:hover .diagrama-cara-frente, .diagrama-parte:focus-visible .diagrama-cara-frente { stroke: var(--marca-amarillo); stroke-width: 3; }
-  .diagrama-parte.seleccionada .diagrama-cara-frente { stroke: var(--marca-amarillo); stroke-width: 3; fill: #fff7cc; }
+  /* Hover/foco/selección (consenso 2–0): halo azul #1D4ED8 + borde, más
+     badge «Clic para editar» (nunca solo color). */
+  .diagrama-parte:hover, .diagrama-parte:focus-visible, .diagrama-parte.seleccionada { filter: drop-shadow(0 0 6px rgba(29, 78, 216, 0.55)); }
+  .diagrama-parte:hover .diagrama-cara-frente, .diagrama-parte:focus-visible .diagrama-cara-frente, .diagrama-parte.seleccionada .diagrama-cara-frente { stroke: #1d4ed8; stroke-width: 3; }
   .diagrama-parte:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
+  .etiqueta-accion { display: none; font-size: 12px; font-weight: 700; fill: #1d4ed8; }
+  .diagrama-parte:hover .etiqueta-accion, .diagrama-parte:focus-visible .etiqueta-accion, .diagrama-parte.seleccionada .etiqueta-accion { display: block; }
   .etiqueta-dibujo, .etiqueta-numero { font-size: 15px; fill: var(--text); font-weight: 600; }
   .etiqueta-numero { display: none; }
   .modo-numeros .etiqueta-numero { display: block; }
@@ -426,18 +473,46 @@
   .diagrama-numeros dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 0; }
   .diagrama-numeros dt { font-weight: 700; }
   .diagrama-numeros dd { margin: 0; }
+  /* Popover NO modal anclado a la parte (dibujos v2): aparece junto al
+     dibujo, sin desplazar la página. */
+  .diagrama-popover { position: absolute; z-index: 5; width: min(19rem, calc(100% - 1rem)); background: var(--bg); border: 2px solid #1d4ed8; border-radius: 8px; padding: 0.75rem 1rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25); }
+  /* Popover API (sondeo §4.1): capa superior (no la recorta el visor),
+     light-dismiss y Escape nativos; anclado a la parte con
+     position-area (arriba, centrado; voltea abajo si no cabe). */
+  .diagrama-popover.popover-api { position: fixed; inset: auto; margin: 0; width: min(19rem, calc(100vw - 16px)); }
+  .diagrama-popover h4 { margin: 0 0 0.25rem; }
+  .diagrama-popover label { display: block; font-weight: 700; margin-top: 0.5rem; }
+  .diagrama-popover input[type="number"] { width: 100%; min-height: 44px; margin-top: 0.25rem; }
+  .diagrama-popover .campo-ayuda { margin: 0.5rem 0 0; }
+  .diagrama-popover-prioridad label { display: inline-block; margin-right: 1rem; font-weight: 400; }
+  .diagrama-popover #diagrama-popover-cerrar { margin-top: 0.75rem; }
+  /* Valores del resultado cliqueables (aclaración 5 dic 2026): negrita +
+     subrayado, nunca solo color; foco visible al llegar al campo. */
+  .resultado-enlace { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; color: var(--link); }
+  .resultado-enlace:hover { color: #1e40af; }
+  /* Avisos informativos no bloqueantes (longitud >500 m, discrepancia). */
+  .aviso-discrepancia, .aviso-largo { border: 1px solid #fcd34d; border-radius: 8px; padding: 0.75rem 1rem; background: #fffbeb; color: #92400e; margin-top: 0.5rem; }
+  .aviso-ok { border: 1px solid #86efac; border-radius: 8px; padding: 0.75rem 1rem; background: #f0fdf4; color: #166534; margin-top: 0.5rem; }
 
   /* Casa solar isométrica (decisión 6): techo con retícula de paneles. */
   .casa-solar { margin-top: 0.5rem; }
-  .casa-techo { fill: #e5e7eb; stroke: var(--marca-grafito); stroke-width: 2; }
-  .casa-muro { fill: var(--surface); stroke: var(--marca-grafito); stroke-width: 2; }
-  .casa-puerta { fill: var(--marca-grafito); stroke: var(--marca-grafito); stroke-width: 1.5; }
-  .casa-ventana { fill: #bfdbfe; stroke: var(--marca-grafito); stroke-width: 1.5; }
-  .casa-bateria-cuerpo { fill: var(--surface); stroke: var(--marca-grafito); stroke-width: 2; }
-  .casa-panel { fill: #1e40af; stroke: #dbeafe; stroke-width: 1.5; cursor: pointer; }
+  /* Paleta casa solar v2 (consenso 2–0): muros #F1E5D1, techo teja
+     #9A5B3D, paneles #1D4ED8 con celdas #60A5FA, ventanas #06B6D4. */
+  .casa-suelo { fill: #e8f0e4; }
+  .casa-pomo { fill: #e2e8f0; }
+  .casa-techo { fill: #9a5b3d; stroke: #7c4527; stroke-width: 2; }
+  .casa-teja { stroke: #7c4527; stroke-width: 1; opacity: 0.45; fill: none; }
+  .casa-muro { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
+  .casa-puerta { fill: #7c4527; stroke: #5c341e; stroke-width: 1.5; }
+  .casa-ventana { fill: #06b6d4; stroke: #e2e8f0; stroke-width: 2; }
+  .casa-reflejo { stroke: #ffffff; stroke-width: 2; opacity: 0.6; }
+  .casa-chimenea { fill: #9a5b3d; stroke: #7c4527; stroke-width: 1.5; }
+  .casa-bateria-cuerpo { fill: #f8fafc; stroke: #334155; stroke-width: 2; }
+  .casa-panel { fill: #1d4ed8; stroke: #94a3b8; stroke-width: 1.5; cursor: pointer; }
   .casa-panel:hover, .casa-panel:focus-visible { stroke: var(--marca-amarillo); stroke-width: 3; }
-  .casa-panel.seleccionado { stroke: var(--marca-amarillo); stroke-width: 3; fill: #1d4ed8; }
+  .casa-panel.seleccionado { stroke: var(--marca-amarillo); stroke-width: 3; fill: #1e40af; }
   .casa-panel:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
+  .casa-celda { stroke: #60a5fa; stroke-width: 1; fill: none; pointer-events: none; }
   .ficha-detalle { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 1rem; }
   .ficha-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
   .solar-advertencias { margin: 0.75rem 0 0; padding-left: 1.25rem; }

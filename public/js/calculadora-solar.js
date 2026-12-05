@@ -252,6 +252,145 @@ function estimarSolar(args) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Baterías e inversor (ronda dibujos v2, 5 dic 2026; consenso 2–0).
+// Funciones puras ADITIVAS: no tocan S1–S10 ni ninguna fórmula v7.
+// ESTIMACIÓN educativa, no diseño de instalación: no comprueba corrientes
+// máximas de carga/descarga, BMS, compatibilidad con el inversor,
+// cableado, protecciones ni temperatura. Instalador autorizado SEC, TE4.
+//
+// Fórmulas (consenso 2–0):
+//   E_diaria = kWh/mes ÷ 30 (Wh/día)
+//   bancoWh = E_diaria × días ÷ (DoD × eficiencia)  [Wh nominales]
+//   ahReq = bancoWh ÷ V_sistema
+//   enSerie = V_sistema ÷ V_clase  (entero exacto; V_clase = clase nominal
+//     de la unidad: 48 V para unidades de 51,2 V; 24 V para 25,6 V)
+//   ramas = techo(ahReq ÷ Ah_unidad)
+//   total = enSerie × ramas
+//   energía nominal instalada = total × V_nominal_unidad × Ah_unidad
+//     (con el voltaje NOMINAL de la unidad, no el de clase: 3 × Fidus =
+//     15.360 Wh, no 14.400 Wh)
+//   energía útil = nominal instalada × DoD × eficiencia
+//   autonomía real = energía útil ÷ E_diaria
+// DoD por defecto: 80 % litio, 50 % gel/AGM (editable 20–90 %).
+// Eficiencia del inversor: 0,90 fija y declarada.
+// Autonomía: 1 día por defecto, 1–5 días paso 0,5.
+// ---------------------------------------------------------------------------
+
+const EFICIENCIA_INVERSOR = 0.90;
+const DIAS_AUTONOMIA_POR_DEFECTO = 1;
+const ESCALONES_INVERSOR_KW = [1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+
+function validarBateriaNumero(x, nombre) {
+  if (typeof x !== 'number' || !Number.isFinite(x) || x <= 0) {
+    throw new Error('Valor no válido para ' + nombre + ': debe ser un número mayor que 0.');
+  }
+}
+
+// Dimensionamiento del banco de baterías.
+// args: { consumoMensualKwh, diasAutonomia, dod (0–1), eficiencia (0–1),
+//   voltajeSistema (12/24/48), voltajeUnidad (V nominal de la unidad),
+//   voltajeClase (clase nominal para la serie: 12/24/48),
+//   ahUnidad, energiaNominalUnidadWh (opcional; si falta, voltaje×Ah) }
+// Para unidades manuales: voltajeClase = clase declarada por el usuario.
+// Devuelve el dimensionamiento completo, con la sustitución en texto.
+function dimensionarBaterias(args) {
+  var consumo = args.consumoMensualKwh;
+  var dias = args.diasAutonomia === undefined ? DIAS_AUTONOMIA_POR_DEFECTO : args.diasAutonomia;
+  var dod = args.dod;
+  var eficiencia = args.eficiencia === undefined ? EFICIENCIA_INVERSOR : args.eficiencia;
+  var vSistema = args.voltajeSistema;
+  var vUnidad = args.voltajeUnidad;
+  var vClase = args.voltajeClase === undefined ? vUnidad : args.voltajeClase;
+  var ahUnidad = args.ahUnidad;
+  validarBateriaNumero(consumo, 'consumo mensual (kWh/mes)');
+  validarBateriaNumero(dias, 'días de autonomía');
+  if (typeof dod !== 'number' || !Number.isFinite(dod) || dod <= 0 || dod > 1) {
+    throw new Error('Profundidad de descarga (DoD) no válida: debe estar entre 0 (excluido) y 1.');
+  }
+  if (typeof eficiencia !== 'number' || !Number.isFinite(eficiencia) || eficiencia <= 0 || eficiencia > 1) {
+    throw new Error('Eficiencia del inversor no válida: debe estar entre 0 (excluido) y 1.');
+  }
+  validarBateriaNumero(vSistema, 'tensión del sistema (V)');
+  validarBateriaNumero(vUnidad, 'tensión de la batería (V)');
+  validarBateriaNumero(vClase, 'clase de tensión de la batería (V)');
+  validarBateriaNumero(ahUnidad, 'capacidad de la batería (Ah)');
+  // La serie debe ser entera exacta: V_sistema ÷ V_clase entero.
+  var enSerieExacto = vSistema / vClase;
+  var enSerie = Math.round(enSerieExacto);
+  if (enSerie < 1 || Math.abs(enSerieExacto - enSerie) > 1e-9) {
+    throw new Error('La tensión de la batería debe dividir exactamente la tensión del sistema (12, 24 o 48 V).');
+  }
+  var energiaDiariaWh = (consumo / DIAS_MES) * 1000;
+  var bancoWh = energiaDiariaWh * dias / (dod * eficiencia);
+  var ahReq = bancoWh / vSistema;
+  var ramas = Math.ceil(ahReq / ahUnidad);
+  var total = enSerie * ramas;
+  var energiaNominalUnidadWh = args.energiaNominalUnidadWh !== undefined
+    ? args.energiaNominalUnidadWh : vUnidad * ahUnidad;
+  var energiaNominalInstaladaWh = total * energiaNominalUnidadWh;
+  var energiaUtilWh = energiaNominalInstaladaWh * dod * eficiencia;
+  var autonomiaRealDias = energiaUtilWh / energiaDiariaWh;
+  return {
+    consumoMensualKwh: consumo,
+    energiaDiariaWh: energiaDiariaWh,
+    diasAutonomia: dias,
+    dod: dod,
+    eficiencia: eficiencia,
+    voltajeSistema: vSistema,
+    voltajeUnidad: vUnidad,
+    voltajeClase: vClase,
+    ahUnidad: ahUnidad,
+    bancoNominalWh: bancoWh,
+    ahRequeridos: ahReq,
+    enSerie: enSerie,
+    ramas: ramas,
+    total: total,
+    configuracion: enSerie + 'S × ' + ramas + 'P',
+    energiaNominalUnidadWh: energiaNominalUnidadWh,
+    energiaNominalInstaladaWh: energiaNominalInstaladaWh,
+    energiaUtilWh: energiaUtilWh,
+    autonomiaRealDias: autonomiaRealDias,
+  };
+}
+
+// Estimación del inversor (consenso 2–0).
+//   porArreglo = kWp ÷ 1,2 (ratio DC/AC 1,2)
+//   escalón = siguiente escalón comercial de la lista (1,5…10 kW)
+//   con carga pico: porRespaldo = cargaPicoKw ÷ 0,8; se toma el mayor
+//   tipo: 'hibrido' si hay baterías (opción a estudiar), 'on-grid' si no.
+// Si porArreglo supera 10 kW (arreglos grandes, ej. 316 kWp), no hay
+// escalón comercial en la lista: se devuelve el valor por arreglo y
+// escalonKw = null, con nota de que requiere varios inversores o un
+// equipo de mayor potencia (lo define el instalador).
+// NO elige modelo comercial ni comprueba strings, MPPT ni compatibilidad.
+function estimarInversor(kwp, opts) {
+  opts = opts || {};
+  validarBateriaNumero(kwp, 'potencia instalada (kWp)');
+  var porArreglo = kwp / 1.2;
+  var porRespaldo = null;
+  if (opts.cargaPicoKw !== undefined && opts.cargaPicoKw !== null) {
+    validarBateriaNumero(opts.cargaPicoKw, 'carga máxima simultánea (kW)');
+    porRespaldo = opts.cargaPicoKw / 0.8;
+  }
+  var referencia = porRespaldo !== null ? Math.max(porArreglo, porRespaldo) : porArreglo;
+  var escalon = null;
+  for (var i = 0; i < ESCALONES_INVERSOR_KW.length; i++) {
+    if (ESCALONES_INVERSOR_KW[i] >= referencia - 1e-9) { escalon = ESCALONES_INVERSOR_KW[i]; break; }
+  }
+  return {
+    kwp: kwp,
+    porArregloKw: porArreglo,
+    porRespaldoKw: porRespaldo,
+    referenciaKw: referencia,
+    escalonKw: escalon,
+    tipo: opts.conBaterias ? 'hibrido' : 'on-grid',
+    notaEscalon: escalon === null
+      ? 'La potencia supera los escalones comerciales habituales (hasta 10 kW): requiere varios inversores o un equipo de mayor potencia; lo define el instalador.'
+      : null,
+  };
+}
+
 const api = {
   DIAS_MES: DIAS_MES,
   MARGEN_HSP: MARGEN_HSP,
@@ -273,6 +412,11 @@ const api = {
   redondear1: redondear1,
   redondear2: redondear2,
   estimarSolar: estimarSolar,
+  EFICIENCIA_INVERSOR: EFICIENCIA_INVERSOR,
+  DIAS_AUTONOMIA_POR_DEFECTO: DIAS_AUTONOMIA_POR_DEFECTO,
+  ESCALONES_INVERSOR_KW: ESCALONES_INVERSOR_KW,
+  dimensionarBaterias: dimensionarBaterias,
+  estimarInversor: estimarInversor,
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

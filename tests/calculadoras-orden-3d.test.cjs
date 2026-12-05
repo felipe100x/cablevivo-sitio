@@ -71,7 +71,10 @@ test('T84b — Secciones de la calculadora solar con títulos y descripciones ex
   assert.match(html, /<section id="datos-calculo" aria-labelledby="titulo-datos-calculo">/);
   assert.match(html, /Ingresa el consumo, el panel y las condiciones disponibles/);
   assert.match(html, /<section id="resultado" aria-labelledby="solar-resultado-titulo">/);
-  assert.match(html, /Consulta los paneles necesarios, la potencia y el área estimadas/);
+  // Descripción actualizada en dibujos v2 (resultado llano: qué necesitas —
+  // paneles, techo, inversor y, si quieres, baterías); la anterior era
+  // «Consulta los paneles necesarios, la potencia y el área estimadas».
+  assert.match(html, /Consulta qué necesitas: paneles, techo, inversor y, si quieres, baterías/);
   assert.match(html, /Método, fórmula y supuestos/);
   assert.match(html, /Revisa cómo se obtiene la estimación y qué condiciones utiliza/);
   assert.match(html, /Explorar la casa/);
@@ -134,18 +137,33 @@ test('T88 — Diagrama de caída: sin datos válidos, «Resultado pendiente», s
   assert.match(html, /Caída 5,0 %: supera el límite configurado de 3 %/);
 });
 
-test('T89 — Zoom por parte en caída: ~1,4× centrado, campo en contexto con valor actual y foco; Escape o «Cerrar acercamiento» devuelve el foco (decisión 3)', () => {
+// T89 REESCRITO (dibujos v2, A2, consenso 2–0): ya NO hay zoom automático
+// de 1,4× al activar una parte; activar abre el popover anclado (HTML
+// Popover API, sondeo §4.1) con su campo en contexto y foco, sin
+// desplazar la página. El zoom es solo manual (campo + botones −/+);
+// «Cerrar acercamiento» aparece solo con zoom distinto de 1× y devuelve
+// el foco. El test anterior asumía zoom por parte y campo en la ficha de
+// abajo; ese comportamiento quedó derogado por A2.
+test('T89 — Diagrama caída: activar una parte abre el popover anclado con su campo en contexto y foco, SIN zoom automático; el zoom es manual (A2, consenso 2–0, dibujos v2)', () => {
   const js = leerSrc('public/js/caida-diagrama.js');
-  assert.match(js, /aplicarZoom\(1\.4, ORIGEN_PARTE\[parte\]/);
+  assert.doesNotMatch(js, /zoomParte/);
+  assert.doesNotMatch(js, /aplicarZoom\(1\.4/);
+  assert.doesNotMatch(js, /ORIGEN_PARTE/);
+  assert.match(js, /function abrirPopover\(parte, enfocarCampo\)/);
+  assert.match(js, /primer\.focus\(\{ preventScroll: true \}\)/);
   assert.match(js, /Distancia de ida \(m\)/);
   assert.match(js, /Tensión de alimentación \(V\)/);
   assert.match(js, /Corriente de la carga \(A\)/);
-  assert.match(js, /input\.focus\(\)/);
-  assert.match(js, /ev\.key === 'Escape' && zoomParte/);
-  assert.match(js, /btnCerrarZoom\.hidden = false/);
-  assert.match(js, /cerrarZoom\(true\)/);
+  assert.match(js, /ev\.key === 'Escape' && popoverAbierto/);
+  assert.match(js, /cerrarPopover\(true\)/);
+  assert.match(js, /btnCerrarZoom\.hidden = z === 1/);
   const comp = leerSrc('src/components/DiagramaCaida.astro');
   assert.match(comp, /id="diagrama-cerrar-zoom" hidden/);
+  // Popover API con fallback a <div> (sondeo §4.1).
+  assert.match(js, /showPopover/);
+  assert.match(js, /hidePopover/);
+  assert.match(js, /position-area/);
+  assert.match(comp, /popover="auto"/);
 });
 
 test('T90 — Cambio de modo cierra el zoom; en Vista números el SVG se oculta y queda fuera del teclado (decisión 8)', () => {
@@ -264,7 +282,14 @@ test('T96 — Tensión por país: el selector ofrece solo las tensiones del paí
   assert.match(ui, /estado\.U = String\(sugerenciaAplicar\)/);
 });
 
-test('T97 — Modo corriente/potencia: alternar conserva el texto incompleto; el motor aplica la regla vigente (decisión 21)', () => {
+// T97 ACTUALIZADO (dibujos v2): la leyenda ahora es «¿Qué datos tienes de
+// la carga?» y hay un tercer radio «Corriente y potencia» + selector de
+// prioridad; el test anterior pedía la leyenda vieja («¿Qué dato tienes:
+// corriente o potencia?»). Se agregan las aserciones del aviso de
+// discrepancia (posición GPT del sondeo §2: avisar y preguntar cuál manda,
+// sin recálculo instantáneo silencioso) y de la confirmación cuando
+// cuadran (muestra el derivado).
+test('T97 — Modo corriente/potencia: tercer radio «Corriente y potencia» + selector de prioridad; alternar conserva el texto incompleto; el motor aplica la regla vigente (decisión 21 + dibujos v2)', () => {
   const ui = leerSrc('public/js/calculadora-ui.js');
   // syncModo solo habilita/deshabilita; nunca borra valores.
   const syncModo = ui.match(/function syncModo\(\) \{[\s\S]*?\n    \}/);
@@ -272,9 +297,16 @@ test('T97 — Modo corriente/potencia: alternar conserva el texto incompleto; el
   assert.match(syncModo[0], /disabled/);
   assert.doesNotMatch(syncModo[0], /\.value = ''/);
   const comp = leerSrc('src/components/CalculadoraCaidaTension.astro');
-  assert.match(comp, /¿Qué dato tienes: corriente o potencia\?/);
+  assert.match(comp, /¿Qué datos tienes de la carga\?/);
+  assert.match(comp, /Corriente y potencia/);
+  assert.match(comp, /id="calc-prioridad-wrap"/);
   assert.match(comp, /Corriente de la carga \(A\)/);
   assert.match(comp, /Potencia de la carga \(W\)/);
+  // Aviso de discrepancia: valores + dato usado, sin sustituir nada.
+  assert.match(ui, /La corriente y la potencia no cuadran/);
+  assert.match(ui, /Revisa cuál dato está mal: no se puede saber cuál de los dos es/);
+  // Si cuadran, se muestra el derivado como confirmación.
+  assert.match(ui, /La corriente y la potencia cuadran/);
 });
 
 test('T98 — Casa: seleccionar un panel no abre la ficha ni roba el foco; el resumen visible se actualiza (decisión 7)', () => {
@@ -295,10 +327,25 @@ test('T98 — Casa: seleccionar un panel no abre la ficha ni roba el foco; el re
   assert.match(js, /ArrowDown/);
 });
 
-test('T99 — Casa: zoom por parte ~1,4×; «Cerrar acercamiento» vuelve a la vista completa (decisión 3)', () => {
+// T99 REESCRITO (dibujos v2, A2, consenso 2–0): seleccionar un panel ya NO
+// acerca (sin zoom de 1,4× ni origenPanel/zoomParte); el zoom es solo
+// manual (campo + botones −/+). Escape resetea el zoom manual y «Cerrar
+// acercamiento» vuelve a la vista completa. El test anterior asumía zoom
+// por parte al seleccionar; ese comportamiento quedó derogado por A2.
+test('T99 — Casa: seleccionar un panel NO acerca (A2); el zoom es manual; Escape o «Cerrar acercamiento» vuelve a la vista completa (decisión 3 + dibujos v2)', () => {
   const js = leerSrc('public/js/solar-diagrama.js');
-  assert.match(js, /aplicarZoom\(1\.4, p \? origenPanel\(p\)/);
-  assert.match(js, /ev\.key === 'Escape' && zoomParte/);
+  assert.doesNotMatch(js, /zoomParte/);
+  assert.doesNotMatch(js, /origenPanel/);
+  assert.doesNotMatch(js, /aplicarZoom\(1\.4/);
+  // El clic selecciona sin enfocar ni acercar.
+  const clic = js.match(/grupo\.addEventListener\('click'[\s\S]*?\}\);/);
+  assert.ok(clic, 'existe el manejo de clic en la matriz');
+  assert.doesNotMatch(clic[0], /focus\(\)/);
+  assert.doesNotMatch(clic[0], /aplicarZoom/);
+  // Zoom manual: campo + botones; Escape lo resetea; «Cerrar acercamiento»
+  // solo visible con zoom distinto de 1×.
+  assert.match(js, /ev\.key === 'Escape' && zoomActual\(\) !== 1/);
+  assert.match(js, /btnCerrarZoom\.hidden = z === 1/);
   const comp = leerSrc('src/components/CasaSolar.astro');
   assert.match(comp, /id="casa-cerrar-zoom" hidden/);
   assert.match(comp, /Distribución ilustrativa; no representa el techo ni la instalación real/);
@@ -339,7 +386,10 @@ test('T101 — «Otro» en tensión: abre el campo manual, se usa en el cálculo
 test('T102 — «Otro» en sección: abre el campo manual, se usa en el cálculo y queda marcado (aclaración 5 dic 2026)', () => {
   const comp = leerSrc('src/components/CalculadoraCaidaTension.astro');
   assert.match(comp, /id="calc-S-custom"/);
-  assert.match(comp, /Es el valor manual de «Otro valor» del selector de sección\. Valor manual, sin verificar contra estándar/);
+  // Ayuda acortada en dibujos v2 (ayudas cortas: qué es, qué poner, en qué
+  // unidad); el texto anterior era «Es el valor manual de «Otro valor» del
+  // selector de sección. Valor manual, sin verificar contra estándar».
+  assert.match(comp, /Para secciones fuera del selector\. Valor manual, sin verificar contra estándar/);
   const ui = leerSrc('public/js/calculadora-ui.js');
   assert.match(ui, /seccionEfectiva\(\)/);
   assert.match(ui, /String\(estado\.S\)\.trim\(\) === 'otro' \? num\(estado\.Scustom\) : num\(estado\.S\)/);

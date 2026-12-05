@@ -49,6 +49,12 @@
       if (v !== null && estado[el.dataset.estado] === undefined) estado[el.dataset.estado] = v;
     }
     if (estado.modo === undefined) estado.modo = 'corriente';
+    if (estado.prioridad === undefined) estado.prioridad = 'corriente';
+    // Modo efectivo en dual («ambos»): el dato prioritario decide qué
+    // entrada usa el cálculo (por defecto, corriente).
+    function modoEfectivo() {
+      return estado.modo === 'ambos' ? (estado.prioridad === 'potencia' ? 'potencia' : 'corriente') : estado.modo;
+    }
 
     // Límites personalizados: se guardan aparte de los perfiles normativos.
     let limitesEditados = false;
@@ -65,8 +71,8 @@
     // entrada: { key, inputId, etiqueta, mensaje, enAjustes }
     const CAMPOS = [
       { key: 'Umanual', inputId: 'calc-U-manual', etiqueta: 'Tensión manual', enAjustes: false, validar: (e) => (String(e.U).trim() === 'otro' && !(num(e.Umanual) > 0)) ? 'La tensión manual debe ser mayor que 0 V.' : null },
-      { key: 'I', inputId: 'calc-I', etiqueta: 'Corriente', enAjustes: false, validar: (e) => (e.modo === 'corriente' && !(num(e.I) > 0)) ? 'La corriente debe ser mayor que 0 A.' : null },
-      { key: 'P', inputId: 'calc-P', etiqueta: 'Potencia', enAjustes: false, validar: (e) => (e.modo === 'potencia' && !(num(e.P) > 0)) ? 'La potencia debe ser mayor que 0 W.' : null },
+      { key: 'I', inputId: 'calc-I', etiqueta: 'Corriente', enAjustes: false, validar: (e) => ((e.modo === 'corriente' || e.modo === 'ambos') && !(num(e.I) > 0)) ? 'La corriente debe ser mayor que 0 A.' : null },
+      { key: 'P', inputId: 'calc-P', etiqueta: 'Potencia', enAjustes: false, validar: (e) => ((e.modo === 'potencia' || e.modo === 'ambos') && !(num(e.P) > 0)) ? 'La potencia debe ser mayor que 0 W.' : null },
       { key: 'L', inputId: 'calc-L', etiqueta: 'Longitud', enAjustes: false, validar: (e) => !(num(e.L) > 0) ? 'La longitud debe ser mayor que 0 m.' : null },
       { key: 'Scustom', inputId: 'calc-S-custom', etiqueta: 'Sección personalizada', enAjustes: true, validar: (e) => (String(e.S).trim() === 'otro' && !(num(e.Scustom) > 0)) ? 'La sección personalizada debe ser mayor que 0 mm².' : null },
       { key: 'tempC', inputId: 'calc-tempC', etiqueta: 'Temperatura', enAjustes: true, validar: (e) => { const t = num(e.tempC); return (String(e.tempC).trim() === '' || !Number.isFinite(t) || t < 0 || t > 100) ? 'La temperatura debe estar entre 0 y 100 °C.' : null; } },
@@ -145,8 +151,11 @@
     }
     function syncModo() {
       const modo = estado.modo;
-      for (const id of ['calc-I', 'calc-I-slider', 'sim-I']) { const el = $(id); if (el) el.disabled = modo !== 'corriente'; }
-      for (const id of ['calc-P', 'sim-P']) { const el = $(id); if (el) el.disabled = modo !== 'potencia'; }
+      for (const id of ['calc-I', 'calc-I-slider', 'sim-I']) { const el = $(id); if (el) el.disabled = modo !== 'corriente' && modo !== 'ambos'; }
+      for (const id of ['calc-P', 'sim-P']) { const el = $(id); if (el) el.disabled = modo !== 'potencia' && modo !== 'ambos'; }
+      // En modo dual se muestra el selector de dato prioritario (por
+      // defecto, corriente); en los otros modos queda oculto.
+      for (const id of ['calc-prioridad-wrap', 'sim-prioridad-wrap']) { const el = $(id); if (el) el.hidden = modo !== 'ambos'; }
     }
 
     // Campos manuales de «Otro valor»: visibles solo cuando el selector
@@ -237,9 +246,22 @@
       const tramo = estado.tramo;
       const cosPhi = num(estado.cosPhi);
       const modo = estado.modo;
-      const I = modo === 'potencia'
+      const modoEf = modoEfectivo();
+      const I = modoEf === 'potencia'
         ? api.corrienteDesdePotencia(num(estado.P), U, sistema, cosPhi)
         : num(estado.I);
+      // Verificación cruzada en modo dual (consenso 2–0): |I − Iest| / Iest,
+      // tolerancia 5 %. Solo se informa que no cuadran: no se puede saber
+      // cuál dato está mal. Si no se puede estimar (U/cos φ inválidos), no
+      // hay aviso (los errores de campo ya se muestran).
+      let iEstimada = null;
+      let discrepancia = null;
+      if (modo === 'ambos') {
+        try {
+          iEstimada = api.corrienteDesdePotencia(num(estado.P), U, sistema, cosPhi);
+          if (iEstimada > 0) discrepancia = Math.abs(num(estado.I) - iEstimada) / iEstimada * 100;
+        } catch (e) { iEstimada = null; discrepancia = null; }
+      }
       const L = num(estado.L);
       const S = seccionEfectiva();
       const material = estado.material;
@@ -267,12 +289,12 @@
       const norma = api.evaluarNorma(perfilParaNorma, v, tramo);
       const formula = api.formulaDetallada({
         U: U, sistema: sistema, I: I, L: L, S: S, material: material, tempC: tempC,
-        cosPhi: cosPhi, modo: modo, P: modo === 'potencia' ? num(estado.P) : undefined,
+        cosPhi: cosPhi, modo: modoEf, P: modoEf === 'potencia' ? num(estado.P) : undefined,
         dUOtro: dUOtroRaw === '' ? undefined : num(dUOtroRaw),
         UOtro: String(estado.UOtro === undefined ? '' : estado.UOtro),
         rhoManual: rhoManual, rhoEfectiva: rhoEfectiva,
       }, r, vt);
-      return { U: U, sistema: sistema, tramo: tramo, cosPhi: cosPhi, modo: modo, I: I, L: L, S: S, material: material, tempC: tempC, rhoManual: rhoManual, rhoEfectiva: rhoEfectiva, limiteTramo: limiteTramo, limiteTotal: limiteTotal, r: r, v: v, sMin: sMin, vt: vt, norma: norma, formula: formula, perfilSeleccionado: estado.perfil, tensionManual: String(estado.U).trim() === 'otro', seccionManual: String(estado.S).trim() === 'otro' };
+      return { U: U, sistema: sistema, tramo: tramo, cosPhi: cosPhi, modo: modo, modoEfectivo: modoEf, prioridad: estado.prioridad, I: I, Iingresada: num(estado.I), Pingresada: num(estado.P), iEstimada: iEstimada, discrepancia: discrepancia, L: L, S: S, material: material, tempC: tempC, rhoManual: rhoManual, rhoEfectiva: rhoEfectiva, limiteTramo: limiteTramo, limiteTotal: limiteTotal, r: r, v: v, sMin: sMin, vt: vt, norma: norma, formula: formula, perfilSeleccionado: estado.perfil, tensionManual: String(estado.U).trim() === 'otro', seccionManual: String(estado.S).trim() === 'otro' };
     }
 
     function normaTextoCopia(norma) {
@@ -280,9 +302,41 @@
       return 'Otro país (límite ingresado por el usuario; referencia normativa no verificada)';
     }
 
+    // Enlace de un valor del resultado a su campo de origen (aclaración
+    // del usuario, 5 dic 2026): cada dato va en negrita y es cliqueable;
+    // al clicar lleva directo al campo donde se puso ese valor, con foco
+    // visible. Los valores calculados enlazan a su paso en «Método,
+    // fórmula y supuestos»; la sección mínima sugerida enlaza al selector
+    // de sección para cambiarla. «Copiar resultado» copia texto plano.
+    function enlaceValor(href, texto, destino) {
+      return '<a href="' + href + '" class="resultado-enlace" aria-label="' + texto + ': ir a ' + destino + '">' + texto + '</a>';
+    }
+
     function renderResultado(d) {
-      let html = '<p class="numero-grande">' + fmtNum(d.r.pct) + '%</p>';
-      html += '<p>Caída de <strong>' + fmtNum(d.r.dU) + ' V</strong>. Al final del cable llegan <strong>' + fmtNum(d.r.uFinal) + ' V</strong>.</p>';
+      // Conclusión primero, en lenguaje llano (modelo del usuario:
+      // «distancia del tablero a la casa 500 metros, cable que se necesita
+      // 6 mm, caída de tensión tanto»).
+      let html = '';
+      const seccionTxt = fmt(d.S) + ' mm²';
+      if (d.v) {
+        if (d.v.cumple) {
+          html += '<p><strong>El cable de ' + enlaceValor('#calc-S', seccionTxt, 'cambiar la sección') + ' alcanza para el límite elegido de ' + enlaceValor('#calc-limite-tramo', fmt(d.v.limite) + '%', 'cambiar el límite del tramo') + '.</strong></p>';
+        } else {
+          html += '<p><strong>El cable de ' + enlaceValor('#calc-S', seccionTxt, 'cambiar la sección') + ' no alcanza para el límite elegido de ' + enlaceValor('#calc-limite-tramo', fmt(d.v.limite) + '%', 'cambiar el límite del tramo') + '. Hay que aumentar la sección.</strong></p>';
+        }
+      }
+      const entradaTxt = d.modoEfectivo === 'potencia'
+        ? enlaceValor('#calc-P', fmtNum(d.Pingresada) + ' W', 'cambiar la potencia de la carga')
+        : enlaceValor('#calc-I', fmtNum(d.Iingresada) + ' A', 'cambiar la corriente de la carga');
+      html += '<p>Para ' + enlaceValor('#calc-L', fmt(d.L) + ' m', 'cambiar la longitud del cable') + ' desde el tablero hasta la carga, con ' + enlaceValor('#calc-U', fmt(d.U) + ' V', 'cambiar la tensión de alimentación') + ' y ' + entradaTxt + ', la caída es de ' + enlaceValor('#calc-formula-titulo', fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + ' %)', 'ver el cálculo de la caída') + ' y llegan ' + enlaceValor('#calc-formula-titulo', fmtNum(d.r.uFinal) + ' V', 'ver el cálculo de la tensión que llega') + ' a la carga.</p>';
+      if (d.modo === 'ambos') {
+        html += '<p>Cálculo realizado con: ' + (d.prioridad === 'potencia' ? 'potencia ingresada.' : 'corriente ingresada.') + '</p>';
+      }
+      if (d.sMin === null) {
+        html += '<p>Sección mínima por caída de tensión (≤' + fmt(d.limiteTramo) + '%): <strong>ninguna sección del selector cumple</strong>; la mínima está fuera del rango (mayor a 35 mm²) o los datos deben revisarse (largo, corriente).</p>';
+      } else {
+        html += '<p>Sección mínima que cumple: ' + enlaceValor('#calc-S', d.sMin + ' mm²', 'cambiar la sección') + '. Solo por caída de tensión; no verifica la corriente admisible (ampacidad).</p>';
+      }
       if (d.v) {
         const clase = d.v.cumple ? 'cumple' : 'no-cumple';
         const marca = d.v.cumple ? '✓' : '✕';
@@ -291,17 +345,12 @@
       } else {
         html += '<p>Declara el tramo (ramal, alimentador o subalimentador) para ver el criterio que corresponde.</p>';
       }
-      html += '<p>Límite aplicado: ' + fmt(d.limiteTramo) + '% en el tramo; ' + fmt(d.limiteTotal) + '% total.</p>';
-      if (d.sMin === null) {
-        html += '<p>Sección mínima por caída de tensión (≤' + fmt(d.limiteTramo) + '%): <strong>ninguna sección del selector cumple</strong>; la mínima está fuera del rango (mayor a 35 mm²) o los datos deben revisarse (largo, corriente).</p>';
-      } else {
-        html += '<p>Sección mínima por caída de tensión (≤' + fmt(d.limiteTramo) + '%): <strong>' + d.sMin + ' mm²</strong>. Solo por caída de tensión; no verifica la corriente admisible (ampacidad).</p>';
-      }
+      html += '<p>Límite aplicado: ' + enlaceValor('#calc-limite-tramo', fmt(d.limiteTramo) + '%', 'cambiar el límite del tramo') + ' en el tramo; ' + enlaceValor('#calc-limite-total', fmt(d.limiteTotal) + '%', 'cambiar el límite total') + ' total.</p>';
       if (d.vt) {
         if (d.vt.cumple === null) {
           html += '<p>' + fmt(d.limiteTotal) + '% total: ' + d.vt.razon + '</p>';
         } else {
-          html += '<p>Caída total (tramo calculado + otro tramo): <strong>' + fmtNum(d.vt.dUTotal) + ' V (' + fmtNum(d.vt.pctTotal) + '%)</strong> — ' + (d.vt.cumple ? 'cumple' : 'no cumple') + ' el ' + fmt(d.limiteTotal) + '% total. ' + d.vt.criterio + '</p>';
+          html += '<p>Caída total (tramo calculado + otro tramo): ' + enlaceValor('#calc-formula-titulo', fmtNum(d.vt.dUTotal) + ' V (' + fmtNum(d.vt.pctTotal) + '%)', 'ver el cálculo de la caída total') + ' — ' + (d.vt.cumple ? 'cumple' : 'no cumple') + ' el ' + fmt(d.limiteTotal) + '% total. ' + d.vt.criterio + '</p>';
         }
       } else {
         html += '<p>' + fmt(d.limiteTotal) + '% total: el ' + fmt(d.limiteTotal) + '% total requiere sumar alimentador + ramal a la misma tensión nominal; esta calculadora informa solo el tramo calculado.</p>';
@@ -322,7 +371,14 @@
         const marca = tr.querySelector('.comparador-marca');
         if (marca) marca.textContent = es ? '· Sección seleccionada' : '';
       });
-      ultimoTexto = api.textoParaCopiar({ dU: d.r.dU, pct: d.r.pct, uFinal: d.r.uFinal, veredicto: d.v, norma: normaTextoCopia(d.norma), sMin: d.sMin });
+      // Texto plano para «Copiar resultado» (sin enlaces ni marcas).
+      let conclusion = d.v
+        ? 'El cable de ' + fmt(d.S) + ' mm² ' + (d.v.cumple ? 'alcanza' : 'no alcanza') + ' para el límite elegido de ' + fmt(d.v.limite) + '%. ' + (d.v.cumple ? '' : 'Hay que aumentar la sección. ')
+        : '';
+      const entradaPlana = d.modoEfectivo === 'potencia' ? fmtNum(d.Pingresada) + ' W' : fmtNum(d.Iingresada) + ' A';
+      ultimoTexto = conclusion + 'Para ' + fmt(d.L) + ' m desde el tablero hasta la carga, con ' + fmt(d.U) + ' V y ' + entradaPlana + ', la caída es de ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%) y llegan ' + fmtNum(d.r.uFinal) + ' V a la carga. ' +
+        (d.sMin === null ? 'Sección mínima: ninguna sección del selector cumple.' : 'Sección mínima que cumple: ' + d.sMin + ' mm².') +
+        ' Límite aplicado: ' + fmt(d.limiteTramo) + '% en el tramo; ' + fmt(d.limiteTotal) + '% total.';
       ultimoValido = true;
     }
 
@@ -377,6 +433,7 @@
       html += '<ul class="formula-terminos">';
       for (const t of f.terminos) html += '<li><var>' + t.s + '</var> — ' + t.d + '</li>';
       html += '</ul>';
+      html += '<p>Si la placa indica potencia mecánica, divide por el rendimiento antes de ingresarla, o usa la corriente de placa directamente.</p>';
       html += '<p><strong>Resistividad (ρ):</strong> ' + f.rhoNota;
       if (f.rhoManual) html += ' <button type="button" class="btn-secundario" id="calc-rho-auto">Volver al cálculo automático</button>';
       html += '</p>';
@@ -546,9 +603,9 @@
       let res;
       try {
         res = api.revisarSimulacion({
-          U: d.U, sistema: d.sistema, modo: d.modo,
-          I: d.modo === 'potencia' ? undefined : num(estado.I),
-          P: d.modo === 'potencia' ? num(estado.P) : undefined,
+          U: d.U, sistema: d.sistema, modo: d.modoEfectivo || d.modo,
+          I: (d.modoEfectivo || d.modo) === 'potencia' ? undefined : num(estado.I),
+          P: (d.modoEfectivo || d.modo) === 'potencia' ? num(estado.P) : undefined,
           L: d.L, S: d.S, material: d.material, tempC: d.tempC,
           cosPhi: d.cosPhi, rho: d.rhoManual ? d.rhoEfectiva : undefined,
           limiteTramo: d.limiteTramo, limiteTotal: d.limiteTotal,
@@ -586,6 +643,7 @@
       const tempVacia = String(estado.tempC === undefined ? '' : estado.tempC).trim() === '';
       return {
         U: tensionEfectiva(), sistema: estado.sistema, modo: estado.modo,
+        modoEfectivo: modoEfectivo(),
         L: num(estado.L), S: seccionEfectiva(),
         material: estado.material, tempC: tempVacia ? NaN : num(estado.tempC), cosPhi: num(estado.cosPhi),
         rhoManual: String(estado.rho === undefined ? '' : estado.rho).trim() !== '',
@@ -604,10 +662,44 @@
     // (220 V por defecto, Chile; cambia con el país y el sistema).
     let sugerenciaAplicar = 220;
 
+    // Distancia máxima (pregunta inversa, sondeo §3 cambio 8): se despeja
+    // L de la fórmula del motor v9 (sin tocarlo): monofásico
+    // ΔU = 2·L·ρ·I/S → L = ΔUmax·S/(2·ρ·I); trifásico
+    // ΔU = √3·L·ρ·I·cosφ/S → L = ΔUmax·S/(√3·ρ·I·cosφ).
+    function distanciaMaxima(d) {
+      const dUmax = d.U * d.limiteTramo / 100;
+      const factor = d.sistema === 'trifasico'
+        ? Math.sqrt(3) * d.I * d.rhoEfectiva * d.cosPhi
+        : 2 * d.I * d.rhoEfectiva;
+      if (!(factor > 0) || !(dUmax > 0)) return null;
+      return { dUmax: dUmax, Lmax: dUmax * d.S / factor };
+    }
+    function renderDistanciaMaxima(d) {
+      const dmEl = $('calc-distancia-maxima');
+      if (!dmEl) return;
+      if (!d) {
+        dmEl.textContent = 'Revisa los valores de la calculadora para ver la distancia máxima.';
+        return;
+      }
+      const dm = distanciaMaxima(d);
+      dmEl.textContent = dm
+        ? 'Con ' + fmt(d.S) + ' mm², ' + fmt(d.U) + ' V y ' + fmtNum(d.I) + ' A, la distancia máxima con el límite de ' + fmt(d.limiteTramo) + ' % (' + fmtNum(dm.dUmax) + ' V) es ' + fmtNum(dm.Lmax) + ' m.'
+        : 'Revisa los valores de la calculadora para ver la distancia máxima.';
+    }
     function calcular() {
       const errores = validar();
       mostrarErrores(errores);
       syncManuales();
+      // Aviso de longitud larga (consenso 2–0): L>500 m no bloquea, solo
+      // avisa. Aviso de discrepancia en modo dual (posición GPT del
+      // sondeo §2: avisar y preguntar cuál manda, sin recálculo
+      // instantáneo silencioso; el selector de prioridad es la pregunta):
+      // si no cuadran, se avisa con los valores y se dice cuál se usó;
+      // si cuadran, se muestra el derivado como confirmación.
+      const avisoLarga = $('aviso-calc-L-larga');
+      if (avisoLarga) avisoLarga.hidden = !(num(estado.L) > 500);
+      const avisoDisc = $('calc-aviso-discrepancia');
+      function ocultarDiscrepancia() { if (avisoDisc) { avisoDisc.hidden = true; avisoDisc.textContent = ''; } }
       // Sugerencia de tensión (F1.5): solo sugiere la tensión habitual del
       // país seleccionado cuando la efectiva difiere; nunca cambia nada por
       // sí sola. Chile: 220/380 V (verificado); resto: medidas-caida.js.
@@ -653,6 +745,8 @@
         ultimoDatos = null;
         renderSim(datosParaSimError());
         renderPresupuestoError('Presupuesto no disponible: revisa los valores de la calculadora.');
+        renderDistanciaMaxima(null);
+        ocultarDiscrepancia();
         anunciar('Revisa los valores: ' + errores[0].etiqueta + ': ' + errores[0].mensaje, false);
         return;
       }
@@ -664,13 +758,30 @@
         ultimoDatos = null;
         renderSim(datosParaSimError());
         renderPresupuestoError('Presupuesto no disponible: revisa los valores de la calculadora.');
+        renderDistanciaMaxima(null);
+        ocultarDiscrepancia();
         anunciar('Revisa los valores: ' + e.message, false);
         return;
       }
       ultimoDatos = d;
+      // Discrepancia dual: si no cuadran, se avisa cuál sería la corriente
+      // estimada y que el cálculo usó el dato prioritario; si cuadran, se
+      // muestra el derivado como confirmación. Nada se sustituye.
+      if (d.modo === 'ambos' && d.discrepancia !== null && d.discrepancia > 5) {
+        avisoDisc.className = 'aviso-discrepancia';
+        avisoDisc.textContent = 'La corriente y la potencia no cuadran: con ' + fmtNum(d.Pingresada) + ' W a ' + fmt(d.U) + ' V (cos φ ' + fmt(d.cosPhi) + ') la corriente sería ' + fmtNum(d.iEstimada) + ' A, no ' + fmtNum(d.Iingresada) + ' A (discrepancia ' + fmtNum(d.discrepancia) + ' %). El cálculo usa la ' + (d.prioridad === 'potencia' ? 'potencia' : 'corriente') + '. Revisa cuál dato está mal: no se puede saber cuál de los dos es.';
+        avisoDisc.hidden = false;
+      } else if (d.modo === 'ambos' && d.discrepancia !== null) {
+        avisoDisc.className = 'aviso-ok';
+        avisoDisc.textContent = 'La corriente y la potencia cuadran: con ' + fmtNum(d.Pingresada) + ' W a ' + fmt(d.U) + ' V (cos φ ' + fmt(d.cosPhi) + ') la corriente sería ' + fmtNum(d.iEstimada) + ' A (discrepancia ' + fmtNum(d.discrepancia) + ' %). El cálculo usa la ' + (d.prioridad === 'potencia' ? 'potencia' : 'corriente') + '.';
+        avisoDisc.hidden = false;
+      } else {
+        ocultarDiscrepancia();
+      }
       renderResultado(d);
       renderNorma(d);
       renderFormula(d);
+      renderDistanciaMaxima(d);
       renderImpresion(d);
       renderPresupuesto(d, true);
       renderSim(d);
@@ -779,6 +890,28 @@
       });
     }
 
+    // Enlaces de los valores del resultado (delegación): cada dato del
+    // resultado enlaza a su campo de origen (o a su paso del método, si
+    // es calculado). Con JS se abre el <details> que contiene el destino
+    // y se enfoca el campo con foco visible; sin JS, el ancla nativa
+    // desplaza la página. Nunca se pierde el estado del cálculo.
+    const resultadoSec = $('resultado');
+    if (resultadoSec) {
+      resultadoSec.addEventListener('click', (ev) => {
+        const a = ev.target.closest ? ev.target.closest('a.resultado-enlace') : null;
+        if (!a) return;
+        const href = a.getAttribute('href') || '';
+        if (!href.startsWith('#')) return;
+        const destino = document.getElementById(href.slice(1));
+        if (!destino) return;
+        ev.preventDefault();
+        const det = destino.closest ? destino.closest('details') : null;
+        if (det) det.open = true;
+        destino.focus({ preventScroll: false });
+        if (typeof destino.scrollIntoView === 'function') destino.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'center' });
+      });
+    }
+
     // Fórmula: «Volver al cálculo automático» (delegación; el contenido se
     // re-renderiza en cada cálculo).
     const formulaEl = $('calc-formula-contenido');
@@ -874,7 +1007,9 @@
         set('calc-material', c.material); set('sim-material', c.material);
         set('calc-tempC', String(c.tempC)); set('sim-tempC', String(c.tempC));
         set('calc-rho', '');
+        estado.prioridad = 'corriente';
         form.querySelectorAll('input[name="modo"], input[name="modo-sim"]').forEach((r) => { r.checked = r.value === 'corriente'; });
+        form.querySelectorAll('input[name="prioridad"], input[name="prioridad-sim"]').forEach((r) => { r.checked = r.value === 'corriente'; });
         programatico = false;
         reconstruirOpcionesU();
         syncModo();
