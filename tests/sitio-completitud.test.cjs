@@ -70,14 +70,16 @@ test('D4: footer en 3 bloques con canal, RSS y mapa del sitio', () => {
   assert.match(html, /aria-hidden="true"/);
 });
 
-test('D5: favicon declarado y archivos en dist', () => {
+test('D5: favicon SVG declarado; ICO y apple-touch NO declarados (pendiente)', () => {
+  // El conector GitHub no sube binarios (push-files rechaza UTF-8 inválido;
+  // create_or_update_file guarda el base64 como texto). Hasta subirlos por
+  // la web de GitHub, solo se declara el SVG (válido, en el repo por snapshot).
   const html = leer('index.html');
   assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
-  assert.match(html, /rel="icon" href="\/favicon\.ico" sizes="any"/);
-  assert.match(html, /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);
+  // Solo enlaces <link>: el comentario de BaseHead menciona los nombres.
+  assert.doesNotMatch(html, /<link[^>]*favicon\.ico/);
+  assert.doesNotMatch(html, /<link[^>]*apple-touch-icon/);
   assert.ok(existe('favicon.svg'));
-  assert.ok(existe('favicon.ico'));
-  assert.ok(existe('apple-touch-icon.png'));
 });
 
 test('D6: página 404 con noindex y enlaces de rescate', () => {

@@ -19,8 +19,11 @@ const ogImage = image ?? new URL('/og/og-cablevivo.png', Astro.site).href;
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<!-- PENDIENTE (5 dic 2026): favicon.ico y apple-touch-icon.png existen en
+  local (válidos) pero el conector GitHub no sube binarios: push-files los
+  rechaza («invalid utf-8 sequence») y create_or_update_file guarda el
+  base64 como texto (doble codificación, verificado). No se declaran hasta
+  subirlos por la web de GitHub; el SVG cubre los navegadores modernos. -->
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
