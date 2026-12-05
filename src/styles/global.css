@@ -48,7 +48,12 @@
     padding: 0.75rem 1rem;
     display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline;
   }
-  .brand { color: var(--marca-amarillo); font-weight: 800; text-decoration: none; font-size: 1.25rem; letter-spacing: 0.02em; }
+  .brand { color: var(--marca-amarillo); font-weight: 800; text-decoration: none; font-size: 1.25rem; letter-spacing: 0.02em; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
+  /* Logo de marca (A1, plan mejorado): SVG existente, 28 px en móvil,
+     32 px en escritorio; el enlace tiene un único nombre accesible (el
+     texto) y zona táctil ≥44×44 px. */
+  .brand img { width: 28px; height: 28px; flex: none; }
+  @media (min-width: 720px) { .brand img { width: 32px; height: 32px; } }
   .site-header nav { display: flex; gap: 0.25rem 1rem; flex-wrap: wrap; align-items: center; }
   .site-header nav a { color: #fff; text-decoration: none; min-height: 48px; display: inline-flex; align-items: center; }
   .site-header nav a:hover { color: var(--marca-amarillo); }
@@ -293,3 +298,121 @@
   @media (min-width: 600px) { .campo-grupo.dos { grid-template-columns: 1fr 1fr; } }
   .campo-ayuda { color: var(--text-muted); font-size: 0.875rem; margin: 0.25rem 0 0; }
   .error-campo { color: var(--danger); font-weight: 600; }
+
+  /* ===== Botones y calculadora (plan mejorado, 5 dic 2026) ===== */
+  /* Texto solo para lectores de pantalla (avisos de pestaña nueva, anuncios). */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  /* Pestañas Calculadora rápida / Simulación guiada (F2.3). Los botones
+     los crea calculadora-ui.js; sin JS ambas paneles quedan visibles. */
+  .calc-tabs { display: flex; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap; }
+  .calc-tabs [role="tab"] {
+    min-height: 48px; padding: 0.75rem 1.25rem; border: 2px solid var(--border);
+    border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700;
+    cursor: pointer; color: var(--text);
+  }
+  .calc-tabs [role="tab"][aria-selected="true"] {
+    background: var(--marca-grafito); color: var(--marca-amarillo); border-color: var(--marca-grafito);
+  }
+
+  /* Disposición (F1.1): escritorio dos columnas (entradas | resultado).
+     La calculadora se ensancha respecto a la columna de 68ch solo en
+     escritorio ancho, para que las dos columnas respiren; en móvil y con
+     zoom al 200 % vuelve a una columna sin desbordar. */
+  .calculadora h3 { margin-top: 1.5rem; }
+  .calculadora h4 { margin: 1.25rem 0 0.5rem; font-size: 1rem; }
+  .bloque-norma h3, .presupuesto h3 { margin-top: 0; }
+  @media (min-width: 1100px) {
+    .calculadora { width: min(1020px, calc(100vw - 2rem)); margin-left: 50%; transform: translateX(-50%); }
+    .calc-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 1.5rem; align-items: start; }
+  }
+
+  /* Bloque «Normativa y ubicación» (F1.5). */
+  .bloque-norma { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .disclaimer-norma { font-size: 0.875rem; color: var(--text-muted); }
+
+  /* Slider en la misma fila que su valor numérico (F1.1), etiqueta encima. */
+  .campo-fila { display: flex; gap: 0.75rem; align-items: center; }
+  .campo-fila input[type="number"] { flex: 0 1 7rem; min-width: 5rem; }
+  .campo-fila input[type="range"] { flex: 1 1 auto; min-width: 0; }
+
+  /* Botón «Ver resultado» (F1.2): navegación, NO cálculo. Grafito +
+     amarillo de marca (12,41:1); NUNCA verde (reservado al veredicto
+     «Cumple»). Ancho completo en móvil, altura mínima 48 px. */
+  .btn-ver-resultado {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 48px; padding: 0.75rem 1.5rem;
+    background: var(--marca-grafito); color: var(--marca-amarillo);
+    border: 2px solid var(--marca-grafito); border-radius: 8px;
+    font-weight: 700; font-size: 1rem; font-family: inherit; cursor: pointer;
+  }
+  .btn-ver-resultado:hover { background: #2a2c2f; color: var(--marca-amarillo); }
+  @media (min-width: 720px) { .btn-ver-resultado { width: auto; } }
+
+  /* Distintivos del <summary> de ajustes (F1.1): «Ajustes modificados» y
+     «[!] Error en ajustes» (icono + texto, nunca solo color). */
+  .ajustes-modificados { font-size: 0.875rem; font-weight: 700; color: var(--link-text); margin-left: 0.5rem; }
+  .ajustes-error { font-size: 0.875rem; font-weight: 700; color: var(--danger); margin-left: 0.5rem; }
+
+  /* Tarjeta de norma junto al resultado (F1.5). */
+  .norma-card { border: 1px solid var(--border); border-left: 4px solid var(--marca-amarillo); border-radius: 8px; background: var(--bg); padding: 1rem 1.25rem; margin-top: 1rem; }
+  .norma-card p { margin: 0.5rem 0; }
+
+  /* «Fórmula empleada» (F1.3): <details> junto al resultado, NO <dialog>.
+     La sustitución numérica lleva scroll horizontal propio a 390 px. */
+  .formula-detalle { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 1rem; }
+  .formula-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .formula-sust { overflow-x: auto; }
+  .formula-sust code { white-space: nowrap; }
+  .formula-terminos { margin: 0.5rem 0; padding-left: 1.25rem; }
+
+  /* Comparador plegado (F1.1), después del resultado. */
+  .comparador-detalle { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 1rem; }
+  .comparador-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .comparador-detalle .comparador { margin-top: 0.5rem; }
+
+  /* Presupuesto estimado (F2.2). */
+  .presupuesto { margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+  .presupuesto table input[type="number"] { width: 6.5rem; min-height: 44px; }
+  .pres-total { font-weight: 800; font-size: 1.125rem; }
+  .pres-editado { font-size: 0.875rem; font-weight: 600; color: var(--link-text); white-space: nowrap; }
+  .presupuesto-disclaimer { font-size: 0.875rem; color: var(--text-muted); }
+
+  /* Simulación guiada (F2.3): icono + texto + color, nunca solo color. */
+  .sim-chequeos { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 0.75rem; }
+  .sim-check { border: 1px solid var(--border); border-left-width: 4px; border-radius: 8px; padding: 0.75rem 1rem; background: var(--bg); }
+  .sim-check.error { border-left-color: var(--danger); }
+  .sim-check.cumple { border-left-color: var(--success); }
+  .sim-check.advertencia { border-left-color: #d97706; }
+  .sim-check.por-verificar { border-left-color: var(--text-muted); }
+  .sim-check p { margin: 0.4rem 0; }
+  .sim-resumen { font-weight: 700; }
+
+  /* Acciones de la calculadora y foco del encabezado de resultado. */
+  .calc-acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .resultado h3 { margin-top: 0; font-size: 1.125rem; }
+  #calc-resultado-titulo:focus { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
+
+  /* Campo inválido (F1.1): borde rojo, nunca solo color (el mensaje va
+     junto al campo y el <summary> lleva el distintivo). */
+  input[aria-invalid="true"] { border: 2px solid var(--danger); }
+
+  /* Radios: objetivo táctil ≥24×24 px (AA 2.5.8); la etiqueta mide 44 px. */
+  fieldset > label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; margin-right: 1rem; }
+  input[type="radio"], input[type="checkbox"] { width: 24px; height: 24px; min-height: 24px; flex: none; }
+
+  /* Ficha de impresión (F1.4): oculta en pantalla; al imprimir, solo ella. */
+  #calc-impresion { display: none; }
+  @media print {
+    /* Solo la ficha: el resto colapsa con display:none (visibility:hidden
+       dejaba las páginas en blanco del artículo: 15 páginas en el PDF). */
+    .calculadora { width: auto; margin: 0; transform: none; }
+    body * { display: none !important; }
+    main, #calculadora, #calc-form, #panel-rapida, .calc-layout, .calc-salida, #calc-impresion { display: block !important; }
+    #calc-impresion, #calc-impresion * { display: block !important; }
+    #calc-impresion {
+      position: static; width: 100%;
+      background: #ffffff; color: #000000; font-size: 12pt; padding: 0;
+    }
+    #calc-impresion h2 { border-left: none; padding-left: 0; margin-top: 0; }
+  }

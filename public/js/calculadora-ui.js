@@ -1,0 +1,886 @@
+// calculadora-ui.js — UI de la calculadora v9 (plan mejorado, 5 dic 2026).
+// La lógica vive en window.CalculadoraCaidaTension (motor v9, JS vanilla).
+// Un único objeto de estado: el formulario rápido y la simulación guiada
+// editan el mismo estado y se sincronizan entre sí; cambiar de pestaña no
+// reinicia nada. El cálculo es instantáneo al cambiar un valor; el botón
+// «Ver resultado» NO calcula: solo valida, desplaza y enfoca. El foco
+// NUNCA se mueve mientras se escribe. aria-live con debounce de 600 ms
+// solo para el resultado estabilizado y para los errores al validarlos.
+'use strict';
+(function () {
+  window.addEventListener('DOMContentLoaded', () => {
+    const api = window.CalculadoraCaidaTension;
+    const form = document.getElementById('calc-form');
+    if (!api || !form) return;
+    const $ = (id) => document.getElementById(id);
+    const out = $('calc-resultado-contenido');
+    const barra = $('calc-veredicto-barra');
+    const anuncio = $('calc-anuncio');
+    if (!out) return;
+
+    // Formato chileno: coma decimal (el texto estático usa coma).
+    // fmt: para límites («3», «3,5»). fmtNum: valores calculados (1 decimal;
+    // 2 decimales cuando |x| < 1). El motor expone los mismos formateadores
+    // (A3: un único formateador para el DOM y el portapapeles).
+    const fmt = (x) => String(x).replace('.', ',');
+    const fmtNum = (x) => api.formatearNumero(x);
+    // Acepta coma o punto al ingresar (teclado chileno).
+    const num = (v) => Number(String(v).replace(',', '.'));
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---- Estado único (fuente de verdad: los valores del formulario) ----
+    // Claves: perfil, U, sistema, tramo, modo, I, P, L, S, limiteTramo,
+    // limiteTotal, material, tempC, cosPhi, Scustom, rho, dUOtro, UOtro.
+    const estado = {};
+    const registrados = Array.from(form.querySelectorAll('[data-estado]'));
+    const leerElemento = (el) => {
+      if (el.type === 'radio') return el.checked ? el.value : null;
+      return el.value;
+    };
+    for (const el of registrados) {
+      const v = leerElemento(el);
+      if (v !== null && estado[el.dataset.estado] === undefined) estado[el.dataset.estado] = v;
+    }
+    if (estado.modo === undefined) estado.modo = 'corriente';
+
+    // Límites personalizados: se guardan aparte de los perfiles normativos.
+    let limitesEditados = false;
+    let limitesPersonalizados = null; // { tramo, total } cuando el usuario editó
+    let programatico = false; // true al fijar valores desde el código (perfil, reset, preset)
+
+    // ---- Presupuesto: cantidades y precios (estado propio, no del motor) ----
+    const pres = {
+      cantidades: {}, // id partida -> string ('' = pendiente) o undefined (hipótesis)
+      precios: {}, // id partida -> string ('' = sin precio)
+    };
+
+    // ---- Validación por campo (espejo del motor; mensajes en español) ----
+    // entrada: { key, inputId, etiqueta, mensaje, enAjustes }
+    const CAMPOS = [
+      { key: 'I', inputId: 'calc-I', etiqueta: 'Corriente', enAjustes: false, validar: (e) => (e.modo === 'corriente' && !(num(e.I) > 0)) ? 'La corriente debe ser mayor que 0 A.' : null },
+      { key: 'P', inputId: 'calc-P', etiqueta: 'Potencia', enAjustes: false, validar: (e) => (e.modo === 'potencia' && !(num(e.P) > 0)) ? 'La potencia debe ser mayor que 0 W.' : null },
+      { key: 'L', inputId: 'calc-L', etiqueta: 'Longitud', enAjustes: false, validar: (e) => !(num(e.L) > 0) ? 'La longitud debe ser mayor que 0 m.' : null },
+      { key: 'Scustom', inputId: 'calc-S-custom', etiqueta: 'Sección personalizada', enAjustes: true, validar: (e) => (String(e.Scustom).trim() !== '' && !(num(e.Scustom) > 0)) ? 'La sección personalizada debe ser mayor que 0 mm².' : null },
+      { key: 'tempC', inputId: 'calc-tempC', etiqueta: 'Temperatura', enAjustes: true, validar: (e) => { const t = num(e.tempC); return (String(e.tempC).trim() === '' || !Number.isFinite(t) || t < 0 || t > 100) ? 'La temperatura debe estar entre 0 y 100 °C.' : null; } },
+      { key: 'cosPhi', inputId: 'calc-cosPhi', etiqueta: 'cos φ', enAjustes: true, validar: (e) => { const c = num(e.cosPhi); return ((e.modo === 'potencia' || e.sistema === 'trifasico') && (!Number.isFinite(c) || c <= 0 || c > 1)) ? 'cos φ debe estar entre 0 (excluido) y 1.' : null; } },
+      { key: 'rho', inputId: 'calc-rho', etiqueta: 'Resistividad', enAjustes: true, validar: (e) => (String(e.rho).trim() !== '' && !(num(e.rho) > 0)) ? 'La resistividad debe ser mayor que 0.' : null },
+      { key: 'limiteTramo', inputId: 'calc-limite-tramo', etiqueta: 'Límite del tramo', enAjustes: true, validar: (e) => { const l = num(e.limiteTramo); return (!Number.isFinite(l) || l <= 0 || l > 100) ? 'El límite del tramo debe estar entre 0 (excluido) y 100 %.' : null; } },
+      { key: 'limiteTotal', inputId: 'calc-limite-total', etiqueta: 'Límite total', enAjustes: true, validar: (e) => { const l = num(e.limiteTotal); return (!Number.isFinite(l) || l <= 0 || l > 100) ? 'El límite total debe estar entre 0 (excluido) y 100 %.' : null; } },
+      { key: 'dUOtro', inputId: 'calc-dUOtro', etiqueta: 'Caída en el otro tramo', enAjustes: true, validar: (e) => (String(e.dUOtro).trim() !== '' && (!Number.isFinite(num(e.dUOtro)) || num(e.dUOtro) < 0)) ? 'La caída del otro tramo debe ser 0 o mayor.' : null },
+    ];
+    const AJUSTES_DEFECTO = { limiteTramo: '3', limiteTotal: '5', material: 'cobre', tempC: '20', cosPhi: '0.85', Scustom: '', rho: '', dUOtro: '', UOtro: '' };
+
+    function validar() {
+      const errores = [];
+      for (const c of CAMPOS) {
+        const m = c.validar(estado);
+        if (m) errores.push({ key: c.key, inputId: c.inputId, etiqueta: c.etiqueta, mensaje: m, enAjustes: c.enAjustes });
+      }
+      return errores;
+    }
+
+    // Muestra/oculta los mensajes de error junto a cada campo; marca el
+    // <summary> de ajustes cuando el error vive en contenido plegado.
+    const baseDescribedby = {};
+    function mostrarErrores(errores) {
+      const porId = {};
+      for (const e of errores) porId[e.inputId] = e;
+      for (const c of CAMPOS) {
+        const input = $(c.inputId);
+        const errEl = $('err-' + c.inputId);
+        if (!input || !errEl) continue;
+        if (baseDescribedby[c.inputId] === undefined) baseDescribedby[c.inputId] = input.getAttribute('aria-describedby') || '';
+        const e = porId[c.inputId];
+        if (e) {
+          errEl.textContent = e.mensaje;
+          errEl.hidden = false;
+          input.setAttribute('aria-invalid', 'true');
+          input.setAttribute('aria-describedby', (baseDescribedby[c.inputId] + ' err-' + c.inputId).trim());
+        } else {
+          errEl.textContent = '';
+          errEl.hidden = true;
+          input.removeAttribute('aria-invalid');
+          if (baseDescribedby[c.inputId]) input.setAttribute('aria-describedby', baseDescribedby[c.inputId]);
+          else input.removeAttribute('aria-describedby');
+        }
+      }
+      const badgeError = $('calc-ajustes-error');
+      if (badgeError) badgeError.hidden = !errores.some((e) => e.enAjustes);
+      const badgeMod = $('calc-ajustes-modificados');
+      if (badgeMod) {
+        badgeMod.hidden = !Object.keys(AJUSTES_DEFECTO).some((k) => String(estado[k] === undefined ? '' : estado[k]) !== AJUSTES_DEFECTO[k]);
+      }
+    }
+
+    // ---- Anuncio accesible (F1.6): solo resultado estabilizado, 600 ms ----
+    let timerAnuncio = null;
+    function anunciar(texto, inmediato) {
+      if (!anuncio) return;
+      if (timerAnuncio) { clearTimeout(timerAnuncio); timerAnuncio = null; }
+      if (inmediato) { anuncio.textContent = texto; return; }
+      timerAnuncio = setTimeout(() => { anuncio.textContent = texto; }, 600);
+    }
+    function cancelarAnuncio() {
+      if (timerAnuncio) { clearTimeout(timerAnuncio); timerAnuncio = null; }
+    }
+
+    // ---- Sincronización entre paneles ----
+    function syncContrapartes(el) {
+      const key = el.dataset.estado;
+      for (const otro of registrados) {
+        if (otro === el || otro.dataset.estado !== key) continue;
+        if (otro === document.activeElement) continue;
+        if (otro.type === 'radio') otro.checked = (otro.value === estado[key]);
+        else if (otro.type === 'range') otro.value = String(Math.min(Math.max(num(estado[key]), Number(otro.min)), Number(otro.max)));
+        else otro.value = estado[key];
+      }
+    }
+    function syncModo() {
+      const modo = estado.modo;
+      for (const id of ['calc-I', 'calc-I-slider', 'sim-I']) { const el = $(id); if (el) el.disabled = modo !== 'corriente'; }
+      for (const id of ['calc-P', 'sim-P']) { const el = $(id); if (el) el.disabled = modo !== 'potencia'; }
+    }
+
+    // ---- Cálculo y render ----
+    let ultimoTexto = '';
+    let ultimoValido = false;
+
+    function leerCalculo() {
+      const U = num(estado.U);
+      const sistema = estado.sistema;
+      const tramo = estado.tramo;
+      const cosPhi = num(estado.cosPhi);
+      const modo = estado.modo;
+      const I = modo === 'potencia'
+        ? api.corrienteDesdePotencia(num(estado.P), U, sistema, cosPhi)
+        : num(estado.I);
+      const L = num(estado.L);
+      const sCustomRaw = String(estado.Scustom === undefined ? '' : estado.Scustom).trim();
+      const S = sCustomRaw !== '' ? num(sCustomRaw) : num(estado.S);
+      const material = estado.material;
+      const tempC = num(estado.tempC);
+      const rhoRaw = String(estado.rho === undefined ? '' : estado.rho).trim();
+      const rhoManual = rhoRaw !== '';
+      const rho = rhoManual ? num(rhoRaw) : undefined;
+      const limiteTramo = num(estado.limiteTramo);
+      const limiteTotal = num(estado.limiteTotal);
+      const r = api.caidaTension({ U: U, sistema: sistema, I: I, L: L, S: S, material: material, tempC: tempC, cosPhi: cosPhi, rho: rho });
+      const v = api.veredictoTramo(r.pct, tramo, limiteTramo);
+      const sMin = api.seccionMinima({ U: U, sistema: sistema, I: I, L: L, material: material, tempC: tempC, cosPhi: cosPhi, rho: rho }, limiteTramo);
+      const dUOtroRaw = String(estado.dUOtro === undefined ? '' : estado.dUOtro).trim();
+      let vt = null;
+      if (dUOtroRaw !== '') {
+        const uOtroRaw = String(estado.UOtro === undefined ? '' : estado.UOtro);
+        vt = api.veredictoTotal(r.dU, num(dUOtroRaw), U, uOtroRaw === '' ? undefined : num(uOtroRaw), limiteTotal);
+      }
+      const rhoEfectiva = rhoManual ? rho : api.rhoTemperatura(material, tempC);
+      const norma = api.evaluarNorma(estado.perfil, v, tramo);
+      const formula = api.formulaDetallada({
+        U: U, sistema: sistema, I: I, L: L, S: S, material: material, tempC: tempC,
+        cosPhi: cosPhi, modo: modo, P: modo === 'potencia' ? num(estado.P) : undefined,
+        dUOtro: dUOtroRaw === '' ? undefined : num(dUOtroRaw),
+        UOtro: String(estado.UOtro === undefined ? '' : estado.UOtro),
+        rhoManual: rhoManual, rhoEfectiva: rhoEfectiva,
+      }, r, vt);
+      return { U: U, sistema: sistema, tramo: tramo, cosPhi: cosPhi, modo: modo, I: I, L: L, S: S, material: material, tempC: tempC, rhoManual: rhoManual, rhoEfectiva: rhoEfectiva, limiteTramo: limiteTramo, limiteTotal: limiteTotal, r: r, v: v, sMin: sMin, vt: vt, norma: norma, formula: formula };
+    }
+
+    function normaTextoCopia(norma) {
+      if (norma.perfil === 'chile') return 'Chile — RIC N°03 §5.1.3';
+      return 'Otro país (límite ingresado por el usuario; referencia normativa no verificada)';
+    }
+
+    function renderResultado(d) {
+      let html = '<p class="numero-grande">' + fmtNum(d.r.pct) + '%</p>';
+      html += '<p>Caída de <strong>' + fmtNum(d.r.dU) + ' V</strong>. Al final del cable llegan <strong>' + fmtNum(d.r.uFinal) + ' V</strong>.</p>';
+      if (d.v) {
+        const clase = d.v.cumple ? 'cumple' : 'no-cumple';
+        const marca = d.v.cumple ? '✓' : '✕';
+        html += '<p class="veredicto ' + clase + '">' + marca + ' ' + (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo</p>';
+        html += '<p>' + d.v.criterio + '</p>';
+      } else {
+        html += '<p>Declara el tramo (ramal, alimentador o subalimentador) para ver el criterio que corresponde.</p>';
+      }
+      html += '<p>Límite aplicado: ' + fmt(d.limiteTramo) + '% en el tramo; ' + fmt(d.limiteTotal) + '% total.</p>';
+      if (d.sMin === null) {
+        html += '<p>Sección mínima por caída de tensión (≤' + fmt(d.limiteTramo) + '%): <strong>ninguna sección del selector cumple</strong>; la mínima está fuera del rango (mayor a 35 mm²) o los datos deben revisarse (largo, corriente).</p>';
+      } else {
+        html += '<p>Sección mínima por caída de tensión (≤' + fmt(d.limiteTramo) + '%): <strong>' + d.sMin + ' mm²</strong>. Solo por caída de tensión; no verifica la corriente admisible (ampacidad).</p>';
+      }
+      if (d.vt) {
+        if (d.vt.cumple === null) {
+          html += '<p>' + fmt(d.limiteTotal) + '% total: ' + d.vt.razon + '</p>';
+        } else {
+          html += '<p>Caída total (tramo calculado + otro tramo): <strong>' + fmtNum(d.vt.dUTotal) + ' V (' + fmtNum(d.vt.pctTotal) + '%)</strong> — ' + (d.vt.cumple ? 'cumple' : 'no cumple') + ' el ' + fmt(d.limiteTotal) + '% total. ' + d.vt.criterio + '</p>';
+        }
+      } else {
+        html += '<p>' + fmt(d.limiteTotal) + '% total: el ' + fmt(d.limiteTotal) + '% total requiere sumar alimentador + ramal a la misma tensión nominal; esta calculadora informa solo el tramo calculado.</p>';
+      }
+      out.innerHTML = html;
+      if (barra) {
+        if (d.v) {
+          barra.className = 'barra-veredicto ' + (d.v.cumple ? 'cumple' : 'no-cumple');
+          barra.textContent = (d.v.cumple ? '✓ Cumple' : '✕ No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo';
+        } else {
+          barra.className = 'barra-veredicto sin-veredicto';
+          barra.textContent = 'Declara el tramo para ver el veredicto';
+        }
+      }
+      document.querySelectorAll('.comparador tr[data-seccion]').forEach((tr) => {
+        const es = Math.abs(Number(tr.dataset.seccion) - d.S) < 1e-9;
+        tr.classList.toggle('seleccionada', es);
+        const marca = tr.querySelector('.comparador-marca');
+        if (marca) marca.textContent = es ? '· Sección seleccionada' : '';
+      });
+      ultimoTexto = api.textoParaCopiar({ dU: d.r.dU, pct: d.r.pct, uFinal: d.r.uFinal, veredicto: d.v, norma: normaTextoCopia(d.norma), sMin: d.sMin });
+      ultimoValido = true;
+    }
+
+    function renderNorma(d) {
+      const el = $('calc-norma');
+      if (!el) return;
+      const n = d.norma;
+      const estadoTxt = n.estado === 'cumple' ? 'Cumple el límite' : (n.estado === 'supera' ? 'Supera el límite' : 'Por verificar');
+      const perfil = api.perfilNorma(n.perfil);
+      let limiteEditado = '';
+      if (n.perfil === 'chile' && d.v) {
+        const crit = perfil.criterios.find((c) => c.tramo === d.tramo);
+        if (crit && Number(d.limiteTramo) !== crit.limiteTramo) {
+          limiteEditado = ' (límite editado por el usuario; el perfil Chile indica ' + fmt(crit.limiteTramo) + '%)';
+        }
+      }
+      // Fuente del CRITERIO aplicado por tramo (condición 2, 5 dic 2026):
+      // ramal → NEC 2023 210.19 (NFPA); alimentador/subalimentador → RIC
+      // N°03 §5.1.3 (sec.cl). Sin criterio por tramo (Otro país, sin
+      // veredicto), cae a la fuente del perfil o al texto sin enlace.
+      const fuente = n.fuenteUrl
+        ? '<a href="' + n.fuenteUrl + '" target="_blank" rel="noopener noreferrer">' + n.fuenteCorta + ' <span class="sr-only">(abre en pestaña nueva)</span></a>'
+        : (n.fuente && n.fuente.url
+          ? '<a href="' + n.fuente.url + '" target="_blank" rel="noopener noreferrer">' + n.fuente.apartado + ' <span class="sr-only">(abre en pestaña nueva)</span></a>'
+          : (n.fuenteTexto || 'Sin fuente normativa.'));
+      el.innerHTML =
+        '<p><strong>Norma: ' + n.pais + ' — ' + n.documento + '</strong> (' + n.edicion + ')</p>' +
+        '<p>Criterio aplicado: ' + n.criterio + limiteEditado + '</p>' +
+        '<p>Fuente: ' + fuente + '</p>' +
+        '<p>Estado: <strong>' + estadoTxt + '</strong>. ' + n.nota + '</p>' +
+        '<p class="meta">Alcance: ' + n.alcance + ' Vigencia: ' + n.vigencia + '</p>' +
+        '<p class="meta">Verificado: 5 dic 2026. ' + n.notaEstado + '</p>';
+    }
+
+    function renderFormula(d) {
+      const el = $('calc-formula-contenido');
+      if (!el) return;
+      const f = d.formula;
+      let html = '<p><strong>Fórmula base:</strong> ' + f.formulaBase + '</p>';
+      if (f.paso0) html += '<p><strong>Paso 0 (desde potencia):</strong> ' + f.paso0 + '</p>';
+      html += '<p class="formula-sust"><code>' + f.sustitucion + '</code></p>';
+      html += '<p><strong>Numerador:</strong> ' + f.numerador + '</p>';
+      html += '<p>' + f.pasos.join('<br />') + '</p>';
+      if (f.otroTramo) html += '<p><strong>Otro tramo:</strong> ' + f.otroTramo.texto + '</p>';
+      html += '<ul class="formula-terminos">';
+      for (const t of f.terminos) html += '<li><var>' + t.s + '</var> — ' + t.d + '</li>';
+      html += '</ul>';
+      html += '<p><strong>Resistividad (ρ):</strong> ' + f.rhoNota;
+      if (f.rhoManual) html += ' <button type="button" class="btn-secundario" id="calc-rho-auto">Volver al cálculo automático</button>';
+      html += '</p>';
+      html += '<p><strong>Límites del modelo:</strong> ' + f.limitesModelo + '</p>';
+      el.innerHTML = html;
+    }
+
+    function renderImpresion(d) {
+      const el = $('calc-impresion');
+      if (!el) return;
+      const fechaEl = $('calc-impresion-fecha');
+      const fecha = new Date().toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+      if (fechaEl) fechaEl.textContent = fecha;
+      const cuerpo = $('calc-impresion-cuerpo');
+      if (!cuerpo) return;
+      if (!d) {
+        cuerpo.innerHTML = '<p><strong>Ficha no disponible:</strong> revisa los valores indicados en la calculadora. No se imprime una ficha con resultados obsoletos.</p>';
+        return;
+      }
+      const entradas = d.U + ' V, ' + (d.sistema === 'monofasico' ? 'monofásico' : 'trifásico') + ', ' + d.tramo + ', ' + fmtNum(d.I) + ' A, ' + fmt(d.L) + ' m, ' + d.material + ' ' + fmt(d.S) + ' mm², ' + fmt(d.tempC) + ' °C, cos φ ' + fmt(d.cosPhi) + '. ρ efectiva ' + api.formatearRho(d.rhoEfectiva) + ' Ω·mm²/m (' + (d.rhoManual ? 'personalizada por el usuario' : 'de tabla, con corrección térmica') + ').';
+      cuerpo.innerHTML =
+        '<p><strong>Resultado:</strong> Caída ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%); llegan ' + fmtNum(d.r.uFinal) + ' V. ' + (d.v ? (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo.' : 'Sin veredicto: declara el tramo.') + ' Límite aplicado: ' + fmt(d.limiteTramo) + '% en el tramo; ' + fmt(d.limiteTotal) + '% total.</p>' +
+        '<p><strong>Entradas:</strong> ' + entradas + '</p>' +
+        '<p><strong>Norma:</strong> ' + d.norma.pais + ' — ' + d.norma.documento + ' (' + d.norma.edicion + '). ' + d.norma.criterio + '</p>' +
+        '<p><strong>Fórmula:</strong> ' + d.formula.sustitucion + ' ' + d.formula.pasos.join(' ') + '</p>' +
+        '<p>Resultado educativo. La selección final de conductores y protecciones requiere verificar las condiciones de instalación y la normativa aplicable.</p>';
+    }
+
+    function renderErrorCalc(errores) {
+      const primero = errores[0];
+      out.innerHTML = '<p><strong>No se pudo calcular:</strong> ' + primero.etiqueta + ': ' + primero.mensaje + ' Revisa los valores (todos deben ser mayores que 0; cos φ entre 0 y 1; temperatura entre 0 y 100 °C; límites entre 0 y 100 %).</p>';
+      if (barra) {
+        barra.className = 'barra-veredicto sin-veredicto';
+        barra.textContent = 'Revisa los valores';
+      }
+      document.querySelectorAll('.comparador tr[data-seccion]').forEach((tr) => {
+        tr.classList.remove('seleccionada');
+        const marca = tr.querySelector('.comparador-marca');
+        if (marca) marca.textContent = '';
+      });
+      const fEl = $('calc-formula-contenido');
+      if (fEl) fEl.innerHTML = '<p><strong>Falta corregir:</strong> ' + primero.etiqueta + ': ' + primero.mensaje + ' La fórmula se muestra cuando los valores sean válidos; no se presenta una explicación anterior como actual.</p>';
+      ultimoTexto = '';
+      ultimoValido = false;
+      renderImpresion(null);
+    }
+
+    // ---- Presupuesto (F2.2) ----
+    function leerPresupuestoBase() {
+      const reservaEl = $('pres-reserva');
+      const tiraEl = $('pres-largo-tira');
+      const neutroEl = $('pres-neutro');
+      const reserva = reservaEl ? num(reservaEl.value) : 10;
+      const largoTira = tiraEl ? num(tiraEl.value) : 3;
+      const neutro = neutroEl ? neutroEl.value !== 'sin' : true;
+      return { reservaPct: Number.isFinite(reserva) ? reserva : 10, largoTiraM: (Number.isFinite(largoTira) && largoTira > 0) ? largoTira : 3, neutro: neutro };
+    }
+    function entradasPresupuesto(d) {
+      const base = leerPresupuestoBase();
+      const cantidades = {};
+      for (const id of ['fase', 'neutro', 'tierra', 'accesorios', 'termomagnetico', 'diferencial']) {
+        if (pres.cantidades[id] !== undefined) cantidades[id] = pres.cantidades[id];
+      }
+      const precios = {};
+      for (const id of ['fase', 'neutro', 'tierra', 'conduit', 'accesorios', 'termomagnetico', 'diferencial']) {
+        if (pres.precios[id] !== undefined) precios[id] = pres.precios[id];
+      }
+      return {
+        version: api.VERSION_PRESUPUESTO, U: d.U, sistema: d.sistema, L: d.L, S: d.S,
+        material: d.material, neutro: base.neutro, reservaPct: base.reservaPct,
+        largoTiraM: base.largoTiraM, cantidades: cantidades, precios: precios,
+      };
+    }
+    function celdaSubtotal(p) {
+      if (p.estado === 'pendiente') return 'Pendiente';
+      if (p.estado === 'cantidad-cero') return '$0';
+      if (p.estado === 'precio-invalido') return 'Precio no válido';
+      if (p.estado === 'sin-precio') return 'Sin precio';
+      return '$' + p.subtotal.toLocaleString('es-CL');
+    }
+    function renderPresupuesto(d, completo) {
+      const cuerpo = $('pres-cuerpo');
+      const totalEl = $('pres-total');
+      const subEl = $('pres-subtotal');
+      if (!cuerpo || !totalEl || !subEl) return;
+      let est;
+      try {
+        est = api.calcularPresupuesto(entradasPresupuesto(d));
+      } catch (e) {
+        totalEl.textContent = 'Presupuesto no disponible: ' + e.message;
+        subEl.textContent = '';
+        return;
+      }
+      if (completo) {
+        let html = '';
+        for (const p of est.estimate.partidas) {
+          const cantInput = (p.tipo === 'canalizacion')
+            ? fmt(p.cantidad) + ' ' + p.unidad
+            : '<input type="number" min="0" step="1" inputmode="numeric" data-pres-cantidad="' + p.id + '" value="' + (p.cantidad === null ? '' : p.cantidad) + '" aria-label="Cantidad de ' + p.material + '" />';
+          const precioInput = '<input type="number" min="0" step="1" inputmode="numeric" data-pres-precio="' + p.id + '" value="' + (p.precioUnitario === null ? '' : p.precioUnitario) + '" aria-label="Precio unitario de ' + p.material + ' en pesos chilenos" />';
+          const metros = p.metrosTotales !== null
+            ? '<br /><span class="meta">' + fmtNum(p.metrosPorConductor) + ' m por conductor; ' + fmtNum(p.metrosTotales) + ' m en total</span>'
+            : '';
+          const hipotesis = p.hipotesisTexto ? '<br /><span class="meta">' + p.hipotesisTexto + '</span>' : '';
+          const editado = p.precioOrigen === 'usuario' ? ' <span class="pres-editado">Editado por el usuario</span>' : '';
+          html += '<tr data-partida="' + p.id + '"><td>' + p.material + '</td><td>' + p.especificacion + metros + hipotesis + '</td><td>' + cantInput + '</td><td>' + precioInput + editado + '</td><td data-pres-subtotal="' + p.id + '">' + celdaSubtotal(p) + '</td></tr>';
+        }
+        cuerpo.innerHTML = html;
+      } else {
+        for (const p of est.estimate.partidas) {
+          const celda = cuerpo.querySelector('[data-pres-subtotal="' + p.id + '"]');
+          if (celda) celda.textContent = celdaSubtotal(p);
+          const fila = cuerpo.querySelector('tr[data-partida="' + p.id + '"]');
+          if (fila) {
+            const tag = fila.querySelector('.pres-editado');
+            const tienePrecio = p.precioOrigen === 'usuario';
+            if (tienePrecio && !tag) {
+              const precioCelda = fila.querySelector('[data-pres-precio]');
+              if (precioCelda && precioCelda.parentElement) {
+                const span = document.createElement('span');
+                span.className = 'pres-editado';
+                span.textContent = 'Editado por el usuario';
+                precioCelda.parentElement.appendChild(document.createTextNode(' '));
+                precioCelda.parentElement.appendChild(span);
+              }
+            } else if (!tienePrecio && tag) tag.remove();
+          }
+        }
+      }
+      totalEl.textContent = est.estimate.totalTexto;
+      subEl.textContent = 'Subtotal de partidas con precio: $' + est.estimate.subtotalConPrecio.toLocaleString('es-CL');
+    }
+
+    // ---- Simulación guiada (F2.3) ----
+    const CAMPO_IDS = {
+      U: ['calc-U', 'sim-U'], I: ['calc-I', 'sim-I'], P: ['calc-P', 'sim-P'],
+      L: ['calc-L', 'sim-L'], S: ['calc-S', 'sim-S'], tempC: ['calc-tempC', 'sim-tempC'],
+      cosPhi: ['calc-cosPhi'], limiteTramo: ['calc-limite-tramo', 'sim-limite'],
+      dUOtro: ['calc-dUOtro', 'sim-dUOtro'],
+    };
+    function enfocarCampo(clave) {
+      const ids = CAMPO_IDS[clave] || [];
+      const enSim = !$('panel-simulacion').hidden;
+      let id = ids[0];
+      if (enSim && ids[1]) id = ids[1];
+      const el = $(id);
+      if (!el) return;
+      if (id.indexOf('calc-') === 0) {
+        activarTab('rapida', false);
+        if (['calc-tempC', 'calc-cosPhi', 'calc-limite-tramo', 'calc-limite-total', 'calc-dUOtro'].indexOf(id) !== -1) {
+          const det = $('calc-ajustes');
+          if (det) det.open = true;
+        }
+      }
+      el.focus();
+      if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'center' });
+    }
+    function renderSim(d) {
+      const lista = $('sim-chequeos');
+      const resumenEl = $('sim-resumen');
+      if (!lista || !resumenEl) return;
+      let res;
+      try {
+        res = api.revisarSimulacion({
+          U: d.U, sistema: d.sistema, modo: d.modo,
+          I: d.modo === 'potencia' ? undefined : num(estado.I),
+          P: d.modo === 'potencia' ? num(estado.P) : undefined,
+          L: d.L, S: d.S, material: d.material, tempC: d.tempC,
+          cosPhi: d.cosPhi, rho: d.rhoManual ? d.rhoEfectiva : undefined,
+          limiteTramo: d.limiteTramo, limiteTotal: d.limiteTotal,
+          dUOtro: String(estado.dUOtro === undefined ? '' : estado.dUOtro).trim(),
+          UOtro: String(estado.UOtro === undefined ? '' : estado.UOtro),
+        });
+      } catch (e) {
+        res = { checks: [{ id: 'entradas', estado: 'error', titulo: 'Faltan datos o hay valores fuera de rango', detalle: e.message, causa: '', riesgo: '', solucion: 'Corrige los valores indicados.', campo: null }], resumen: { errores: 1, cumple: 0, advertencias: 0, porVerificar: 0 }, nota: 'No certifica la instalación.' };
+      }
+      const iconos = { error: '✕', cumple: '✓', advertencia: '⚠', 'por verificar': '○' };
+      let html = '';
+      for (const c of res.checks) {
+        html += '<li class="sim-check ' + c.estado + '">';
+        html += '<p><strong>' + iconos[c.estado] + ' ' + c.titulo + '</strong></p>';
+        html += '<p>' + c.detalle + '</p>';
+        if (c.causa) html += '<p>Causa: ' + c.causa + '</p>';
+        if (c.riesgo) html += '<p>Riesgo: ' + c.riesgo + '</p>';
+        if (c.solucion) html += '<p>Solución: ' + c.solucion + '</p>';
+        if (c.campo) html += '<p><button type="button" class="btn-secundario" data-ir-campo="' + c.campo + '">Ir al campo</button></p>';
+        html += '</li>';
+      }
+      lista.innerHTML = html;
+      const r = res.resumen;
+      resumenEl.textContent = 'Revisión: ' + r.errores + ' ' + (r.errores === 1 ? 'error' : 'errores') + ', ' + r.cumple + ' ' + (r.cumple === 1 ? 'cumple' : 'cumplen') + ', ' + r.advertencias + ' ' + (r.advertencias === 1 ? 'advertencia' : 'advertencias') + ', ' + r.porVerificar + ' por verificar. ' + res.nota;
+    }
+
+    // ---- Cálculo principal ----
+    let ultimoDatos = null;
+    // En la ruta de error, la simulación y el presupuesto no muestran
+    // resultados viejos como actuales: la simulación informa la entrada
+    // inválida y el presupuesto queda no disponible.
+    function datosParaSimError() {
+      const sCustomRaw = String(estado.Scustom === undefined ? '' : estado.Scustom).trim();
+      // Temperatura vacía = NaN (no 0): la simulación debe marcar la entrada
+      // inválida, no calcular con 0 °C en silencio (condición 1, 5 dic 2026).
+      const tempVacia = String(estado.tempC === undefined ? '' : estado.tempC).trim() === '';
+      return {
+        U: num(estado.U), sistema: estado.sistema, modo: estado.modo,
+        L: num(estado.L), S: sCustomRaw !== '' ? num(sCustomRaw) : num(estado.S),
+        material: estado.material, tempC: tempVacia ? NaN : num(estado.tempC), cosPhi: num(estado.cosPhi),
+        rhoManual: String(estado.rho === undefined ? '' : estado.rho).trim() !== '',
+        rhoEfectiva: NaN, limiteTramo: num(estado.limiteTramo), limiteTotal: num(estado.limiteTotal),
+      };
+    }
+    function renderPresupuestoError(mensaje) {
+      const cuerpo = $('pres-cuerpo');
+      const totalEl = $('pres-total');
+      const subEl = $('pres-subtotal');
+      if (cuerpo) cuerpo.innerHTML = '';
+      if (totalEl) totalEl.textContent = mensaje;
+      if (subEl) subEl.textContent = '';
+    }
+    function calcular() {
+      const errores = validar();
+      mostrarErrores(errores);
+      // Sugerencia de tensión (F1.5): solo si está verificada y difiere.
+      const sug = $('calc-sugerencia-tension');
+      if (sug) {
+        const perfil = estado.perfil === 'chile' ? api.perfilNorma('chile') : null;
+        const mostrar = !!(perfil && perfil.tensionSugerida && [220, 380].indexOf(num(estado.U)) === -1);
+        sug.hidden = !mostrar;
+      }
+      const neutroWrap = $('pres-neutro-wrap');
+      if (neutroWrap) neutroWrap.hidden = estado.sistema !== 'trifasico';
+      if (errores.length > 0) {
+        renderErrorCalc(errores);
+        ultimoDatos = null;
+        renderSim(datosParaSimError());
+        renderPresupuestoError('Presupuesto no disponible: revisa los valores de la calculadora.');
+        anunciar('Revisa los valores: ' + errores[0].etiqueta + ': ' + errores[0].mensaje, false);
+        return;
+      }
+      let d;
+      try {
+        d = leerCalculo();
+      } catch (e) {
+        renderErrorCalc([{ key: '', inputId: '', etiqueta: 'Cálculo', mensaje: e.message, enAjustes: false }]);
+        ultimoDatos = null;
+        renderSim(datosParaSimError());
+        renderPresupuestoError('Presupuesto no disponible: revisa los valores de la calculadora.');
+        anunciar('Revisa los valores: ' + e.message, false);
+        return;
+      }
+      ultimoDatos = d;
+      renderResultado(d);
+      renderNorma(d);
+      renderFormula(d);
+      renderImpresion(d);
+      renderPresupuesto(d, true);
+      renderSim(d);
+      anunciar('Caída ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%), llegan ' + fmtNum(d.r.uFinal) + ' V. ' + (d.v ? (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo.' : 'Sin veredicto.'), false);
+    }
+
+    // ---- Pestañas (F2.3): creadas por JS; sin JS ambas paneles se ven ----
+    const tabsWrap = $('calc-tabs');
+    let tabRapida = null;
+    let tabSim = null;
+    function activarTab(cual, enfocar) {
+      const panelRapida = $('panel-rapida');
+      const panelSim = $('panel-simulacion');
+      if (!panelRapida || !panelSim || !tabRapida || !tabSim) return;
+      const aSim = cual === 'simulacion';
+      tabRapida.setAttribute('aria-selected', String(!aSim));
+      tabSim.setAttribute('aria-selected', String(aSim));
+      tabRapida.tabIndex = aSim ? -1 : 0;
+      tabSim.tabIndex = aSim ? 0 : -1;
+      panelRapida.hidden = aSim;
+      panelSim.hidden = !aSim;
+      if (aSim && ultimoDatos) renderSim(ultimoDatos);
+      if (enfocar) (aSim ? tabSim : tabRapida).focus();
+    }
+    if (tabsWrap) {
+      tabRapida = document.createElement('button');
+      tabRapida.type = 'button';
+      tabRapida.id = 'tab-rapida';
+      tabRapida.setAttribute('role', 'tab');
+      tabRapida.setAttribute('aria-selected', 'true');
+      tabRapida.setAttribute('aria-controls', 'panel-rapida');
+      tabRapida.textContent = 'Calculadora rápida';
+      tabSim = document.createElement('button');
+      tabSim.type = 'button';
+      tabSim.id = 'tab-simulacion';
+      tabSim.setAttribute('role', 'tab');
+      tabSim.setAttribute('aria-selected', 'false');
+      tabSim.setAttribute('aria-controls', 'panel-simulacion');
+      tabSim.tabIndex = -1;
+      tabSim.textContent = 'Simulación guiada';
+      tabsWrap.appendChild(tabRapida);
+      tabsWrap.appendChild(tabSim);
+      const panelRapida = $('panel-rapida');
+      const panelSim = $('panel-simulacion');
+      if (panelRapida) panelRapida.setAttribute('aria-labelledby', 'tab-rapida');
+      if (panelSim) { panelSim.setAttribute('aria-labelledby', 'tab-simulacion'); panelSim.hidden = true; }
+      tabRapida.addEventListener('click', () => activarTab('rapida', false));
+      tabSim.addEventListener('click', () => activarTab('simulacion', false));
+      tabsWrap.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        ev.preventDefault();
+        const aSim = tabSim.getAttribute('aria-selected') === 'true';
+        activarTab(aSim ? 'rapida' : 'simulacion', true);
+      });
+    }
+
+    // ---- Eventos del formulario ----
+    form.addEventListener('input', (ev) => {
+      const el = ev.target;
+      // Controles del presupuesto: no recalculan lo eléctrico.
+      if (el.closest && el.closest('#calc-presupuesto')) {
+        if (el.id === 'pres-reserva' || el.id === 'pres-largo-tira') {
+          if (ultimoDatos) renderPresupuesto(ultimoDatos, true);
+        }
+        return;
+      }
+      // Selects y radios se atienden en 'change' (en Chrome disparan
+      // también 'input': atenderlos aquí duplicaría el cálculo).
+      if (el.tagName === 'SELECT' || el.type === 'radio') return;
+      if (!el.dataset || el.dataset.estado === undefined) return;
+      const key = el.dataset.estado;
+      estado[key] = el.value;
+      if (!programatico && (key === 'limiteTramo' || key === 'limiteTotal')) {
+        limitesEditados = true;
+        limitesPersonalizados = { tramo: estado.limiteTramo, total: estado.limiteTotal };
+      }
+      syncContrapartes(el);
+      calcular();
+    });
+    form.addEventListener('change', (ev) => {
+      const el = ev.target;
+      if (el.closest && el.closest('#calc-presupuesto')) {
+        if (el.id === 'pres-neutro') {
+          // La hipótesis de conductores cambia: se resetean sus cantidades.
+          delete pres.cantidades.fase; delete pres.cantidades.neutro; delete pres.cantidades.tierra;
+          if (ultimoDatos) renderPresupuesto(ultimoDatos, true);
+        }
+        return;
+      }
+      if (!el.dataset || el.dataset.estado === undefined) return;
+      const key = el.dataset.estado;
+      if (el.type === 'radio') {
+        if (!el.checked) return;
+        estado[key] = el.value;
+      } else {
+        estado[key] = el.value;
+      }
+      syncContrapartes(el);
+      if (key === 'modo') syncModo();
+      if (key === 'perfil') {
+        estado.perfil = el.value;
+        if (el.value === 'chile' && limitesEditados && limitesPersonalizados) {
+          const actual = { tramo: estado.limiteTramo, total: estado.limiteTotal };
+          if (actual.tramo !== '3' || actual.total !== '5') {
+            programatico = true;
+            estado.limiteTramo = '3';
+            estado.limiteTotal = '5';
+            const lt = $('calc-limite-tramo');
+            const lto = $('calc-limite-total');
+            if (lt) lt.value = '3';
+            if (lto) lto.value = '5';
+            const slt = $('sim-limite');
+            if (slt) slt.value = '3';
+            programatico = false;
+            const aviso = $('calc-aviso-limite');
+            if (aviso) aviso.hidden = false;
+          }
+        } else {
+          const aviso = $('calc-aviso-limite');
+          if (aviso) aviso.hidden = true;
+        }
+        calcular();
+        return;
+      }
+      if (key === 'sistema') {
+        // La hipótesis de conductores cambia con el sistema.
+        delete pres.cantidades.fase; delete pres.cantidades.neutro; delete pres.cantidades.tierra;
+      }
+      calcular();
+    });
+    form.addEventListener('submit', (ev) => { ev.preventDefault(); calcular(); });
+
+    // Presupuesto: cantidades y precios (delegación; solo totales, sin
+    // re-render completo para no perder el foco mientras se escribe).
+    const presCuerpo = $('pres-cuerpo');
+    if (presCuerpo) {
+      presCuerpo.addEventListener('input', (ev) => {
+        const el = ev.target;
+        const idCant = el.getAttribute('data-pres-cantidad');
+        const idPrecio = el.getAttribute('data-pres-precio');
+        if (idCant) pres.cantidades[idCant] = el.value;
+        if (idPrecio) pres.precios[idPrecio] = el.value;
+        if (ultimoDatos) renderPresupuesto(ultimoDatos, false);
+      });
+    }
+
+    // «Ir al campo» en la simulación (delegación).
+    const simLista = $('sim-chequeos');
+    if (simLista) {
+      simLista.addEventListener('click', (ev) => {
+        const btn = ev.target.closest ? ev.target.closest('[data-ir-campo]') : null;
+        if (btn) enfocarCampo(btn.getAttribute('data-ir-campo'));
+      });
+    }
+
+    // Fórmula: «Volver al cálculo automático» (delegación; el contenido se
+    // re-renderiza en cada cálculo).
+    const formulaEl = $('calc-formula-contenido');
+    if (formulaEl) {
+      formulaEl.addEventListener('click', (ev) => {
+        if (ev.target && ev.target.id === 'calc-rho-auto') {
+          programatico = true;
+          estado.rho = '';
+          const rhoEl = $('calc-rho');
+          if (rhoEl) rhoEl.value = '';
+          programatico = false;
+          calcular();
+        }
+      });
+    }
+
+    // ---- Botones ----
+    const btnVer = $('calc-ver-resultado');
+    if (btnVer) {
+      btnVer.addEventListener('click', () => {
+        const errores = validar();
+        mostrarErrores(errores);
+        if (errores.length > 0) {
+          activarTab('rapida', false);
+          const primero = errores[0];
+          if (primero.enAjustes) {
+            const det = $('calc-ajustes');
+            if (det) det.open = true;
+          }
+          const campo = $(primero.inputId);
+          if (campo) {
+            campo.focus();
+            campo.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'center' });
+          }
+          anunciar('Error en ' + primero.etiqueta + ': ' + primero.mensaje, true);
+          return;
+        }
+        cancelarAnuncio();
+        calcular();
+        const res = $('calc-resultado');
+        if (res) res.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
+        const titulo = $('calc-resultado-titulo');
+        if (titulo) titulo.focus();
+      });
+    }
+
+    const btnReset = $('calc-reset-limites');
+    if (btnReset) {
+      btnReset.addEventListener('click', () => {
+        programatico = true;
+        estado.limiteTramo = '3';
+        estado.limiteTotal = '5';
+        const lt = $('calc-limite-tramo');
+        const lto = $('calc-limite-total');
+        if (lt) lt.value = '3';
+        if (lto) lto.value = '5';
+        const slt = $('sim-limite');
+        if (slt) slt.value = '3';
+        programatico = false;
+        limitesEditados = false;
+        limitesPersonalizados = null;
+        const aviso = $('calc-aviso-limite');
+        if (aviso) aviso.hidden = true;
+        calcular();
+      });
+    }
+
+    const btnPreset = $('calc-preset');
+    if (btnPreset) {
+      btnPreset.addEventListener('click', () => {
+        const c = api.CASO_PRECARGADO_CIDES;
+        programatico = true;
+        estado.U = String(c.U);
+        estado.sistema = c.sistema;
+        estado.tramo = c.tramo;
+        estado.I = String(c.I);
+        estado.L = String(c.L);
+        estado.S = String(c.S);
+        estado.Scustom = '';
+        estado.material = c.material;
+        estado.tempC = String(c.tempC);
+        estado.rho = '';
+        estado.modo = 'corriente';
+        const set = (id, v) => { const el = $(id); if (el) el.value = v; };
+        set('calc-U', String(c.U)); set('sim-U', String(c.U));
+        set('calc-sistema', c.sistema); set('sim-sistema', c.sistema);
+        set('calc-tramo', c.tramo);
+        set('calc-I', String(c.I)); set('calc-I-slider', String(c.I)); set('sim-I', String(c.I));
+        set('calc-L', String(c.L)); set('calc-L-slider', String(c.L)); set('sim-L', String(c.L));
+        set('calc-S', String(c.S)); set('sim-S', String(c.S));
+        set('calc-S-custom', '');
+        set('calc-material', c.material); set('sim-material', c.material);
+        set('calc-tempC', String(c.tempC)); set('sim-tempC', String(c.tempC));
+        set('calc-rho', '');
+        form.querySelectorAll('input[name="modo"], input[name="modo-sim"]').forEach((r) => { r.checked = r.value === 'corriente'; });
+        programatico = false;
+        syncModo();
+        calcular();
+      });
+    }
+
+    const btnRestaurar = $('calc-restaurar-limite');
+    if (btnRestaurar) {
+      btnRestaurar.addEventListener('click', () => {
+        if (!limitesPersonalizados) return;
+        programatico = true;
+        estado.limiteTramo = String(limitesPersonalizados.tramo);
+        estado.limiteTotal = String(limitesPersonalizados.total);
+        const lt = $('calc-limite-tramo');
+        const lto = $('calc-limite-total');
+        if (lt) lt.value = String(limitesPersonalizados.tramo);
+        if (lto) lto.value = String(limitesPersonalizados.total);
+        const slt = $('sim-limite');
+        if (slt) slt.value = String(limitesPersonalizados.tramo);
+        programatico = false;
+        const aviso = $('calc-aviso-limite');
+        if (aviso) aviso.hidden = true;
+        calcular();
+      });
+    }
+
+    const btnAplicarTension = $('calc-aplicar-tension');
+    if (btnAplicarTension) {
+      btnAplicarTension.addEventListener('click', () => {
+        programatico = true;
+        estado.U = '220';
+        const u1 = $('calc-U');
+        const u2 = $('sim-U');
+        if (u1) u1.value = '220';
+        if (u2) u2.value = '220';
+        programatico = false;
+        const sug = $('calc-sugerencia-tension');
+        if (sug) sug.hidden = true;
+        calcular();
+      });
+    }
+
+    const btnCopiar = $('calc-copiar');
+    if (btnCopiar) {
+      btnCopiar.addEventListener('click', async () => {
+        if (!ultimoValido || !ultimoTexto) {
+          btnCopiar.textContent = 'Nada que copiar: revisa los valores';
+          setTimeout(() => { btnCopiar.textContent = 'Copiar resultado'; }, 3000);
+          return;
+        }
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(ultimoTexto);
+          ok = true;
+        } catch (e) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = ultimoTexto;
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (e2) { ok = false; }
+        }
+        btnCopiar.textContent = ok ? 'Copiado ✓' : 'No se pudo copiar: selecciona el resultado y cópialo a mano';
+        setTimeout(() => { btnCopiar.textContent = 'Copiar resultado'; }, ok ? 2000 : 4000);
+      });
+    }
+
+    const btnImprimir = $('calc-imprimir');
+    const avisoImprimir = $('calc-imprimir-aviso');
+    if (btnImprimir) {
+      btnImprimir.addEventListener('click', () => {
+        const errores = validar();
+        mostrarErrores(errores);
+        if (errores.length > 0 || !ultimoValido) {
+          if (avisoImprimir) {
+            avisoImprimir.textContent = 'Corrige los valores indicados antes de imprimir: ' + (errores[0] ? errores[0].etiqueta + ': ' + errores[0].mensaje : 'revisa los valores.');
+            avisoImprimir.hidden = false;
+          }
+          if (errores[0]) {
+            activarTab('rapida', false);
+            if (errores[0].enAjustes) {
+              const det = $('calc-ajustes');
+              if (det) det.open = true;
+            }
+            const campo = $(errores[0].inputId);
+            if (campo) campo.focus();
+          }
+          return;
+        }
+        if (avisoImprimir) avisoImprimir.hidden = true;
+        window.print();
+      });
+    }
+
+    syncModo();
+    calcular();
+  });
+})();

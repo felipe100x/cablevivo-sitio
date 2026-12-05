@@ -1,4 +1,9 @@
 // calculadora-caida-tension-v8.js — Calculadora 1 del PLAN (CABLE VIVO), v8.
+// Cambios v9 (plan mejorado botones y calculadora, 5 dic 2026): SIN tocar
+// ninguna función v8 ni ningún valor esperado. Añade: formatearNumero /
+// textoParaCopiar (A3), PERFILES_NORMA + evaluarNorma (F1.5/F2.1),
+// formulaDetallada (F1.3), calcularPresupuesto (F2.2) y
+// revisarSimulacion (F2.3). La UI vive en calculadora-ui.js.
 // Cambios v8 (rediseño web, 5 dic 2026): límites editables (veredictoTramo
 // y seccionMinima aceptan el límite del tramo, por defecto 3 %; veredictoTotal
 // acepta el límite total, por defecto 5 %); resistividad editable (args.rho
@@ -199,12 +204,15 @@ function seccionMinima(args, limite) {
 
 // Veredicto del 3 % para el tramo calculado. El criterio depende del tramo,
 // por eso la calculadora PIDE la clasificación (corrección GPT delta v2):
-//   ramal → recomendación NEC 2023, 210.19, Nota Informativa SIN NÚMERO
-//     (inmediatamente antes de 210.19(A) General; verificado en texto primario
-//     NFPA LiNK, 5 dic 2026; la v4 citaba erróneamente "210.19(A), Nota N.º 4"),
-//     MÁS criterio de diseño. El RIC N° 03 NO se aplica a un ramal: su punto
+//   ramal → lenguaje llano primero («X % en el tramo (ramal), por criterio
+//     de diseño; es una recomendación, no una exigencia») y origen después
+//     (recomendación NEC 2023, 210.19, Nota Informativa SIN NÚMERO
+//     inmediatamente antes de 210.19(A) General; verificado en texto primario
+//     NFPA LiNK, 5 dic 2026; la v4 citaba erróneamente "210.19(A), Nota N.º 4").
 //     4.1 excluye los conductores que forman parte de un circuito; el circuito
 //     se rige por el RIC N° 10 (reencuadre v6, deep research 5 dic 2026).
+//     El texto cita el RIC solo para excluirlo (punto 4.1) y nunca usa el
+//     5.1.3 como fundamento (T1/T5).
 //   alimentador / subalimentador → RIC N° 03, punto 5.1.3 (Chile, 3 %),
 //     y recomendación NEC 2023, 215.2(A)(2), Nota Informativa N.º 2 (el 3 % del
 //     alimentador se mide desde su fuente hasta el último dispositivo de
@@ -218,7 +226,7 @@ function veredictoTramo(pct, tramo, limite) {
     return {
       cumple: pct <= limite,
       limite: limite,
-      criterio: 'Recomendación NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A) (ramal, ' + limite + ' %), y criterio de diseño; no es una exigencia. El RIC N° 03 no se aplica a un ramal (punto 4.1).',
+      criterio: limite + ' % en el tramo (ramal), por criterio de diseño; es una recomendación, no una exigencia. Origen: NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A). El RIC N° 03 no se aplica a un ramal (punto 4.1).',
     };
   }
   return {
@@ -269,6 +277,689 @@ function mostrarPct(x) {
   return round1(x);
 }
 
+// ===== v9 — botones y calculadora (plan mejorado, 5 dic 2026) =====
+// Añade, sin tocar ninguna función v8 ni ningún valor esperado:
+// - formatearNumero / textoParaCopiar (A3: coma chilena, mismo
+//   formateador que lo visible, con norma y veredicto).
+// - PERFILES_NORMA + perfilNorma + evaluarNorma (F1.5/F2.1): solo Chile
+//   y «Otro país» están activos en el selector; el resto de perfiles
+//   existe como datos con estado pendiente e inactivos hasta leer el
+//   texto oficial (ver revision-plan/verificacion-datos-2026-12-05.md).
+// - formulaDetallada (F1.3): sustitución con valores actuales.
+// - calcularPresupuesto (F2.2): estimación educativa, precios vacíos,
+//   protecciones «por definir» (sin calibre sugerido).
+// - revisarSimulacion (F2.3): guía reducida de caída de tensión; nunca
+//   emite «tablero correcto» ni evalúa tableros/diferenciales.
+
+// Formato chileno para mostrar: coma decimal; 1 decimal en general,
+// 2 decimales cuando |x| < 1 (misma convención que mostrar()).
+function formatearNumero(x) {
+  const n = Number(x);
+  if (!Number.isFinite(n)) throw new Error('Valor no válido para mostrar: ' + x);
+  return (Math.abs(n) < 1 ? n.toFixed(2) : n.toFixed(1)).replace('.', ',');
+}
+
+// Resistividad para mostrar: hasta 4 decimales, sin ceros sobrantes.
+function formatearRho(x) {
+  return Number(x).toFixed(4).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',');
+}
+
+// Límite para mostrar: sin decimales sobrantes («3», «3,5»), igual que el
+// veredicto visible («No cumple el 3% en el tramo»).
+function formatearLimite(x) {
+  return String(x).replace('.', ',');
+}
+
+// Texto de «Copiar resultado» (A3): EXACTAMENTE lo visible, con coma
+// chilena, norma activa y veredicto. datos: { dU, pct, uFinal,
+// veredicto: {cumple, limite}|null, norma: string,
+// sMin: number|null }.
+function textoParaCopiar(d) {
+  let t = 'Caída de tensión: ' + formatearNumero(d.dU) + ' V (' + formatearNumero(d.pct) + '%), llegan ' + formatearNumero(d.uFinal) + ' V. ';
+  if (d.veredicto) {
+    t += (d.veredicto.cumple ? 'Cumple' : 'No cumple') + ' el ' + formatearLimite(d.veredicto.limite) + '% en el tramo. ';
+  } else {
+    t += 'Sin veredicto: declara el tramo. ';
+  }
+  t += 'Sección mínima: ' + (d.sMin === null || d.sMin === undefined ? 'ninguna del selector cumple' : formatearLimite(d.sMin) + ' mm²') + '. ';
+  t += 'Norma: ' + d.norma + '.';
+  return t;
+}
+
+// ---- Perfiles normativos (F1.5/F2.1) ----
+// Estructura versionada, separada del motor de cálculo: cada perfil guarda
+// país, identificador, documento y edición, tensiones sugeridas con su
+// fuente, criterios por tramo y uso (cada uno con su propia fuente),
+// condiciones y excepciones, carácter (obligatorio o recomendación),
+// fuente primaria con apartado y URL, fecha de verificación y estado.
+// estado: 'verificado' solo con texto oficial leído; 'pendiente' en caso
+// contrario (verificado vía fuentes secundarias NO basta para publicar el
+// perfil como validado). activo: solo los perfiles que el selector muestra.
+// En fase 1 solo Chile + «Otro país». Sin «Latam». Colombia INACTIVO hasta
+// leer la Res. 40284 de 2026 completa.
+const VERSION_PERFILES_NORMA = 1;
+const PERFILES_NORMA = Object.freeze([
+  Object.freeze({
+    id: 'chile', activo: true, pais: 'Chile',
+    documento: 'Pliego Técnico Normativo RIC N°03',
+    edicion: 'Res. Exenta N° 33.877 (2020), DS N°8/2019',
+    vigencia: 'Vigente; confirmar en sec.cl',
+    alcance: '3% por tramo en alimentadores, subalimentadores y conductores; 5% de caída total en el punto más desfavorable.',
+    caracter: 'obligatorio',
+    fuente: { apartado: '§5.1.3', url: 'https://www.sec.cl' },
+    fechaVerificacion: '2026-12-05',
+    estado: 'pendiente',
+    notaEstado: 'Verificado vía fuentes secundarias; texto oficial pendiente de lectura.',
+    tensionSugerida: { valor: 220, texto: 'Tensión habitual en Chile: 220 V (monofásico) / 380 V (trifásico)' },
+    criterios: Object.freeze([
+      Object.freeze({ uso: 'tramo', tramo: 'alimentador', limiteTramo: 3, limiteTotal: 5, fuente: 'RIC N°03 §5.1.3 (sec.cl)', fuenteCorta: 'RIC N°03 §5.1.3', fuenteUrl: 'https://www.sec.cl', caracter: 'obligatorio' }),
+      Object.freeze({ uso: 'tramo', tramo: 'subalimentador', limiteTramo: 3, limiteTotal: 5, fuente: 'RIC N°03 §5.1.3 (sec.cl)', fuenteCorta: 'RIC N°03 §5.1.3', fuenteUrl: 'https://www.sec.cl', caracter: 'obligatorio' }),
+      Object.freeze({ uso: 'tramo', tramo: 'ramal', limiteTramo: 3, limiteTotal: 5, fuente: 'NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A) (recomendación, no exigencia); criterio de diseño. El RIC N°03 no se aplica a un ramal (punto 4.1).', fuenteCorta: 'NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A)', fuenteUrl: 'https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70', caracter: 'recomendación' }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'otro', activo: true, pais: 'Otro país',
+    documento: 'Límites ingresados por el usuario',
+    edicion: 'Sin edición normativa',
+    vigencia: 'No aplica',
+    alcance: 'El usuario fija sus propios límites; la herramienta no verifica ninguna norma.',
+    caracter: 'referencia del usuario',
+    fuente: { apartado: '—', url: '' },
+    fechaVerificacion: '2026-12-05',
+    estado: 'pendiente',
+    notaEstado: 'Límite ingresado por el usuario; referencia normativa no verificada.',
+    tensionSugerida: null,
+    criterios: Object.freeze([]),
+  }),
+  Object.freeze({
+    id: 'espana', activo: false, pais: 'España',
+    documento: 'REBT (RD 842/2002)',
+    edicion: 'Texto consolidado BOE-A-2002-18099',
+    vigencia: 'Vigente; confirmar fecha de consulta del texto consolidado',
+    alcance: 'Interior viviendas 3% (cualquier circuito); otras instalaciones interiores 3% alumbrado / 5% demás usos; industria con transformador propio 4,5% alumbrado / 6,5% demás usos. Derivación individual 0,5%/1%/1,5% según centralización; LGA 0,5%/1%.',
+    caracter: 'obligatorio',
+    fuente: { apartado: 'ITC-BT-19 §2.2.2 e ITC-BT-15 §3', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2002-18099' },
+    fechaVerificacion: '2026-12-05',
+    estado: 'pendiente',
+    notaEstado: 'Verificado vía fuentes secundarias; texto oficial pendiente de lectura.',
+    tensionSugerida: { valor: 230, texto: 'Tensión nominal en España: 230/400 V' },
+    criterios: Object.freeze([
+      Object.freeze({ uso: 'interior vivienda', tramo: 'ramal', limiteTramo: 3, limiteTotal: 5, fuente: 'REBT ITC-BT-19 §2.2.2', caracter: 'obligatorio' }),
+      Object.freeze({ uso: 'interior, alumbrado', tramo: 'ramal', limiteTramo: 3, limiteTotal: 5, fuente: 'REBT ITC-BT-19 §2.2.2', caracter: 'obligatorio' }),
+      Object.freeze({ uso: 'interior, demás usos', tramo: 'ramal', limiteTramo: 5, limiteTotal: 5, fuente: 'REBT ITC-BT-19 §2.2.2', caracter: 'obligatorio' }),
+      Object.freeze({ uso: 'industria con transformador propio, alumbrado', tramo: 'ramal', limiteTramo: 4.5, limiteTotal: 6.5, fuente: 'REBT ITC-BT-19 §2.2.2', caracter: 'obligatorio' }),
+      Object.freeze({ uso: 'industria con transformador propio, demás usos', tramo: 'ramal', limiteTramo: 6.5, limiteTotal: 6.5, fuente: 'REBT ITC-BT-19 §2.2.2', caracter: 'obligatorio' }),
+      Object.freeze({ uso: 'derivación individual', tramo: 'alimentador', limiteTramo: 1, limiteTotal: 1, fuente: 'REBT ITC-BT-15 §3 (0,5%/1%/1,5% según centralización)', caracter: 'obligatorio' }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'eeuu', activo: false, pais: 'EE. UU.',
+    documento: 'NFPA 70 (NEC)',
+    edicion: 'Edición por fijar antes de activar el perfil (2017/2020/2023/2026)',
+    vigencia: 'Depende de la edición y de la adopción local',
+    alcance: '3% circuito derivado y 5% total (alimentador + derivado) son notas informativas, NO exigibles (90.5(C)). Límites obligatorios solo donde una sección lo dice (p. ej. 647.4(D) y 695.7).',
+    caracter: 'recomendación',
+    fuente: { apartado: '2017/2020: 210.19(A) Nota N°4 y 215.2(A)(1) Nota N°2; 2023: 215.2(A)(2) Nota N°2', url: 'https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70' },
+    fechaVerificacion: '2026-12-05',
+    estado: 'pendiente',
+    notaEstado: 'Verificado vía fuentes secundarias; edición de referencia y texto oficial pendientes.',
+    tensionSugerida: { valor: 120, texto: 'Tensiones habituales en EE. UU.: 120/240 V (residencial)' },
+    criterios: Object.freeze([
+      Object.freeze({ uso: 'circuito derivado', tramo: 'ramal', limiteTramo: 3, limiteTotal: 5, fuente: 'NEC 2023, 210.19, Nota Informativa (recomendación, no exigencia)', caracter: 'recomendación' }),
+      Object.freeze({ uso: 'alimentador', tramo: 'alimentador', limiteTramo: 3, limiteTotal: 5, fuente: 'NEC 2023, 215.2(A)(2) Nota N°2 (recomendación, no exigencia)', caracter: 'recomendación' }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'mexico', activo: false, pais: 'México',
+    documento: 'NOM-001-SEDE-2012',
+    edicion: 'DOF 29/11/2012',
+    vigencia: 'Vigente; confirmar publicación oficial DOF y situación vigente',
+    alcance: '3% circuito derivado y 3% alimentador; 5% total combinado. Carácter: nota informativa (límite de diseño, no obligatorio).',
+    caracter: 'recomendación',
+    fuente: { apartado: 'Art. 210-19 Nota 4 y 215-2 Nota 2', url: 'https://www.dof.gob.mx' },
+    fechaVerificacion: '2026-12-05',
+    estado: 'pendiente',
+    notaEstado: 'Verificado vía fuentes secundarias (texto 2012, no 2005); publicación oficial pendiente.',
+    tensionSugerida: { valor: 127, texto: 'Tensiones habituales en México: 127/220 V' },
+    criterios: Object.freeze([
+      Object.freeze({ uso: 'circuito derivado', tramo: 'ramal', limiteTramo: 3, limiteTotal: 5, fuente: 'NOM-001-SEDE-2012, art. 210-19 Nota 4', caracter: 'recomendación' }),
+      Object.freeze({ uso: 'alimentador', tramo: 'alimentador', limiteTramo: 3, limiteTotal: 5, fuente: 'NOM-001-SEDE-2012, art. 215-2 Nota 2', caracter: 'recomendación' }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'argentina', activo: false, pais: 'Argentina',
+    documento: 'AEA 90364-7-771 ed. 2006 y AEA 90364-7-770 ed. 2017',
+    edicion: '771 ed. 2006 (Corrigendum 2, junio 2007); 770 ed. 2017',
+    vigencia: 'Vigente; confirmar texto autorizado y adopción por jurisdicción',
+    alcance: '771.13 b): 3% circuitos terminales de iluminación; 5% en régimen y 15% en arranque solo para circuitos que alimentan únicamente motores. Seccionales ≤1% recomendado. 770 §770.15.6 (viviendas hasta 63 A): 3% iluminación y tomacorrientes, 5% otras cargas en régimen, 15% arranque.',
+    caracter: 'obligatorio',
+    fuente: { apartado: 'AEA 90364-7-771 cl. 771.13 b); AEA 90364-7-770 §770.15.6', url: '' },
+    fechaVerificacion: '2026-12-05',
+    estado: 'pendiente',
+    notaEstado: 'Verificado vía fuentes secundarias; texto autorizado pendiente.',
+    tensionSugerida: { valor: 220, texto: 'Tensiones nominales en Argentina: 220/380 V (actual 230/400 V)' },
+    criterios: Object.freeze([
+      Object.freeze({ uso: 'iluminación', tramo: 'ramal', limiteTramo: 3, limiteTotal: 5, fuente: 'AEA 90364-7-771 cl. 771.13 b)', caracter: 'obligatorio' }),
+      Object.freeze({ uso: 'motores en régimen', tramo: 'ramal', limiteTramo: 5, limiteTotal: 5, fuente: 'AEA 90364-7-771 cl. 771.13 b)', caracter: 'obligatorio' }),
+      Object.freeze({ uso: 'motores en arranque', tramo: 'ramal', limiteTramo: 15, limiteTotal: 15, fuente: 'AEA 90364-7-771 cl. 771.13 b) (solo circuitos que alimentan únicamente motores)', caracter: 'obligatorio' }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'peru', activo: false, pais: 'Perú',
+    documento: 'Código Nacional de Electricidad (CNE) — Utilización',
+    edicion: 'R.M. N° 037-2006-MEM/DM',
+    vigencia: 'Vigente; confirmar que no hay edición posterior a 2006 que cambie la regla',
+    alcance: 'Alimentador ≤2,5%; circuito derivado ≤2,5%; total alimentador + derivados hasta la salida más alejada ≤4%.',
+    caracter: 'obligatorio',
+    fuente: { apartado: 'Regla 050-102', url: '' },
+    fechaVerificacion: '2026-12-05',
+    estado: 'pendiente',
+    notaEstado: 'Verificado vía fuentes secundarias; documento oficial MINEM pendiente.',
+    tensionSugerida: { valor: 220, texto: 'Tensiones habituales en Perú: 220/380 V' },
+    criterios: Object.freeze([
+      Object.freeze({ uso: 'alimentador', tramo: 'alimentador', limiteTramo: 2.5, limiteTotal: 4, fuente: 'CNE Utilización, Regla 050-102 (1)', caracter: 'obligatorio' }),
+      Object.freeze({ uso: 'circuito derivado', tramo: 'ramal', limiteTramo: 2.5, limiteTotal: 4, fuente: 'CNE Utilización, Regla 050-102 (2)', caracter: 'obligatorio' }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'colombia', activo: false, pais: 'Colombia',
+    documento: 'RETIE, Res. 40284 de 2026',
+    edicion: 'Resolución 40284 de 23 de junio de 2026, Diario Oficial 53.539, MinMinas',
+    vigencia: 'Pendiente: leer la resolución completa (entrada en vigor, transición, ámbito)',
+    alcance: 'Libro 3, Título 26, literal f: 3% en acometida (en el dispositivo de corte) y 5% en alimentadores y ramales a plena carga de diseño.',
+    caracter: 'obligatorio',
+    fuente: { apartado: 'Libro 3, Título 26, literal f', url: '' },
+    fechaVerificacion: '2026-12-05',
+    estado: 'pendiente',
+    notaEstado: 'Verificado vía fuentes secundarias; TEXTO OFICIAL PENDIENTE. Perfil INACTIVO hasta leer la resolución completa.',
+    tensionSugerida: null,
+    criterios: Object.freeze([
+      Object.freeze({ uso: 'acometida', tramo: 'alimentador', limiteTramo: 3, limiteTotal: 5, fuente: 'RETIE Res. 40284 de 2026, Libro 3, Título 26, literal f', caracter: 'obligatorio' }),
+      Object.freeze({ uso: 'alimentadores y ramales', tramo: 'ramal', limiteTramo: 5, limiteTotal: 5, fuente: 'RETIE Res. 40284 de 2026, Libro 3, Título 26, literal f', caracter: 'obligatorio' }),
+    ]),
+  }),
+]);
+
+function perfilNorma(id) {
+  const p = PERFILES_NORMA.find((x) => x.id === id);
+  if (!p) throw new Error('Perfil normativo desconocido: ' + id);
+  return p;
+}
+
+function perfilesActivos() {
+  return PERFILES_NORMA.filter((p) => p.activo);
+}
+
+// Evaluador independiente (F1.5): compara solo criterios verificados y
+// aplicables; si falta información devuelve «por verificar». Recibe el
+// veredicto del motor (veredictoTramo) o null, y el tramo declarado.
+// Devuelve { perfil, pais, documento, edicion, criterio, fuente, estado,
+// nota } con estado 'cumple' | 'supera' | 'por verificar'.
+function evaluarNorma(perfilId, veredicto, tramo) {
+  const perfil = perfilNorma(perfilId);
+  if (!perfil.activo) throw new Error('Perfil normativo no activo en el selector: ' + perfilId);
+  const base = {
+    perfil: perfil.id, pais: perfil.pais, documento: perfil.documento,
+    edicion: perfil.edicion, alcance: perfil.alcance, vigencia: perfil.vigencia,
+    fuente: perfil.fuente, estadoVerificacion: perfil.estado,
+    notaEstado: perfil.notaEstado, fechaVerificacion: perfil.fechaVerificacion,
+  };
+  if (perfil.id === 'otro') {
+    return Object.assign(base, {
+      criterio: 'Límite ingresado por el usuario; referencia normativa no verificada.',
+      fuenteTexto: 'Sin fuente normativa.',
+      estado: 'por verificar',
+      nota: 'Los límites los fija el usuario y son editables en «Límites y ajustes avanzados».',
+    });
+  }
+  if (!veredicto) {
+    return Object.assign(base, {
+      criterio: 'Sin tramo declarado no hay criterio aplicable.',
+      fuenteTexto: perfil.documento + ' ' + perfil.fuente.apartado,
+      estado: 'por verificar',
+      nota: 'Declara el tramo (ramal, alimentador o subalimentador) para ver el criterio que corresponde.',
+    });
+  }
+  const crit = perfil.criterios.find((c) => c.tramo === tramo) || null;
+  return Object.assign(base, {
+    criterio: veredicto.criterio,
+    fuenteTexto: crit ? crit.fuente : (perfil.documento + ' ' + perfil.fuente.apartado),
+    // Fuente del CRITERIO aplicado por tramo (condición 2, 5 dic 2026): la
+    // tarjeta de norma cita esta fuente, no siempre la del perfil. Ramal →
+    // NEC 2023 210.19 (NFPA); alimentador/subalimentador → RIC N°03 §5.1.3
+    // (sec.cl). Sin criterio por tramo, cae a la fuente del perfil.
+    fuenteCorta: crit && crit.fuenteCorta ? crit.fuenteCorta : (perfil.documento + ' ' + perfil.fuente.apartado),
+    fuenteUrl: crit && crit.fuenteUrl ? crit.fuenteUrl : perfil.fuente.url,
+    estado: veredicto.cumple ? 'cumple' : 'supera',
+    nota: 'Criterio aplicado: ' + formatearLimite(veredicto.limite) + '% en el tramo (' + tramo + '). El 3% de una norma no es el mismo criterio que el 3% de otra (tramo vs. total, obligatorio vs. recomendación).',
+  });
+}
+
+// ---- Fórmula empleada (F1.3) ----
+// Devuelve los datos del panel «Fórmula empleada» con los valores actuales
+// sustituidos. args: los de caidaTension + { modo, P, dUOtro, UOtro,
+// rhoManual (bool), rhoEfectiva, limiteTramo }. res: { dU, pct, uFinal }
+// (valores SIN redondear). veredictoTotalRes: resultado de veredictoTotal
+// o null. Precisión interna completa; redondeo solo al presentar.
+function formulaDetallada(args, res, veredictoTotalRes) {
+  const U = args.U;
+  const sistema = args.sistema;
+  const L = args.L;
+  const S = args.S;
+  const rhoEf = args.rhoEfectiva;
+  const cosPhi = args.cosPhi === undefined ? 0.85 : args.cosPhi;
+  // Valores de entrada: hasta 3 decimales, sin ceros sobrantes («10»,
+  // «2,5», «11,765» para una corriente derivada de la potencia).
+  const f = (x) => Number(x).toFixed(3).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',');
+  const f3 = (x) => Number(x).toFixed(3).replace('.', ',');
+  const tri = sistema === 'trifasico';
+  const formulaBase = tri ? 'ΔU = √3·L·ρ·I·cosφ/S' : 'ΔU = 2·L·ρ·I/S';
+  const factorTxt = tri ? '√3' : '2';
+  const factorNum = tri ? Math.sqrt(3) : 2;
+  const I = args.I;
+  const numerador = factorNum * L * rhoEf * I * (tri ? cosPhi : 1);
+  const numeradorTxt = tri
+    ? '√3 × ' + f(L) + ' × ' + formatearRho(rhoEf) + ' × ' + f(I) + ' × ' + f(cosPhi) + ' = ' + f(numerador.toFixed(2)) + ' V·mm²'
+    : '2 × ' + f(L) + ' × ' + formatearRho(rhoEf) + ' × ' + f(I) + ' = ' + f(numerador.toFixed(2)) + ' V·mm²';
+  const sustitucion = 'ΔU = ' + factorTxt + ' × ' + f(L) + ' m × ' + formatearRho(rhoEf) + ' Ω·mm²/m × ' + f(I) + ' A' + (tri ? ' × ' + f(cosPhi) : '') + ' ÷ ' + f(S) + ' mm² = ' + f3(res.dU) + ' V ≈ ' + formatearNumero(res.dU) + ' V';
+  const pasos = [
+    'Caída % = ' + f3(res.dU) + ' ÷ ' + f(U) + ' × 100 ≈ ' + formatearNumero(res.pct) + ' %',
+    'Tensión final = ' + f(U) + ' − ' + f3(res.dU) + ' ≈ ' + formatearNumero(res.uFinal) + ' V',
+  ];
+  let paso0 = null;
+  if (args.modo === 'potencia') {
+    const iTxt = tri
+      ? 'I = P ÷ (√3 × U × cos φ) = ' + f(args.P) + ' ÷ (√3 × ' + f(U) + ' × ' + f(cosPhi) + ') = ' + f3(I) + ' A ≈ ' + formatearNumero(I) + ' A'
+      : 'I = P ÷ (U × cos φ) = ' + f(args.P) + ' ÷ (' + f(U) + ' × ' + f(cosPhi) + ') = ' + f3(I) + ' A ≈ ' + formatearNumero(I) + ' A';
+    paso0 = iTxt;
+  }
+  const terminos = [
+    { s: 'U', d: 'tensión de alimentación (' + f(U) + ' V)' },
+    { s: 'L', d: 'longitud de ida (' + f(L) + ' m); en monofásico el 2 cuenta ida y vuelta' },
+    { s: 'ρ', d: 'resistividad del conductor (' + formatearRho(rhoEf) + ' Ω·mm²/m)' },
+    { s: 'I', d: 'corriente (' + f(I) + ' A)' + (args.modo === 'potencia' ? ' derivada de la potencia (paso 0)' : '') },
+    { s: 'S', d: 'sección del conductor (' + f(S) + ' mm²)' },
+  ];
+  if (tri) {
+    terminos.push({ s: '√3', d: 'trifásico: relación entre tensión de línea y de fase' });
+    terminos.push({ s: 'cos φ', d: 'factor de potencia (' + f(cosPhi) + '); entra en la fórmula trifásica y en la conversión desde potencia' });
+  } else {
+    terminos.push({ s: '2', d: 'ida y vuelta en monofásico' });
+    terminos.push({ s: 'cos φ', d: 'factor de potencia (' + f(cosPhi) + '); en monofásico entra solo al calcular la corriente desde la potencia' });
+  }
+  let otroTramo = null;
+  if (args.dUOtro !== undefined && args.dUOtro !== null && args.dUOtro !== '') {
+    const dUOtro = Number(args.dUOtro);
+    const uOtro = args.UOtro === undefined || args.UOtro === '' ? U : Number(args.UOtro);
+    if (uOtro === U) {
+      const pctOtro = (dUOtro / uOtro) * 100;
+      otroTramo = {
+        texto: 'Otro tramo: ' + formatearNumero(dUOtro) + ' V a ' + f(uOtro) + ' V = ' + formatearNumero(pctOtro) + ' %. Suma con el tramo calculado: ' + f3(res.dU) + ' V + ' + formatearNumero(dUOtro) + ' V = ' + (veredictoTotalRes && veredictoTotalRes.dUTotal !== undefined ? f3(veredictoTotalRes.dUTotal) + ' V ≈ ' + formatearNumero(veredictoTotalRes.dUTotal) + ' V (' + formatearNumero(veredictoTotalRes.pctTotal) + ' %)' : 'sin total (revisa los datos)') + '.',
+        suma: veredictoTotalRes && veredictoTotalRes.dUTotal !== undefined ? veredictoTotalRes.dUTotal : null,
+      };
+    } else {
+      otroTramo = {
+        texto: 'Otro tramo: ' + formatearNumero(dUOtro) + ' V a ' + f(uOtro) + ' V (' + formatearNumero((dUOtro / uOtro) * 100) + ' %). Las tensiones nominales son distintas: los voltios de tramos con tensiones distintas NO se suman como si fueran equivalentes.',
+        suma: null,
+      };
+    }
+  }
+  let rhoNota;
+  if (args.rhoManual) {
+    rhoNota = 'ρ personalizada por el usuario (' + formatearRho(rhoEf) + ' Ω·mm²/m). Se omite la corrección térmica automática.';
+  } else {
+    rhoNota = 'ρ de tabla con corrección térmica: ' + formatearRho(rhoEf) + ' Ω·mm²/m a ' + f(args.tempC) + ' °C (' + (args.material || 'cobre') + '). ρ_T = ρ_20·[1+α(T−20)]; α cobre 0,00393, aluminio 0,00403; ρ_20 cobre 0,017241, aluminio 0,028264 Ω·mm²/m.';
+  }
+  return {
+    formulaBase: formulaBase,
+    sustitucion: sustitucion,
+    numerador: numeradorTxt,
+    pasos: pasos,
+    paso0: paso0,
+    terminos: terminos,
+    otroTramo: otroTramo,
+    rhoNota: rhoNota,
+    rhoManual: !!args.rhoManual,
+    limitesModelo: 'Modelo resistivo: contempla solo la resistencia del conductor; omite reactancia y otros efectos. No es un cálculo completo de instalaciones de CA.',
+  };
+}
+
+// ---- Presupuesto / estimación educativa (F2.2) ----
+// Entradas versionadas (objeto, no argumentos sueltos: tres argumentos no
+// contienen las hipótesis necesarias). Devuelve un objeto JSON puro:
+// { calculatorResult, materialRules, priceCatalog, estimate }.
+// Precios vacíos por defecto (null = «sin precio», NO $0; $0 solo cuenta
+// si el usuario lo escribe). Protecciones «por definir», SIN calibre
+// sugerido. Cantidad borrada = «pendiente», no cero.
+const VERSION_PRESUPUESTO = 1;
+const DISCLAIMER_PRESUPUESTO = 'Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica. No incluye necesariamente mano de obra, despacho ni otros costos.';
+
+function calcularPresupuesto(entradas) {
+  if (!entradas || entradas.version !== VERSION_PRESUPUESTO) {
+    throw new Error('Entradas de presupuesto no válidas: se requiere version ' + VERSION_PRESUPUESTO + '.');
+  }
+  const sistema = entradas.sistema;
+  if (sistema !== 'monofasico' && sistema !== 'trifasico') throw new Error('Sistema desconocido: ' + sistema);
+  const L = entradas.L;
+  const S = entradas.S;
+  const material = entradas.material || 'cobre';
+  validarPositivo(L, 'longitud (L)');
+  validarPositivo(S, 'sección (S)');
+  const reservaPct = entradas.reservaPct === undefined ? 10 : entradas.reservaPct;
+  if (typeof reservaPct !== 'number' || !Number.isFinite(reservaPct) || reservaPct < 0 || reservaPct > 100) {
+    throw new Error('Reserva no válida: debe ser un porcentaje entre 0 y 100.');
+  }
+  const largoTiraM = entradas.largoTiraM === undefined ? 3 : entradas.largoTiraM;
+  validarPositivo(largoTiraM, 'largo de tira (conduit)');
+  const conNeutro = sistema === 'monofasico' ? true : entradas.neutro !== false;
+  // Hipótesis explícita prellenada (editable): monofásico 1 fase + 1 neutro
+  // + 1 tierra; trifásico con neutro 3 + 1 + 1; sin neutro 3 + 0 + 1.
+  const hipotesis = sistema === 'monofasico'
+    ? { fase: 1, neutro: 1, tierra: 1 }
+    : (conNeutro ? { fase: 3, neutro: 1, tierra: 1 } : { fase: 3, neutro: 0, tierra: 1 });
+  const cant = entradas.cantidades || {};
+  const secciones = entradas.secciones || {};
+  const precios = entradas.precios || {};
+  const factor = 1 + reservaPct / 100;
+  const largoConReserva = L * factor;
+
+  function cantidadEstado(valor, defecto) {
+    if (valor === undefined || valor === null) return { cantidad: defecto, estado: 'hipotesis' };
+    if (valor === '') return { cantidad: null, estado: 'pendiente' };
+    const n = Number(valor);
+    if (!Number.isFinite(n) || n < 0 || Math.floor(n) !== n) throw new Error('Cantidad no válida: debe ser un entero mayor o igual que 0, o vacía (pendiente).');
+    return { cantidad: n, estado: 'cantidad' };
+  }
+  function precioEstado(valor) {
+    if (valor === undefined || valor === null || valor === '') return { precio: null, estado: 'sin-precio' };
+    const n = Number(valor);
+    if (!Number.isFinite(n) || n < 0) return { precio: null, estado: 'precio-invalido' };
+    return { precio: Math.round(n), estado: 'con-precio' };
+  }
+
+  const partidas = [];
+  const conductores = [
+    { id: 'fase', nombre: 'Cable fase', hilos: hipotesis.fase },
+    { id: 'neutro', nombre: 'Cable neutro', hilos: hipotesis.neutro },
+    { id: 'tierra', nombre: 'Cable tierra', hilos: hipotesis.tierra },
+  ];
+  for (const c of conductores) {
+    const ce = cantidadEstado(cant[c.id], c.hilos);
+    const pe = precioEstado(precios[c.id]);
+    const sec = secciones[c.id] === undefined ? S : secciones[c.id];
+    validarPositivo(sec, 'sección de ' + c.id);
+    const metrosPorConductor = ce.cantidad === null ? null : Math.round(largoConReserva * 10) / 10;
+    const metrosTotales = ce.cantidad === null ? null : Math.round(largoConReserva * ce.cantidad * 10) / 10;
+    // Cantidad 0: la partida no existe en la estimación (subtotal $0, no
+    // necesita precio). Cantidad borrada (null): «pendiente», no cero.
+    const subtotal = ce.cantidad === null ? null : (ce.cantidad === 0 ? 0 : (pe.precio === null ? null : Math.round(metrosTotales * pe.precio)));
+    partidas.push({
+      id: c.id, tipo: 'conductor',
+      material: 'Cable ' + material + ' ' + String(sec).replace('.', ',') + ' mm²',
+      especificacion: c.nombre + ' — ' + (ce.cantidad === null ? 'cantidad pendiente' : ce.cantidad + (ce.cantidad === 1 ? ' conductor' : ' conductores') + ' × ' + String(L).replace('.', ',') + ' m de ida'),
+      hipotesis: true,
+      hipotesisTexto: 'Hipótesis — edítala según tu instalación: ' + hipotesis.fase + ' fase(s) + ' + hipotesis.neutro + ' neutro(s) + ' + hipotesis.tierra + ' tierra(s).',
+      cantidad: ce.cantidad, cantidadEstado: ce.estado, unidad: 'm',
+      metrosPorConductor: metrosPorConductor, metrosTotales: metrosTotales,
+      seccion: sec, materialConductor: material,
+      precioUnitario: pe.precio, precioEstado: pe.estado, precioOrigen: pe.estado === 'con-precio' ? 'usuario' : null,
+      subtotal: subtotal,
+      estado: ce.estado === 'pendiente' ? 'pendiente' : (ce.cantidad === 0 ? 'cantidad-cero' : (pe.estado === 'precio-invalido' ? 'precio-invalido' : (pe.estado === 'sin-precio' ? 'sin-precio' : 'con-precio'))),
+    });
+  }
+  // Canalización: longitud con reserva convertida a unidades comerciales.
+  const tiras = Math.ceil(largoConReserva / largoTiraM);
+  const peConduit = precioEstado(precios.conduit);
+  partidas.push({
+    id: 'conduit', tipo: 'canalizacion',
+    material: 'Tubo conduit PVC 20 mm',
+    especificacion: 'Recorrido ' + String(Math.round(largoConReserva * 10) / 10).replace('.', ',') + ' m con reserva del ' + String(reservaPct).replace('.', ',') + ' %, en tiras de ' + String(largoTiraM).replace('.', ',') + ' m',
+    hipotesis: true,
+    hipotesisTexto: 'Hipótesis — edítala según tu instalación: el largo de tira es editable.',
+    cantidad: tiras, cantidadEstado: 'calculada', unidad: 'tira de ' + String(largoTiraM).replace('.', ',') + ' m',
+    metrosPorConductor: null, metrosTotales: null,
+    precioUnitario: peConduit.precio, precioEstado: peConduit.estado, precioOrigen: peConduit.estado === 'con-precio' ? 'usuario' : null,
+    subtotal: peConduit.precio === null ? null : Math.round(tiras * peConduit.precio),
+    estado: peConduit.estado === 'precio-invalido' ? 'precio-invalido' : (peConduit.estado === 'sin-precio' ? 'sin-precio' : 'con-precio'),
+  });
+  // Accesorios: cantidad editable, no inferida solo desde la longitud.
+  const ceAcc = cantidadEstado(cant.accesorios, 1);
+  const peAcc = precioEstado(precios.accesorios);
+  partidas.push({
+    id: 'accesorios', tipo: 'accesorios',
+    material: 'Kit de accesorios',
+    especificacion: 'Uniones, curvas, abrazaderas, cajas y terminales (hipótesis; la cantidad no se infiere de la longitud)',
+    hipotesis: true,
+    hipotesisTexto: 'Hipótesis — edítala según tu instalación.',
+    cantidad: ceAcc.cantidad, cantidadEstado: ceAcc.estado, unidad: 'kit',
+    metrosPorConductor: null, metrosTotales: null,
+    precioUnitario: peAcc.precio, precioEstado: peAcc.estado, precioOrigen: peAcc.estado === 'con-precio' ? 'usuario' : null,
+    subtotal: ceAcc.cantidad === null ? null : (ceAcc.cantidad === 0 ? 0 : (peAcc.precio === null ? null : Math.round(ceAcc.cantidad * peAcc.precio))),
+    estado: ceAcc.estado === 'pendiente' ? 'pendiente' : (ceAcc.cantidad === 0 ? 'cantidad-cero' : (peAcc.estado === 'precio-invalido' ? 'precio-invalido' : (peAcc.estado === 'sin-precio' ? 'sin-precio' : 'con-precio'))),
+  });
+  // Protecciones: partidas «por definir», SIN calibre sugerido.
+  for (const prot of [
+    { id: 'termomagnetico', nombre: 'Termomagnético', desc: 'Cantidad y características las define el usuario; la herramienta no sugiere el calibre.' },
+    { id: 'diferencial', nombre: 'Diferencial', desc: 'Cantidad y características las define el usuario; la herramienta no sugiere el calibre.' },
+  ]) {
+    const ce = cantidadEstado(cant[prot.id], 1);
+    const pe = precioEstado(precios[prot.id]);
+    partidas.push({
+      id: prot.id, tipo: 'proteccion',
+      material: prot.nombre + ' — por definir',
+      especificacion: prot.desc,
+      hipotesis: false, hipotesisTexto: null,
+      cantidad: ce.cantidad, cantidadEstado: ce.estado, unidad: 'unidad',
+      metrosPorConductor: null, metrosTotales: null,
+      precioUnitario: pe.precio, precioEstado: pe.estado, precioOrigen: pe.estado === 'con-precio' ? 'usuario' : null,
+      subtotal: ce.cantidad === null ? null : (ce.cantidad === 0 ? 0 : (pe.precio === null ? null : Math.round(ce.cantidad * pe.precio))),
+      estado: ce.estado === 'pendiente' ? 'pendiente' : (ce.cantidad === 0 ? 'cantidad-cero' : (pe.estado === 'precio-invalido' ? 'precio-invalido' : (pe.estado === 'sin-precio' ? 'sin-precio' : 'con-precio'))),
+    });
+  }
+
+  let subtotalConPrecio = 0;
+  let faltan = 0;
+  let pendientes = 0;
+  for (const p of partidas) {
+    if (p.estado === 'pendiente') { pendientes += 1; faltan += 1; continue; }
+    if (p.estado === 'cantidad-cero') continue; // cantidad 0: $0, no bloquea el total
+    if (p.subtotal === null) { faltan += 1; continue; }
+    subtotalConPrecio += p.subtotal;
+  }
+  const total = faltan === 0 ? subtotalConPrecio : null;
+  return {
+    calculatorResult: { U: entradas.U, sistema: sistema, L: L, S: S, material: material, neutro: conNeutro },
+    materialRules: {
+      version: VERSION_PRESUPUESTO, reservaPct: reservaPct, largoTiraM: largoTiraM,
+      hipotesis: hipotesis,
+      hipotesisTexto: 'Conductores: monofásico 1 fase + 1 neutro + 1 tierra; trifásico con neutro 3 fases + 1 neutro + 1 tierra; trifásico sin neutro 3 fases + 1 tierra. Reserva ' + reservaPct + '% editable, nunca aplicada en silencio.',
+    },
+    priceCatalog: { moneda: 'CLP', partidas: partidas.map((p) => ({ id: p.id, precio: p.precioUnitario, origen: p.precioOrigen, fuente: null, fecha: null })) },
+    estimate: {
+      partidas: partidas,
+      subtotalConPrecio: subtotalConPrecio,
+      faltanPrecios: faltan,
+      pendientes: pendientes,
+      total: total,
+      totalTexto: total === null
+        ? 'Total incompleto: faltan ' + faltan + ' precio' + (faltan === 1 ? '' : 's') + (pendientes > 0 ? ' (' + pendientes + ' con cantidad pendiente)' : '')
+        : 'Total estimado: $' + total.toLocaleString('es-CL'),
+      disclaimer: DISCLAIMER_PRESUPUESTO,
+    },
+  };
+}
+
+// ---- Simulación guiada, fase 2 reducida (F2.3) ----
+// Solo guía de caída de tensión (pasos: recorrido y carga; conductor y
+// caída). NO evalúa tableros ni diferenciales. Las reglas normativas
+// concretas (RIC N°03 §6.3 y RIC N°08) están NO VERIFICADAS: no se
+// implementa ninguna regla de ellas. Cada comprobación tiene entradas,
+// regla y resultado. Nunca emite «tablero correcto».
+// args: { U, sistema, modo, I, P, L, S, material, tempC, cosPhi, rho,
+// limiteTramo, limiteTotal, dUOtro, UOtro }.
+// Devuelve { checks: [...], resumen: { errores, cumple, advertencias,
+// porVerificar }, nota }.
+function revisarSimulacion(args) {
+  const checks = [];
+  // 1. Entradas: ausente o fuera de rango → error de entrada con instrucción.
+  const invalidos = [];
+  function numValido(x) { return typeof x === 'number' && Number.isFinite(x); }
+  if (!numValido(args.U) || args.U <= 0) invalidos.push({ campo: 'U', mensaje: 'La tensión (U) debe ser mayor que 0.' });
+  if (args.modo === 'potencia') {
+    if (!numValido(args.P) || args.P <= 0) invalidos.push({ campo: 'P', mensaje: 'La potencia (P) debe ser mayor que 0.' });
+  } else if (!numValido(args.I) || args.I <= 0) {
+    invalidos.push({ campo: 'I', mensaje: 'La corriente (I) debe ser mayor que 0.' });
+  }
+  if (!numValido(args.L) || args.L <= 0) invalidos.push({ campo: 'L', mensaje: 'La longitud (L) debe ser mayor que 0.' });
+  if (!numValido(args.S) || args.S <= 0) invalidos.push({ campo: 'S', mensaje: 'La sección (S) debe ser mayor que 0.' });
+  if (args.tempC !== undefined && (!numValido(args.tempC) || args.tempC < 0 || args.tempC > 100)) invalidos.push({ campo: 'tempC', mensaje: 'La temperatura debe estar entre 0 y 100 °C.' });
+  if (args.sistema === 'trifasico' && (args.cosPhi === undefined || !numValido(args.cosPhi) || args.cosPhi <= 0 || args.cosPhi > 1)) invalidos.push({ campo: 'cosPhi', mensaje: 'cos φ debe estar entre 0 (excluido) y 1.' });
+  if (args.limiteTramo !== undefined && (!numValido(args.limiteTramo) || args.limiteTramo <= 0 || args.limiteTramo > 100)) invalidos.push({ campo: 'limiteTramo', mensaje: 'El límite del tramo debe estar entre 0 (excluido) y 100 %.' });
+  if (args.dUOtro !== undefined && args.dUOtro !== null && args.dUOtro !== '' && (!numValido(Number(args.dUOtro)) || Number(args.dUOtro) < 0)) invalidos.push({ campo: 'dUOtro', mensaje: 'La caída del otro tramo debe ser 0 o mayor.' });
+  if (invalidos.length > 0) {
+    checks.push({
+      id: 'entradas', estado: 'error', titulo: 'Faltan datos o hay valores fuera de rango',
+      detalle: invalidos.map((i) => i.mensaje).join(' '),
+      causa: 'Una o más entradas no son válidas.',
+      riesgo: 'Sin entradas válidas no se puede calcular la caída.',
+      solucion: 'Corrige el primer campo indicado y vuelve a revisar.',
+      campo: invalidos[0].campo,
+    });
+    return { checks: checks, resumen: { errores: 1, cumple: 0, advertencias: 0, porVerificar: 0 }, nota: 'No certifica la instalación.' };
+  }
+  checks.push({
+    id: 'entradas', estado: 'cumple', titulo: 'Entradas válidas',
+    detalle: 'Tensión, sistema, carga, longitud y sección tienen valores válidos.',
+    causa: '', riesgo: '', solucion: '', campo: null,
+  });
+  const I = args.modo === 'potencia'
+    ? corrienteDesdePotencia(args.P, args.U, args.sistema, args.cosPhi === undefined ? 0.85 : args.cosPhi)
+    : args.I;
+  const r = caidaTension({ U: args.U, sistema: args.sistema, I: I, L: args.L, S: args.S, material: args.material, tempC: args.tempC, cosPhi: args.cosPhi, rho: args.rho });
+  const limite = args.limiteTramo === undefined ? LIMITES_DEFECTO.tramo : args.limiteTramo;
+  // 2. Caída vs límite elegido: superar el límite es un resultado válido
+  // etiquetado «supera el límite elegido», no un error del formulario.
+  if (r.pct > limite) {
+    checks.push({
+      id: 'caida-limite', estado: 'error',
+      titulo: 'La caída supera el límite elegido',
+      detalle: 'La caída calculada es ' + formatearNumero(r.pct) + ' % y supera el límite elegido de ' + formatearLimite(limite) + ' % (diferencia ' + formatearNumero(r.pct - limite) + ' puntos).',
+      causa: 'La combinación de longitud, corriente y sección produce una caída mayor que el límite que elegiste.',
+      riesgo: 'La tensión en la carga queda por debajo de lo previsto para ese límite.',
+      solucion: 'Prueba una sección mayor o revisa la longitud y la carga. El 3% no es una regla universal: es el límite que elegiste para este tramo.',
+      campo: 'S',
+    });
+  } else {
+    checks.push({
+      id: 'caida-limite', estado: 'cumple',
+      titulo: 'La caída está bajo el límite elegido',
+      detalle: 'La caída calculada es ' + formatearNumero(r.pct) + ' %, bajo el límite elegido de ' + formatearLimite(limite) + ' %.',
+      causa: '', riesgo: '', solucion: '', campo: null,
+    });
+  }
+  // 3. Sección mínima por caída de tensión.
+  const sMin = seccionMinima({ U: args.U, sistema: args.sistema, I: I, L: args.L, material: args.material, tempC: args.tempC, cosPhi: args.cosPhi, rho: args.rho }, limite);
+  if (sMin === null) {
+    checks.push({
+      id: 'seccion', estado: 'error',
+      titulo: 'Ninguna sección del selector cumple el límite de caída',
+      detalle: 'Con estos datos, ni 35 mm² cumple el ' + formatearLimite(limite) + ' %. Revisa la longitud y la carga, o usa una sección fuera del selector.',
+      causa: 'La caída es demasiado alta para las secciones del selector.',
+      riesgo: 'La sección mínima por caída está fuera del rango habitual.',
+      solucion: 'Revisa la longitud y la carga; la ampacidad también debe verificarse por separado.',
+      campo: 'S',
+    });
+  } else if (args.S < sMin) {
+    checks.push({
+      id: 'seccion', estado: 'error',
+      titulo: 'La sección no cumple el límite de caída',
+      detalle: 'La sección ' + String(args.S).replace('.', ',') + ' mm² no cumple el límite de ' + formatearLimite(limite) + ' %; la mínima por caída de tensión es ' + sMin + ' mm².',
+      causa: 'La sección elegida es menor que la mínima por caída de tensión.',
+      riesgo: 'La caída supera el límite elegido con esta sección.',
+      solucion: 'Prueba una sección mayor (' + sMin + ' mm² o más). La sección mínima por caída no verifica la corriente admisible (ampacidad).',
+      campo: 'S',
+    });
+  } else {
+    checks.push({
+      id: 'seccion', estado: 'cumple',
+      titulo: 'La sección cumple el límite de caída',
+      detalle: 'La sección ' + String(args.S).replace('.', ',') + ' mm² cumple el límite de ' + formatearLimite(limite) + ' % (mínima por caída: ' + sMin + ' mm²). Solo por caída de tensión; la ampacidad debe verificarse por separado.',
+      causa: '', riesgo: '', solucion: '', campo: null,
+    });
+  }
+  // 4. Caída total (otro tramo).
+  if (args.dUOtro === undefined || args.dUOtro === null || args.dUOtro === '') {
+    checks.push({
+      id: 'caida-total', estado: 'por verificar',
+      titulo: 'Caída total por verificar',
+      detalle: 'Falta la caída del otro tramo para evaluar el total (alimentador + ramal).',
+      causa: 'No se conoce la caída del tramo que no se está calculando.',
+      riesgo: 'El total podría superar el límite aunque este tramo cumpla.',
+      solucion: 'Ingresa la caída del otro tramo en «Otro tramo» si la conoces.',
+      campo: 'dUOtro',
+    });
+  } else {
+    const limiteTotal = args.limiteTotal === undefined ? LIMITES_DEFECTO.total : args.limiteTotal;
+    const vt = veredictoTotal(r.dU, Number(args.dUOtro), args.U, args.UOtro === undefined || args.UOtro === '' ? undefined : Number(args.UOtro), limiteTotal);
+    if (vt.cumple === null) {
+      checks.push({
+        id: 'caida-total', estado: 'por verificar',
+        titulo: 'Caída total por verificar',
+        detalle: vt.razon,
+        causa: 'Los tramos no son comparables en voltios.',
+        riesgo: 'No se puede emitir un veredicto total.',
+        solucion: 'Usa la misma tensión nominal en ambos tramos o evalúalos por separado.',
+        campo: 'dUOtro',
+      });
+    } else if (vt.cumple) {
+      checks.push({
+        id: 'caida-total', estado: 'cumple',
+        titulo: 'La caída total está bajo el límite',
+        detalle: 'Caída total ' + formatearNumero(vt.pctTotal) + ' %, bajo el límite total de ' + formatearLimite(limiteTotal) + ' %.',
+        causa: '', riesgo: '', solucion: '', campo: null,
+      });
+    } else {
+      checks.push({
+        id: 'caida-total', estado: 'error',
+        titulo: 'La caída total supera el límite',
+        detalle: 'Caída total ' + formatearNumero(vt.pctTotal) + ' %, sobre el límite total de ' + formatearLimite(limiteTotal) + ' %. ',
+        causa: 'La suma de ambos tramos supera el límite total elegido.',
+        riesgo: 'La tensión en el punto más desfavorable queda por debajo de lo previsto.',
+        solucion: 'Prueba una sección mayor en uno de los tramos o revisa la longitud y la carga.',
+        campo: 'S',
+      });
+    }
+  }
+  // 5. Ampacidad: siempre advertencia (falta el método de instalación).
+  checks.push({
+    id: 'ampacidad', estado: 'advertencia',
+    titulo: 'Capacidad de corriente por verificar',
+    detalle: 'Falta conocer el método de instalación para evaluar la capacidad de corriente del conductor.',
+    causa: 'La ampacidad depende del método de instalación, la temperatura ambiente y otros factores que esta guía no recoge.',
+    riesgo: 'Una sección que cumple por caída podría no cumplir por corriente admisible.',
+    solucion: 'Verifica la ampacidad con la tabla que corresponda a tu método de instalación.',
+    campo: null,
+  });
+  // 6. Cortocircuito, puesta a tierra y selectividad: por verificar.
+  checks.push({
+    id: 'cortocircuito', estado: 'por verificar',
+    titulo: 'Cortocircuito, puesta a tierra y selectividad por verificar',
+    detalle: 'No hay datos suficientes para evaluar la coordinación de la protección ni la puesta a tierra.',
+    causa: 'Esta guía solo calcula caída de tensión.',
+    riesgo: 'La protección y la puesta a tierra requieren su propio cálculo.',
+    solucion: 'Evalúa cortocircuito, puesta a tierra y selectividad con sus propios métodos y datos.',
+    campo: null,
+  });
+  const resumen = { errores: 0, cumple: 0, advertencias: 0, porVerificar: 0 };
+  for (const c of checks) {
+    if (c.estado === 'error') resumen.errores += 1;
+    else if (c.estado === 'cumple') resumen.cumple += 1;
+    else if (c.estado === 'advertencia') resumen.advertencias += 1;
+    else resumen.porVerificar += 1;
+  }
+  return { checks: checks, resumen: resumen, nota: 'No certifica la instalación.' };
+}
+
 const api = {
   CASO_PRECARGADO_CIDES: CASO_PRECARGADO_CIDES,
   SECCIONES_MM2: SECCIONES_MM2,
@@ -285,6 +976,21 @@ const api = {
   round1: round1,
   mostrar: mostrar,
   mostrarPct: mostrarPct,
+  // v9 (plan mejorado, 5 dic 2026)
+  VERSION_PERFILES_NORMA: VERSION_PERFILES_NORMA,
+  PERFILES_NORMA: PERFILES_NORMA,
+  VERSION_PRESUPUESTO: VERSION_PRESUPUESTO,
+  DISCLAIMER_PRESUPUESTO: DISCLAIMER_PRESUPUESTO,
+  formatearNumero: formatearNumero,
+  formatearRho: formatearRho,
+  formatearLimite: formatearLimite,
+  textoParaCopiar: textoParaCopiar,
+  perfilNorma: perfilNorma,
+  perfilesActivos: perfilesActivos,
+  evaluarNorma: evaluarNorma,
+  formulaDetallada: formulaDetallada,
+  calcularPresupuesto: calcularPresupuesto,
+  revisarSimulacion: revisarSimulacion,
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

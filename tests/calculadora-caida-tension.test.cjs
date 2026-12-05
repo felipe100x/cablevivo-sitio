@@ -293,15 +293,16 @@ test('V4v entradas válidas en el límite no se rechazan', () => {
 
 // W1 — límite del tramo editable: 4,0 % no cumple el 3 % por defecto,
 // pero cumple si el usuario sube el límite a 5 %. El criterio declara el
-// límite que se usó.
+// límite que se usó (condición 2, 5 dic 2026: «3 % en el tramo (ramal)»
+// en lenguaje llano primero, en vez del paréntesis «(ramal, 3 %)»).
 test('W1 límite del tramo editable: 4,0 % no cumple con 3 % y cumple con 5 %', () => {
   assert.equal(calc.veredictoTramo(4.0, 'ramal').cumple, false);
   assert.equal(calc.veredictoTramo(4.0, 'ramal').limite, 3);
-  assert.ok(calc.veredictoTramo(4.0, 'ramal').criterio.includes('(ramal, 3 %)'));
+  assert.ok(calc.veredictoTramo(4.0, 'ramal').criterio.includes('3 % en el tramo (ramal)'));
   const v5 = calc.veredictoTramo(4.0, 'ramal', 5);
   assert.equal(v5.cumple, true);
   assert.equal(v5.limite, 5);
-  assert.ok(v5.criterio.includes('(ramal, 5 %)'));
+  assert.ok(v5.criterio.includes('5 % en el tramo (ramal)'));
   assert.ok(v5.criterio.includes('210.19'));
   assert.ok(!v5.criterio.includes('5.1.3'), 'el criterio de ramal sigue sin usar el 5.1.3 como fundamento');
 });
