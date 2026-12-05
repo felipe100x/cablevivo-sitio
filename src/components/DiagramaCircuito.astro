@@ -1,27 +1,36 @@
 ---
-// Diagrama SVG del circuito de la bomba (§10, bloque 7; recomendación 9 del
-// estudio: un esquema vectorial por artículo, nunca foto de stock). Texto
-// real (no imagen), con <title> y <desc> para accesibilidad. Valores de la
-// ilustración con supuestos declarados (10 A / 50 A, cos φ = 1, 20 °C).
+// Diagrama SVG del circuito de la bomba — rediseño v2, punto 5 (consenso 2–0).
+// Rehecho: grande, a color (amarillo/azul/cobre), fuente → conductor con
+// resistencia y longitud rotuladas → carga con tensión reducida. Conceptual,
+// sin cifras nuevas sin verificar: 220 V, 209 V en marcha y 165 V al
+// arrancar son los valores del artículo; la resistencia R ≈ 1,1 Ω es
+// derivada de la convención declarada (R = 2·L·ρ/S = 2·80·0,0172/2,5 =
+// 1,1008 Ω) y reproduce la caída del artículo (1,1008 Ω × 10 A = 11,008 V).
+// SVG propio y liviano, con width/height reservados (CLS 0). Texto real
+// (no imagen), con <title> y <desc> para accesibilidad.
 ---
 <figure class="diagrama">
-  <svg viewBox="0 0 720 230" role="img" aria-labelledby="diag-titulo diag-desc" xmlns="http://www.w3.org/2000/svg">
+  <svg viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="diag-titulo diag-desc" xmlns="http://www.w3.org/2000/svg">
     <title id="diag-titulo">Circuito de la bomba a 80 metros del tablero</title>
-    <desc id="diag-desc">Del tablero salen 220 V por un cable de cobre de 2,5 mm² y 80 metros hasta la bomba. En marcha llegan 209 V; al arrancar, con 50 A supuestos, llegan 165 V.</desc>
-    <rect x="20" y="70" width="130" height="90" rx="8" fill="#0f172a" />
-    <text x="85" y="105" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="700">TABLERO</text>
-    <text x="85" y="132" text-anchor="middle" fill="#ffd400" font-size="20" font-weight="800">220 V</text>
-    <line x1="150" y1="95" x2="570" y2="95" stroke="#1d4ed8" stroke-width="3" />
-    <line x1="150" y1="135" x2="570" y2="135" stroke="#1d4ed8" stroke-width="3" />
-    <text x="360" y="70" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="600">cable de cobre 2,5 mm² · 80 m</text>
-    <text x="360" y="180" text-anchor="middle" fill="#475569" font-size="15">en marcha: caen 11,0 V (5,0%) · al arrancar: caen 55,0 V (25,0%)</text>
-    <rect x="570" y="70" width="130" height="90" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2" />
-    <text x="635" y="105" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="700">BOMBA</text>
-    <text x="635" y="132" text-anchor="middle" fill="#dc2626" font-size="20" font-weight="800">165 V</text>
-    <text x="635" y="210" text-anchor="middle" fill="#475569" font-size="14">al arrancar (50 A supuestos)</text>
+    <desc id="diag-desc">Del tablero salen 220 V por un cable de cobre de 2,5 mm² y 80 metros, con una resistencia aproximada de 1,1 ohm, hasta la bomba. En marcha llegan 209 V; al arrancar, con 50 A supuestos, llegan 165 V.</desc>
+    <rect x="20" y="90" width="140" height="120" rx="8" fill="#17181a" />
+    <text x="90" y="130" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">TABLERO</text>
+    <text x="90" y="160" text-anchor="middle" fill="#ffd400" font-size="26" font-weight="800">220 V</text>
+    <text x="90" y="188" text-anchor="middle" fill="#ffffff" font-size="14">fuente</text>
+    <line x1="160" y1="125" x2="560" y2="125" stroke="#1d4ed8" stroke-width="4" />
+    <line x1="160" y1="175" x2="560" y2="175" stroke="#1d4ed8" stroke-width="4" />
+    <text x="360" y="70" text-anchor="middle" fill="#8a4d12" font-size="18" font-weight="700">cable de cobre 2,5 mm² · 80 m</text>
+    <text x="360" y="100" text-anchor="middle" fill="#8a4d12" font-size="16">resistencia R ≈ 1,1 Ω (ida y vuelta)</text>
+    <text x="360" y="245" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="600">en marcha: caen 11,0 V (5,0%) · al arrancar: caen 55,0 V (25,0%)</text>
+    <rect x="560" y="90" width="140" height="120" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2" />
+    <text x="630" y="130" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="700">BOMBA</text>
+    <text x="630" y="160" text-anchor="middle" fill="#0f172a" font-size="26" font-weight="800">209 V</text>
+    <text x="630" y="188" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="700">165 V al arrancar</text>
+    <text x="630" y="280" text-anchor="middle" fill="#475569" font-size="14">al arrancar (50 A supuestos)</text>
   </svg>
   <figcaption>
     El cable se come la tensión: de 220 V en el tablero llegan 209 V en
     marcha y 165 V al arrancar, con 2,5 mm² y los supuestos declarados.
+    Resistencia del conductor ≈ 1,1 Ω (2 × 80 m × 0,0172 / 2,5 mm²).
   </figcaption>
 </figure>

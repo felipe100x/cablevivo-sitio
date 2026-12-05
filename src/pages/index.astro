@@ -1,8 +1,12 @@
 ---
 // Home — CABLE VIVO. Lista solo lo construido: Pieza 1 + su calculadora.
 // La solar NO aparece: es borrador (D1) y no existe en el build.
+// Rediseño v2: hero compacto (H1 + frase + accesos + esquema unifilar
+// propio) y tarjetas horizontales con franja visual (puntos 4 y 6).
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import TarjetaContenido from '../components/TarjetaContenido.astro';
+import EsquemaUnifilar from '../components/EsquemaUnifilar.astro';
 
 const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
 const url = new URL('/', Astro.site).href;
@@ -21,33 +25,44 @@ const jsonLd = JSON.stringify({
   canonical={url}
   jsonLd={jsonLd}
 >
-  <h1>CABLE VIVO</h1>
-  <p>
-    Electricidad y automatización en simple. Cada artículo responde un
-    síntoma —por qué no arranca, por qué salta, por qué se calienta— con
-    mediciones, tablas y la norma chilena (DS N° 8 / RIC). Verifica la norma
-    de tu país.
-  </p>
+  <section class="hero" aria-labelledby="titulo-home">
+    <div>
+      <h1 id="titulo-home">CABLE VIVO</h1>
+      <p>
+        Electricidad y automatización en simple. Cada artículo responde un
+        síntoma —por qué no arranca, por qué salta, por qué se calienta— con
+        mediciones, tablas y la norma chilena (DS N° 8 / RIC). Verifica la norma
+        de tu país.
+      </p>
+      <p class="hero-accesos">
+        <a class="btn-primario" href="/calculadoras/">Calculadoras</a>
+        <a class="btn-secundario" href="/guias/">Guías</a>
+      </p>
+    </div>
+    <EsquemaUnifilar />
+  </section>
 
   <h2>Artículos</h2>
-  <ul>
+  <div class="tarjetas">
     {
       articulos.map((a) => (
-        <li>
-          <a href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}>
-            {a.data.title.replace(' | CABLE VIVO', '')}
-          </a>
-          <p>{a.data.description}</p>
-        </li>
+        <TarjetaContenido
+          href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}
+          titulo={a.data.title.replace(' | CABLE VIVO', '')}
+          descripcion={a.data.description}
+          icono={a.data.category === 'fallas' ? 'rayo' : 'guias'}
+        />
       ))
     }
-  </ul>
+  </div>
 
   <h2>Calculadoras</h2>
-  <ul>
-    <li>
-      <a href="/calculadoras/caida-de-tension/">Calculadora de caída de tensión</a>
-      <p>Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable.</p>
-    </li>
-  </ul>
+  <div class="tarjetas">
+    <TarjetaContenido
+      href="/calculadoras/caida-de-tension/"
+      titulo="Calculadora de caída de tensión"
+      descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
+      icono="calculadora"
+    />
+  </div>
 </Layout>

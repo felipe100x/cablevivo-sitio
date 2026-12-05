@@ -8,6 +8,10 @@
 // personalizada, resistividad, otro tramo) en «Opciones avanzadas» plegada
 // por defecto. Nunca se pide correo. Resultado en panel marino con veredicto
 // en texto + icono (nunca solo color) y botón para copiar el resultado.
+// Rediseño v2: barra de veredicto bajo la tarjeta grafito (decisión 16) y
+// comparador de secciones tras el resultado (punto 8); el resaltado del
+// comparador usa este mismo script, sin JS nuevo.
+import ComparadorSecciones from './ComparadorSecciones.astro';
 interface Props {
   // Ancla de «Ver cómo se calcula» (opcional): en el artículo apunta a la
   // fórmula; en la página de la calculadora, al método.
@@ -181,6 +185,8 @@ const { comoHref } = Astro.props;
       el tramo.
     </p>
   </div>
+  <div id="calc-veredicto-barra" class="barra-veredicto no-cumple" role="status">✕ No cumple el 3% en el tramo</div>
+  <ComparadorSecciones />
   <p>
     <button type="button" class="btn-secundario" id="calc-copiar">Copiar resultado</button>
     {comoHref && <a class="btn-secundario" href={comoHref}>Ver cómo se calcula ↓</a>}
@@ -236,6 +242,18 @@ const { comoHref } = Astro.props;
     };
     syncSlider('calc-I-slider', 'calc-I');
     syncSlider('calc-L-slider', 'calc-L');
+
+    // Resalta la fila del comparador que coincide con la sección efectiva
+    // (selector o personalizada). Marca con fondo + texto «Sección
+    // seleccionada», nunca solo color; sin coincidencia, nada resaltado.
+    function resaltarComparador(S) {
+      document.querySelectorAll('.comparador tr[data-seccion]').forEach((tr) => {
+        const es = Math.abs(Number(tr.dataset.seccion) - S) < 1e-9;
+        tr.classList.toggle('seleccionada', es);
+        const marca = tr.querySelector('.comparador-marca');
+        if (marca) marca.textContent = es ? '· Sección seleccionada' : '';
+      });
+    }
 
     function calcular() {
       try {
@@ -295,9 +313,25 @@ const { comoHref } = Astro.props;
         }
         out.innerHTML = html;
         ultimoTexto = 'Caída de tensión: ' + api.mostrar(r.dU) + ' V (' + api.mostrarPct(r.pct) + '%), llegan ' + api.mostrar(r.uFinal) + ' V. ' + (v ? (v.cumple ? 'Cumple' : 'No cumple') + ' el ' + v.limite + '% en el tramo. ' : '') + 'Sección mínima: ' + (sMin === null ? 'ninguna del selector cumple' : sMin + ' mm²') + '.';
+        // Barra de veredicto (decisión 16, rediseño v2): bajo la tarjeta
+        // grafito, verde/rojo con texto blanco; sin veredicto, gris.
+        const barra = document.getElementById('calc-veredicto-barra');
+        if (barra) {
+          if (v) {
+            barra.className = 'barra-veredicto ' + (v.cumple ? 'cumple' : 'no-cumple');
+            barra.textContent = (v.cumple ? '✓ Cumple' : '✕ No cumple') + ' el ' + fmt(v.limite) + '% en el tramo';
+          } else {
+            barra.className = 'barra-veredicto sin-veredicto';
+            barra.textContent = 'Declara el tramo para ver el veredicto';
+          }
+        }
+        // Resaltado del comparador (punto 8): solo si la sección efectiva
+        // es una de las comparadas; si no, tabla estática sin resaltar.
+        resaltarComparador(S);
       } catch (err) {
         out.innerHTML = '<p><strong>No se pudo calcular:</strong> ' + err.message + ' Revisa los valores (todos deben ser mayores que 0; cos φ entre 0 y 1; temperatura entre 0 y 100 °C; límites entre 0 y 100 %).</p>';
         ultimoTexto = '';
+        resaltarComparador(NaN);
       }
     }
 

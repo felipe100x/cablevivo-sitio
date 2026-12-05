@@ -1,0 +1,36 @@
+---
+// Esquema unifilar simplificado — hero de la home, rediseño v2, punto 4
+// (consenso 2–0). SVG propio, liviano, con width/height reservados
+// (CLS 0): acometida → termomagnético → diferencial → cargas. Conceptual,
+// sin cifras nuevas. En móvil va después de los accesos (orden del DOM).
+// Cajas de 80 px con texto de 10 px: cada rótulo cabe dentro de su caja.
+---
+<figure aria-label="Esquema unifilar simplificado: de la acometida al tablero y a las cargas">
+  <svg viewBox="0 0 360 190" width="360" height="190" role="img" aria-labelledby="unifilar-titulo unifilar-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="unifilar-titulo">Esquema unifilar simplificado</title>
+    <desc id="unifilar-desc">De la acometida, la energía pasa por el termomagnético y el diferencial antes de llegar a las cargas.</desc>
+    <line x1="4" y1="60" x2="356" y2="60" stroke="#1d4ed8" stroke-width="3" />
+    <line x1="4" y1="150" x2="356" y2="150" stroke="#1d4ed8" stroke-width="3" />
+    <g>
+      <rect x="2" y="30" width="80" height="60" rx="8" fill="#17181a" />
+      <text x="42" y="55" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">ACOMETIDA</text>
+      <text x="42" y="75" text-anchor="middle" fill="#ffd400" font-size="13" font-weight="800">220 V</text>
+    </g>
+    <g>
+      <rect x="94" y="30" width="80" height="60" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2" />
+      <text x="134" y="55" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">TERMO-</text>
+      <text x="134" y="70" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">MAGNÉTICO</text>
+    </g>
+    <g>
+      <rect x="186" y="30" width="80" height="60" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2" />
+      <text x="226" y="63" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">DIFERENCIAL</text>
+    </g>
+    <g>
+      <rect x="278" y="30" width="80" height="60" rx="8" fill="#8a4d12" />
+      <text x="318" y="55" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">CARGAS</text>
+      <text x="318" y="75" text-anchor="middle" fill="#ffd400" font-size="13" font-weight="800">MOTOR</text>
+    </g>
+    <text x="180" y="125" text-anchor="middle" fill="#475569" font-size="12">del tablero a las cargas, con protección</text>
+    <text x="180" y="178" text-anchor="middle" fill="#8a4d12" font-size="12" font-weight="700">Si algo falla, se mide: no se adivina</text>
+  </svg>
+</figure>

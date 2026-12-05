@@ -6,6 +6,7 @@
 // + cómo se calcula + relacionados. Sin cambios en el ejemplo ni en el método.
 import Layout from '../../../layouts/Layout.astro';
 import CalculadoraCaidaTension from '../../../components/CalculadoraCaidaTension.astro';
+import TarjetaContenido from '../../../components/TarjetaContenido.astro';
 
 const url = new URL('/calculadoras/caida-de-tension/', Astro.site).href;
 const jsonLd = JSON.stringify({
@@ -91,14 +92,18 @@ const jsonLd = JSON.stringify({
   <section aria-labelledby="relacionados-titulo">
     <h2 id="relacionados-titulo">Sigue leyendo</h2>
     <div class="relacionados">
-      <article>
-        <h3><a href="/guias/fallas/caida-de-tension-cable-largo/">Caída de tensión: el cable es el culpable</a></h3>
-        <p>Qué es la caída de tensión, cómo medirla y corregirla con la sección correcta en Chile.</p>
-      </article>
-      <article>
-        <h3><a href="/guias/">Todas las guías</a></h3>
-        <p>Fallas, componentes y energía solar: cada guía responde un síntoma con mediciones, tablas y la norma chilena.</p>
-      </article>
+      <TarjetaContenido
+        href="/guias/fallas/caida-de-tension-cable-largo/"
+        titulo="Caída de tensión: el cable es el culpable"
+        descripcion="Qué es la caída de tensión, cómo medirla y corregirla con la sección correcta en Chile."
+        icono="rayo"
+      />
+      <TarjetaContenido
+        href="/guias/"
+        titulo="Todas las guías"
+        descripcion="Fallas, componentes y energía solar: cada guía responde un síntoma con mediciones, tablas y la norma chilena."
+        icono="guias"
+      />
     </div>
   </section>
 </Layout>

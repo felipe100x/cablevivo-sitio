@@ -26,6 +26,8 @@ import ChannelCard from '../../../components/ChannelCard.astro';
 
 <CalculadoraCaidaTension comoHref="#la-fórmula-y-un-ejemplo-trabajado" />
 
+<DiagramaCircuito />
+
 ## La ilustración: 220 V en el tablero, 165 V en la bomba
 
 El 20 de noviembre de 2026, CIDES (@cidescuba, consultoría de Bayamo, Cuba) publicó el carrusel «Riego y Bombeo»: una bomba nueva, a 80 metros del tablero, que a veces no arranca. Solo la portada es verificable en público: el pie de foto y las demás láminas exigen iniciar sesión. Las cifras de esta pieza no son mediciones de CIDES: son una ilustración numérica con supuestos declarados —10 A en marcha, 50 A al arrancar, cos φ = 1, 20 °C—: 165 V al arrancar con 2,5 mm² (el 75% de 220 V) y 197 V con 6 mm². CIDES es cubano (60 Hz, otra normativa): el caso ilustra el fenómeno.
@@ -47,8 +49,6 @@ La corriente de arranque supuesta es de 50 A: con 2,5 mm² la caída es 55 V y c
 ## Qué es la caída de tensión, en simple
 
 Todo cable tiene resistencia: cuando pasa corriente, parte de la tensión se pierde en el camino, como calor. Eso es la caída de tensión: la diferencia entre la tensión del tablero y la que llega al equipo. Crece con más corriente, más largo y cable más delgado; el aluminio pierde más que el cobre.
-
-<DiagramaCircuito />
 
 ## La fórmula y un ejemplo trabajado
 

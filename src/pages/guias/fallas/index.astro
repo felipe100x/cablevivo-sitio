@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
 import Migas from '../../../components/Migas.astro';
+import TarjetaContenido from '../../../components/TarjetaContenido.astro';
 const articulos = await getCollection('articulos', ({ data }) => data.draft === false && data.category === 'fallas');
 const url = new URL('/guias/fallas/', Astro.site).href;
 ---
@@ -9,12 +10,16 @@ const url = new URL('/guias/fallas/', Astro.site).href;
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Fallas' }]} />
   <h1>Fallas</h1>
   <p>Síntomas, causas y mediciones. Cada artículo responde un síntoma con una causa y una medición.</p>
-  <ul>
-    {articulos.map((a) => (
-      <li>
-        <a href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}>{a.data.title.replace(' | CABLE VIVO', '')}</a>
-        <p>{a.data.description}</p>
-      </li>
-    ))}
-  </ul>
+  <div class="tarjetas">
+    {
+      articulos.map((a) => (
+        <TarjetaContenido
+          href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}
+          titulo={a.data.title.replace(' | CABLE VIVO', '')}
+          descripcion={a.data.description}
+          icono="rayo"
+        />
+      ))
+    }
+  </div>
 </Layout>

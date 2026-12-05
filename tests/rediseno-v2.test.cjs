@@ -1,0 +1,137 @@
+// rediseno-v2.test.cjs — Tests del rediseño visual v2 del sitio CABLE VIVO.
+// Se corre con: node --test tests/rediseno-v2.test.cjs
+// Requiere haber corrido antes `npm run build` (lee dist/ y src/).
+// Cubre el consenso 2–0 (puntos 1–12) + las 4 decisiones del supervisor
+// (13–16). El §2 v7 del artículo NO se toca: V1 re-verifica su md5 y V9
+// deja constancia de que la sección «Video» sigue ahí (forma parte del
+// texto v7; quitarla cambiaría el md5).
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const RAIZ = path.join(__dirname, '..');
+const DIST = path.join(RAIZ, 'dist');
+const leer = (rel) => fs.readFileSync(path.join(DIST, rel), 'utf8');
+const leerSrc = (rel) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
+const MD5_V7 = 'f870d8c12990fe45ec8f89f2d7e44f2d';
+
+const textoVisibleV7 = () => {
+  let src = leerSrc('src/content/articulos/fallas/caida-de-tension-cable-largo.mdx');
+  let body = src.replace(/^---.*?---\n/s, '');
+  body = body.replace(/^import .*\n/gm, '');
+  body = body.replace(/<(CalculadoraCaidaTension|Toc|DiagramaCircuito|ChannelCard)[^>]*\/>/g, '');
+  return body.replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim();
+};
+
+const ARTICULO = 'guias/fallas/caida-de-tension-cable-largo/index.html';
+const CALC = 'calculadoras/caida-de-tension/index.html';
+
+test('V1: el §2 v7 sigue intacto (md5)', () => {
+  const md5 = crypto.createHash('md5').update(textoVisibleV7(), 'utf8').digest('hex');
+  assert.equal(md5, MD5_V7);
+});
+
+test('V2: H1 clamp 32–40 px peso 800 (decisión 13); H2 barra lateral naranja 4 px (decisión 14)', () => {
+  const css = leerSrc('src/styles/global.css');
+  assert.match(css, /h1 \{ font-size: clamp\(2rem, 4vw, 2\.5rem\); font-weight: 800;/);
+  assert.match(css, /h2 \{[^}]*border-left: 4px solid var\(--accent-amber\)/);
+  assert.doesNotMatch(css, /h2 \{[^}]*border-top: 2px solid var\(--marca-amarillo\)/);
+});
+
+test('V3: desplegable Guías visible — chevron 20 px, summary con fondo y borde, menú grafito con borde #FFD400', () => {
+  const home = leer('index.html');
+  assert.match(home, /<svg class="chevron"[^>]*width="20" height="20"/);
+  const css = leerSrc('src/styles/global.css');
+  assert.match(css, /\.nav-grupo summary \{[^}]*background: rgba\(255, 255, 255, 0\.08\)/);
+  assert.match(css, /\.nav-grupo summary \{[^}]*border: 1px solid rgba\(255, 212, 0, 0\.45\)/);
+  assert.match(css, /\.nav-grupo \.menu \{[^}]*border: 2px solid var\(--marca-amarillo\)/);
+  assert.match(css, /\.nav-grupo \.menu a:hover \{[^}]*background: rgba\(255, 212, 0, 0\.1\)/);
+  assert.match(css, /min-height: 48px; min-width: 48px;/);
+});
+
+test('V4: hero de home compacto — H1 + frase + accesos a Calculadoras y Guías + esquema unifilar propio', () => {
+  const home = leer('index.html');
+  assert.match(home, /<section class="hero"/);
+  assert.match(home, /<h1[^>]*>CABLE VIVO<\/h1>/);
+  assert.match(home, /<a class="btn-primario" href="\/calculadoras\/">Calculadoras<\/a>/);
+  assert.match(home, /<a class="btn-secundario" href="\/guias\/">Guías<\/a>/);
+  assert.match(home, /Esquema unifilar simplificado/);
+  assert.match(home, /MAGNÉTICO/);
+  assert.match(home, /DIFERENCIAL/);
+  // En móvil el SVG va después de los accesos (orden del DOM).
+  assert.ok(home.indexOf('hero-accesos') < home.indexOf('unifilar-titulo'));
+});
+
+test('V5: tarjetas horizontales con franja grafito + icono amarillo, solo páginas publicadas', () => {
+  for (const rel of ['index.html', 'guias/index.html', 'guias/fallas/index.html', 'calculadoras/index.html', ARTICULO, CALC]) {
+    const html = leer(rel);
+    assert.match(html, /<article class="tarjeta">/, rel);
+    assert.match(html, /<div class="tarjeta-visual"/, rel);
+    assert.doesNotMatch(html, /href="\/guias\/(componentes|plc-automatizacion)\//, rel);
+  }
+  const css = leerSrc('src/styles/global.css');
+  assert.match(css, /\.tarjeta-visual \{[^}]*background: var\(--marca-grafito\); color: var\(--marca-amarillo\)/);
+});
+
+test('V6: calculadora protagonista — contenedor #F8FAFC con borde superior naranja 4 px, número hasta 2,5rem, barra de veredicto (decisión 16), sin badge RIC (decisión 15)', () => {
+  const css = leerSrc('src/styles/global.css');
+  assert.match(css, /\.calculadora \{[^}]*background: var\(--surface\);[^}]*border-top: 4px solid var\(--accent-amber\)/);
+  assert.match(css, /\.resultado \.numero-grande \{[^}]*font-size: clamp\(2rem, 8vw, 2\.5rem\)/);
+  assert.match(css, /\.barra-veredicto\.cumple \{ background: var\(--success\)/);
+  assert.match(css, /\.barra-veredicto\.no-cumple \{ background: var\(--danger\)/);
+  for (const rel of [ARTICULO, CALC]) {
+    const html = leer(rel);
+    assert.match(html, /id="calc-veredicto-barra" class="barra-veredicto no-cumple"/, rel);
+    assert.doesNotMatch(html, /Herramienta de Cálculo Técnico|Pliegos RIC/, rel);
+  }
+});
+
+test('V7: comparador de secciones — 4 filas a escala 14/18/23/28 px, leyenda IEC 60228 / SEC Chile, fila 2,5 mm² resaltada por defecto', () => {
+  for (const rel of [ARTICULO, CALC]) {
+    const html = leer(rel);
+    assert.match(html, /id="titulo-comparador">Comparador de secciones/, rel);
+    assert.match(html, /data-seccion="1\.5"/, rel);
+    assert.match(html, /data-seccion="2\.5"/, rel);
+    assert.match(html, /data-seccion="4"/, rel);
+    assert.match(html, /data-seccion="6"/, rel);
+    assert.match(html, /IEC 60228 \/ SEC Chile/, rel);
+    assert.match(html, /sin\s+aislamiento; la representación no está a tamaño real/, rel);
+  }
+  // Círculos a escala d = 2√(A/π): radios 7/9/11,5/14 px.
+  const comp = leerSrc('src/components/ComparadorSecciones.astro');
+  assert.match(comp, /px: 14/);
+  assert.match(comp, /px: 18/);
+  assert.match(comp, /px: 23/);
+  assert.match(comp, /px: 28/);
+});
+
+test('V8: diagrama DESPUÉS de la calculadora (H1 → respuesta corta → calculadora → esquema), grande y a color, con resistencia y largo rotulados', () => {
+  const mdx = leerSrc('src/content/articulos/fallas/caida-de-tension-cable-largo.mdx');
+  assert.ok(mdx.indexOf('<CalculadoraCaidaTension') < mdx.indexOf('<DiagramaCircuito'));
+  const html = leer(ARTICULO);
+  assert.ok(html.indexOf('id="calculadora"') < html.indexOf('diag-titulo'));
+  const diag = leerSrc('src/components/DiagramaCircuito.astro');
+  assert.match(diag, /width="720" height="320"/);
+  assert.match(diag, /resistencia R ≈ 1,1 Ω/);
+  assert.match(diag, /cable de cobre 2,5 mm² · 80 m/);
+  assert.match(diag, /209 V/);
+  assert.match(diag, /165 V al arrancar/);
+});
+
+test('V9: la sección «Video» NO se quitó — forma parte del texto v7 (md5 V1 manda)', () => {
+  const mdx = leerSrc('src/content/articulos/fallas/caida-de-tension-cable-largo.mdx');
+  assert.match(mdx, /## Video/);
+  assert.match(mdx, /Sin video en la publicación inicial/);
+});
+
+test('V10: respuesta corta con borde cobre oscuro 4 px, callouts con color de texto, tablas con encabezado grafito y texto blanco', () => {
+  const css = leerSrc('src/styles/global.css');
+  assert.match(css, /\.respuesta-corta \{[^}]*background: var\(--surface\);[^}]*border-left: 4px solid var\(--link-text\)/);
+  assert.match(css, /\.aviso \{[^}]*background: #fef2f2; color: #991b1b/);
+  assert.match(css, /\.nota \{[^}]*background: #f0fdf4; color: #166534/);
+  assert.match(css, /th \{ background: var\(--marca-grafito\); color: #ffffff/);
+  assert.match(css, /table \{[^}]*font-variant-numeric: tabular-nums/);
+});

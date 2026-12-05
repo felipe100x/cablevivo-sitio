@@ -10,6 +10,7 @@
 // en el .mdx.
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import TarjetaContenido from '../../components/TarjetaContenido.astro';
 
 export async function getStaticPaths() {
   const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
@@ -112,14 +113,18 @@ const jsonLd = JSON.stringify({
   <section aria-labelledby="relacionados-titulo">
     <h2 id="relacionados-titulo">Sigue leyendo</h2>
     <div class="relacionados">
-      <article>
-        <h3><a href="/calculadoras/caida-de-tension/">Calculadora de caída de tensión</a></h3>
-        <p>Haz la cuenta con tus datos: largo, corriente y sección, con el veredicto del 3% y la sección mínima.</p>
-      </article>
-      <article>
-        <h3><a href="/guias/">Todas las guías</a></h3>
-        <p>Fallas, componentes y energía solar: cada guía responde un síntoma con mediciones, tablas y la norma chilena.</p>
-      </article>
+      <TarjetaContenido
+        href="/calculadoras/caida-de-tension/"
+        titulo="Calculadora de caída de tensión"
+        descripcion="Haz la cuenta con tus datos: largo, corriente y sección, con el veredicto del 3% y la sección mínima."
+        icono="calculadora"
+      />
+      <TarjetaContenido
+        href="/guias/"
+        titulo="Todas las guías"
+        descripcion="Fallas, componentes y energía solar: cada guía responde un síntoma con mediciones, tablas y la norma chilena."
+        icono="guias"
+      />
     </div>
   </section>
 </Layout>

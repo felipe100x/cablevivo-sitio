@@ -1,0 +1,51 @@
+---
+// Comparador visual de secciones — rediseño v2, punto 8 (consenso 2–0).
+// Tabla accesible, sin slider ni pestañas. Círculos SVG a escala según
+// d = 2√(A/π): 1,5 mm² → 14 px (≈1,38 mm), 2,5 mm² → 18 px (≈1,78 mm),
+// 4 mm² → 23 px (≈2,26 mm), 6 mm² → 28 px (≈2,76 mm). Solo las secciones
+// que la calculadora realmente admite en este comparador. Los círculos no
+// sustituyen los datos: valores y unidades siempre escritos. El resaltado
+// lo hace el JS existente de la calculadora (solo si hay una sección
+// seleccionada o calculada); sin selección, tabla estática.
+const filas = [
+  { seccion: '1,5', valor: 1.5, diametroMm: '1,38', px: 14 },
+  { seccion: '2,5', valor: 2.5, diametroMm: '1,78', px: 18 },
+  { seccion: '4', valor: 4, diametroMm: '2,26', px: 23 },
+  { seccion: '6', valor: 6, diametroMm: '2,76', px: 28 },
+];
+---
+<section class="comparador" aria-labelledby="titulo-comparador">
+  <h3 id="titulo-comparador">Comparador de secciones</h3>
+  <table>
+    <caption class="meta">Secciones que admite la calculadora, a escala entre sí.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Sección</th>
+        <th scope="col">Diámetro equivalente del conductor</th>
+        <th scope="col">Comparación visual</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        filas.map((f) => (
+          <tr data-seccion={f.valor}>
+            <td>
+              {f.seccion} mm² <span class="comparador-marca" />
+            </td>
+            <td>{f.diametroMm} mm</td>
+            <td>
+              <svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label={`Círculo de ${f.px} píxeles que representa un conductor de ${f.seccion} milímetros cuadrados`}>
+                <circle cx="16" cy="16" r={f.px / 2} fill="#c8752d" stroke="#8a4d12" stroke-width="1" />
+              </svg>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p class="comparador-leyenda">
+    Comparación a escala entre conductores circulares macizos, sin
+    aislamiento; la representación no está a tamaño real. Referencia:
+    IEC 60228 / SEC Chile.
+  </p>
+</section>

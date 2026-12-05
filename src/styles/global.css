@@ -55,28 +55,37 @@
   /* Enlace de la página exacta: amarillo + subrayado (más que color, consenso 2–0). */
   .site-header nav a[aria-current="page"] { color: var(--marca-amarillo); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 
-  /* Desplegable «Guías»: <details>/<summary> sin JS (consenso 2–0). En móvil
-     el menú fluye en el documento; en escritorio flota sobre el contenido. */
+  /* Desplegable «Guías»: <details>/<summary> sin JS (consenso 2–0,
+     rediseño v2). En móvil el menú fluye en el documento; en escritorio
+     flota sobre el contenido. El summary se distingue del header (fondo
+     más claro + borde visible); el menú abierto es grafito con borde
+     amarillo #FFD400. Chevron 20 px. Sin hamburguesa. */
   /* En móvil el grupo ocupa todo el ancho: el menú queda en su propia fila
      y no deja «Calculadoras / Sobre» flotando al lado de los ítems. */
   .nav-grupo { position: relative; flex-basis: 100%; }
   .nav-grupo summary {
-    list-style: none; cursor: pointer; color: #fff; min-height: 48px;
-    display: inline-flex; align-items: center; gap: 0.35rem;
+    list-style: none; cursor: pointer; color: #fff; min-height: 48px; min-width: 48px;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 212, 0, 0.45); border-radius: 8px;
+    padding: 0 0.75rem;
   }
   .nav-grupo summary::-webkit-details-marker { display: none; }
-  .nav-grupo summary:hover { color: var(--marca-amarillo); }
+  .nav-grupo summary:hover { color: var(--marca-amarillo); background: rgba(255, 212, 0, 0.12); border-color: var(--marca-amarillo); }
+  .nav-grupo summary:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
+  .nav-grupo[open ] summary { background: rgba(255, 212, 0, 0.16); border-color: var(--marca-amarillo); }
   .nav-grupo summary.activo { color: var(--marca-amarillo); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
   .nav-grupo .chevron { transition: transform 0.15s ease; }
   .nav-grupo[open ] .chevron { transform: rotate(180deg); }
   .nav-grupo .menu { display: flex; flex-direction: column; padding: 0.25rem 0 0.25rem 1rem; }
-  .nav-grupo .menu a { min-height: 48px; }
+  .nav-grupo .menu a { min-height: 48px; padding: 0.6rem 1rem; border-radius: 8px; }
+  .nav-grupo .menu a:hover { background: rgba(255, 212, 0, 0.1); color: var(--marca-amarillo); }
   @media (min-width: 720px) {
     .nav-grupo { flex-basis: auto; }
     .nav-grupo .menu {
       position: absolute; top: 100%; left: 0; z-index: 20; min-width: 220px;
-      background: var(--marca-grafito); border-top: 2px solid var(--marca-amarillo);
-      border-radius: 0 0 8px 8px; padding: 0.5rem 1rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+      background: var(--marca-grafito); border: 2px solid var(--marca-amarillo);
+      border-radius: 8px; padding: 0.5rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
     }
   }
 
@@ -92,8 +101,12 @@
   .icono { width: 1.1em; height: 1.1em; flex: none; }
 
   h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
-  h1 { font-size: clamp(1.75rem, 1.5rem + 2vw, 2.5rem); margin: 0.5rem 0 1rem; }
-  h2 { font-size: 1.5rem; margin-top: 2.5rem; border-top: 2px solid var(--marca-amarillo); padding-top: 1rem; }
+  /* H1 (decisión 13, rediseño v2): clamp 32–40 px, peso 800. */
+  h1 { font-size: clamp(2rem, 4vw, 2.5rem); font-weight: 800; margin: 0.5rem 0 1rem; }
+  /* H2 (decisión 14, rediseño v2): barra lateral izquierda naranja #EA580C
+     de 4 px en lugar del borde superior amarillo; unifica con el borde de
+     la respuesta corta. */
+  h2 { font-size: 1.5rem; margin-top: 2.5rem; border-left: 4px solid var(--accent-amber); padding-left: 0.75rem; }
   @media (min-width: 720px) {
     h2 { font-size: 1.875rem; }
     h3 { font-size: 1.5rem; }
@@ -107,22 +120,29 @@
 
   table { border-collapse: collapse; width: 100%; margin: 1rem 0; display: block; overflow-x: auto; font-variant-numeric: tabular-nums; }
   th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
-  th { background: var(--surface); }
+  /* Encabezados de tabla grafito con texto blanco (rediseño v2, punto 9). */
+  th { background: var(--marca-grafito); color: #ffffff; }
   code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; }
   code { background: var(--surface-2); padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.9em; }
   pre { overflow-x: auto; padding: 1rem; background: var(--surface); border-radius: 8px; }
   blockquote { border-left: 4px solid var(--marca-amarillo); margin: 1rem 0; padding: 0.25rem 1rem; background: #fffbe6; }
 
-  /* Respuesta corta: callout fondo #F1F5F9, borde izquierdo azul (§10, bloque 3). */
+  /* Respuesta corta (rediseño v2, punto 9): fondo #F8FAFC, borde izquierdo
+     cobre oscuro #8A4D12 de 4 px (6,66:1 AA); no parece alerta. */
   .respuesta-corta {
-    background: var(--surface-2); border: 1px solid var(--border);
-    border-left: 4px solid var(--link);
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 4px solid var(--link-text);
     border-radius: 8px; padding: 1rem 1.25rem;
   }
   .meta { color: var(--text-muted); font-size: 0.875rem; }
   .breadcrumbs { font-size: 0.875rem; color: var(--text-muted); }
   .breadcrumbs a { color: var(--text-muted); }
-  .aviso { border: 1px solid var(--accent-amber); border-radius: 8px; padding: 1rem 1.25rem; background: #fff7ed; }
+  /* Callouts (rediseño v2, punto 9): mismo patrón estructural, título
+     textual que explica su función (no depender solo del color).
+     Advertencia #991B1B sobre #FEF2F2 (7,60:1); nota #166534 sobre
+     #F0FDF4 (6,81:1). */
+  .aviso { border: 1px solid #fca5a5; border-radius: 8px; padding: 1rem 1.25rem; background: #fef2f2; color: #991b1b; }
+  .nota { border: 1px solid #86efac; border-radius: 8px; padding: 1rem 1.25rem; background: #f0fdf4; color: #166534; }
 
   /* Botón primario: azul #1D4ED8, texto blanco, 48 px de alto. */
   .btn-primario, button[type="submit"], .btn {
@@ -156,15 +176,38 @@
   fieldset { border: 1px solid var(--border); border-radius: 8px; margin-top: 0.75rem; padding: 1rem; }
   legend { font-weight: 700; padding: 0 0.5rem; }
 
+  /* Calculadora (rediseño v2, punto 7): contenedor superficie #F8FAFC,
+     borde superior naranja #EA580C de 4 px, padding 16 px móvil /
+     24 px escritorio, encabezado visible. Sin badge RIC (decisión 15:
+     no verificado que aplique criterios RIC). */
+  .calculadora {
+    background: var(--surface); border: 1px solid var(--border);
+    border-top: 4px solid var(--accent-amber);
+    border-radius: 8px; padding: 1rem; margin: 1.5rem 0;
+  }
+  @media (min-width: 720px) { .calculadora { padding: 1.5rem; } }
+  .calculadora > h2 { margin-top: 0; }
+
   /* Tarjeta de resultado: panel marino, número grande blanco/amarillo (§10, bloque 6). */
   .resultado {
     background: var(--text); color: #f1f5f9;
     border-radius: 12px; padding: 1.25rem 1.5rem; margin-top: 1rem;
   }
   .resultado .numero-grande {
-    font-size: 2.25rem; font-weight: 800; line-height: 1.1;
+    font-size: clamp(2rem, 8vw, 2.5rem); font-weight: 800; line-height: 1.1;
     color: var(--marca-amarillo); font-variant-numeric: tabular-nums;
   }
+  /* Barra de veredicto (decisión 16, rediseño v2): bajo la tarjeta
+     grafito, a lo ancho, verde #15803D / rojo #DC2626 con texto blanco
+     (AA 5,02:1 y 4,83:1); gris #475569 cuando aún no hay veredicto. */
+  .barra-veredicto {
+    border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem;
+    color: #ffffff; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .barra-veredicto.cumple { background: var(--success); }
+  .barra-veredicto.no-cumple { background: var(--danger); }
+  .barra-veredicto.sin-veredicto { background: var(--text-muted); }
   .resultado .veredicto { font-weight: 700; font-size: 1.125rem; }
   .resultado .veredicto.cumple { color: #86efac; }
   .resultado .veredicto.no-cumple { color: #fca5a5; }
@@ -188,13 +231,57 @@
   .canal-card p { margin: 0.5rem 0; }
   .relacionados { display: grid; gap: 1rem; margin: 1rem 0 2rem; }
   @media (min-width: 600px) { .relacionados { grid-template-columns: 1fr 1fr; } }
-  .relacionados article { border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; background: var(--surface); }
-  .relacionados h3 { margin-top: 0; font-size: 1.125rem; }
+  .tarjetas { display: grid; gap: 1rem; margin: 1rem 0 2rem; }
+  /* Tarjeta de contenido (rediseño v2, punto 6): UN SOLO componente
+     horizontal para relacionados e índices. Franja visual siempre; sin
+     imagen propia: contenedor grafito #17181A con icono SVG amarillo
+     #FFD400 centrado. Solo enlaza a páginas publicadas. */
+  .tarjeta {
+    display: flex; align-items: stretch; gap: 0;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: #ffffff; overflow: hidden;
+  }
+  .tarjeta:hover { border-color: var(--text-muted); }
+  .tarjeta-visual {
+    flex: none; width: 72px; min-height: 96px;
+    background: var(--marca-grafito); color: var(--marca-amarillo);
+    display: flex; align-items: center; justify-content: center;
+  }
+  @media (min-width: 600px) { .tarjeta-visual { width: 96px; } }
+  .tarjeta-visual svg { width: 40px; height: 40px; }
+  .tarjeta-cuerpo { padding: 1rem 1.25rem; min-width: 0; }
+  .tarjeta-cuerpo h3 { margin-top: 0; font-size: 1.125rem; }
+  .tarjeta-cuerpo p { margin: 0.5rem 0 0; color: var(--text-muted); }
   .ideas-clave { background: var(--surface-2); border-radius: 8px; padding: 1rem 1.25rem; margin: 2rem 0 1rem; }
   .prev-next { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
-  .diagrama { margin: 1.5rem 0; }
+  .diagrama { margin: 1.5rem 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
   .diagrama svg { width: 100%; height: auto; display: block; }
   .diagrama figcaption { color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem; }
+
+  /* Hero de home (rediseño v2, punto 4): compacto, H1 + frase + accesos
+     a Calculadoras y Guías + SVG propio de esquema unifilar. En móvil el
+     SVG va después de los accesos (orden del DOM); en escritorio, al costado. */
+  .hero {
+    display: grid; gap: 1rem; align-items: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-top: 4px solid var(--accent-amber);
+    border-radius: 12px; padding: 1.25rem 1.5rem; margin: 0.5rem 0 1.5rem;
+  }
+  .hero h1 { margin-top: 0; }
+  .hero-accesos { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0 0; }
+  .hero figure { margin: 0; }
+  .hero figure svg { width: 100%; height: auto; display: block; }
+  @media (min-width: 720px) { .hero { grid-template-columns: 1fr 320px; } }
+
+  /* Comparador de secciones (rediseño v2, punto 8): tabla accesible con
+     círculos a escala. La fila seleccionada se marca con fondo + texto
+     (nunca solo color). */
+  .comparador { margin-top: 1.5rem; }
+  .comparador h3 { margin-top: 0; }
+  .comparador table { margin: 0.5rem 0; }
+  .comparador tr.seleccionada td { background: #ffedd5; }
+  .comparador-marca { font-weight: 700; color: var(--link-text); }
+  .comparador-leyenda { color: var(--text-muted); font-size: 0.875rem; }
 
   details.avanzado { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-top: 1rem; background: var(--surface); }
   details.avanzado summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; }
