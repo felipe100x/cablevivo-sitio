@@ -1,17 +1,19 @@
 ---
-// Calculadora de caída de tensión — componente compartido (plan mejorado,
-// 5 dic 2026). Se usa en el artículo (tras la respuesta corta) y en la
-// página dedicada. Lógica: /js/calculadora-caida-tension.js v9 (motor) +
-// /js/calculadora-ui.js (UI, estado único). Cálculo instantáneo on-input,
-// sin botón «Calcular»: «Ver resultado» solo valida, desplaza y enfoca.
-// Fases del plan mejorado: A1–A3, F1.1–F1.7, F2.1 (solo Chile + Otro país;
-// resto de perfiles inactivos en el motor), F2.2 (presupuesto educativo,
-// precios vacíos, protecciones «por definir»), F2.3 (simulación guiada
-// reducida: solo caída de tensión). P1 (SVG interactivo/zoom/modos) NO se
-// construye: condicionado a prueba de tarea; se mantiene el esquema
-// descriptivo que ya existe (DiagramaCircuito / EsquemaUnifilar).
+// Calculadora de caída de tensión — componente compartido (plan orden+3D,
+// 5 dic 2026; consenso cerrado 2–0). Se usa en el artículo (tras la
+// respuesta corta) y en la página dedicada. Lógica: /js/calculadora-caida-tension.js v9 (motor) +
+// /js/calculadora-ui.js (UI, estado único) + /js/caida-diagrama.js
+// (diagrama interactivo) + /js/datos/medidas-caida.js (medidas estándar).
+// Cálculo instantáneo on-input, sin botón «Calcular»: «Ver resultado»
+// solo valida, desplaza y enfoca.
+// Estructura (decisión 10 del plan): «Datos para calcular» y «Resultado»
+// visibles; lo demás plegado por defecto con título + descripción visible
+// (regla transversal: lo esencial a la vista, el detalle a un clic).
+// La simulación guiada ya NO es pestaña: es <details> plegado (decisión 10).
+// El presupuesto es <details> propio al final (decisión 14).
 // Nunca se pide correo. El texto del artículo §2 v7 NO se toca.
 import ComparadorSecciones from './ComparadorSecciones.astro';
+import DiagramaCaida from './DiagramaCaida.astro';
 interface Props {
   // Ancla de «Ver cómo se calcula» (opcional): en el artículo apunta a la
   // fórmula; en la página de la calculadora, al método.
@@ -38,442 +40,539 @@ const { comoHref } = Astro.props;
   </noscript>
 
   <form id="calc-form">
-    <!-- Pestañas (F2.3): los botones los crea calculadora-ui.js; sin JS
-         ambas paneles quedan visibles y la simulación muestra su aviso. -->
-    <div class="calc-tabs" id="calc-tabs" role="tablist" aria-label="Modos de la calculadora"></div>
+    <div class="calc-layout">
+      <!-- Datos para calcular (visible siempre): lo esencial. -->
+      <section id="datos-calculo" aria-labelledby="titulo-datos-calculo">
+        <h3 id="titulo-datos-calculo">Datos para calcular</h3>
+        <p class="seccion-desc">Ingresa la alimentación, el tramo y los datos de la carga.</p>
 
-    <div id="panel-rapida" role="tabpanel" tabindex="0">
-      <div class="calc-layout">
-        <div class="calc-entradas">
-          <!-- Normativa y ubicación (F1.5, fase 1: Chile + Otro país) -->
-          <div class="bloque-norma">
-            <h3>Normativa y ubicación</h3>
-            <div>
-              <label for="calc-pais">País o norma de referencia</label>
-              <select id="calc-pais" name="pais" data-estado="perfil">
-                <option value="chile" selected>Chile — RIC / SEC</option>
-                <option value="otro">Otro país — límites editables</option>
-              </select>
-              <p class="campo-ayuda">La referencia solo compara los criterios indicados; no verifica toda la instalación.</p>
-            </div>
-            <p class="disclaimer-norma">
-              Esta calculadora estima la caída de tensión con los datos
-              ingresados. La referencia seleccionada solo compara los
-              criterios indicados y no verifica toda la instalación.
-              Comprueba la normativa vigente y las condiciones reales con un
-              profesional competente.
+        <!-- Normativa y ubicación (F1.5, fase 1: Chile + resto de países
+             solo para sugerir tensión; los perfiles normativos de los demás
+             países siguen inactivos hasta leer el texto oficial). -->
+        <div class="bloque-norma">
+          <h3>Normativa y ubicación</h3>
+          <div>
+            <label for="calc-pais">País o norma de referencia</label>
+            <select id="calc-pais" name="pais" data-estado="perfil">
+              <option value="chile" selected>Chile — RIC / SEC</option>
+              <option value="espana">España — REBT (solo tensión sugerida)</option>
+              <option value="eeuu">EE. UU. — NEC (solo tensión sugerida)</option>
+              <option value="mexico">México — NOM-001 (solo tensión sugerida)</option>
+              <option value="argentina">Argentina — AEA (solo tensión sugerida)</option>
+              <option value="peru">Perú — CNE (solo tensión sugerida)</option>
+              <option value="otro">Otro país — límites editables</option>
+            </select>
+            <p class="campo-ayuda">La referencia solo compara los criterios indicados; no verifica toda la instalación. Para los demás países, la calculadora solo sugiere la tensión habitual; su criterio normativo no está verificado.</p>
+          </div>
+          <p class="disclaimer-norma">
+            Esta calculadora estima la caída de tensión con los datos
+            ingresados. La referencia seleccionada solo compara los
+            criterios indicados y no verifica toda la instalación.
+            Comprueba la normativa vigente y las condiciones reales con un
+            profesional competente.
+          </p>
+          <div id="calc-sugerencia-tension" hidden>
+            <p>
+              <span id="calc-sugerencia-texto">La tensión habitual en Chile es 220 V (monofásico) / 380 V (trifásico).</span>
+              <button type="button" class="btn-secundario" id="calc-aplicar-tension">Aplicar 220 V</button>
             </p>
-            <div id="calc-sugerencia-tension" hidden>
-              <p>
-                La tensión habitual en Chile es 220 V (monofásico) / 380 V
-                (trifásico).
-                <button type="button" class="btn-secundario" id="calc-aplicar-tension">Aplicar 220 V</button>
-              </p>
-            </div>
-            <div id="calc-aviso-limite" hidden>
-              <p>
-                Límite ajustado según la norma seleccionada.
-                <button type="button" class="btn-secundario" id="calc-restaurar-limite">Restaurar mi valor personalizado</button>
-              </p>
+          </div>
+          <div id="calc-aviso-limite" hidden>
+            <p>
+              Límite ajustado según la norma seleccionada.
+              <button type="button" class="btn-secundario" id="calc-restaurar-limite">Restaurar mi valor personalizado</button>
+            </p>
+          </div>
+        </div>
+
+        <div class="campo-grupo dos">
+          <div>
+            <label for="calc-U">Tensión de alimentación (U)</label>
+            <select id="calc-U" name="U" data-estado="U">
+              <option value="120">120 V</option>
+              <option value="127">127 V</option>
+              <option value="208">208 V</option>
+              <option value="220" selected>220 V</option>
+              <option value="230">230 V</option>
+              <option value="380">380 V</option>
+              <option value="400">400 V</option>
+              <option value="480">480 V</option>
+              <option value="otro">Otro valor…</option>
+            </select>
+            <div id="calc-U-manual-wrap" hidden>
+              <label for="calc-U-manual">Tensión manual (V)</label>
+              <input id="calc-U-manual" name="Umanual" type="number" step="1" min="0" placeholder="Ej.: 220" inputmode="decimal" data-estado="Umanual" aria-describedby="ayuda-calc-U-manual" />
+              <p class="campo-ayuda" id="ayuda-calc-U-manual">Valor manual, sin verificar contra estándar.</p>
+              <p class="error-campo" id="err-calc-U-manual" hidden></p>
             </div>
           </div>
+          <div>
+            <label for="calc-sistema">Sistema</label>
+            <select id="calc-sistema" name="sistema" data-estado="sistema">
+              <option value="monofasico" selected>Monofásico</option>
+              <option value="trifasico">Trifásico</option>
+            </select>
+          </div>
+        </div>
 
+        <div>
+          <label for="calc-tramo">Clasificación del tramo</label>
+          <select id="calc-tramo" name="tramo" data-estado="tramo">
+            <option value="ramal" selected>Ramal (circuito)</option>
+            <option value="alimentador">Alimentador</option>
+            <option value="subalimentador">Subalimentador</option>
+          </select>
+          <p class="campo-ayuda" id="ayuda-calc-tramo">
+            Sin el tramo no hay veredicto: el criterio depende del tramo. El cable
+            hasta una bomba es un circuito (ramal).
+          </p>
+        </div>
+
+        <fieldset>
+          <legend>¿Qué dato tienes: corriente o potencia?</legend>
+          <label>
+            <input type="radio" name="modo" value="corriente" data-estado="modo" checked /> Corriente de la carga (A)
+          </label>
+          <label>
+            <input type="radio" name="modo" value="potencia" data-estado="modo" /> Potencia de la carga (W)
+          </label>
+          <div>
+            <label for="calc-I">Corriente de la carga (A)</label>
+            <div class="campo-fila">
+              <input id="calc-I" name="I" type="number" step="0.1" min="0" value="10" inputmode="decimal" data-estado="I" aria-describedby="ayuda-calc-I" />
+              <input id="calc-I-slider" type="range" min="1" max="50" step="0.5" value="10" data-estado="I" aria-label="Corriente en amperios (deslizador)" />
+            </div>
+            <p class="campo-ayuda" id="ayuda-calc-I">Corriente que circula por el cable.</p>
+            <p class="error-campo" id="err-calc-I" hidden></p>
+          </div>
+          <div>
+            <label for="calc-P">Potencia de la carga (W)</label>
+            <input id="calc-P" name="P" type="number" step="1" min="0" value="2200" inputmode="decimal" data-estado="P" aria-describedby="ayuda-calc-P" disabled />
+            <p class="campo-ayuda" id="ayuda-calc-P">Potencia eléctrica activa; si la placa indica potencia mecánica, divide por el rendimiento antes de ingresarla, o usa la corriente de placa directamente.</p>
+            <p class="error-campo" id="err-calc-P" hidden></p>
+          </div>
+        </fieldset>
+
+        <div>
+          <label for="calc-L">Longitud del cable (m) — solo ida</label>
+          <div class="campo-fila">
+            <input id="calc-L" name="L" type="number" step="1" min="0" value="80" inputmode="decimal" data-estado="L" aria-describedby="ayuda-calc-L" />
+            <input id="calc-L-slider" type="range" min="1" max="200" step="1" value="80" data-estado="L" aria-label="Longitud en metros (deslizador)" />
+          </div>
+          <p class="campo-ayuda" id="ayuda-calc-L">La etiqueta dice «solo ida»: el cálculo duplica en monofásico. No pongas ida y vuelta.</p>
+          <p class="error-campo" id="err-calc-L" hidden></p>
+        </div>
+
+        <div>
+          <label for="calc-S">Sección (mm²)</label>
+          <select id="calc-S" name="S" data-estado="S">
+            <option value="1.5">1,5</option>
+            <option value="2.5" selected>2,5</option>
+            <option value="4">4</option>
+            <option value="6">6</option>
+            <option value="10">10</option>
+            <option value="16">16</option>
+            <option value="25">25</option>
+            <option value="35">35</option>
+            <option value="otro">Otro valor…</option>
+          </select>
+          <p class="campo-ayuda">Secciones estándar (IEC 60228 / SEC Chile). «Otro valor» usa la sección manual de «Límites y ajustes avanzados».</p>
+        </div>
+
+        <!-- Botón «Ver resultado» (F1.2): navegación, NO cálculo. El
+             cálculo sigue siendo instantáneo al cambiar un valor. -->
+        <p>
+          <button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Ver resultado</button>
+        </p>
+        <p class="campo-ayuda">Valida los datos y muestra el resultado del cálculo. El resultado también se actualiza automáticamente al cambiar los valores.</p>
+
+        <!-- Un solo <details> plegado (F1.1): límites, conductor y otro
+             tramo. El límite activo se ve junto al veredicto aunque el
+             panel esté plegado. -->
+        <details class="avanzado" id="calc-ajustes">
+          <summary>
+            <span class="summary-cuerpo">
+              <span class="summary-linea">
+                <span class="summary-titulo">Límites y ajustes avanzados</span>
+                <span id="calc-ajustes-modificados" class="ajustes-modificados" hidden>Ajustes modificados</span>
+                <span id="calc-ajustes-error" class="ajustes-error" hidden>[!] Error en ajustes</span>
+              </span>
+              <span class="summary-desc">Revisa los límites, el conductor y la opción de otro tramo.</span>
+            </span>
+          </summary>
+          <h4>Límites</h4>
           <div class="campo-grupo dos">
             <div>
-              <label for="calc-U">Tensión de alimentación (U)</label>
-              <select id="calc-U" name="U" data-estado="U">
-                <option value="120">120 V</option>
-                <option value="127">127 V</option>
-                <option value="220" selected>220 V</option>
-                <option value="230">230 V</option>
-                <option value="380">380 V</option>
-                <option value="400">400 V</option>
-              </select>
+              <label for="calc-limite-tramo">Límite del tramo (%)</label>
+              <input id="calc-limite-tramo" name="limiteTramo" type="number" step="0.1" min="0.1" max="100" value="3" inputmode="decimal" data-estado="limiteTramo" aria-describedby="ayuda-calc-limite-tramo" />
+              <p class="campo-ayuda" id="ayuda-calc-limite-tramo">Recomendado: 3 %.</p>
+              <p class="error-campo" id="err-calc-limite-tramo" hidden></p>
             </div>
             <div>
-              <label for="calc-sistema">Sistema</label>
-              <select id="calc-sistema" name="sistema" data-estado="sistema">
-                <option value="monofasico" selected>Monofásico</option>
-                <option value="trifasico">Trifásico</option>
-              </select>
+              <label for="calc-limite-total">Límite total (%)</label>
+              <input id="calc-limite-total" name="limiteTotal" type="number" step="0.1" min="0.1" max="100" value="5" inputmode="decimal" data-estado="limiteTotal" aria-describedby="ayuda-calc-limite-total" />
+              <p class="campo-ayuda" id="ayuda-calc-limite-total">Recomendado: 5 %.</p>
+              <p class="error-campo" id="err-calc-limite-total" hidden></p>
             </div>
           </div>
-
-          <div>
-            <label for="calc-tramo">Clasificación del tramo</label>
-            <select id="calc-tramo" name="tramo" data-estado="tramo">
-              <option value="ramal" selected>Ramal (circuito)</option>
-              <option value="alimentador">Alimentador</option>
-              <option value="subalimentador">Subalimentador</option>
-            </select>
-            <p class="campo-ayuda" id="ayuda-calc-tramo">
-              Sin el tramo no hay veredicto: el criterio depende del tramo. El cable
-              hasta una bomba es un circuito (ramal).
-            </p>
-          </div>
-
-          <fieldset>
-            <legend>Corriente o potencia</legend>
-            <label>
-              <input type="radio" name="modo" value="corriente" data-estado="modo" checked /> Corriente (A)
-            </label>
-            <label>
-              <input type="radio" name="modo" value="potencia" data-estado="modo" /> Potencia (W) + cos φ
-            </label>
-            <div>
-              <label for="calc-I">Corriente (A)</label>
-              <div class="campo-fila">
-                <input id="calc-I" name="I" type="number" step="0.1" min="0" value="10" inputmode="decimal" data-estado="I" aria-describedby="ayuda-calc-I" />
-                <input id="calc-I-slider" type="range" min="1" max="50" step="0.5" value="10" data-estado="I" aria-label="Corriente en amperios (deslizador)" />
-              </div>
-              <p class="campo-ayuda" id="ayuda-calc-I">Corriente que circula por el cable.</p>
-              <p class="error-campo" id="err-calc-I" hidden></p>
-            </div>
-            <div>
-              <label for="calc-P">Potencia activa (W)</label>
-              <input id="calc-P" name="P" type="number" step="1" min="0" value="2200" inputmode="decimal" data-estado="P" aria-describedby="ayuda-calc-P" disabled />
-              <p class="campo-ayuda" id="ayuda-calc-P">Potencia eléctrica activa; si la placa indica potencia mecánica, divide por el rendimiento antes de ingresarla, o usa la corriente de placa directamente.</p>
-              <p class="error-campo" id="err-calc-P" hidden></p>
-            </div>
-          </fieldset>
-
-          <div>
-            <label for="calc-L">Longitud del cable (m) — solo ida</label>
-            <div class="campo-fila">
-              <input id="calc-L" name="L" type="number" step="1" min="0" value="80" inputmode="decimal" data-estado="L" aria-describedby="ayuda-calc-L" />
-              <input id="calc-L-slider" type="range" min="1" max="200" step="1" value="80" data-estado="L" aria-label="Longitud en metros (deslizador)" />
-            </div>
-            <p class="campo-ayuda" id="ayuda-calc-L">La etiqueta dice «solo ida»: el cálculo duplica en monofásico. No pongas ida y vuelta.</p>
-            <p class="error-campo" id="err-calc-L" hidden></p>
-          </div>
-
-          <div>
-            <label for="calc-S">Sección (mm²)</label>
-            <select id="calc-S" name="S" data-estado="S">
-              <option value="1.5">1,5</option>
-              <option value="2.5" selected>2,5</option>
-              <option value="4">4</option>
-              <option value="6">6</option>
-              <option value="10">10</option>
-              <option value="16">16</option>
-              <option value="25">25</option>
-              <option value="35">35</option>
-            </select>
-          </div>
-
-          <!-- Botón «Ver resultado» (F1.2): navegación, NO cálculo. El
-               cálculo sigue siendo instantáneo al cambiar un valor. -->
           <p>
-            <button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Ver resultado</button>
+            <button type="button" class="btn-secundario" id="calc-reset-limites">Volver a 3 % y 5 %</button>
           </p>
-          <p class="campo-ayuda">El resultado también se actualiza automáticamente al cambiar los valores.</p>
-
-          <!-- Un solo <details> plegado (F1.1): límites, conductor y otro
-               tramo. El límite activo se ve junto al veredicto aunque el
-               panel esté plegado. -->
-          <details class="avanzado" id="calc-ajustes">
-            <summary>
-              Límites y ajustes avanzados
-              <span id="calc-ajustes-modificados" class="ajustes-modificados" hidden>Ajustes modificados</span>
-              <span id="calc-ajustes-error" class="ajustes-error" hidden>[!] Error en ajustes</span>
-            </summary>
-            <h4>Límites</h4>
-            <div class="campo-grupo dos">
-              <div>
-                <label for="calc-limite-tramo">Límite del tramo (%)</label>
-                <input id="calc-limite-tramo" name="limiteTramo" type="number" step="0.1" min="0.1" max="100" value="3" inputmode="decimal" data-estado="limiteTramo" aria-describedby="ayuda-calc-limite-tramo" />
-                <p class="campo-ayuda" id="ayuda-calc-limite-tramo">Recomendado: 3 %.</p>
-                <p class="error-campo" id="err-calc-limite-tramo" hidden></p>
-              </div>
-              <div>
-                <label for="calc-limite-total">Límite total (%)</label>
-                <input id="calc-limite-total" name="limiteTotal" type="number" step="0.1" min="0.1" max="100" value="5" inputmode="decimal" data-estado="limiteTotal" aria-describedby="ayuda-calc-limite-total" />
-                <p class="campo-ayuda" id="ayuda-calc-limite-total">Recomendado: 5 %.</p>
-                <p class="error-campo" id="err-calc-limite-total" hidden></p>
-              </div>
+          <h4>Conductor</h4>
+          <div class="campo-grupo dos">
+            <div>
+              <label for="calc-material">Material</label>
+              <select id="calc-material" name="material" data-estado="material">
+                <option value="cobre" selected>Cobre</option>
+                <option value="aluminio">Aluminio</option>
+              </select>
             </div>
+            <div>
+              <label for="calc-tempC">Temperatura del conductor (°C)</label>
+              <input id="calc-tempC" name="tempC" type="number" step="1" min="0" max="100" value="20" inputmode="decimal" data-estado="tempC" aria-describedby="ayuda-calc-tempC" />
+              <p class="campo-ayuda" id="ayuda-calc-tempC">A 70 °C la caída sube ~20 % respecto a 20 °C.</p>
+              <p class="error-campo" id="err-calc-tempC" hidden></p>
+            </div>
+          </div>
+          <div>
+            <label for="calc-cosPhi">cos φ (factor de potencia)</label>
+            <input id="calc-cosPhi" name="cosPhi" type="number" step="0.01" min="0.01" max="1" value="0.85" inputmode="decimal" data-estado="cosPhi" aria-describedby="ayuda-calc-cosPhi" />
+            <p class="campo-ayuda" id="ayuda-calc-cosPhi">Entra en la fórmula trifásica y al calcular la corriente desde la potencia. Si no lo conoces, usa 0,85 y anótalo como supuesto.</p>
+            <p class="error-campo" id="err-calc-cosPhi" hidden></p>
+          </div>
+          <div>
+            <label for="calc-S-custom">Sección manual (mm², opcional)</label>
+            <input id="calc-S-custom" name="Scustom" type="number" step="0.1" min="0" placeholder="Vacío = usa el selector de arriba" inputmode="decimal" data-estado="Scustom" aria-describedby="ayuda-calc-S-custom" />
+            <p class="campo-ayuda" id="ayuda-calc-S-custom">Para secciones fuera del selector, por ejemplo 3 mm². Es el valor manual de «Otro valor» del selector de sección. Valor manual, sin verificar contra estándar.</p>
+            <p class="error-campo" id="err-calc-S-custom" hidden></p>
+          </div>
+          <div>
+            <label for="calc-rho">Resistividad ρ (Ω·mm²/m, opcional)</label>
+            <input id="calc-rho" name="rho" type="number" step="0.0001" min="0" placeholder="Vacío = cobre 0,0172 a 20 °C" inputmode="decimal" data-estado="rho" aria-describedby="ayuda-calc-rho" />
+            <p class="campo-ayuda" id="ayuda-calc-rho">Anula la tabla IEC de la calculadora. Cobre 0,0172 a 20 °C y 0,0206 a 70 °C; aluminio 0,0282 a 20 °C y 0,0340 a 70 °C.</p>
+            <p class="error-campo" id="err-calc-rho" hidden></p>
+          </div>
+          <h4>Otro tramo</h4>
+          <div>
+            <label for="calc-dUOtro">Caída en el otro tramo (V, opcional)</label>
+            <input id="calc-dUOtro" name="dUOtro" type="number" step="0.1" min="0" placeholder="Solo si conoces la caída del tramo que no estás calculando" inputmode="decimal" data-estado="dUOtro" aria-describedby="ayuda-calc-dUOtro" />
+            <p class="campo-ayuda" id="ayuda-calc-dUOtro">La caída del tramo que no estás calculando (alimentador o ramal).</p>
+            <p class="error-campo" id="err-calc-dUOtro" hidden></p>
+          </div>
+          <div>
+            <label for="calc-UOtro">Tensión nominal del otro tramo</label>
+            <select id="calc-UOtro" name="UOtro" data-estado="UOtro">
+              <option value="" selected>Igual a U</option>
+              <option value="120">120 V</option>
+              <option value="127">127 V</option>
+              <option value="208">208 V</option>
+              <option value="220">220 V</option>
+              <option value="230">230 V</option>
+              <option value="380">380 V</option>
+              <option value="400">400 V</option>
+              <option value="480">480 V</option>
+            </select>
+            <p class="campo-ayuda">El 5 % total requiere sumar alimentador + ramal a la misma tensión nominal.</p>
+          </div>
+        </details>
+
+        <p>
+          <button type="button" class="btn-secundario" id="calc-preset">Cargar ejemplo CIDES</button>
+        </p>
+      </section>
+
+      <!-- Resultado (visible siempre): lo esencial. -->
+      <section id="resultado" aria-labelledby="calc-resultado-titulo">
+        <h3 id="calc-resultado-titulo" tabindex="-1">Resultado</h3>
+        <p class="seccion-desc">Consulta la caída, la tensión que llega y el veredicto.</p>
+        <div id="calc-resultado" class="resultado">
+          <div id="calc-resultado-contenido">
             <p>
-              <button type="button" class="btn-secundario" id="calc-reset-limites">Volver a 3 % y 5 %</button>
+              Con los datos precargados (220 V, monofásico, cobre, 80 m, 10 A,
+              2,5 mm², 20 °C, ramal), la caída es de <strong>11,0 V (5,0%)</strong>.
+              Al final del cable llegan <strong>209,0 V</strong>. No cumple el 3% en
+              el tramo.
             </p>
-            <h4>Conductor</h4>
-            <div class="campo-grupo dos">
-              <div>
-                <label for="calc-material">Material</label>
-                <select id="calc-material" name="material" data-estado="material">
-                  <option value="cobre" selected>Cobre</option>
-                  <option value="aluminio">Aluminio</option>
-                </select>
-              </div>
-              <div>
-                <label for="calc-tempC">Temperatura del conductor (°C)</label>
-                <input id="calc-tempC" name="tempC" type="number" step="1" min="0" max="100" value="20" inputmode="decimal" data-estado="tempC" aria-describedby="ayuda-calc-tempC" />
-                <p class="campo-ayuda" id="ayuda-calc-tempC">A 70 °C la caída sube ~20 % respecto a 20 °C.</p>
-                <p class="error-campo" id="err-calc-tempC" hidden></p>
-              </div>
-            </div>
-            <div>
-              <label for="calc-cosPhi">cos φ (factor de potencia)</label>
-              <input id="calc-cosPhi" name="cosPhi" type="number" step="0.01" min="0.01" max="1" value="0.85" inputmode="decimal" data-estado="cosPhi" aria-describedby="ayuda-calc-cosPhi" />
-              <p class="campo-ayuda" id="ayuda-calc-cosPhi">Entra en la fórmula trifásica y al calcular la corriente desde la potencia. Si no lo conoces, usa 0,85 y anótalo como supuesto.</p>
-              <p class="error-campo" id="err-calc-cosPhi" hidden></p>
-            </div>
-            <div>
-              <label for="calc-S-custom">Sección personalizada (mm², opcional)</label>
-              <input id="calc-S-custom" name="Scustom" type="number" step="0.1" min="0" placeholder="Vacío = usa el selector de arriba" inputmode="decimal" data-estado="Scustom" aria-describedby="ayuda-calc-S-custom" />
-              <p class="campo-ayuda" id="ayuda-calc-S-custom">Para secciones fuera del selector, por ejemplo 3 mm².</p>
-              <p class="error-campo" id="err-calc-S-custom" hidden></p>
-            </div>
-            <div>
-              <label for="calc-rho">Resistividad ρ (Ω·mm²/m, opcional)</label>
-              <input id="calc-rho" name="rho" type="number" step="0.0001" min="0" placeholder="Vacío = cobre 0,0172 a 20 °C" inputmode="decimal" data-estado="rho" aria-describedby="ayuda-calc-rho" />
-              <p class="campo-ayuda" id="ayuda-calc-rho">Anula la tabla IEC de la calculadora. Cobre 0,0172 a 20 °C y 0,0206 a 70 °C; aluminio 0,0282 a 20 °C y 0,0340 a 70 °C.</p>
-              <p class="error-campo" id="err-calc-rho" hidden></p>
-            </div>
-            <h4>Otro tramo</h4>
-            <div>
-              <label for="calc-dUOtro">Caída en el otro tramo (V, opcional)</label>
-              <input id="calc-dUOtro" name="dUOtro" type="number" step="0.1" min="0" placeholder="Solo si conoces la caída del tramo que no estás calculando" inputmode="decimal" data-estado="dUOtro" aria-describedby="ayuda-calc-dUOtro" />
-              <p class="campo-ayuda" id="ayuda-calc-dUOtro">La caída del tramo que no estás calculando (alimentador o ramal).</p>
-              <p class="error-campo" id="err-calc-dUOtro" hidden></p>
-            </div>
-            <div>
-              <label for="calc-UOtro">Tensión nominal del otro tramo</label>
-              <select id="calc-UOtro" name="UOtro" data-estado="UOtro">
-                <option value="" selected>Igual a U</option>
-                <option value="120">120 V</option>
-                <option value="127">127 V</option>
-                <option value="220">220 V</option>
-                <option value="230">230 V</option>
-                <option value="380">380 V</option>
-                <option value="400">400 V</option>
-              </select>
-              <p class="campo-ayuda">El 5 % total requiere sumar alimentador + ramal a la misma tensión nominal.</p>
-            </div>
-          </details>
-
-          <p>
-            <button type="button" class="btn-secundario" id="calc-preset">Cargar ejemplo CIDES</button>
-          </p>
-        </div>
-
-        <div class="calc-salida">
-          <div id="calc-resultado" class="resultado">
-            <h3 id="calc-resultado-titulo" tabindex="-1">Resultado</h3>
-            <div id="calc-resultado-contenido">
-              <p>
-                Con los datos precargados (220 V, monofásico, cobre, 80 m, 10 A,
-                2,5 mm², 20 °C, ramal), la caída es de <strong>11,0 V (5,0%)</strong>.
-                Al final del cable llegan <strong>209,0 V</strong>. No cumple el 3% en
-                el tramo.
-              </p>
-            </div>
           </div>
-          <div id="calc-veredicto-barra" class="barra-veredicto no-cumple" role="status">✕ No cumple el 3% en el tramo</div>
+        </div>
+        <div id="calc-veredicto-barra" class="barra-veredicto no-cumple" role="status">✕ No cumple el 3% en el tramo</div>
 
-          <!-- Tarjeta de norma (F1.5): norma activa, criterio, fuente y estado. -->
-          <div id="calc-norma" class="norma-card">
-            <p><strong>Norma: Chile — Pliego Técnico Normativo RIC N°03</strong> (Res. Exenta N° 33.877 (2020), DS N°8/2019)</p>
-            <p>Criterio aplicado: 3 % en el tramo (ramal), por criterio de diseño; es una recomendación, no una exigencia. Origen: NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A). El RIC N° 03 no se aplica a un ramal (punto 4.1).</p>
+        <!-- Tarjeta de norma (F1.5): criterio y estado en breve; fuente y
+             explicación detallada en «Ver criterio y fuente». -->
+        <div id="calc-norma" class="norma-card">
+          <p><strong>Norma: Chile — Pliego Técnico Normativo RIC N°03</strong> (Res. Exenta N° 33.877 (2020), DS N°8/2019)</p>
+          <p>Criterio aplicado: 3 % en el tramo (ramal), por criterio de diseño; es una recomendación, no una exigencia. Origen: NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A). El RIC N° 03 no se aplica a un ramal (punto 4.1).</p>
+          <p>Estado: <strong>Supera el límite</strong>. Criterio aplicado: 3% en el tramo (ramal). El 3% de una norma no es el mismo criterio que el 3% de otra (tramo vs. total, obligatorio vs. recomendación).</p>
+          <details class="norma-detalle" id="calc-norma-detalle">
+            <summary>
+              <span class="summary-cuerpo">
+                <span class="summary-titulo">Ver criterio y fuente</span>
+                <span class="summary-desc">Consulta la fuente y el estado de verificación del criterio aplicado.</span>
+              </span>
+            </summary>
             <p>Fuente: <a href="https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70" target="_blank" rel="noopener noreferrer">NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A) <span class="sr-only">(abre en pestaña nueva)</span></a></p>
-            <p>Estado: <strong>Supera el límite</strong>. Criterio aplicado: 3% en el tramo (ramal). El 3% de una norma no es el mismo criterio que el 3% de otra (tramo vs. total, obligatorio vs. recomendación).</p>
             <p class="meta">Alcance: 3% por tramo en alimentadores, subalimentadores y conductores; 5% de caída total en el punto más desfavorable. Vigencia: vigente; confirmar en sec.cl.</p>
             <p class="meta">Verificado: 5 dic 2026. Verificado vía fuentes secundarias; texto oficial pendiente de lectura.</p>
-          </div>
-
-          <!-- Fórmula empleada (F1.3): <details> junto al resultado, NO diálogo modal. -->
-          <details class="formula-detalle" id="calc-formula">
-            <summary>ƒx Fórmula empleada</summary>
-            <div id="calc-formula-contenido">
-              <p><strong>Fórmula base:</strong> ΔU = 2·L·ρ·I/S</p>
-              <p class="formula-sust"><code>ΔU = 2 × 80 m × 0,0172 Ω·mm²/m × 10 A ÷ 2,5 mm² = 11,008 V ≈ 11,0 V</code></p>
-              <p><strong>Numerador:</strong> 2 × 80 × 0,0172 × 10 = 27,52 V·mm²</p>
-              <p>Caída % = 11,008 ÷ 220 × 100 ≈ 5,0 %<br />Tensión final = 220 − 11,008 ≈ 209,0 V</p>
-              <ul class="formula-terminos">
-                <li><var>U</var> — tensión de alimentación (220 V)</li>
-                <li><var>L</var> — longitud de ida (80 m); en monofásico el 2 cuenta ida y vuelta</li>
-                <li><var>ρ</var> — resistividad del conductor (0,0172 Ω·mm²/m)</li>
-                <li><var>I</var> — corriente (10 A)</li>
-                <li><var>S</var> — sección del conductor (2,5 mm²)</li>
-                <li><var>2</var> — ida y vuelta en monofásico</li>
-                <li><var>cos φ</var> — factor de potencia (0,85); en monofásico entra solo al calcular la corriente desde la potencia</li>
-              </ul>
-              <p><strong>Resistividad (ρ):</strong> ρ de tabla con corrección térmica: 0,0172 Ω·mm²/m a 20 °C (cobre). ρ_T = ρ_20·[1+α(T−20)]; α cobre 0,00393, aluminio 0,00403; ρ_20 cobre 0,017241, aluminio 0,028264 Ω·mm²/m.</p>
-              <p><strong>Límites del modelo:</strong> Modelo resistivo: contempla solo la resistencia del conductor; omite reactancia y otros efectos. No es un cálculo completo de instalaciones de CA.</p>
-            </div>
           </details>
+        </div>
 
-          <!-- Comparador plegado (F1.1), después del resultado. -->
-          <details class="comparador-detalle" id="calc-comparador-detalle">
-            <summary>Comparar secciones</summary>
-            <ComparadorSecciones />
-          </details>
+        <p class="calc-acciones">
+          <button type="button" class="btn-secundario" id="calc-copiar">Copiar resultado</button>
+          <button type="button" class="btn-secundario" id="calc-imprimir">Imprimir o guardar como PDF</button>
+          {comoHref && <a class="btn-secundario" href={comoHref}>Ver cómo se calcula ↓</a>}
+        </p>
+        <p id="calc-imprimir-aviso" class="error-campo" hidden></p>
 
-          <!-- Presupuesto estimado (F2.2): educativo, precios vacíos. -->
-          <section class="presupuesto" id="calc-presupuesto" aria-labelledby="titulo-presupuesto">
-            <h3 id="titulo-presupuesto">Presupuesto estimado (educativo)</h3>
-            <p class="presupuesto-disclaimer">Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica. No incluye necesariamente mano de obra, despacho ni otros costos.</p>
-            <div class="campo-grupo dos">
-              <div>
-                <label for="pres-reserva">Reserva de material (%)</label>
-                <input id="pres-reserva" type="number" min="0" max="100" step="1" value="10" inputmode="decimal" />
-                <p class="campo-ayuda">Se aplica a la longitud de cable y de canalización. Valor inicial editable, nunca aplicado en silencio.</p>
-              </div>
-              <div>
-                <label for="pres-largo-tira">Largo de cada tira de conduit (m)</label>
-                <input id="pres-largo-tira" type="number" min="0.1" step="0.1" value="3" inputmode="decimal" />
-                <p class="campo-ayuda">Las tiras se calculan con la longitud con reserva.</p>
-              </div>
-            </div>
-            <div id="pres-neutro-wrap" hidden>
-              <label for="pres-neutro">Neutro (trifásico)</label>
-              <select id="pres-neutro">
-                <option value="con" selected>Con neutro (3 fases + 1 neutro + 1 tierra)</option>
-                <option value="sin">Sin neutro (3 fases + 1 tierra)</option>
-              </select>
-            </div>
-            <p class="campo-ayuda">Cantidades de conductores: hipótesis — edítala según tu instalación. Borrar una cantidad la deja «pendiente», no en cero. Vacío en precio = sin precio, no $0.</p>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Material</th>
-                  <th scope="col">Especificación</th>
-                  <th scope="col">Cantidad</th>
-                  <th scope="col">Precio unitario ($)</th>
-                  <th scope="col">Subtotal</th>
-                </tr>
-              </thead>
-              <tbody id="pres-cuerpo"></tbody>
-            </table>
-            <noscript>
-              <p class="aviso">El presupuesto necesita JavaScript para calcular las cantidades y los totales.</p>
-            </noscript>
-            <p id="pres-total" class="pres-total">Total incompleto: faltan 7 precios</p>
-            <p id="pres-subtotal" class="meta">Subtotal de partidas con precio: $0</p>
-            <p class="presupuesto-disclaimer">Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica. No incluye necesariamente mano de obra, despacho ni otros costos.</p>
-          </section>
-
-          <p class="calc-acciones">
-            <button type="button" class="btn-secundario" id="calc-copiar">Copiar resultado</button>
-            <button type="button" class="btn-secundario" id="calc-imprimir">Imprimir o guardar como PDF</button>
-            {comoHref && <a class="btn-secundario" href={comoHref}>Ver cómo se calcula ↓</a>}
-          </p>
-          <p id="calc-imprimir-aviso" class="error-campo" hidden></p>
-
-          <!-- Ficha de impresión (F1.4): oculta en pantalla, visible al imprimir. -->
-          <div id="calc-impresion">
-            <h2>CABLE VIVO — Caída de tensión</h2>
-            <p>Fecha de generación: <span id="calc-impresion-fecha">—</span> (fecha de generación, no validación técnica).</p>
-            <p>Fuente: CABLE VIVO — https://cablevivo.cl/guias/fallas/caida-de-tension-cable-largo/</p>
-            <div id="calc-impresion-cuerpo">
-              <p><strong>Resultado:</strong> Caída 11,0 V (5,0%); llegan 209,0 V. No cumple el 3% en el tramo. Límite aplicado: 3% en el tramo; 5% total.</p>
-              <p><strong>Entradas:</strong> 220 V, monofásico, ramal, 10 A, 80 m, cobre 2,5 mm², 20 °C, cos φ 0,85. ρ efectiva 0,0172 Ω·mm²/m (de tabla, con corrección térmica).</p>
-              <p><strong>Norma:</strong> Chile — Pliego Técnico Normativo RIC N°03 (Res. Exenta N° 33.877 (2020), DS N°8/2019).</p>
-              <p><strong>Fórmula:</strong> ΔU = 2 × 80 m × 0,0172 Ω·mm²/m × 10 A ÷ 2,5 mm² = 11,008 V ≈ 11,0 V. Caída % = 11,008 ÷ 220 × 100 ≈ 5,0 %. Tensión final = 220 − 11,008 ≈ 209,0 V.</p>
-              <p>Resultado educativo. La selección final de conductores y protecciones requiere verificar las condiciones de instalación y la normativa aplicable.</p>
-            </div>
+        <!-- Ficha de impresión (F1.4): oculta en pantalla, visible al imprimir. -->
+        <div id="calc-impresion">
+          <h2>CABLE VIVO — Caída de tensión</h2>
+          <p>Fecha de generación: <span id="calc-impresion-fecha">—</span> (fecha de generación, no validación técnica).</p>
+          <p>Fuente: CABLE VIVO — https://cablevivo.cl/guias/fallas/caida-de-tension-cable-largo/</p>
+          <div id="calc-impresion-cuerpo">
+            <p><strong>Resultado:</strong> Caída 11,0 V (5,0%); llegan 209,0 V. No cumple el 3% en el tramo. Límite aplicado: 3% en el tramo; 5% total.</p>
+            <p><strong>Entradas:</strong> 220 V, monofásico, ramal, 10 A, 80 m, cobre 2,5 mm², 20 °C, cos φ 0,85. ρ efectiva 0,0172 Ω·mm²/m (de tabla, con corrección térmica).</p>
+            <p><strong>Norma:</strong> Chile — Pliego Técnico Normativo RIC N°03 (Res. Exenta N° 33.877 (2020), DS N°8/2019).</p>
+            <p><strong>Fórmula:</strong> ΔU = 2 × 80 m × 0,0172 Ω·mm²/m × 10 A ÷ 2,5 mm² = 11,008 V ≈ 11,0 V. Caída % = 11,008 ÷ 220 × 100 ≈ 5,0 %. Tensión final = 220 − 11,008 ≈ 209,0 V.</p>
+            <p>Resultado educativo. La selección final de conductores y protecciones requiere verificar las condiciones de instalación y la normativa aplicable.</p>
           </div>
         </div>
-      </div>
+      </section>
     </div>
 
-    <!-- Simulación guiada (F2.3, fase 2 reducida): solo caída de tensión. -->
-    <div id="panel-simulacion" role="tabpanel" tabindex="0">
-      <h3>Simulación guiada: caída de tensión paso a paso</h3>
-      <p>
-        Esta guía usa los mismos valores que la calculadora rápida: cambiar
-        un valor aquí también lo cambia allá. Solo evalúa la caída de
-        tensión; no evalúa tableros ni diferenciales en esta fase.
-      </p>
-      <noscript>
-        <p class="aviso">La simulación guiada necesita JavaScript.</p>
-      </noscript>
-      <h4>Paso 1: recorrido y carga</h4>
-      <div class="campo-grupo dos">
+    <!-- Método, fórmula y supuestos (plegado): el detalle a un clic. -->
+    <details class="formula-detalle" id="calc-formula">
+      <summary>
+        <span class="summary-cuerpo">
+          <span class="summary-titulo">Método, fórmula y supuestos</span>
+          <span class="summary-desc">Revisa la fórmula, los valores usados y los supuestos del cálculo.</span>
+        </span>
+      </summary>
+      <h4>ƒx Fórmula empleada</h4>
+      <div id="calc-formula-contenido">
+        <p><strong>Fórmula base:</strong> ΔU = 2·L·ρ·I/S</p>
+        <p class="formula-sust"><code>ΔU = 2 × 80 m × 0,0172 Ω·mm²/m × 10 A ÷ 2,5 mm² = 11,008 V ≈ 11,0 V</code></p>
+        <p><strong>Numerador:</strong> 2 × 80 × 0,0172 × 10 = 27,52 V·mm²</p>
+        <p>Caída % = 11,008 ÷ 220 × 100 ≈ 5,0 %<br />Tensión final = 220 − 11,008 ≈ 209,0 V</p>
+        <ul class="formula-terminos">
+          <li><var>U</var> — tensión de alimentación (220 V)</li>
+          <li><var>L</var> — longitud de ida (80 m); en monofásico el 2 cuenta ida y vuelta</li>
+          <li><var>ρ</var> — resistividad del conductor (0,0172 Ω·mm²/m)</li>
+          <li><var>I</var> — corriente (10 A)</li>
+          <li><var>S</var> — sección del conductor (2,5 mm²)</li>
+          <li><var>2</var> — ida y vuelta en monofásico</li>
+          <li><var>cos φ</var> — factor de potencia (0,85); en monofásico entra solo al calcular la corriente desde la potencia</li>
+        </ul>
+        <p><strong>Resistividad (ρ):</strong> ρ de tabla con corrección térmica: 0,0172 Ω·mm²/m a 20 °C (cobre). ρ_T = ρ_20·[1+α(T−20)]; α cobre 0,00393, aluminio 0,00403; ρ_20 cobre 0,017241, aluminio 0,028264 Ω·mm²/m.</p>
+        <p><strong>Límites del modelo:</strong> Modelo resistivo: contempla solo la resistencia del conductor; omite reactancia y otros efectos. No es un cálculo completo de instalaciones de CA.</p>
+      </div>
+    </details>
+
+    <!-- Comparador plegado, después del resultado. -->
+    <details class="comparador-detalle" id="calc-comparador-detalle">
+      <summary>
+        <span class="summary-cuerpo">
+          <span class="summary-titulo">Comparar secciones</span>
+          <span class="summary-desc">Compara el resultado con las secciones disponibles.</span>
+        </span>
+      </summary>
+      <ComparadorSecciones />
+    </details>
+
+    <!-- Diagrama interactivo (plegado): tablero → cable → bomba. -->
+    <details class="diagrama-detalle" id="explorar-dibujo">
+      <summary>
+        <span class="summary-cuerpo">
+          <span class="summary-titulo">Explorar el dibujo</span>
+          <span class="summary-desc">Revisa el tablero, el cable y la carga; selecciona una parte para editar su dato.</span>
+        </span>
+      </summary>
+      <DiagramaCaida />
+    </details>
+
+    <!-- Simulación guiada (F2.3, fase 2 reducida): solo caída de tensión.
+         Ya no es pestaña: es <details> plegado (decisión 10). -->
+    <details class="simulacion-detalle" id="calc-simulacion-detalle">
+      <summary>
+        <span class="summary-cuerpo">
+          <span class="summary-titulo">Simulación guiada</span>
+          <span class="summary-desc">Practica los pasos disponibles con los datos del cálculo.</span>
+        </span>
+      </summary>
+      <div id="panel-simulacion">
+        <h3>Simulación guiada: caída de tensión paso a paso</h3>
+        <p>
+          Esta guía usa los mismos valores que la calculadora rápida: cambiar
+          un valor aquí también lo cambia allá. Solo evalúa la caída de
+          tensión; no evalúa tableros ni diferenciales en esta fase.
+        </p>
+        <noscript>
+          <p class="aviso">La simulación guiada necesita JavaScript.</p>
+        </noscript>
+        <h4>Paso 1: recorrido y carga</h4>
+        <div class="campo-grupo dos">
+          <div>
+            <label for="sim-U">Tensión de alimentación (U)</label>
+            <select id="sim-U" name="U-sim" data-estado="U">
+              <option value="120">120 V</option>
+              <option value="127">127 V</option>
+              <option value="208">208 V</option>
+              <option value="220" selected>220 V</option>
+              <option value="230">230 V</option>
+              <option value="380">380 V</option>
+              <option value="400">400 V</option>
+              <option value="480">480 V</option>
+              <option value="otro">Otro valor…</option>
+            </select>
+            <div id="sim-U-manual-wrap" hidden>
+              <label for="sim-U-manual">Tensión manual (V)</label>
+              <input id="sim-U-manual" name="Umanual-sim" type="number" step="1" min="0" placeholder="Ej.: 220" inputmode="decimal" data-estado="Umanual" />
+              <p class="campo-ayuda">Valor manual, sin verificar contra estándar.</p>
+            </div>
+          </div>
+          <div>
+            <label for="sim-sistema">Sistema</label>
+            <select id="sim-sistema" name="sistema-sim" data-estado="sistema">
+              <option value="monofasico" selected>Monofásico</option>
+              <option value="trifasico">Trifásico</option>
+            </select>
+          </div>
+        </div>
+        <fieldset>
+          <legend>¿Qué dato tienes: corriente o potencia?</legend>
+          <label>
+            <input type="radio" name="modo-sim" value="corriente" data-estado="modo" checked /> Corriente de la carga (A)
+          </label>
+          <label>
+            <input type="radio" name="modo-sim" value="potencia" data-estado="modo" /> Potencia de la carga (W)
+          </label>
+          <div>
+            <label for="sim-I">Corriente de la carga (A)</label>
+            <input id="sim-I" name="I-sim" type="number" step="0.1" min="0" value="10" inputmode="decimal" data-estado="I" />
+          </div>
+          <div>
+            <label for="sim-P">Potencia de la carga (W)</label>
+            <input id="sim-P" name="P-sim" type="number" step="1" min="0" value="2200" inputmode="decimal" data-estado="P" disabled />
+          </div>
+        </fieldset>
         <div>
-          <label for="sim-U">Tensión de alimentación (U)</label>
-          <select id="sim-U" name="U-sim" data-estado="U">
-            <option value="120">120 V</option>
-            <option value="127">127 V</option>
-            <option value="220" selected>220 V</option>
-            <option value="230">230 V</option>
-            <option value="380">380 V</option>
-            <option value="400">400 V</option>
+          <label for="sim-L">Longitud del cable (m) — solo ida</label>
+          <input id="sim-L" name="L-sim" type="number" step="1" min="0" value="80" inputmode="decimal" data-estado="L" />
+        </div>
+        <h4>Paso 2: conductor y caída</h4>
+        <div class="campo-grupo dos">
+          <div>
+            <label for="sim-material">Material</label>
+            <select id="sim-material" name="material-sim" data-estado="material">
+              <option value="cobre" selected>Cobre</option>
+              <option value="aluminio">Aluminio</option>
+            </select>
+          </div>
+          <div>
+            <label for="sim-tempC">Temperatura del conductor (°C)</label>
+            <input id="sim-tempC" name="tempC-sim" type="number" step="1" min="0" max="100" value="20" inputmode="decimal" data-estado="tempC" />
+          </div>
+        </div>
+        <div>
+          <label for="sim-S">Sección (mm²)</label>
+          <select id="sim-S" name="S-sim" data-estado="S">
+            <option value="1.5">1,5</option>
+            <option value="2.5" selected>2,5</option>
+            <option value="4">4</option>
+            <option value="6">6</option>
+            <option value="10">10</option>
+            <option value="16">16</option>
+            <option value="25">25</option>
+            <option value="35">35</option>
+            <option value="otro">Otro valor…</option>
+          </select>
+          <p class="campo-ayuda">«Otro valor» usa la sección manual de «Límites y ajustes avanzados».</p>
+        </div>
+        <div>
+          <label for="sim-limite">Límite elegido para el tramo (%)</label>
+          <input id="sim-limite" name="limite-sim" type="number" step="0.1" min="0.1" max="100" value="3" inputmode="decimal" data-estado="limiteTramo" />
+          <p class="campo-ayuda">El límite que quieres comparar; no es una regla universal.</p>
+        </div>
+        <div>
+          <label for="sim-dUOtro">Caída en el otro tramo (V, opcional)</label>
+          <input id="sim-dUOtro" name="dUOtro-sim" type="number" step="0.1" min="0" placeholder="Solo si conoces la caída del otro tramo" inputmode="decimal" data-estado="dUOtro" />
+        </div>
+        <h4>Revisión</h4>
+        <p id="sim-resumen" class="sim-resumen">La revisión aparece al calcular.</p>
+        <ul id="sim-chequeos" class="sim-chequeos"></ul>
+      </div>
+    </details>
+
+    <!-- Presupuesto estimado (F2.2): sección propia al final, plegada por
+         defecto (decisión 14). Educativo, precios vacíos. -->
+    <details class="presupuesto-detalle" id="calc-presupuesto-detalle">
+      <summary>
+        <span class="summary-cuerpo">
+          <span class="summary-titulo">Presupuesto estimado (educativo)</span>
+          <span class="summary-desc">Revisa las partidas y completa precios para estimar un total.</span>
+        </span>
+      </summary>
+      <section class="presupuesto" id="calc-presupuesto" aria-labelledby="titulo-presupuesto">
+        <h3 id="titulo-presupuesto">Presupuesto estimado (educativo)</h3>
+        <p class="presupuesto-disclaimer">Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica. No incluye necesariamente mano de obra, despacho ni otros costos.</p>
+        <div>
+          <label for="pres-hipotesis">Hipótesis del presupuesto</label>
+          <input id="pres-hipotesis" type="text" value="" placeholder="Vacío = hipótesis según el sistema (1 fase + 1 neutro + 1 tierra)" />
+          <p class="campo-ayuda">Edita la hipótesis utilizada para presentar las partidas.</p>
+        </div>
+        <div class="campo-grupo dos">
+          <div>
+            <label for="pres-reserva">Reserva (%)</label>
+            <input id="pres-reserva" type="number" min="0" max="100" step="1" value="10" inputmode="decimal" />
+            <p class="campo-ayuda">Ajusta el porcentaje de reserva incluido en la estimación. Se aplica a la longitud de cable y de canalización. Valor inicial editable, nunca aplicado en silencio.</p>
+          </div>
+          <div>
+            <label for="pres-largo-tira">Largo de cada tira de conduit (m)</label>
+            <input id="pres-largo-tira" type="number" min="0.1" step="0.1" value="3" inputmode="decimal" />
+            <p class="campo-ayuda">Las tiras se calculan con la longitud con reserva.</p>
+          </div>
+        </div>
+        <div id="pres-neutro-wrap" hidden>
+          <label for="pres-neutro">Neutro (trifásico)</label>
+          <select id="pres-neutro">
+            <option value="con" selected>Con neutro (3 fases + 1 neutro + 1 tierra)</option>
+            <option value="sin">Sin neutro (3 fases + 1 tierra)</option>
           </select>
         </div>
-        <div>
-          <label for="sim-sistema">Sistema</label>
-          <select id="sim-sistema" name="sistema-sim" data-estado="sistema">
-            <option value="monofasico" selected>Monofásico</option>
-            <option value="trifasico">Trifásico</option>
-          </select>
+        <p class="campo-ayuda">Cantidades de conductores: hipótesis — edítala según tu instalación. Borrar una cantidad la deja «pendiente», no en cero. Vacío en precio = sin precio, no $0.</p>
+        <p class="campo-ayuda">Sin saltos al editar precios dentro del presupuesto abierto: las 7 partidas mantienen su lugar; solo cambian el texto y el total.</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Material</th>
+              <th scope="col">Especificación</th>
+              <th scope="col">Cantidad</th>
+              <th scope="col">Precio unitario ($)</th>
+              <th scope="col">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="pres-cuerpo"></tbody>
+        </table>
+        <noscript>
+          <p class="aviso">El presupuesto necesita JavaScript para calcular las cantidades y los totales.</p>
+        </noscript>
+        <div class="pres-totales">
+          <p id="pres-total" class="pres-total">Total incompleto: faltan 7 precios</p>
+          <p id="pres-subtotal" class="meta">Subtotal de partidas con precio: $0</p>
         </div>
-      </div>
-      <fieldset>
-        <legend>Corriente o potencia</legend>
-        <label>
-          <input type="radio" name="modo-sim" value="corriente" data-estado="modo" checked /> Corriente (A)
-        </label>
-        <label>
-          <input type="radio" name="modo-sim" value="potencia" data-estado="modo" /> Potencia (W) + cos φ
-        </label>
-        <div>
-          <label for="sim-I">Corriente (A)</label>
-          <input id="sim-I" name="I-sim" type="number" step="0.1" min="0" value="10" inputmode="decimal" data-estado="I" />
-        </div>
-        <div>
-          <label for="sim-P">Potencia activa (W)</label>
-          <input id="sim-P" name="P-sim" type="number" step="1" min="0" value="2200" inputmode="decimal" data-estado="P" disabled />
-        </div>
-      </fieldset>
-      <div>
-        <label for="sim-L">Longitud del cable (m) — solo ida</label>
-        <input id="sim-L" name="L-sim" type="number" step="1" min="0" value="80" inputmode="decimal" data-estado="L" />
-      </div>
-      <h4>Paso 2: conductor y caída</h4>
-      <div class="campo-grupo dos">
-        <div>
-          <label for="sim-material">Material</label>
-          <select id="sim-material" name="material-sim" data-estado="material">
-            <option value="cobre" selected>Cobre</option>
-            <option value="aluminio">Aluminio</option>
-          </select>
-        </div>
-        <div>
-          <label for="sim-tempC">Temperatura del conductor (°C)</label>
-          <input id="sim-tempC" name="tempC-sim" type="number" step="1" min="0" max="100" value="20" inputmode="decimal" data-estado="tempC" />
-        </div>
-      </div>
-      <div>
-        <label for="sim-S">Sección (mm²)</label>
-        <select id="sim-S" name="S-sim" data-estado="S">
-          <option value="1.5">1,5</option>
-          <option value="2.5" selected>2,5</option>
-          <option value="4">4</option>
-          <option value="6">6</option>
-          <option value="10">10</option>
-          <option value="16">16</option>
-          <option value="25">25</option>
-          <option value="35">35</option>
-        </select>
-      </div>
-      <div>
-        <label for="sim-limite">Límite elegido para el tramo (%)</label>
-        <input id="sim-limite" name="limite-sim" type="number" step="0.1" min="0.1" max="100" value="3" inputmode="decimal" data-estado="limiteTramo" />
-        <p class="campo-ayuda">El límite que quieres comparar; no es una regla universal.</p>
-      </div>
-      <div>
-        <label for="sim-dUOtro">Caída en el otro tramo (V, opcional)</label>
-        <input id="sim-dUOtro" name="dUOtro-sim" type="number" step="0.1" min="0" placeholder="Solo si conoces la caída del otro tramo" inputmode="decimal" data-estado="dUOtro" />
-      </div>
-      <h4>Revisión</h4>
-      <p id="sim-resumen" class="sim-resumen">La revisión aparece al calcular.</p>
-      <ul id="sim-chequeos" class="sim-chequeos"></ul>
-    </div>
+        <p>
+          <button type="button" class="btn-secundario" id="pres-imprimir">Imprimir o guardar PDF</button>
+        </p>
+        <p class="campo-ayuda">Abre la impresión del presupuesto para imprimirlo o guardarlo como PDF.</p>
+        <p class="presupuesto-disclaimer">Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica. No incluye necesariamente mano de obra, despacho ni otros costos.</p>
+      </section>
+    </details>
   </form>
 
   <!-- Anuncio accesible (F1.6): solo resultado estabilizado, debounce 600 ms. -->
   <p id="calc-anuncio" class="sr-only" aria-live="polite"></p>
 </section>
 
+<script src="/js/datos/medidas-caida.js" defer></script>
 <script src="/js/calculadora-caida-tension.js" defer></script>
+<script src="/js/caida-diagrama.js" defer></script>
 <script src="/js/calculadora-ui.js" defer></script>

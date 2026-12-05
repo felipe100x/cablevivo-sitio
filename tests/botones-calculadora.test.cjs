@@ -459,28 +459,46 @@ test('F1.7: 0 enlaces ficticios en el build; sin javascript:void(0); sin cifras 
   }
 });
 
-test('F2.2/F2.3 en HTML: presupuesto con disclaimer y pestaña de simulación guiada', () => {
+// ACTUALIZACIÓN JUSTIFICADA (5 dic 2026, plan orden+3D, decisión 10,
+// consenso cerrado 2–0): la simulación guiada YA NO es pestaña; es un
+// <details> plegado («Simulación guiada») y el presupuesto es un <details>
+// propio al final («Presupuesto estimado (educativo)»). Las pestañas
+// (role="tablist"/tabpanel) se retiran; el contenido (disclaimer,
+// hipótesis, pasos) se conserva íntegro.
+test('F2.2/F2.3 en HTML: presupuesto en sección propia al final y simulación guiada como <details> plegado', () => {
   for (const rel of [ARTICULO, CALC]) {
     const html = leer(rel);
     assert.match(html, /id="calc-presupuesto"/, rel);
     assert.match(html, /Presupuesto estimado \(educativo\)/, rel);
     assert.match(html, /Estimación educativa, no cotización real/, rel);
     assert.match(html, /hipótesis — edítala según tu instalación/, rel);
-    assert.match(html, /role="tablist" aria-label="Modos de la calculadora"/, rel);
-    assert.match(html, /id="panel-simulacion" role="tabpanel"/, rel);
+    assert.match(html, /<details class="simulacion-detalle" id="calc-simulacion-detalle">/, rel);
+    assert.match(html, /<details class="presupuesto-detalle" id="calc-presupuesto-detalle">/, rel);
+    assert.ok(html.indexOf('calc-simulacion-detalle') < html.indexOf('calc-presupuesto-detalle'), 'el presupuesto va al final, después de la simulación: ' + rel);
     assert.match(html, /Simulación guiada: caída de tensión paso a paso/, rel);
     assert.match(html, /no evalúa tableros ni diferenciales en esta fase/, rel);
+    assert.doesNotMatch(html, /role="tablist"/, rel);
+    assert.doesNotMatch(html, /role="tabpanel"/, rel);
     assert.match(html, /<script src="\/js\/calculadora-ui\.js" defer><\/script>/, rel);
   }
 });
 
-test('P1 no construido: sin SVG interactivo, sin zoom, sin modos Vista dibujo/números; esquema descriptivo intacto', () => {
+// ACTUALIZACIÓN JUSTIFICADA (5 dic 2026, plan orden+3D, decisión 15,
+// consenso cerrado 2–0): la P1 (diagrama isométrico interactivo) YA está
+// construida: tablero → cable → bomba con hover, clic, zoom ~1,4× y modos
+// «Vista dibujo»/«Vista números». El test anterior («P1 no construido»)
+// queda sustituido por su contrario; el esquema descriptivo
+// (DiagramaCircuito.astro) sigue en el artículo sin tocarse.
+test('P1 construido: diagrama isométrico interactivo con zoom y modos Vista dibujo/números', () => {
   for (const rel of [ARTICULO, CALC]) {
     const html = leer(rel);
-    assert.doesNotMatch(html, /Vista dibujo/, rel);
-    assert.doesNotMatch(html, /Vista números/, rel);
-    assert.doesNotMatch(html, /Cerrar acercamiento/, rel);
+    assert.match(html, /Vista dibujo/, rel);
+    assert.match(html, /Vista números/, rel);
+    assert.match(html, /Cerrar acercamiento/, rel);
+    assert.match(html, /Esquema no a escala/, rel);
+    assert.match(html, /id="explorar-dibujo"/, rel);
+    assert.match(html, /<script src="\/js\/caida-diagrama\.js" defer><\/script>/, rel);
   }
-  const diag = leerSrc('src/components/DiagramaCircuito.astro');
+  const diag = leerSrc('src/components/DiagramaCaida.astro');
   assert.match(diag, /Esquema no a escala/);
 });

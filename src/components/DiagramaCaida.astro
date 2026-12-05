@@ -1,0 +1,105 @@
+---
+// Diagrama isométrico interactivo de la calculadora de caída de tensión
+// (plan orden+3D, 5 dic 2026; decisiones 2–4, D3/D7, 11/15). Tablero →
+// cable → bomba. Hover realza la parte; activarla (clic o Enter/Espacio)
+// acerca ~1,4× centrado en ella, muestra su campo en contexto con el valor
+// actual y mueve el foco a ese campo; Escape o «Cerrar acercamiento»
+// devuelve el foco a la parte. La ficha permanente en flujo muestra los
+// datos de la parte seleccionada. El estado (supera/dentro del límite, o
+// pendiente) se marca en la carga según el límite del tramo ELEGIDO, nunca
+// por umbrales fijos; el tablero nunca se marca como defectuoso. Modos
+// «Vista dibujo» / «Vista números»: en números el SVG se oculta y queda
+// fuera del teclado, y los datos se muestran en texto. Plegado por defecto
+// en el <details> «Explorar el dibujo» (decisión D3). Sin JS el dibujo es
+// estático con el ejemplo precargado y la ficha muestra el caso Santiago.
+// Leyenda permanente: «Esquema no a escala».
+---
+<div class="diagrama-caida" id="diagrama-caida">
+  <div class="diagrama-barra" role="group" aria-label="Vista y acercamiento del dibujo">
+    <div class="diagrama-vistas" role="group" aria-label="Modo de vista">
+      <button type="button" id="diagrama-vista-dibujo" aria-pressed="true">Vista dibujo</button>
+      <button type="button" id="diagrama-vista-numeros" aria-pressed="false">Vista números</button>
+    </div>
+    <div class="diagrama-zoom" role="group" aria-label="Acercamiento">
+      <button type="button" id="diagrama-zoom-menos" aria-label="Alejar">−</button>
+      <input id="diagrama-zoom-campo" type="number" min="0.5" max="3" step="0.1" value="1" inputmode="decimal" aria-label="Acercamiento (veces)" />
+      <button type="button" id="diagrama-zoom-mas" aria-label="Acercar">+</button>
+      <button type="button" id="diagrama-zoom-reset">Restablecer vista</button>
+      <button type="button" id="diagrama-cerrar-zoom" hidden>Cerrar acercamiento</button>
+    </div>
+  </div>
+
+  <div class="diagrama-visor" id="diagrama-visor">
+    <svg id="diagrama-svg" viewBox="0 0 640 360" role="group" aria-label="Diagrama del circuito: tablero, cable de 80 metros y bomba">
+      <title>Esquema del circuito: tablero, cable y bomba</title>
+      <desc>El tablero alimenta con 220 V; el cable de 80 metros y 2,5 mm² pierde 11,0 V; a la bomba llegan 209,0 V. Esquema no a escala.</desc>
+      <!-- Suelo -->
+      <line x1="20" y1="300" x2="620" y2="300" class="diagrama-suelo" />
+      <!-- Tablero -->
+      <g class="diagrama-parte" data-parte="tablero" tabindex="0" role="button" aria-label="Tablero: tensión de alimentación">
+        <polygon points="48,120 70,100 180,100 158,120" class="diagrama-cara-top" />
+        <polygon points="158,120 180,100 180,230 158,250" class="diagrama-cara-lado" />
+        <rect x="48" y="120" width="110" height="130" rx="6" class="diagrama-cara-frente" />
+        <rect x="72" y="140" width="62" height="34" rx="3" class="diagrama-interruptor" />
+        <line x1="103" y1="140" x2="103" y2="128" class="diagrama-palanca" />
+        <circle cx="103" cy="200" r="10" class="diagrama-led" />
+        <text x="103" y="275" text-anchor="middle" class="etiqueta-dibujo">Tablero</text>
+        <text x="103" y="275" text-anchor="middle" class="etiqueta-numero">U = 220 V</text>
+      </g>
+      <!-- Cable (ida y vuelta) -->
+      <g class="diagrama-parte" data-parte="cable" tabindex="0" role="button" aria-label="Cable: longitud, sección y resistividad">
+        <line x1="180" y1="178" x2="470" y2="178" class="diagrama-cable" />
+        <line x1="180" y1="192" x2="470" y2="192" class="diagrama-cable" />
+        <line x1="180" y1="178" x2="180" y2="192" class="diagrama-cable" />
+        <line x1="470" y1="178" x2="470" y2="192" class="diagrama-cable" />
+        <text x="325" y="160" text-anchor="middle" class="etiqueta-dibujo">Cable · 80 m (solo ida)</text>
+        <text x="325" y="160" text-anchor="middle" class="etiqueta-numero">L = 80 m · S = 2,5 mm²</text>
+        <text x="325" y="222" text-anchor="middle" class="etiqueta-dibujo">ΔU 11,0 V (5,0 %)</text>
+        <text x="325" y="222" text-anchor="middle" class="etiqueta-numero">ΔU = 11,0 V · ρ = 0,0172</text>
+      </g>
+      <!-- Bomba -->
+      <g class="diagrama-parte" data-parte="bomba" tabindex="0" role="button" aria-label="Bomba: carga, tensión que llega">
+        <polygon points="482,150 502,130 602,130 582,150" class="diagrama-cara-top" />
+        <polygon points="582,150 602,130 602,230 582,250" class="diagrama-cara-lado" />
+        <rect x="482" y="150" width="100" height="100" rx="6" class="diagrama-cara-frente" />
+        <circle cx="532" cy="200" r="28" class="diagrama-rotor" />
+        <circle cx="532" cy="200" r="8" class="diagrama-eje" />
+        <text x="532" y="275" text-anchor="middle" class="etiqueta-dibujo">Bomba</text>
+        <text x="532" y="275" text-anchor="middle" class="etiqueta-numero">U final = 209,0 V</text>
+        <text x="532" y="298" text-anchor="middle" class="diagrama-estado-svg">✕ Supera el límite</text>
+      </g>
+      <!-- Tensión de salida del tablero -->
+      <text x="103" y="88" text-anchor="middle" class="etiqueta-dibujo">220 V</text>
+      <text x="103" y="88" text-anchor="middle" class="etiqueta-numero">U = 220 V</text>
+    </svg>
+  </div>
+
+  <!-- Vista números: todos los datos en texto, sin SVG (decisión 8). -->
+  <div class="diagrama-numeros" id="diagrama-numeros" hidden>
+    <h4>Datos del circuito</h4>
+    <dl>
+      <dt>Tensión de alimentación (U)</dt><dd id="num-U">220 V</dd>
+      <dt>Sistema</dt><dd id="num-sistema">Monofásico</dd>
+      <dt>Longitud del cable (solo ida)</dt><dd id="num-L">80 m</dd>
+      <dt>Sección</dt><dd id="num-S">2,5 mm²</dd>
+      <dt>Material y temperatura</dt><dd id="num-material">Cobre, 20 °C</dd>
+      <dt>Corriente de la carga</dt><dd id="num-I">10 A</dd>
+      <dt>Caída de tensión</dt><dd id="num-dU">11,0 V (5,0 %)</dd>
+      <dt>Tensión que llega</dt><dd id="num-Ufinal">209,0 V</dd>
+      <dt>Veredicto</dt><dd id="num-veredicto">No cumple el 3 % en el tramo</dd>
+    </dl>
+  </div>
+
+  <p class="campo-ayuda">Esquema no a escala. Pasa el cursor sobre una parte para realzarla; actívala para acercar y editar su dato. El acercamiento va de 0,5× a 3×.</p>
+
+  <!-- Estado por el límite del tramo elegido (decisión 4): en la carga,
+       nunca en el tablero. Sin datos válidos, «Resultado pendiente». -->
+  <p class="diagrama-estado" id="diagrama-estado" aria-live="polite">Caída 5,0 %: supera el límite configurado de 3 %</p>
+
+  <!-- Ficha permanente en flujo (decisión 11): no es modal ni popover. -->
+  <div class="diagrama-ficha" id="diagrama-ficha" aria-live="polite">
+    <h4 id="diagrama-ficha-titulo">Selecciona una parte del dibujo</h4>
+    <p id="diagrama-ficha-cuerpo">Selecciona el tablero, el cable o la bomba para ver sus datos y editar el valor correspondiente.</p>
+    <div id="diagrama-edicion"></div>
+  </div>
+</div>

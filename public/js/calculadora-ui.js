@@ -1,11 +1,18 @@
-// calculadora-ui.js — UI de la calculadora v9 (plan mejorado, 5 dic 2026).
+// calculadora-ui.js — UI de la calculadora v9 (plan mejorado, 5 dic 2026;
+// orden+3D, 5 dic 2026: la simulación guiada ya NO es pestaña, es
+// <details> plegado; «Datos para calcular» y «Resultado» visibles, el
+// resto plegado por defecto).
 // La lógica vive en window.CalculadoraCaidaTension (motor v9, JS vanilla).
 // Un único objeto de estado: el formulario rápido y la simulación guiada
-// editan el mismo estado y se sincronizan entre sí; cambiar de pestaña no
-// reinicia nada. El cálculo es instantáneo al cambiar un valor; el botón
-// «Ver resultado» NO calcula: solo valida, desplaza y enfoca. El foco
-// NUNCA se mueve mientras se escribe. aria-live con debounce de 600 ms
-// solo para el resultado estabilizado y para los errores al validarlos.
+// editan el mismo estado y se sincronizan entre sí; plegar o desplegar una
+// sección no reinicia nada. El cálculo es instantáneo al cambiar un valor;
+// el botón «Ver resultado» NO calcula: solo valida, desplaza y enfoca.
+// El foco NUNCA se mueve mientras se escribe. aria-live con debounce de
+// 600 ms solo para el resultado estabilizado y para los errores al
+// validarlos.
+// «Otro valor» en un selector abre su campo manual; el valor manual se usa
+// en el cálculo y queda marcado como «valor manual, sin verificar contra
+// estándar» (aclaración del usuario, 5 dic 2026).
 'use strict';
 (function () {
   window.addEventListener('DOMContentLoaded', () => {
@@ -57,10 +64,11 @@
     // ---- Validación por campo (espejo del motor; mensajes en español) ----
     // entrada: { key, inputId, etiqueta, mensaje, enAjustes }
     const CAMPOS = [
+      { key: 'Umanual', inputId: 'calc-U-manual', etiqueta: 'Tensión manual', enAjustes: false, validar: (e) => (String(e.U).trim() === 'otro' && !(num(e.Umanual) > 0)) ? 'La tensión manual debe ser mayor que 0 V.' : null },
       { key: 'I', inputId: 'calc-I', etiqueta: 'Corriente', enAjustes: false, validar: (e) => (e.modo === 'corriente' && !(num(e.I) > 0)) ? 'La corriente debe ser mayor que 0 A.' : null },
       { key: 'P', inputId: 'calc-P', etiqueta: 'Potencia', enAjustes: false, validar: (e) => (e.modo === 'potencia' && !(num(e.P) > 0)) ? 'La potencia debe ser mayor que 0 W.' : null },
       { key: 'L', inputId: 'calc-L', etiqueta: 'Longitud', enAjustes: false, validar: (e) => !(num(e.L) > 0) ? 'La longitud debe ser mayor que 0 m.' : null },
-      { key: 'Scustom', inputId: 'calc-S-custom', etiqueta: 'Sección personalizada', enAjustes: true, validar: (e) => (String(e.Scustom).trim() !== '' && !(num(e.Scustom) > 0)) ? 'La sección personalizada debe ser mayor que 0 mm².' : null },
+      { key: 'Scustom', inputId: 'calc-S-custom', etiqueta: 'Sección personalizada', enAjustes: true, validar: (e) => (String(e.S).trim() === 'otro' && !(num(e.Scustom) > 0)) ? 'La sección personalizada debe ser mayor que 0 mm².' : null },
       { key: 'tempC', inputId: 'calc-tempC', etiqueta: 'Temperatura', enAjustes: true, validar: (e) => { const t = num(e.tempC); return (String(e.tempC).trim() === '' || !Number.isFinite(t) || t < 0 || t > 100) ? 'La temperatura debe estar entre 0 y 100 °C.' : null; } },
       { key: 'cosPhi', inputId: 'calc-cosPhi', etiqueta: 'cos φ', enAjustes: true, validar: (e) => { const c = num(e.cosPhi); return ((e.modo === 'potencia' || e.sistema === 'trifasico') && (!Number.isFinite(c) || c <= 0 || c > 1)) ? 'cos φ debe estar entre 0 (excluido) y 1.' : null; } },
       { key: 'rho', inputId: 'calc-rho', etiqueta: 'Resistividad', enAjustes: true, validar: (e) => (String(e.rho).trim() !== '' && !(num(e.rho) > 0)) ? 'La resistividad debe ser mayor que 0.' : null },
@@ -141,12 +149,90 @@
       for (const id of ['calc-P', 'sim-P']) { const el = $(id); if (el) el.disabled = modo !== 'potencia'; }
     }
 
+    // Campos manuales de «Otro valor»: visibles solo cuando el selector
+    // correspondiente está en «otro». El valor manual se usa en el cálculo
+    // (leerCalculo) y queda marcado como manual junto al campo.
+    function syncManuales() {
+      const usarUmanual = String(estado.U).trim() === 'otro';
+      const w1 = $('calc-U-manual-wrap');
+      if (w1) w1.hidden = !usarUmanual;
+      const w2 = $('sim-U-manual-wrap');
+      if (w2) w2.hidden = !usarUmanual;
+    }
+
+    // Tensión efectiva: el selector, o el valor manual cuando es «otro».
+    function tensionEfectiva() {
+      return String(estado.U).trim() === 'otro' ? num(estado.Umanual) : num(estado.U);
+    }
+    // Sección efectiva: el selector, o la sección manual cuando es «otro».
+    function seccionEfectiva() {
+      return String(estado.S).trim() === 'otro' ? num(estado.Scustom) : num(estado.S);
+    }
+
+    // Selector de tensión por país y sistema (decisión 20): solo las
+    // tensiones verificadas del país y sistema activos, + «Otro valor».
+    // Al cambiar país o sistema la tensión NO se sobrescribe: si el valor
+    // vigente no está en la nueva oferta, pasa a manual («otro» + el mismo
+    // valor en el campo manual, marcado como manual); si el manual vigente
+    // SÍ está en la oferta, vuelve a ser estándar. «Otro país» ofrece todos
+    // los valores verificados. Sin el módulo de datos, queda la lista
+    // estática del HTML (sin JS, igual). Se aplica a ambos selectores
+    // (calculadora y simulación), que son contrapartes sincronizadas.
+    function reconstruirOpcionesU() {
+      const M = window.MedidasCaida;
+      if (!M || !M.tensionesPorPais) return;
+      let oferta = null;
+      try { oferta = M.tensionesPorPais(estado.perfil, estado.sistema); } catch (e) { oferta = null; }
+      if (!oferta || oferta.length === 0) {
+        const vistos = {};
+        oferta = [];
+        for (const t of M.TENSIONES) {
+          if (!vistos[t.valor]) { vistos[t.valor] = true; oferta.push({ valor: t.valor, etiqueta: t.valor + ' V' }); }
+        }
+        oferta.sort((a, b) => a.valor - b.valor);
+      }
+      const valores = oferta.map((o) => o.valor);
+      const esManual = String(estado.U).trim() === 'otro';
+      const uEf = tensionEfectiva();
+      if (!esManual && valores.indexOf(uEf) === -1) {
+        estado.U = 'otro';
+        estado.Umanual = String(uEf);
+        const m1 = $('calc-U-manual'); if (m1) m1.value = String(uEf);
+        const m2 = $('sim-U-manual'); if (m2) m2.value = String(uEf);
+      } else if (esManual) {
+        const manual = num(estado.Umanual);
+        if (manual > 0 && valores.indexOf(manual) !== -1) {
+          estado.U = String(manual);
+          estado.Umanual = '';
+          const m1 = $('calc-U-manual'); if (m1) m1.value = '';
+          const m2 = $('sim-U-manual'); if (m2) m2.value = '';
+        }
+      }
+      for (const id of ['calc-U', 'sim-U']) {
+        const sel = $(id);
+        if (!sel) continue;
+        sel.innerHTML = '';
+        for (const o of oferta) {
+          const opt = document.createElement('option');
+          opt.value = String(o.valor);
+          opt.textContent = o.etiqueta;
+          sel.appendChild(opt);
+        }
+        const optOtro = document.createElement('option');
+        optOtro.value = 'otro';
+        optOtro.textContent = 'Otro valor…';
+        sel.appendChild(optOtro);
+        sel.value = String(estado.U);
+      }
+      syncManuales();
+    }
+
     // ---- Cálculo y render ----
     let ultimoTexto = '';
     let ultimoValido = false;
 
     function leerCalculo() {
-      const U = num(estado.U);
+      const U = tensionEfectiva();
       const sistema = estado.sistema;
       const tramo = estado.tramo;
       const cosPhi = num(estado.cosPhi);
@@ -155,8 +241,7 @@
         ? api.corrienteDesdePotencia(num(estado.P), U, sistema, cosPhi)
         : num(estado.I);
       const L = num(estado.L);
-      const sCustomRaw = String(estado.Scustom === undefined ? '' : estado.Scustom).trim();
-      const S = sCustomRaw !== '' ? num(sCustomRaw) : num(estado.S);
+      const S = seccionEfectiva();
       const material = estado.material;
       const tempC = num(estado.tempC);
       const rhoRaw = String(estado.rho === undefined ? '' : estado.rho).trim();
@@ -174,7 +259,12 @@
         vt = api.veredictoTotal(r.dU, num(dUOtroRaw), U, uOtroRaw === '' ? undefined : num(uOtroRaw), limiteTotal);
       }
       const rhoEfectiva = rhoManual ? rho : api.rhoTemperatura(material, tempC);
-      const norma = api.evaluarNorma(estado.perfil, v, tramo);
+      // Perfiles normativos de otros países: inactivos en el motor hasta
+      // leer el texto oficial; solo sugieren la tensión. Se evalúa con
+      // «otro» (límites editables por el usuario) y la tarjeta indica el
+      // país seleccionado (renderNorma).
+      const perfilParaNorma = (estado.perfil === 'chile' || estado.perfil === 'otro') ? estado.perfil : 'otro';
+      const norma = api.evaluarNorma(perfilParaNorma, v, tramo);
       const formula = api.formulaDetallada({
         U: U, sistema: sistema, I: I, L: L, S: S, material: material, tempC: tempC,
         cosPhi: cosPhi, modo: modo, P: modo === 'potencia' ? num(estado.P) : undefined,
@@ -182,7 +272,7 @@
         UOtro: String(estado.UOtro === undefined ? '' : estado.UOtro),
         rhoManual: rhoManual, rhoEfectiva: rhoEfectiva,
       }, r, vt);
-      return { U: U, sistema: sistema, tramo: tramo, cosPhi: cosPhi, modo: modo, I: I, L: L, S: S, material: material, tempC: tempC, rhoManual: rhoManual, rhoEfectiva: rhoEfectiva, limiteTramo: limiteTramo, limiteTotal: limiteTotal, r: r, v: v, sMin: sMin, vt: vt, norma: norma, formula: formula };
+      return { U: U, sistema: sistema, tramo: tramo, cosPhi: cosPhi, modo: modo, I: I, L: L, S: S, material: material, tempC: tempC, rhoManual: rhoManual, rhoEfectiva: rhoEfectiva, limiteTramo: limiteTramo, limiteTotal: limiteTotal, r: r, v: v, sMin: sMin, vt: vt, norma: norma, formula: formula, perfilSeleccionado: estado.perfil, tensionManual: String(estado.U).trim() === 'otro', seccionManual: String(estado.S).trim() === 'otro' };
     }
 
     function normaTextoCopia(norma) {
@@ -258,8 +348,15 @@
         : (n.fuente && n.fuente.url
           ? '<a href="' + n.fuente.url + '" target="_blank" rel="noopener noreferrer">' + n.fuente.apartado + ' <span class="sr-only">(abre en pestaña nueva)</span></a>'
           : (n.fuenteTexto || 'Sin fuente normativa.'));
+      // País seleccionado con perfil normativo inactivo: se evalúa con
+      // «otro» (límites editables) y se dice expresamente.
+      const NOMBRES_PAIS = { espana: 'España', eeuu: 'EE. UU.', mexico: 'México', argentina: 'Argentina', peru: 'Perú' };
+      const lineaPais = (d.perfilSeleccionado && NOMBRES_PAIS[d.perfilSeleccionado])
+        ? '<p>País seleccionado: <strong>' + NOMBRES_PAIS[d.perfilSeleccionado] + '</strong> — criterio normativo no verificado; se aplican tus límites editables. La calculadora solo sugiere la tensión habitual.</p>'
+        : '';
       el.innerHTML =
         '<p><strong>Norma: ' + n.pais + ' — ' + n.documento + '</strong> (' + n.edicion + ')</p>' +
+        lineaPais +
         '<p>Criterio aplicado: ' + n.criterio + limiteEditado + '</p>' +
         '<p>Fuente: ' + fuente + '</p>' +
         '<p>Estado: <strong>' + estadoTxt + '</strong>. ' + n.nota + '</p>' +
@@ -299,7 +396,7 @@
         cuerpo.innerHTML = '<p><strong>Ficha no disponible:</strong> revisa los valores indicados en la calculadora. No se imprime una ficha con resultados obsoletos.</p>';
         return;
       }
-      const entradas = d.U + ' V, ' + (d.sistema === 'monofasico' ? 'monofásico' : 'trifásico') + ', ' + d.tramo + ', ' + fmtNum(d.I) + ' A, ' + fmt(d.L) + ' m, ' + d.material + ' ' + fmt(d.S) + ' mm², ' + fmt(d.tempC) + ' °C, cos φ ' + fmt(d.cosPhi) + '. ρ efectiva ' + api.formatearRho(d.rhoEfectiva) + ' Ω·mm²/m (' + (d.rhoManual ? 'personalizada por el usuario' : 'de tabla, con corrección térmica') + ').';
+      const entradas = d.U + ' V' + (d.tensionManual ? ' (valor manual, sin verificar contra estándar)' : '') + ', ' + (d.sistema === 'monofasico' ? 'monofásico' : 'trifásico') + ', ' + d.tramo + ', ' + fmtNum(d.I) + ' A, ' + fmt(d.L) + ' m, ' + d.material + ' ' + fmt(d.S) + ' mm²' + (d.seccionManual ? ' (valor manual, sin verificar contra estándar)' : '') + ', ' + fmt(d.tempC) + ' °C, cos φ ' + fmt(d.cosPhi) + '. ρ efectiva ' + api.formatearRho(d.rhoEfectiva) + ' Ω·mm²/m (' + (d.rhoManual ? 'personalizada por el usuario' : 'de tabla, con corrección térmica') + ').';
       cuerpo.innerHTML =
         '<p><strong>Resultado:</strong> Caída ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%); llegan ' + fmtNum(d.r.uFinal) + ' V. ' + (d.v ? (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo.' : 'Sin veredicto: declara el tramo.') + ' Límite aplicado: ' + fmt(d.limiteTramo) + '% en el tramo; ' + fmt(d.limiteTotal) + '% total.</p>' +
         '<p><strong>Entradas:</strong> ' + entradas + '</p>' +
@@ -420,19 +517,24 @@
       cosPhi: ['calc-cosPhi'], limiteTramo: ['calc-limite-tramo', 'sim-limite'],
       dUOtro: ['calc-dUOtro', 'sim-dUOtro'],
     };
+    // «Ir al campo» (simulación): abre el <details> que contiene el campo
+    // (ajustes o simulación guiada) y enfoca sin cambiar de sección.
     function enfocarCampo(clave) {
       const ids = CAMPO_IDS[clave] || [];
-      const enSim = !$('panel-simulacion').hidden;
+      if (!ids.length) return;
+      const detSim = $('calc-simulacion-detalle');
+      const simAbierto = !!(detSim && detSim.open);
       let id = ids[0];
-      if (enSim && ids[1]) id = ids[1];
+      if (simAbierto && ids[1]) id = ids[1];
       const el = $(id);
       if (!el) return;
       if (id.indexOf('calc-') === 0) {
-        activarTab('rapida', false);
         if (['calc-tempC', 'calc-cosPhi', 'calc-limite-tramo', 'calc-limite-total', 'calc-dUOtro'].indexOf(id) !== -1) {
           const det = $('calc-ajustes');
           if (det) det.open = true;
         }
+      } else if (id.indexOf('sim-') === 0) {
+        if (detSim) detSim.open = true;
       }
       el.focus();
       if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'center' });
@@ -479,13 +581,12 @@
     // resultados viejos como actuales: la simulación informa la entrada
     // inválida y el presupuesto queda no disponible.
     function datosParaSimError() {
-      const sCustomRaw = String(estado.Scustom === undefined ? '' : estado.Scustom).trim();
       // Temperatura vacía = NaN (no 0): la simulación debe marcar la entrada
       // inválida, no calcular con 0 °C en silencio (condición 1, 5 dic 2026).
       const tempVacia = String(estado.tempC === undefined ? '' : estado.tempC).trim() === '';
       return {
-        U: num(estado.U), sistema: estado.sistema, modo: estado.modo,
-        L: num(estado.L), S: sCustomRaw !== '' ? num(sCustomRaw) : num(estado.S),
+        U: tensionEfectiva(), sistema: estado.sistema, modo: estado.modo,
+        L: num(estado.L), S: seccionEfectiva(),
         material: estado.material, tempC: tempVacia ? NaN : num(estado.tempC), cosPhi: num(estado.cosPhi),
         rhoManual: String(estado.rho === undefined ? '' : estado.rho).trim() !== '',
         rhoEfectiva: NaN, limiteTramo: num(estado.limiteTramo), limiteTotal: num(estado.limiteTotal),
@@ -499,15 +600,51 @@
       if (totalEl) totalEl.textContent = mensaje;
       if (subEl) subEl.textContent = '';
     }
+    // Valor que aplica el botón «Aplicar … V» de la sugerencia de tensión
+    // (220 V por defecto, Chile; cambia con el país y el sistema).
+    let sugerenciaAplicar = 220;
+
     function calcular() {
       const errores = validar();
       mostrarErrores(errores);
-      // Sugerencia de tensión (F1.5): solo si está verificada y difiere.
+      syncManuales();
+      // Sugerencia de tensión (F1.5): solo sugiere la tensión habitual del
+      // país seleccionado cuando la efectiva difiere; nunca cambia nada por
+      // sí sola. Chile: 220/380 V (verificado); resto: medidas-caida.js.
       const sug = $('calc-sugerencia-tension');
       if (sug) {
-        const perfil = estado.perfil === 'chile' ? api.perfilNorma('chile') : null;
-        const mostrar = !!(perfil && perfil.tensionSugerida && [220, 380].indexOf(num(estado.U)) === -1);
+        const uEf = tensionEfectiva();
+        let mostrar = false;
+        let texto = null;
+        let valorAplicar = 220;
+        const M = window.MedidasCaida;
+        if (M && M.tensionSugerida && M.tensionesPorPais) {
+          try {
+            const mono = M.tensionesPorPais(estado.perfil, 'monofasico');
+            const tri = M.tensionesPorPais(estado.perfil, 'trifasico');
+            const valores = mono.concat(tri).map((t) => t.valor);
+            if (valores.length > 0 && valores.indexOf(uEf) === -1) {
+              mostrar = true;
+              const nombre = (mono[0] || tri[0]).paisNombre;
+              const etiquetas = mono.concat(tri).map((t) => t.etiqueta).join(' / ');
+              texto = 'La tensión habitual en ' + nombre + ' es ' + etiquetas + '.';
+              const sugSistema = M.tensionSugerida(estado.perfil, estado.sistema);
+              valorAplicar = sugSistema ? sugSistema.valor : valores[0];
+            }
+          } catch (e) { mostrar = false; }
+        } else {
+          const perfil = estado.perfil === 'chile' ? api.perfilNorma('chile') : null;
+          mostrar = !!(perfil && perfil.tensionSugerida && [220, 380].indexOf(uEf) === -1);
+          if (mostrar) texto = perfil.tensionSugerida.texto;
+        }
         sug.hidden = !mostrar;
+        if (mostrar) {
+          const textoEl = $('calc-sugerencia-texto');
+          if (textoEl && texto) textoEl.textContent = texto;
+          const btn = $('calc-aplicar-tension');
+          if (btn) btn.textContent = 'Aplicar ' + valorAplicar + ' V';
+          sugerenciaAplicar = valorAplicar;
+        }
       }
       const neutroWrap = $('pres-neutro-wrap');
       if (neutroWrap) neutroWrap.hidden = estado.sistema !== 'trifasico';
@@ -540,55 +677,6 @@
       anunciar('Caída ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%), llegan ' + fmtNum(d.r.uFinal) + ' V. ' + (d.v ? (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo.' : 'Sin veredicto.'), false);
     }
 
-    // ---- Pestañas (F2.3): creadas por JS; sin JS ambas paneles se ven ----
-    const tabsWrap = $('calc-tabs');
-    let tabRapida = null;
-    let tabSim = null;
-    function activarTab(cual, enfocar) {
-      const panelRapida = $('panel-rapida');
-      const panelSim = $('panel-simulacion');
-      if (!panelRapida || !panelSim || !tabRapida || !tabSim) return;
-      const aSim = cual === 'simulacion';
-      tabRapida.setAttribute('aria-selected', String(!aSim));
-      tabSim.setAttribute('aria-selected', String(aSim));
-      tabRapida.tabIndex = aSim ? -1 : 0;
-      tabSim.tabIndex = aSim ? 0 : -1;
-      panelRapida.hidden = aSim;
-      panelSim.hidden = !aSim;
-      if (aSim && ultimoDatos) renderSim(ultimoDatos);
-      if (enfocar) (aSim ? tabSim : tabRapida).focus();
-    }
-    if (tabsWrap) {
-      tabRapida = document.createElement('button');
-      tabRapida.type = 'button';
-      tabRapida.id = 'tab-rapida';
-      tabRapida.setAttribute('role', 'tab');
-      tabRapida.setAttribute('aria-selected', 'true');
-      tabRapida.setAttribute('aria-controls', 'panel-rapida');
-      tabRapida.textContent = 'Calculadora rápida';
-      tabSim = document.createElement('button');
-      tabSim.type = 'button';
-      tabSim.id = 'tab-simulacion';
-      tabSim.setAttribute('role', 'tab');
-      tabSim.setAttribute('aria-selected', 'false');
-      tabSim.setAttribute('aria-controls', 'panel-simulacion');
-      tabSim.tabIndex = -1;
-      tabSim.textContent = 'Simulación guiada';
-      tabsWrap.appendChild(tabRapida);
-      tabsWrap.appendChild(tabSim);
-      const panelRapida = $('panel-rapida');
-      const panelSim = $('panel-simulacion');
-      if (panelRapida) panelRapida.setAttribute('aria-labelledby', 'tab-rapida');
-      if (panelSim) { panelSim.setAttribute('aria-labelledby', 'tab-simulacion'); panelSim.hidden = true; }
-      tabRapida.addEventListener('click', () => activarTab('rapida', false));
-      tabSim.addEventListener('click', () => activarTab('simulacion', false));
-      tabsWrap.addEventListener('keydown', (ev) => {
-        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
-        ev.preventDefault();
-        const aSim = tabSim.getAttribute('aria-selected') === 'true';
-        activarTab(aSim ? 'rapida' : 'simulacion', true);
-      });
-    }
 
     // ---- Eventos del formulario ----
     form.addEventListener('input', (ev) => {
@@ -655,12 +743,14 @@
           const aviso = $('calc-aviso-limite');
           if (aviso) aviso.hidden = true;
         }
+        reconstruirOpcionesU();
         calcular();
         return;
       }
       if (key === 'sistema') {
         // La hipótesis de conductores cambia con el sistema.
         delete pres.cantidades.fase; delete pres.cantidades.neutro; delete pres.cantidades.tierra;
+        reconstruirOpcionesU();
       }
       calcular();
     });
@@ -712,7 +802,6 @@
         const errores = validar();
         mostrarErrores(errores);
         if (errores.length > 0) {
-          activarTab('rapida', false);
           const primero = errores[0];
           if (primero.enAjustes) {
             const det = $('calc-ajustes');
@@ -762,6 +851,7 @@
         const c = api.CASO_PRECARGADO_CIDES;
         programatico = true;
         estado.U = String(c.U);
+        estado.Umanual = '';
         estado.sistema = c.sistema;
         estado.tramo = c.tramo;
         estado.I = String(c.I);
@@ -774,6 +864,7 @@
         estado.modo = 'corriente';
         const set = (id, v) => { const el = $(id); if (el) el.value = v; };
         set('calc-U', String(c.U)); set('sim-U', String(c.U));
+        set('calc-U-manual', ''); set('sim-U-manual', '');
         set('calc-sistema', c.sistema); set('sim-sistema', c.sistema);
         set('calc-tramo', c.tramo);
         set('calc-I', String(c.I)); set('calc-I-slider', String(c.I)); set('sim-I', String(c.I));
@@ -785,6 +876,7 @@
         set('calc-rho', '');
         form.querySelectorAll('input[name="modo"], input[name="modo-sim"]').forEach((r) => { r.checked = r.value === 'corriente'; });
         programatico = false;
+        reconstruirOpcionesU();
         syncModo();
         calcular();
       });
@@ -814,11 +906,16 @@
     if (btnAplicarTension) {
       btnAplicarTension.addEventListener('click', () => {
         programatico = true;
-        estado.U = '220';
+        estado.U = String(sugerenciaAplicar);
+        estado.Umanual = '';
         const u1 = $('calc-U');
         const u2 = $('sim-U');
-        if (u1) u1.value = '220';
-        if (u2) u2.value = '220';
+        if (u1) u1.value = String(sugerenciaAplicar);
+        if (u2) u2.value = String(sugerenciaAplicar);
+        const m1 = $('calc-U-manual');
+        const m2 = $('sim-U-manual');
+        if (m1) m1.value = '';
+        if (m2) m2.value = '';
         programatico = false;
         const sug = $('calc-sugerencia-tension');
         if (sug) sug.hidden = true;
@@ -865,7 +962,6 @@
             avisoImprimir.hidden = false;
           }
           if (errores[0]) {
-            activarTab('rapida', false);
             if (errores[0].enAjustes) {
               const det = $('calc-ajustes');
               if (det) det.open = true;
@@ -881,6 +977,7 @@
     }
 
     syncModo();
+    reconstruirOpcionesU();
     calcular();
   });
 })();

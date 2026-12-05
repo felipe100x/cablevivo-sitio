@@ -107,6 +107,10 @@
 
   h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
   /* H1 (decisión 13, rediseño v2): clamp 32–40 px, peso 800. */
+  /* overflow-wrap: sin él, «Calculadora» (11 caracteres) a texto 200 % en
+     390 px no cabe en la caja del H1 y desborda la página (26 px, medido en
+     Playwright). Rige también para h2/h3, con la misma tipografía grande. */
+  h1, h2, h3 { overflow-wrap: break-word; }
   h1 { font-size: clamp(2rem, 4vw, 2.5rem); font-weight: 800; margin: 0.5rem 0 1rem; }
   /* H2 (decisión 14, rediseño v2): barra lateral izquierda naranja #EA580C
      de 4 px en lugar del borde superior amarillo; unifica con el borde de
@@ -303,17 +307,17 @@
   /* Texto solo para lectores de pantalla (avisos de pestaña nueva, anuncios). */
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-  /* Pestañas Calculadora rápida / Simulación guiada (F2.3). Los botones
-     los crea calculadora-ui.js; sin JS ambas paneles quedan visibles. */
-  .calc-tabs { display: flex; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap; }
-  .calc-tabs [role="tab"] {
-    min-height: 48px; padding: 0.75rem 1.25rem; border: 2px solid var(--border);
-    border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700;
-    cursor: pointer; color: var(--text);
-  }
-  .calc-tabs [role="tab"][aria-selected="true"] {
-    background: var(--marca-grafito); color: var(--marca-amarillo); border-color: var(--marca-grafito);
-  }
+  /* Estructura orden+3D (5 dic 2026): «Datos para calcular» y «Resultado»
+     visibles; lo demás son <details> plegados con título + descripción
+     visible. Sin pestañas: la simulación guiada es un <details> más. */
+  .seccion-desc { color: var(--text-muted); font-size: 0.875rem; margin: 0.25rem 0 1rem; }
+  #datos-calculo > h3, #resultado > h3 { margin-top: 0; }
+  .calculadora summary .summary-cuerpo { display: flex; flex-direction: column; gap: 0.125rem; flex: 1; min-width: 0; }
+  .calculadora summary .summary-linea { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem; }
+  .calculadora summary .summary-titulo { font-weight: 700; }
+  .calculadora summary .summary-desc { font-weight: 400; font-size: 0.875rem; color: var(--text-muted); }
+  .calculadora details > summary::after { content: "▾"; margin-left: auto; padding-left: 0.5rem; font-size: 1.1rem; transition: transform 0.2s; flex: none; }
+  .calculadora details[open] > summary::after { transform: rotate(180deg); }
 
   /* Disposición (F1.1): escritorio dos columnas (entradas | resultado).
      La calculadora se ensancha respecto a la columna de 68ch solo en
@@ -371,11 +375,88 @@
   .comparador-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
   .comparador-detalle .comparador { margin-top: 0.5rem; }
 
+  /* Diagrama, simulación y presupuesto plegados (orden+3D, 5 dic 2026):
+     mismo marco que fórmula y comparador. */
+  .diagrama-detalle, .simulacion-detalle, .presupuesto-detalle { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 1rem; }
+  .diagrama-detalle summary, .simulacion-detalle summary, .presupuesto-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .presupuesto-detalle .presupuesto { margin-top: 0.5rem; border-top: none; padding-top: 0; }
+  .norma-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+
+  /* Diagrama isométrico interactivo (decisión 15): tablero → cable → bomba.
+     Hover y selección realzan la parte (borde amarillo, nunca solo color:
+     la ficha nombra la parte seleccionada). */
+  .diagrama-caida { margin-top: 0.5rem; }
+  .diagrama-barra { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+  .diagrama-vistas { display: flex; gap: 0.5rem; }
+  .diagrama-vistas button { min-height: 44px; padding: 0.5rem 1rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
+  .diagrama-vistas button[aria-pressed="true"] { background: var(--marca-grafito); color: var(--marca-amarillo); border-color: var(--marca-grafito); }
+  .diagrama-zoom { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .diagrama-zoom button { min-height: 44px; min-width: 44px; padding: 0.5rem 0.75rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
+  .diagrama-zoom input[type="number"] { width: 4.5rem; min-height: 44px; text-align: center; }
+  .diagrama-visor { overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.5rem; }
+  .diagrama-visor svg { display: block; width: 100%; height: auto; max-width: 640px; margin: 0 auto; }
+  .diagrama-suelo { stroke: var(--text-muted); stroke-width: 2; }
+  .diagrama-cara-frente { fill: var(--surface); stroke: var(--marca-grafito); stroke-width: 2; }
+  .diagrama-cara-top { fill: #e5e7eb; stroke: var(--marca-grafito); stroke-width: 1.5; }
+  .diagrama-cara-lado { fill: #d1d5db; stroke: var(--marca-grafito); stroke-width: 1.5; }
+  .diagrama-interruptor { fill: var(--bg); stroke: var(--marca-grafito); stroke-width: 1.5; }
+  .diagrama-palanca { stroke: var(--marca-grafito); stroke-width: 3; }
+  .diagrama-led { fill: var(--success); stroke: var(--marca-grafito); stroke-width: 1.5; }
+  .diagrama-cable { stroke: var(--marca-grafito); stroke-width: 3; }
+  .diagrama-rotor { fill: var(--bg); stroke: var(--marca-grafito); stroke-width: 2; }
+  .diagrama-eje { fill: var(--marca-grafito); }
+  .diagrama-parte { cursor: pointer; }
+  .diagrama-parte:hover .diagrama-cara-frente, .diagrama-parte:focus-visible .diagrama-cara-frente { stroke: var(--marca-amarillo); stroke-width: 3; }
+  .diagrama-parte.seleccionada .diagrama-cara-frente { stroke: var(--marca-amarillo); stroke-width: 3; fill: #fff7cc; }
+  .diagrama-parte:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
+  .etiqueta-dibujo, .etiqueta-numero { font-size: 15px; fill: var(--text); font-weight: 600; }
+  .etiqueta-numero { display: none; }
+  .modo-numeros .etiqueta-numero { display: block; }
+  .modo-numeros .etiqueta-dibujo { display: none; }
+  .modo-numeros .diagrama-visor { display: none; }
+  .diagrama-ficha { border: 1px solid var(--border); border-left: 4px solid var(--marca-amarillo); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 0.75rem; }
+  .diagrama-ficha h4 { margin-top: 0; }
+  .diagrama-estado { font-weight: 700; margin: 0.75rem 0 0; }
+  .diagrama-estado-svg { display: none; font-size: 13px; fill: var(--danger); font-weight: 700; }
+  .diagrama-con-error .diagrama-estado-svg { display: block; }
+  .diagrama-parte.diagrama-error .diagrama-cara-frente { stroke: var(--danger); stroke-width: 3; }
+  .diagrama-parte.diagrama-error .diagrama-rotor { stroke: var(--danger); }
+  .diagrama-numeros { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 0.75rem; }
+  .diagrama-numeros h4 { margin-top: 0; }
+  .diagrama-numeros dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 0; }
+  .diagrama-numeros dt { font-weight: 700; }
+  .diagrama-numeros dd { margin: 0; }
+
+  /* Casa solar isométrica (decisión 6): techo con retícula de paneles. */
+  .casa-solar { margin-top: 0.5rem; }
+  .casa-techo { fill: #e5e7eb; stroke: var(--marca-grafito); stroke-width: 2; }
+  .casa-muro { fill: var(--surface); stroke: var(--marca-grafito); stroke-width: 2; }
+  .casa-puerta { fill: var(--marca-grafito); stroke: var(--marca-grafito); stroke-width: 1.5; }
+  .casa-ventana { fill: #bfdbfe; stroke: var(--marca-grafito); stroke-width: 1.5; }
+  .casa-bateria-cuerpo { fill: var(--surface); stroke: var(--marca-grafito); stroke-width: 2; }
+  .casa-panel { fill: #1e40af; stroke: #dbeafe; stroke-width: 1.5; cursor: pointer; }
+  .casa-panel:hover, .casa-panel:focus-visible { stroke: var(--marca-amarillo); stroke-width: 3; }
+  .casa-panel.seleccionado { stroke: var(--marca-amarillo); stroke-width: 3; fill: #1d4ed8; }
+  .casa-panel:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
+  .ficha-detalle { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 1rem; }
+  .ficha-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .solar-advertencias { margin: 0.75rem 0 0; padding-left: 1.25rem; }
+  .solar-advertencias li { margin: 0.25rem 0; }
+
   /* Presupuesto estimado (F2.2). */
   .presupuesto { margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem; }
-  .presupuesto table input[type="number"] { width: 6.5rem; min-height: 44px; }
+  /* Decisión 15 del plan: ancho en ch en precios (13ch cabe 7 dígitos CLP
+     con relleno y botones del input; verificado sin recorte en Playwright
+     T92b a 390/1280 px, texto 100 % y 200 %). */
+  .presupuesto table input[type="number"] { width: 13ch; min-height: 44px; font-variant-numeric: tabular-nums; }
+  /* Decisión 15: la zona del total reserva espacio para su estado más alto
+     (total + subtotal en 2 líneas a 390 px) para que editar un precio no
+     la haga crecer; la etiqueta «Editado por el usuario» va en su propia
+     línea dentro de la celda (sin nowrap) para no ensanchar la columna y
+     mover las filas. Medido en Playwright T92b. */
+  .pres-totales { min-height: 8rem; }
   .pres-total { font-weight: 800; font-size: 1.125rem; }
-  .pres-editado { font-size: 0.875rem; font-weight: 600; color: var(--link-text); white-space: nowrap; }
+  .pres-editado { display: block; margin-top: 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--link-text); }
   .presupuesto-disclaimer { font-size: 0.875rem; color: var(--text-muted); }
 
   /* Simulación guiada (F2.3): icono + texto + color, nunca solo color. */
@@ -408,7 +489,7 @@
        dejaba las páginas en blanco del artículo: 15 páginas en el PDF). */
     .calculadora { width: auto; margin: 0; transform: none; }
     body * { display: none !important; }
-    main, #calculadora, #calc-form, #panel-rapida, .calc-layout, .calc-salida, #calc-impresion { display: block !important; }
+    main, #calculadora, #calc-form, #datos-calculo, #resultado, .calc-layout, #calc-impresion { display: block !important; }
     #calc-impresion, #calc-impresion * { display: block !important; }
     #calc-impresion {
       position: static; width: 100%;

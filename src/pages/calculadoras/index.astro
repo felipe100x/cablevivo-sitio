@@ -4,7 +4,7 @@ import Migas from '../../components/Migas.astro';
 import TarjetaContenido from '../../components/TarjetaContenido.astro';
 const url = new URL('/calculadoras/', Astro.site).href;
 ---
-<Layout title="Calculadoras | CABLE VIVO" description="Calculadoras de electricidad: caída de tensión en un cable. JavaScript vanilla, con tests." canonical={url}>
+<Layout title="Calculadoras | CABLE VIVO" description="Calculadoras de electricidad: caída de tensión en un cable y paneles solares. JavaScript vanilla, con tests." canonical={url}>
   <Migas items={[{ name: 'Calculadoras' }]} />
   <h1>Calculadoras</h1>
   <div class="tarjetas">
@@ -14,9 +14,11 @@ const url = new URL('/calculadoras/', Astro.site).href;
       descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
       icono="calculadora"
     />
+    <TarjetaContenido
+      href="/calculadoras/cuantos-paneles-solares/"
+      titulo="Calculadora solar: ¿cuántos paneles necesito?"
+      descripcion="Cuántos paneles solares necesita una casa según su consumo mensual, la potencia del panel y las horas sol pico de su comuna."
+      icono="calculadora"
+    />
   </div>
-  <p>
-    La calculadora solar («cuántos paneles necesito») está especificada, no
-    construida todavía. No se enlaza como construida.
-  </p>
 </Layout>

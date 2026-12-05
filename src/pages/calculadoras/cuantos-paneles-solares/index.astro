@@ -1,0 +1,100 @@
+---
+// Calculadora 2 — ¿Cuántos paneles solares necesito? (especificación v7,
+// 5 dic 2026; plan orden+3D). Segunda calculadora del sitio (D1): se
+// publica con su calculadora construida y sus tests S1–S10 en verde.
+// El artículo solar v7 sigue en borrador y no se enlaza hasta publicarse.
+import Layout from '../../../layouts/Layout.astro';
+import CalculadoraSolar from '../../../components/CalculadoraSolar.astro';
+import TarjetaContenido from '../../../components/TarjetaContenido.astro';
+
+const url = new URL('/calculadoras/cuantos-paneles-solares/', Astro.site).href;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: 'Calculadora solar: ¿cuántos paneles necesito? | CABLE VIVO',
+      description:
+        'Cuántos paneles solares necesita una casa según su consumo mensual, la potencia del panel y las horas sol pico de su comuna. Cálculo orientativo, no dimensionamiento.',
+      url,
+      inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/', Astro.site).href },
+        { '@type': 'ListItem', position: 2, name: 'Calculadoras', item: new URL('/calculadoras/', Astro.site).href },
+        { '@type': 'ListItem', position: 3, name: 'Calculadora solar: ¿cuántos paneles necesito?', item: url },
+      ],
+    },
+  ],
+});
+---
+<Layout
+  title="Calculadora solar: ¿cuántos paneles necesito? | CABLE VIVO"
+  description="Cuántos paneles solares necesita una casa según su consumo mensual, la potencia del panel y las horas sol pico de su comuna. Cálculo orientativo."
+  canonical={url}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Migas de pan">
+    <a href="/">Inicio</a> › <a href="/calculadoras/">Calculadoras</a> › Calculadora solar: ¿cuántos paneles necesito?
+  </nav>
+
+  <h1>Calculadora solar: ¿cuántos paneles necesito?</h1>
+  <p>
+    Cuántos paneles solares necesita una casa según su consumo mensual, la
+    potencia del panel y las horas sol pico de su comuna, con y sin margen de
+    seguridad.
+  </p>
+
+  <div class="aviso" role="note">
+    <strong>Cálculo orientativo para aprender y estimar.</strong> No reemplaza
+    el proyecto, la visita del instalador ni la norma. No es dimensionamiento
+    de la instalación, del inversor, de la estructura ni de las protecciones:
+    la instalación solar la hace un instalador autorizado SEC, con declaración
+    TE4.
+  </div>
+
+  <h2>Ejemplo precargado</h2>
+  <p>
+    Caso Santiago, casa de 300 kWh al mes. Dato oficial: 5,73 horas sol pico
+    de promedio anual, en plano inclinado 28° al norte (Explorador Solar,
+    Ministerio de Energía / Universidad de Chile). El margen (92% del dato
+    oficial = 5,27 HSP) es una decisión de diseño declarada, no un dato
+    medido de tu techo.
+  </p>
+  <p>
+    Con margen: <strong>69,6 kWh por panel</strong>; necesitas
+    <strong>5 paneles de 550 W</strong> (2,75 kWp, 13 m²). Sin margen:
+    75,6 kWh por panel; 4 paneles (2,20 kWp, 11 m²).
+  </p>
+
+  <CalculadoraSolar />
+
+  <h2 id="metodo">Método, fórmulas y supuestos</h2>
+  <ul>
+    <li>Generación por panel: kWh/panel/mes = P(kW) × HSP × 30 × PR. HSP efectiva con margen: HSP × 0,92.</li>
+    <li>Paneles: techo(consumo ÷ kWh por panel), siempre hacia arriba. Potencia instalada: paneles × P(kW). Techo necesario: techo(paneles × A_panel), en m² enteros.</li>
+    <li>Supuestos: 30 días por mes; paneles sin sombras; orientación norte e inclinación óptima salvo advertencia; PR 0,80 por defecto; el área del panel es la de la ficha del modelo elegido y, si falta, la del panel de referencia de 550 W (2,58 m²) con advertencia.</li>
+    <li>El resultado es energía promedio mensual; no incluye baterías, inversor, estructura, trámite ni ahorro en pesos; la inyección se paga menos que el consumo.</li>
+    <li>Tope Net Billing: 300 kW por inmueble o instalación (Ley 21.118). Si la potencia instalada lo supera, la calculadora lo advierte.</li>
+  </ul>
+
+  <section aria-labelledby="relacionados-titulo">
+    <h2 id="relacionados-titulo">Sigue leyendo</h2>
+    <div class="relacionados">
+      <TarjetaContenido
+        href="/calculadoras/caida-de-tension/"
+        titulo="Calculadora de caída de tensión"
+        descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
+        icono="calculadora"
+      />
+      <TarjetaContenido
+        href="/guias/"
+        titulo="Todas las guías"
+        descripcion="Fallas, componentes y energía solar: cada guía responde un síntoma con mediciones, tablas y la norma chilena."
+        icono="guias"
+      />
+    </div>
+  </section>
+</Layout>

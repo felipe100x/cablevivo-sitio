@@ -1,0 +1,85 @@
+---
+// Casa solar isométrica (plan orden+3D, 5 dic 2026; decisiones 6–8, D3/D7).
+// Techo con retícula de paneles (máx. 5 columnas por fila; límite visual
+// 50 + «Se muestran 50 de N paneles»); techo insuficiente: dibuja como
+// máximo los que caben por área + «Faltan N paneles por ubicar»,
+// conservando «Paneles necesarios: 5». Seleccionar un panel NO abre la
+// ficha ni roba el foco; el resumen visible se actualiza a «Ficha del
+// panel seleccionado: panel 3 de 5». Roving tabindex (una parada de Tab +
+// flechas). Clic en la matriz acerca ~1,4×; «Cerrar acercamiento» vuelve
+// a la vista completa. Sin rotular 28° ni norte, sin inversor; batería
+// solo como símbolo decorativo. Leyenda permanente: «Distribución
+// ilustrativa; no representa el techo ni la instalación real». Sin JS, los
+// 5 paneles del caso precargado quedan dibujados en el HTML estático.
+---
+<div class="casa-solar" id="casa-solar">
+  <div class="diagrama-barra" role="group" aria-label="Vista y acercamiento de la casa">
+    <div class="diagrama-vistas" role="group" aria-label="Modo de vista">
+      <button type="button" id="casa-vista-dibujo" aria-pressed="true">Vista dibujo</button>
+      <button type="button" id="casa-vista-numeros" aria-pressed="false">Vista números</button>
+    </div>
+    <div class="diagrama-zoom" role="group" aria-label="Acercamiento">
+      <button type="button" id="casa-zoom-menos" aria-label="Alejar">−</button>
+      <input id="casa-zoom-campo" type="number" min="0.5" max="3" step="0.1" value="1" inputmode="decimal" aria-label="Acercamiento (veces)" />
+      <button type="button" id="casa-zoom-mas" aria-label="Acercar">+</button>
+      <button type="button" id="casa-zoom-reset">Restablecer vista</button>
+      <button type="button" id="casa-cerrar-zoom" hidden>Cerrar acercamiento</button>
+    </div>
+  </div>
+
+  <p class="campo-ayuda" id="casa-contador">Paneles para explorar: 5</p>
+  <p class="campo-ayuda" id="casa-necesarios">Paneles necesarios: 5</p>
+  <p class="campo-ayuda" id="casa-limite" hidden>Se muestran 50 de 5 paneles</p>
+  <p class="campo-ayuda" id="casa-faltan" hidden>Faltan 0 paneles por ubicar</p>
+
+  <div class="diagrama-visor" id="casa-visor">
+    <svg id="casa-svg" viewBox="0 0 640 460" role="group" aria-label="Casa con paneles solares en el techo: 5 paneles">
+      <title>Casa con 5 paneles solares en el techo</title>
+      <desc>Distribución ilustrativa de 5 paneles de 550 W en el techo; no representa el techo ni la instalación real.</desc>
+      <!-- Suelo -->
+      <line x1="40" y1="415" x2="600" y2="415" class="diagrama-suelo" />
+      <!-- Muro, puerta y ventanas -->
+      <rect x="230" y="310" width="240" height="100" class="casa-muro" />
+      <rect x="325" y="350" width="50" height="60" class="casa-puerta" />
+      <rect x="250" y="330" width="40" height="35" class="casa-ventana" />
+      <rect x="410" y="330" width="40" height="35" class="casa-ventana" />
+      <!-- Techo (plano con los paneles) -->
+      <polygon points="130,230 350,120 570,230 350,340" class="casa-techo" />
+      <!-- Paneles del caso precargado (5 × 550 W, Santiago, 300 kWh) -->
+      <g id="casa-paneles">
+        <polygon class="casa-panel" data-panel="1" tabindex="0" role="button" aria-label="Panel 1 de 5" points="237.5,269.6 270.8,253.0 304.1,269.6 270.8,286.2" />
+        <polygon class="casa-panel" data-panel="2" tabindex="-1" role="button" aria-label="Panel 2 de 5" points="277.1,249.8 310.4,233.2 343.7,249.8 310.4,266.4" />
+        <polygon class="casa-panel" data-panel="3" tabindex="-1" role="button" aria-label="Panel 3 de 5" points="316.7,230.0 350.0,213.4 383.3,230.0 350.0,246.6" />
+        <polygon class="casa-panel" data-panel="4" tabindex="-1" role="button" aria-label="Panel 4 de 5" points="356.3,210.2 389.6,193.6 422.9,210.2 389.6,226.8" />
+        <polygon class="casa-panel" data-panel="5" tabindex="-1" role="button" aria-label="Panel 5 de 5" points="395.9,190.4 429.2,173.8 462.5,190.4 429.2,207.0" />
+      </g>
+      <!-- Batería: símbolo decorativo (no se dimensiona en este cálculo) -->
+      <g id="casa-bateria" hidden>
+        <rect x="480" y="350" width="36" height="54" rx="4" class="casa-bateria-cuerpo" />
+        <rect x="492" y="342" width="12" height="8" class="casa-bateria-cuerpo" />
+        <text x="498" y="425" text-anchor="middle" class="etiqueta-dibujo">Batería</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Vista números: todos los datos en texto, sin SVG (decisión 8). -->
+  <div class="diagrama-numeros" id="casa-numeros" hidden>
+    <h4>Datos del sistema solar</h4>
+    <dl>
+      <dt>Paneles necesarios</dt><dd id="cnum-paneles">5 paneles de 550 W</dd>
+      <dt>Potencia instalada</dt><dd id="cnum-kwp">2,75 kWp</dd>
+      <dt>Techo necesario</dt><dd id="cnum-techo">13 m²</dd>
+      <dt>Generación mensual estimada</dt><dd id="cnum-generacion">347,9 kWh/mes</dd>
+      <dt>Panel seleccionado</dt><dd id="cnum-seleccionado">Panel 1 de 5</dd>
+    </dl>
+  </div>
+
+  <p class="campo-ayuda">Distribución ilustrativa; no representa el techo ni la instalación real.</p>
+
+  <div>
+    <label>
+      <input type="checkbox" id="casa-bateria-check" /> Mostrar batería en el esquema
+    </label>
+    <p class="campo-ayuda">Agrega un símbolo decorativo al esquema; este cálculo no dimensiona baterías.</p>
+  </div>
+</div>
