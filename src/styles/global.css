@@ -219,7 +219,11 @@
      lateral: un sticky en flujo se pega al viewport y tapa el artículo
      durante todo el scroll (bug P0, 5 dic 2026). */
   .toc { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 0.75rem 1rem; margin: 1rem 0; }
-  .toc summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; }
+  .toc summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; list-style: none; }
+  /* Chevron propio: el summary es flex y el marcador nativo no se ve.
+     Gira al abrir, para que el estado plegado/desplegado se note. */
+  .toc summary::after { content: "▾"; margin-left: auto; font-size: 1.1rem; transition: transform 0.2s; }
+  .toc[open] summary::after { transform: rotate(180deg); }
   .toc ul { margin: 0.5rem 0 0.25rem; padding-left: 1.25rem; }
   .toc li { margin: 0.35rem 0; }
 

@@ -1,8 +1,12 @@
 ---
 // TOC del artículo — «En esta página» (§10, bloque 5). Plegable en móvil
-// y escritorio (<details> abierto por defecto). NUNCA sticky: vive dentro
-// de la columna del artículo, no en una barra lateral (bug P0, 5 dic 2026:
-// el sticky tapaba el artículo durante todo el scroll en escritorio).
+// y escritorio. En escritorio queda abierto por defecto; en móvil
+// (<=1099 px) queda plegado por defecto para que la calculadora suba en
+// la página (decisión del supervisor, 5 dic 2026) — el botón «En esta
+// página» sigue visible para desplegarlo. NUNCA sticky: vive dentro de la
+// columna del artículo, no en una barra lateral (bug P0, 5 dic 2026: el
+// sticky tapaba el artículo durante todo el scroll en escritorio).
+// Sin JS, el TOC queda abierto en todos los tamaños (degradación segura).
 // Los anclajes corresponden a los H2 del artículo v7 (ids generados por
 // Astro/rehype-slug); se verifican en el build.
 ---
@@ -20,3 +24,12 @@
     <li><a href="#preguntas-frecuentes">Preguntas frecuentes</a></li>
   </ul>
 </details>
+<script is:inline>
+  // TOC plegado por defecto en móvil (<=1099 px): la calculadora sube
+  // ~360 px en la página sin recortar contenido. En escritorio queda
+  // abierto. Se ejecuta al parsear, justo después del <details>.
+  (function () {
+    var toc = document.querySelector('details.toc');
+    if (toc && window.matchMedia('(max-width: 1099px)').matches) toc.removeAttribute('open');
+  })();
+</script>
