@@ -8,6 +8,10 @@ export async function GET(context) {
     title: 'CABLE VIVO',
     description: 'Electricidad y automatización en simple, con calculadoras y norma chilena.',
     site: context.site,
+    // Bug 5 dic 2026 (usuario): el feed se veía como un árbol XML sin
+    // formato («no lleva a nada»). La hoja XSL lo muestra como una página
+    // legible en el navegador; los lectores de feeds siguen leyendo el XML.
+    stylesheet: '/rss.xsl',
     items: articulos.map((a) => ({
       title: a.data.title,
       description: a.data.description,

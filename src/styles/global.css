@@ -308,7 +308,29 @@
   details.avanzado { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-top: 1rem; background: var(--surface); }
   details.avanzado summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; }
   .campo-grupo { display: grid; gap: 0.75rem; }
-  @media (min-width: 600px) { .campo-grupo.dos { grid-template-columns: 1fr 1fr; } }
+  /* Bug 5 dic 2026 (usuario): con dos columnas, las etiquetas de distinta
+     altura (p. ej. «Tensión de alimentación (U)» en dos líneas) dejaban
+     los cuadros de texto disparejos en vertical, y los anchos variaban
+     por columna. Todos los campos de las calculadoras van en UNA columna,
+     a lo ancho y con la misma altura (48 px, regla global de input/select).
+     La regla de dos columnas a ≥600 px queda eliminada, no comentada. */
+  /* Bug 5 dic 2026 (usuario), 2.ª parte: los cuadros SEGUÍAN disparejos
+     dentro de la columna. El fieldset («¿Qué datos tienes?»), el
+     <details> de ajustes y el bloque de norma tienen padding horizontal,
+     así que sus campos quedaban 16–24 px más adentro y más angostos que
+     los de fuera; la simulación guiada, dentro de su propio <details>,
+     quedaba en otro ancho. El padding de esos contenedores pasa a ser
+     solo vertical: el borde sigue agrupando la sección, pero todos los
+     campos de cada sección comparten el mismo borde izquierdo y el mismo
+     ancho (el borde de 1 px deja 2 px de diferencia, dentro de la
+     tolerancia de la verificación). El fieldset además trae 2 px de
+     margen lateral del navegador: también se quitan, o sus campos
+     quedaban 3 px adentro y 6 px más angostos. Cada sección (datos,
+     simulación) se verifica por separado: son columnas distintas, no la
+     misma. */
+  #calc-form fieldset, #calc-form details.avanzado, #calc-form .bloque-norma,
+  #calc-form .simulacion-detalle { padding-left: 0; padding-right: 0; }
+  #calc-form fieldset { margin-left: 0; margin-right: 0; }
   /* Tabla de artefactos: scroll interno para no romper la página a 390 px
      con texto al 200 % (los campos numéricos no se pueden estrechar más). */
   .tabla-scroll { overflow-x: auto; }
@@ -350,10 +372,15 @@
   .bloque-norma { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .disclaimer-norma { font-size: 0.875rem; color: var(--text-muted); }
 
-  /* Slider en la misma fila que su valor numérico (F1.1), etiqueta encima. */
-  .campo-fila { display: flex; gap: 0.75rem; align-items: center; }
-  .campo-fila input[type="number"] { flex: 0 1 7rem; min-width: 5rem; }
-  .campo-fila input[type="range"] { flex: 1 1 auto; min-width: 0; }
+  /* Slider en la misma fila que su valor numérico (F1.1), etiqueta encima.
+     Bug 5 dic 2026 (usuario): el cuadro numérico (7 rem junto al slider)
+     quedaba disparejo frente a los demás campos (ancho completo). Ahora
+     el número va a lo ancho en su propia línea y el slider debajo, también
+     a lo ancho: todos los cuadros de texto quedan en una misma columna,
+     con el mismo ancho y la misma altura. */
+  .campo-fila { display: flex; flex-direction: column; gap: 0.25rem; align-items: stretch; }
+  .campo-fila input[type="number"] { flex: none; width: 100%; }
+  .campo-fila input[type="range"] { flex: none; width: 100%; }
 
   /* Botón «Ver resultado» (F1.2): navegación, NO cálculo. Grafito +
      amarillo de marca (12,41:1); NUNCA verde (reservado al veredicto
@@ -453,7 +480,13 @@
      badge «Clic para editar» (nunca solo color). */
   .diagrama-parte:hover, .diagrama-parte:focus-visible, .diagrama-parte.seleccionada { filter: drop-shadow(0 0 6px rgba(29, 78, 216, 0.55)); }
   .diagrama-parte:hover .diagrama-cara-frente, .diagrama-parte:focus-visible .diagrama-cara-frente, .diagrama-parte.seleccionada .diagrama-cara-frente { stroke: #1d4ed8; stroke-width: 3; }
-  .diagrama-parte:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
+  /* Bug 5 dic 2026: el outline rectangular amarillo sobre el <g> SVG
+     dibujaba un cuadro que englobaba la parte y se salía de sus formas
+     (cortaba el cable, la línea de suelo y los rótulos). Sin outline: el
+     foco sigue siendo visible por el halo + el borde azul + el badge
+     «Clic para editar» (nunca solo color). El outline: none neutraliza
+     también la regla global :focus-visible de arriba. */
+  .diagrama-parte:focus-visible { outline: none; }
   .etiqueta-accion { display: none; font-size: 12px; font-weight: 700; fill: #1d4ed8; }
   .diagrama-parte:hover .etiqueta-accion, .diagrama-parte:focus-visible .etiqueta-accion, .diagrama-parte.seleccionada .etiqueta-accion { display: block; }
   .etiqueta-dibujo, .etiqueta-numero { font-size: 15px; fill: var(--text); font-weight: 600; }
@@ -485,7 +518,10 @@
   .diagrama-popover input[type="number"] { width: 100%; min-height: 44px; margin-top: 0.25rem; }
   .diagrama-popover .campo-ayuda { margin: 0.5rem 0 0; }
   .diagrama-popover-prioridad label { display: inline-block; margin-right: 1rem; font-weight: 400; }
-  .diagrama-popover #diagrama-popover-cerrar { margin-top: 0.75rem; }
+  /* Bug 5 dic 2026: las acciones van en fila al pie del popover, siempre
+     visibles dentro de él (el JS lo mantiene entero en el viewport). */
+  .diagrama-popover-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  .diagrama-popover-acciones .btn-primario, .diagrama-popover-acciones .btn-secundario { flex: 1 1 auto; }
   /* Valores del resultado cliqueables (aclaración 5 dic 2026): negrita +
      subrayado, nunca solo color; foco visible al llegar al campo. */
   .resultado-enlace { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; color: var(--link); }
@@ -511,7 +547,11 @@
   .casa-panel { fill: #1d4ed8; stroke: #94a3b8; stroke-width: 1.5; cursor: pointer; }
   .casa-panel:hover, .casa-panel:focus-visible { stroke: var(--marca-amarillo); stroke-width: 3; }
   .casa-panel.seleccionado { stroke: var(--marca-amarillo); stroke-width: 3; fill: #1e40af; }
-  .casa-panel:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
+  /* Bug 5 dic 2026: igual que en .diagrama-parte, el outline rectangular
+     sobre el <polygon> dibujaba un cuadro fuera de las formas del panel.
+     El foco sigue visible por el borde amarillo + el relleno más oscuro
+     del panel seleccionado. */
+  .casa-panel:focus-visible { outline: none; }
   .casa-celda { stroke: #60a5fa; stroke-width: 1; fill: none; pointer-events: none; }
   .ficha-detalle { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 1rem; }
   .ficha-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }

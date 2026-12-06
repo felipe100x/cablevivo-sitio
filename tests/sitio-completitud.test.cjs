@@ -65,9 +65,36 @@ test('D4: footer en 3 bloques con canal, RSS y mapa del sitio', () => {
   assert.match(html, /Canal y recursos/);
   assert.match(html, /https:\/\/www\.youtube\.com\/@cablevivo/);
   assert.match(html, /href="\/rss\.xml"/);
-  assert.match(html, /href="\/sitemap-index\.xml"/);
+  // Bug 5 dic 2026 (usuario): «Mapa del sitio» llevaba al sitemap XML sin
+  // formato y parecía no llevar a nada. Ahora apunta a la página legible
+  // /mapa-del-sitio/; el XML para buscadores sigue en /sitemap-index.xml
+  // y se enlaza desde esa página.
+  assert.match(html, /href="\/mapa-del-sitio\/"/);
   assert.match(html, /© 2026 CABLE VIVO/);
   assert.match(html, /aria-hidden="true"/);
+});
+
+test('D4b: página /mapa-del-sitio/ legible: lista páginas, guías, artículos y calculadoras; enlaza el sitemap XML y el RSS', () => {
+  assert.ok(existe('mapa-del-sitio/index.html'));
+  const html = leer('mapa-del-sitio/index.html');
+  assert.match(html, /<h1>Mapa del sitio<\/h1>/);
+  assert.match(html, /href="\/guias\/fallas\/"/);
+  assert.match(html, /href="\/guias\/energia-solar\/"/);
+  assert.match(html, /href="\/calculadoras\/caida-de-tension\/"/);
+  assert.match(html, /href="\/calculadoras\/cuantos-paneles-solares\/"/);
+  assert.match(html, /href="\/sobre\/"/);
+  assert.match(html, /href="\/guias\/fallas\/caida-de-tension-cable-largo\/"/);
+  assert.match(html, /href="\/sitemap-index\.xml"/);
+  assert.match(html, /href="\/rss\.xml"/);
+});
+
+test('D4c: el feed RSS lleva hoja XSL para verse como página legible (bug 5 dic 2026)', () => {
+  assert.ok(existe('rss.xsl'));
+  const rss = leer('rss.xml');
+  assert.match(rss, /<\?xml-stylesheet href="\/rss\.xsl" type="text\/xsl"\?>/);
+  const xsl = leer('rss.xsl');
+  assert.match(xsl, /<xsl:stylesheet/);
+  assert.match(xsl, /Este es el feed RSS del sitio/);
 });
 
 test('D5: favicon SVG declarado; ICO y apple-touch NO declarados (pendiente)', () => {

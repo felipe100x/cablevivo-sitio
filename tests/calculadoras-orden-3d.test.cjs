@@ -166,6 +166,49 @@ test('T89 — Diagrama caída: activar una parte abre el popover anclado con su 
   assert.match(comp, /popover="auto"/);
 });
 
+// T89e (5 dic 2026, bug del usuario): el popover no tenía cómo confirmar —
+// el Enter no hacía nada y el único botón («Cerrar») quedaba abajo y a
+// veces fuera de vista. Ahora hay «Aceptar», Enter confirma y cierra, y
+// el popover entero queda dentro del viewport (con su botón visible).
+test('T89e — Popover: botón «Aceptar» visible + Enter confirma y cierra + popover entero en el viewport', () => {
+  const comp = leerSrc('src/components/DiagramaCaida.astro');
+  assert.match(comp, /id="diagrama-popover-aceptar">Aceptar<\/button>/);
+  assert.match(comp, /class="diagrama-popover-acciones"/);
+  const js = leerSrc('public/js/caida-diagrama.js');
+  assert.match(js, /btnAceptarPopover\.addEventListener\('click'/);
+  assert.match(js, /ev\.key === 'Enter' && ev\.target && ev\.target\.tagName === 'INPUT'/);
+  // Clamp vertical en ambas vías (API y fallback): el borde inferior no
+  // pasa del viewport/visor menos 8 px; si no cabe, altura con scroll.
+  assert.match(js, /window\.innerHeight - ph - 8/);
+  assert.match(js, /vrect\.height - ph - 8/);
+  assert.match(js, /popover\.style\.maxHeight = ph \+ 'px'/);
+  // Al desplazar la página el popover sigue a la parte (fixed).
+  assert.match(js, /window\.addEventListener\('scroll', reponerPopoverAPI, true\)/);
+  const css = leerSrc('src/styles/global.css');
+  assert.match(css, /\.diagrama-popover-acciones \{ display: flex;/);
+});
+
+// T89f (5 dic 2026, bug del usuario): los cuadros de texto de las
+// calculadoras estaban disparejos — dos columnas con etiquetas de distinta
+// altura y números de 7 rem junto al slider. Ahora todos los campos van
+// en una misma columna, a lo ancho y con la misma altura (48 px, regla
+// global de input/select). El cuadro amarillo del foco en los paneles de
+// la casa también se quita (igual que en T91): el foco sigue visible por
+// el borde amarillo del panel.
+test('T89f — Campos de las calculadoras en una columna, mismo ancho y altura; sin outline rectangular en los paneles', () => {
+  const css = leerSrc('src/styles/global.css');
+  assert.doesNotMatch(css, /\.campo-grupo\.dos \{ grid-template-columns: 1fr 1fr/);
+  assert.match(css, /\.campo-fila \{ display: flex; flex-direction: column;/);
+  assert.match(css, /\.campo-fila input\[type="number"\] \{ flex: none; width: 100%; \}/);
+  assert.match(css, /\.campo-fila input\[type="range"\] \{ flex: none; width: 100%; \}/);
+  assert.match(css, /\.casa-panel:focus-visible \{ outline: none; \}/);
+  // 2.ª parte (5 dic 2026): el fieldset, el <details> de ajustes, el
+  // bloque de norma y el <details> de simulación tenían padding
+  // horizontal y sus campos quedaban más adentro y más angostos.
+  assert.match(css, /#calc-form fieldset, #calc-form details\.avanzado, #calc-form \.bloque-norma,\n\s*#calc-form \.simulacion-detalle \{ padding-left: 0; padding-right: 0; \}/);
+  assert.match(css, /#calc-form fieldset \{ margin-left: 0; margin-right: 0; \}/);
+});
+
 test('T90 — Cambio de modo cierra el zoom; en Vista números el SVG se oculta y queda fuera del teclado (decisión 8)', () => {
   for (const rel of ['public/js/caida-diagrama.js', 'public/js/solar-diagrama.js']) {
     const js = leerSrc(rel);
@@ -185,7 +228,14 @@ test('T91 — Teclado del diagrama: Tab + Enter/Espacio en cada parte; foco visi
   const js = leerSrc('public/js/caida-diagrama.js');
   assert.match(js, /ev\.key === 'Enter' \|\| ev\.key === ' '\)/);
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /\.diagrama-parte:focus-visible \{ outline: 3px solid var\(--marca-amarillo\);/);
+  // Bug 5 dic 2026 (usuario): el outline rectangular amarillo sobre el <g>
+  // SVG dibujaba un cuadro que englobaba la parte y se salía de sus formas
+  // (cortaba el cable, la línea de suelo y los rótulos). El foco sigue
+  // siendo visible — halo + borde azul + badge «Clic para editar» — sin
+  // rectángulo: el outline queda en none.
+  assert.match(css, /\.diagrama-parte:focus-visible \{ outline: none; \}/);
+  assert.match(css, /\.diagrama-parte:hover, \.diagrama-parte:focus-visible, \.diagrama-parte\.seleccionada \{ filter: drop-shadow\(0 0 6px rgba\(29, 78, 216, 0\.55\)\); \}/);
+  assert.match(css, /\.diagrama-parte:hover \.diagrama-cara-frente, \.diagrama-parte:focus-visible \.diagrama-cara-frente, \.diagrama-parte\.seleccionada \.diagrama-cara-frente \{ stroke: #1d4ed8; stroke-width: 3; \}/);
 });
 
 test('T92 — Presupuesto estable: mismas 7 filas, total con espacio reservado, sin «cero reflow» prometido (decisión 15)', () => {
@@ -368,6 +418,75 @@ test('T100 — Sin JavaScript: ejemplo trabajado + SVG estático + secciones + p
   // Presupuesto: partidas por definir, sin inventar.
   assert.match(html, /Las partidas del presupuesto solar están por definir/);
   assert.doesNotMatch(html, /Total incompleto: faltan \d+ precios/, 'la solar no promete un total sin partidas');
+});
+
+// B4 (5 dic 2026, bug del usuario: el rombo flotaba sobre la casa y los
+// paneles subían en diagonal): UNA pendiente frontal apoyada en la parte
+// superior del muro — alero y=310 = borde superior del muro; los 5 paneles
+// estáticos en una fila horizontal paralela al alero, todos dentro del
+// techo y con los mismos vértices que genera solar-diagrama.js; la
+// chimenea nace dentro de la pendiente sin tocar los paneles; la etiqueta
+// «Batería» va sobre la línea de suelo (y=415).
+test('B4 — Casa: techo apoyado en el muro, paneles en fila sobre el techo, chimenea dentro sin solapar, batería sobre el suelo', () => {
+  const comp = leerSrc('src/components/CasaSolar.astro');
+  const techo = comp.match(/<polygon points="([^"]+)" class="casa-techo" \/>/)[1]
+    .trim().split(/\s+/).map((s) => s.split(',').map(Number));
+  assert.deepEqual(techo, [[210, 310], [290, 200], [570, 200], [490, 310]]);
+  // El alero (y=310) coincide con el borde superior del muro.
+  assert.match(comp, /<rect x="230" y="310" width="240" height="100" class="casa-muro" \/>/);
+  const dentro = (px, py, poly) => {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) c = !c;
+    }
+    return c;
+  };
+  const paneles = [...comp.matchAll(/<polygon class="casa-panel"[^>]*points="([^"]+)"/g)]
+    .map((m) => m[1].trim().split(/\s+/).map((s) => s.split(',').map(Number)));
+  assert.equal(paneles.length, 5);
+  const yCentros = [];
+  for (const pts of paneles) {
+    assert.ok(pts.every(([x, y]) => dentro(x, y, techo)), 'vértice de panel fuera del techo: ' + JSON.stringify(pts));
+    const ys = pts.map(([, y]) => y);
+    yCentros.push((Math.min(...ys) + Math.max(...ys)) / 2);
+  }
+  assert.ok(Math.max(...yCentros) - Math.min(...yCentros) <= 2,
+    'los paneles no están en una fila horizontal: centros Y ' + JSON.stringify(yCentros));
+  // Los paneles estáticos son los mismos que genera el JS (misma
+  // geometría): se recalculan con la fórmula de solar-diagrama.js y se
+  // comparan vértice a vértice.
+  const js = leerSrc('public/js/solar-diagrama.js');
+  assert.match(js, /return \[210 \+ 80 \* u \+ 280 \* v, 310 - 110 \* u\];/);
+  const punto = (u, v) => [210 + 80 * u + 280 * v, 310 - 110 * u];
+  const esquinas = (indice, mostrar) => {
+    const cols = Math.min(5, mostrar), rows = Math.ceil(mostrar / cols);
+    const d = Math.min(0.90 / cols, 0.80 / rows);
+    const v0 = 0.05 + (0.90 - cols * d) / 2;
+    const u0 = 0.10 + (0.80 - rows * d) / 2;
+    const c = indice % cols, r = Math.floor(indice / cols);
+    const cv = v0 + c * d, cu = u0 + r * d, iu = 0.08, iv = 0.08;
+    return [[cu + iu * d, cv + iv * d], [cu + iu * d, cv + (1 - iv) * d],
+      [cu + (1 - iu) * d, cv + (1 - iv) * d], [cu + (1 - iu) * d, cv + iv * d]]
+      .map(([u, v]) => punto(u, v).map((n) => Number(n.toFixed(1))));
+  };
+  paneles.forEach((pts, i) => assert.deepEqual(pts, esquinas(i, 5),
+    'el panel estático ' + (i + 1) + ' no coincide con lo que genera el JS'));
+  // Chimenea: rectángulo y tapa dentro del techo, sin solapar paneles.
+  const chim = comp.match(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" class="casa-chimenea" \/>/);
+  const [cx, cy, cw, ch] = chim.slice(1).map(Number);
+  for (const [x, y] of [[cx, cy], [cx + cw, cy], [cx, cy + ch], [cx + cw, cy + ch]]) {
+    assert.ok(dentro(x, y, techo), 'esquina de chimenea fuera del techo: ' + x + ',' + y);
+  }
+  const solapa = paneles.some((pts) => {
+    const xs = pts.map(([x]) => x), ys = pts.map(([, y]) => y);
+    return !(cx + cw <= Math.min(...xs) || cx >= Math.max(...xs) || cy + ch <= Math.min(...ys) || cy >= Math.max(...ys));
+  });
+  assert.ok(!solapa, 'la chimenea se solapa con un panel');
+  // Etiqueta de la batería bajo la línea de suelo (recta 415–423), sin
+  // rozarla ni al cuerpo de la batería (termina en y=404).
+  const batY = Number(comp.match(/<text x="498" y="(\d+)"[^>]*id="casa-bateria-texto"/)[1]);
+  assert.ok(batY > 423, 'etiqueta Batería en y=' + batY + ', debe ir bajo el suelo (recta 415–423)');
 });
 
 test('T101 — «Otro» en tensión: abre el campo manual, se usa en el cálculo y queda marcado (aclaración 5 dic 2026)', () => {

@@ -18,6 +18,8 @@
 // B15 separación W/kWh (sondeo §2 corrección 1)
 // B16 valores cliqueables en caída (aclaración 5 dic 19:12)
 // B17 longitud hasta 500 m + aviso >500 m (dibujos v2)
+// B19 (5 dic 2026, condición del segundo agente): V × Ah ≈ energiaWh en
+// los 19 modelos; NIMAC_24_100 es 25,6 V 100 Ah 2,56 kWh (NM25.6-100ES01).
 // El §2 v7 NO se toca (B1 en botones-calculadora.test.cjs); el motor de
 // caída v9 y las fórmulas solares S1–S10 están congelados.
 'use strict';
@@ -300,4 +302,28 @@ test('B17 — Longitud hasta 500 m (dibujos v2): deslizador 1–500 m paso 1; av
   const r = caida.caidaTension({ U: 220, sistema: 'monofasico', I: 10, L: 500, S: 6, material: 'cobre', tempC: 20, cosPhi: 0.85 });
   assert.ok(cerca(r.dU, 28.7, 0.1), 'dU 500 m/6 mm² ' + r.dU);
   assert.ok(cerca(r.uFinal, 191.3, 0.1), 'llegan ' + r.uFinal);
+});
+
+test('B19 — Coherencia V × Ah ≈ energiaWh en los 19 modelos (condición del segundo agente, 5 dic 2026): NIMAC_24_100 es 25,6 V 100 Ah 2,56 kWh', () => {
+  const lista = medidasSolar.bateriasEstandar().filter((b) => b.id !== 'OTRA');
+  assert.equal(lista.length, 19);
+  for (const b of lista) {
+    const producto = b.voltaje * b.ah;
+    const difRel = Math.abs(producto - b.energiaWh) / b.energiaWh;
+    // Tolerancia 1 %: cubre el redondeo de ficha (PYLON_UP2500: 25,6 × 111
+    // = 2.841,6 Wh frente a 2.840 Wh nominales, 0,06 %).
+    assert.ok(difRel <= 0.01, b.id + ': ' + b.voltaje + ' V × ' + b.ah + ' Ah = ' + producto + ' Wh, energiaWh ' + b.energiaWh);
+  }
+  // El modelo que motivó el test: el producto real es NIMAC 25,6 V 100 Ah
+  // 2,56 kWh (easy.cl, NM25.6-100ES01); el voltaje 24 V era erróneo
+  // (24 × 100 = 2.400 Wh, no 2.560 Wh). La clase sigue siendo 24 V.
+  const nimac = lista.find((b) => b.id === 'NIMAC_24_100');
+  assert.equal(nimac.voltaje, 25.6);
+  assert.equal(nimac.clase, 24);
+  assert.equal(nimac.ah, 100);
+  assert.equal(nimac.energiaWh, 2560);
+  assert.match(nimac.modelo, /25,6 V/);
+  // La etiqueta del selector y la opción del HTML muestran 25,6 V.
+  assert.match(nimac.etiqueta, /25,6 V, 100 Ah, 2,56 kWh/);
+  assert.match(leer(SOLAR), /<option value="NIMAC_24_100">NIMAC 25,6 V 100 Ah — 25,6 V, 100 Ah, 2,56 kWh<\/option>/);
 });

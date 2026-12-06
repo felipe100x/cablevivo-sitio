@@ -1,0 +1,57 @@
+---
+// Mapa del sitio legible (5 dic 2026, bug del usuario: «Mapa del sitio»
+// llevaba al sitemap-index.xml, un XML sin formato que parecía no llevar
+// a nada). Esta página lista todas las páginas del sitio para personas;
+// el sitemap para buscadores sigue en /sitemap-index.xml y se enlaza
+// al pie de esta página.
+import Layout from '../../layouts/Layout.astro';
+import Migas from '../../components/Migas.astro';
+import { getCollection } from 'astro:content';
+const url = new URL('/mapa-del-sitio/', Astro.site).href;
+const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
+---
+<Layout
+  title="Mapa del sitio | CABLE VIVO"
+  description="Todas las páginas de CABLE VIVO: guías, calculadoras y artículos publicados."
+  canonical={url}
+>
+  <Migas items={[{ name: 'Mapa del sitio' }]} />
+  <h1>Mapa del sitio</h1>
+  <p>Todas las páginas publicadas de CABLE VIVO, en un solo lugar.</p>
+
+  <h2>Páginas</h2>
+  <ul>
+    <li><a href="/">Inicio</a> — guías, calculadoras y artículos.</li>
+    <li><a href="/sobre/">Sobre CABLE VIVO</a> — quién escribe y cómo se verifica.</li>
+  </ul>
+
+  <h2>Guías</h2>
+  <ul>
+    <li><a href="/guias/">Guías</a> — todas las categorías.</li>
+    <li><a href="/guias/fallas/">Fallas</a> — síntomas: no arranca, salta, se calienta.</li>
+    <li><a href="/guias/energia-solar/">Energía solar</a> — dimensionamiento y Net Billing en Chile.</li>
+  </ul>
+
+  <h2>Artículos</h2>
+  <ul>
+    {articulos.map((a) => (
+      <li>
+        <a href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}>{a.data.title}</a>
+      </li>
+    ))}
+  </ul>
+
+  <h2>Calculadoras</h2>
+  <ul>
+    <li><a href="/calculadoras/">Calculadoras</a> — todas las calculadoras del sitio.</li>
+    <li><a href="/calculadoras/caida-de-tension/">Calculadora de caída de tensión</a> — qué sección de cable necesitas y cuánta tensión llega.</li>
+    <li><a href="/calculadoras/cuantos-paneles-solares/">¿Cuántos paneles solares necesito?</a> — paneles, inversor y baterías.</li>
+  </ul>
+
+  <h2>Para buscadores</h2>
+  <p>
+    El mapa del sitio para buscadores (XML) está en
+    <a href="/sitemap-index.xml">sitemap-index.xml</a>, y el feed de
+    artículos en <a href="/rss.xml">rss.xml</a>.
+  </p>
+</Layout>

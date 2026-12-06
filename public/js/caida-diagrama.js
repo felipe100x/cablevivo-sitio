@@ -166,6 +166,7 @@
     var popover = document.getElementById('diagrama-popover');
     var popoverTitulo = document.getElementById('diagrama-popover-titulo');
     var popoverCuerpo = document.getElementById('diagrama-popover-cuerpo');
+    var btnAceptarPopover = document.getElementById('diagrama-popover-aceptar');
     var btnCerrarPopover = document.getElementById('diagrama-popover-cerrar');
     var btnCerrarZoom = document.getElementById('diagrama-cerrar-zoom');
     var partes = Array.prototype.slice.call(
@@ -363,7 +364,7 @@
       var ayuda = document.createElement('p');
       ayuda.className = 'campo-ayuda';
       ayuda.id = 'diagrama-popover-ayuda';
-      ayuda.textContent = 'Edita el valor; la calculadora se actualiza al instante.';
+      ayuda.textContent = 'Edita el valor; la calculadora se actualiza al instante. Pulsa Enter o «Aceptar» para confirmar.';
       popoverCuerpo.appendChild(ayuda);
       actualizarAyudaTablero(parte);
     }
@@ -375,7 +376,7 @@
     function actualizarAyudaTablero(parte) {
       var ayuda = document.getElementById('diagrama-popover-ayuda');
       if (!ayuda) return;
-      var base = 'Edita el valor; la calculadora se actualiza al instante.';
+      var base = 'Edita el valor; la calculadora se actualiza al instante. Pulsa Enter o «Aceptar» para confirmar.';
       if (parte !== 'tablero') { ayuda.textContent = base; return; }
       var input = document.getElementById('diagrama-popover-campo-U');
       var selU = document.getElementById('calc-U');
@@ -423,6 +424,7 @@
       popoverAbierto = false;
       partes.forEach(function (p) { p.setAttribute('aria-expanded', 'false'); });
       window.removeEventListener('resize', reponerPopoverAPI);
+      window.removeEventListener('scroll', reponerPopoverAPI, true);
       visor.removeEventListener('scroll', reponerPopoverAPI);
       if (focoAlCerrar && seleccionada) {
         var g = root.querySelector('.diagrama-parte[data-parte="' + seleccionada + '"]');
@@ -438,12 +440,24 @@
     function posicionarPopover(parteEl) {
       var rect = parteEl.getBoundingClientRect();
       var vrect = visor.getBoundingClientRect();
+      // Bug 5 dic 2026: el popover debe quedar ENTERO dentro del visor (y
+      // del viewport en la vía API), con su botón Aceptar visible. Si no
+      // cabe arriba ni abajo, se fija al borde con margen de 8 px; si es
+      // más alto que el espacio, se limita su altura con scroll interno.
+      // Se limpia el tope antes de medir, para no arrastrar un tope viejo.
+      popover.style.maxHeight = '';
+      popover.style.overflowY = '';
+      var ph = Math.min(popover.offsetHeight, vrect.height - 16);
+      if (ph < popover.offsetHeight) {
+        popover.style.maxHeight = ph + 'px';
+        popover.style.overflowY = 'auto';
+      }
       var pw = popover.offsetWidth;
-      var ph = popover.offsetHeight;
       var x = rect.left - vrect.left + rect.width / 2 - pw / 2;
       x = Math.max(8, Math.min(x, vrect.width - pw - 8));
       var y = rect.top - vrect.top - ph - 8; // arriba de la parte
       if (y < 8) y = rect.bottom - vrect.top + 8; // no cabe arriba: abajo
+      y = Math.max(8, Math.min(y, vrect.height - ph - 8));
       popover.style.left = x + 'px';
       popover.style.top = y + 'px';
     }
@@ -452,12 +466,23 @@
     // desplazar el visor, para que siga pegado a la parte.
     function posicionarPopoverAPI(parteEl) {
       var rect = parteEl.getBoundingClientRect();
+      // Bug 5 dic 2026: igual que en el fallback, el popover entero (con
+      // el botón Aceptar) debe quedar dentro del viewport: se fija al
+      // borde con 8 px de margen y, si no cabe, se limita su altura.
+      // Se limpia el tope antes de medir, para no arrastrar un tope viejo.
+      popover.style.maxHeight = '';
+      popover.style.overflowY = '';
+      var ph = Math.min(popover.offsetHeight, window.innerHeight - 16);
+      if (ph < popover.offsetHeight) {
+        popover.style.maxHeight = ph + 'px';
+        popover.style.overflowY = 'auto';
+      }
       var pw = popover.offsetWidth;
-      var ph = popover.offsetHeight;
       var x = rect.left + rect.width / 2 - pw / 2;
       x = Math.max(8, Math.min(x, window.innerWidth - pw - 8));
       var y = rect.top - ph - 8; // arriba de la parte
       if (y < 8) y = rect.bottom + 8; // no cabe arriba: abajo
+      y = Math.max(8, Math.min(y, window.innerHeight - ph - 8));
       popover.style.left = x + 'px';
       popover.style.top = y + 'px';
     }
@@ -482,6 +507,11 @@
           popover.showPopover();
           posicionarPopoverAPI(g);
           window.addEventListener('resize', reponerPopoverAPI);
+          // Al desplazar la página, la parte se mueve y el popover (fixed)
+          // debe seguirla; sin esto quedaba flotando y su botón se perdía
+          // de vista (bug 5 dic 2026). Capture: también caza scrolls
+          // internos del visor.
+          window.addEventListener('scroll', reponerPopoverAPI, true);
           visor.addEventListener('scroll', reponerPopoverAPI);
         } catch (e) {
           // La API falló en este navegador: fallback al <div> absoluto.
@@ -557,6 +587,21 @@
       });
     });
 
+    // Bug 5 dic 2026 (usuario): Enter en el campo confirma el valor y
+    // cierra el popover, devolviendo el foco a la parte. Sin esto, el
+    // Enter no hacía nada visible: el valor se aplicaba en vivo, pero el
+    // popover quedaba abierto y el usuario no sabía si quedó aceptado.
+    popover.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && ev.target && ev.target.tagName === 'INPUT') {
+        ev.preventDefault();
+        cerrarPopover(true);
+      }
+    });
+    if (btnAceptarPopover) {
+      btnAceptarPopover.addEventListener('click', function () {
+        cerrarPopover(true);
+      });
+    }
     if (btnCerrarPopover) {
       btnCerrarPopover.addEventListener('click', function () {
         cerrarPopover(true);

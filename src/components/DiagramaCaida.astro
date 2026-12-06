@@ -131,7 +131,14 @@
     <section id="diagrama-popover" class="diagrama-popover" aria-labelledby="diagrama-popover-titulo" popover="auto" hidden>
       <h4 id="diagrama-popover-titulo">Editar</h4>
       <div id="diagrama-popover-cuerpo"></div>
-      <button type="button" class="btn-secundario" id="diagrama-popover-cerrar">Cerrar</button>
+      <!-- Bug 5 dic 2026 (usuario): el popover no tenía cómo confirmar: el
+           Enter no hacía nada y el único botón («Cerrar») quedaba abajo y
+           a veces fuera de vista. «Aceptar» confirma el valor y cierra el
+           popover devolviendo el foco a la parte; Enter hace lo mismo. -->
+      <div class="diagrama-popover-acciones">
+        <button type="button" class="btn-primario" id="diagrama-popover-aceptar">Aceptar</button>
+        <button type="button" class="btn-secundario" id="diagrama-popover-cerrar">Cerrar</button>
+      </div>
     </section>
   </div>
 

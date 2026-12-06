@@ -5,6 +5,11 @@
      los que caben por área + «Faltan N paneles por ubicar», conservando
      «Paneles necesarios: N». Celdas: líneas interpoladas en cada
      paralelogramo (perspectiva 2D), nunca <pattern>.
+   - Techo (bug 5 dic 2026, usuario): UNA pendiente frontal apoyada en la
+     parte superior del muro — alero (210,310)–(490,310), cumbrera
+     (290,200)–(570,200). Las columnas van por el alero (v, horizontal) y
+     las filas suben la pendiente (u): los paneles quedan en filas
+     horizontales paralelas al alero, nunca en diagonal.
    - Seleccionar un panel NO abre la ficha ni roba el foco; despacha
      'solar:panel-seleccionado' y la UI actualiza el resumen visible a
      «Ficha del panel seleccionado: panel 3 de 5». Roving tabindex (una
@@ -26,21 +31,22 @@
   var MAX_MOSTRAR = 50;
   var MAX_COLUMNAS = 5;
 
-  // Plano del techo (paralelogramo): A(130,230) B(350,120) C(570,230)
-  // D(350,340). point(u,v) = A + u*(B-A) + v*(D-A).
+  // Plano del techo (paralelogramo, pendiente frontal): A(210,310)
+  // B(290,200) C(570,200) D(490,310). point(u,v) = A + u*(B-A) + v*(D-A):
+  // u sube la pendiente, v va por el alero (horizontal).
   function punto(u, v) {
-    return [130 + 220 * u + 220 * v, 230 - 110 * u + 110 * v];
+    return [210 + 80 * u + 280 * v, 310 - 110 * u];
   }
   function esquinasPanel(indice, mostrar) {
     var cols = Math.min(MAX_COLUMNAS, mostrar);
     var rows = Math.ceil(mostrar / cols);
     var d = Math.min(0.90 / cols, 0.80 / rows);
-    var u0 = 0.05 + (0.90 - cols * d) / 2;
-    var v0 = 0.10 + (0.80 - rows * d) / 2;
+    var v0 = 0.05 + (0.90 - cols * d) / 2;
+    var u0 = 0.10 + (0.80 - rows * d) / 2;
     var c = indice % cols;
     var r = Math.floor(indice / cols);
-    var cu = u0 + c * d;
-    var cv = v0 + r * d;
+    var cv = v0 + c * d;
+    var cu = u0 + r * d;
     var iu = 0.08, iv = 0.08;
     var esquinas = [
       [cu + iu * d, cv + iv * d],
