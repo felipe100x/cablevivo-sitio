@@ -6,15 +6,18 @@
 // #FFD400 solo no-textual (sobre grafito 12,41:1). Enlaces de texto siguen
 // en #8A4D12 (6,66:1 AA): la P5 de Gemini (cobre #C8752D, 3,48:1) se RECHAZÓ
 // con medición. Sin modo oscuro en el lanzamiento (P0-7 del estudio).
-// Tipografía: Inter variable autoalojada (cuerpo/títulos/UI) + JetBrains Mono
-// para fórmulas. Español chileno/neutro, sin voseo.
+// Tipografía: Inter variable autoalojada (cuerpo/títulos/UI) en subset
+// latino SOLO (ronda v4-opt, 6 dic 2026): el @font-face completo de
+// Fontsource declaraba griego/cirílico/vietnamita y el navegador
+// descargaba el griego (19 KB) porque la página usa Δ, ρ y φ. Con el
+// subset latino esos glifos caen al sistema (system-ui, siguiente en la
+// pila) y el griego ya no se descarga. JetBrains Mono (40 KB en el feed)
+// se ELIMINA: <code>/<pre> usan la pila mono del sistema.
 // Navegación (consenso 2–0): UN SOLO desplegable «Guías» (<details>/
 // <summary>, sin JS) con solo páginas publicadas; resto plano. Sin buscador:
 // los índices por sección cubren 1–10 páginas. aria-current="page" solo en
 // la página exacta; la sección activa se marca solo visualmente.
 // Footer en 3 bloques: navegación, canal y recursos, disclaimer.
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import BaseHead from '../components/BaseHead.astro';
 
@@ -40,6 +43,14 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
       <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" />CABLE VIVO</a>
+      <!-- Menú móvil (ronda v4-opt, 6 dic 2026): en <720 px la navegación
+           vive tras una hamburguesa (<details>/<summary>, sin JS, mismo
+           patrón que «Guías»); la cabecera queda en una sola barra y no
+           come ~140 px de primera pantalla. En escritorio el <details>
+           es display:contents y el menú se ve siempre (el summary se
+           oculta); el desplegable «Guías» interior no cambia. -->
+      <details class="nav-menu">
+        <summary><span aria-hidden="true">☰</span> Menú</summary>
       <nav aria-label="Principal">
         <details class="nav-grupo">
           <summary class={enGuias ? 'activo' : undefined}>
@@ -55,6 +66,7 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         <a href="/calculadoras/" {...actual('/calculadoras/')}>Calculadoras</a>
         <a href="/sobre/" {...actual('/sobre/')}>Sobre</a>
       </nav>
+      </details>
     </header>
     <main id="contenido">
       <slot />

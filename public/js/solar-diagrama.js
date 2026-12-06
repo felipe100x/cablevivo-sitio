@@ -10,20 +10,25 @@
      (290,200)–(570,200). Las columnas van por el alero (v, horizontal) y
      las filas suben la pendiente (u): los paneles quedan en filas
      horizontales paralelas al alero, nunca en diagonal.
-   - Seleccionar un panel abre la ficha (6 dic 2026, bug del usuario:
-     antes solo cambiaba el resumen y la ficha quedaba cerrada) y despacha
+   - Seleccionar un panel abre el POPOVER anclado a él (ronda v4, B2,
+     6 dic 2026: antes abría la ficha de abajo y la página hacía scroll
+     hasta ella, perdiendo la casa de vista) y despacha
      'solar:panel-seleccionado'; la UI actualiza el resumen visible a
-     «Ficha del panel seleccionado: panel 3 de 5» y abre el editor de la
-     ficha, sin robar el foco. Roving tabindex (una
-     parada de Tab + flechas).
+     «Ficha del panel seleccionado: panel 3 de 5» sin abrir la ficha ni
+     desplazar la página. El popover sigue el modelo de caida-diagrama.js
+     (Popover API + fallback, Enter/Aceptar confirman y devuelven el foco
+     al panel). Las flechas mueven la selección sin abrir el popover.
+     Roving tabindex (una parada de Tab + flechas).
    - SIN zoom automático al seleccionar un panel (A2, 2–0): la selección
      conserva el encuadre; el zoom manual sigue disponible y «Cerrar
      acercamiento» aparece solo con zoom distinto de 1×.
    - Modos «Vista dibujo» / «Vista números»: en números el SVG se oculta y
-     queda fuera del teclado; cambiar de modo cierra el zoom.
+     queda fuera del teclado; cambiar de modo cierra el zoom y el popover.
    - Batería: cuando la UI dimensiona un banco (detail.bateria), la fila
-     «Mostrar baterías en el esquema» aparece y el esquema muestra el
-     banco dimensionado («Banco: 3 × Pylontech US5000 (48 V)»).
+     «Mostrar baterías en el esquema» aparece; el rótulo del SVG es
+     siempre el corto «Batería» y el texto largo del banco vive en el pie
+     HTML #casa-bateria-pie (ronda v4, B3: dentro del SVG desbordaba
+     234 px del viewBox).
    Recibe el resultado por 'solar:actualizado' (o null con error). Sin JS,
    los 5 paneles del caso precargado quedan en el HTML estático. */
 (function () {
@@ -109,6 +114,13 @@
     var btnBateria = document.getElementById('casa-bateria-check');
     var bateria = document.getElementById('casa-bateria');
     var bateriaTexto = document.getElementById('casa-bateria-texto');
+    var bateriaPie = document.getElementById('casa-bateria-pie');
+    var visor = document.getElementById('casa-visor');
+    var popover = document.getElementById('casa-popover');
+    var popoverTitulo = document.getElementById('casa-popover-titulo');
+    var popoverCuerpo = document.getElementById('casa-popover-cuerpo');
+    var btnAceptarPopover = document.getElementById('casa-popover-aceptar');
+    var btnCerrarPopover = document.getElementById('casa-popover-cerrar');
 
     var ultimoResultado = null;
     var mostrar = 5;
@@ -162,6 +174,8 @@
         p.setAttribute('role', 'button');
         p.setAttribute('aria-label', 'Panel ' + (i + 1) + ' de ' + total);
         p.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+        p.setAttribute('aria-controls', 'casa-popover');
+        p.setAttribute('aria-expanded', 'false');
         p.setAttribute('points', poligonoPanel(i, mostrar));
         grupo.appendChild(p);
         if (grupoCeldas) {
@@ -195,17 +209,24 @@
       despacharSeleccion();
     }
 
-    // Banco dimensionado en el esquema: la fila «Mostrar baterías en el
-    // esquema» solo aparece cuando la UI dimensiona un banco; el símbolo
-    // muestra su conteo real («Banco: 3 × Pylontech US5000 (48 V)»).
+    // Banco dimensionado (ronda v4, B3, 6 dic 2026): la fila «Mostrar
+    // baterías en el esquema» solo aparece cuando la UI dimensiona un
+    // banco. El rótulo del SVG es SIEMPRE el corto «Batería»: el texto
+    // largo («Banco: 3 × Pylontech US5000 (48 V)») medía 389 px en un
+    // viewBox de 560 y se cortaba a mitad de palabra. El texto largo vive
+    // en el pie HTML #casa-bateria-pie, bajo el dibujo, nunca en el SVG.
     function actualizarBateria(bat) {
       var valido = !!(bat && bat.total);
       if (filaBateria) filaBateria.hidden = !valido;
+      if (bateriaPie) {
+        bateriaPie.hidden = !valido;
+        if (valido) bateriaPie.textContent = 'Banco: ' + bat.total + ' × ' + bat.modelo + ' (' + bat.voltajeSistema + ' V)';
+      }
       if (!valido) {
         if (bateria) bateria.hidden = true;
         return;
       }
-      if (bateriaTexto) bateriaTexto.textContent = 'Banco: ' + bat.total + ' × ' + bat.modelo + ' (' + bat.voltajeSistema + ' V)';
+      if (bateriaTexto) bateriaTexto.textContent = 'Batería';
       if (bateria) bateria.hidden = !(btnBateria && btnBateria.checked);
     }
 
@@ -235,16 +256,17 @@
       }));
     }
 
-    /* --- Zoom manual (sin zoom automático al seleccionar, A2) --- */
+    /* --- Zoom manual: el campo muestra «1,0×» (ronda v4-opt, D12); se
+           lee quitando la × y con coma decimal chilena. --- */
     function aplicarZoom(z, origen) {
       z = Math.min(3, Math.max(0.5, Math.round(z * 10) / 10));
-      if (campoZoom) campoZoom.value = z.toFixed(1);
+      if (campoZoom) campoZoom.value = z.toFixed(1).replace('.', ',') + '×';
       svg.style.transform = 'scale(' + z + ')';
       svg.style.transformOrigin = origen || 'center center';
       if (btnCerrarZoom) btnCerrarZoom.hidden = z === 1;
     }
     function zoomActual() {
-      var z = campoZoom ? parseFloat(campoZoom.value) : 1;
+      var z = campoZoom ? parseFloat(String(campoZoom.value).replace('×', '').replace(',', '.')) : 1;
       return isFinite(z) ? z : 1;
     }
     function cerrarZoom(devolverFoco) {
@@ -255,7 +277,9 @@
       }
     }
 
-    /* --- Selección (sin abrir la ficha ni robar el foco; sin zoom) --- */
+    /* --- Selección: marca el panel y (solo con origen de activación:
+           clic o Enter/Espacio) abre el popover anclado a él. Las flechas
+           mueven la selección sin abrirlo (ronda v4, B2). --- */
     function seleccionar(n, opts) {
       opts = opts || {};
       if (n < 1 || n > mostrar) return;
@@ -272,12 +296,358 @@
         var q = grupo.querySelector('.casa-panel[data-panel="' + n + '"]');
         if (q) q.focus();
       }
+      if (opts.abrir) abrirPopover(n);
+    }
+
+    /* --- Popover anclado al panel (ronda v4, B2; modelo caida-diagrama.js:
+           HTML Popover API + fallback a <div> absoluto; posicionamiento
+           por JS con getBoundingClientRect, con clamp al viewport/visor).
+           Edita los mismos 4 campos del editor de la ficha (potencia con
+           «Otro» manual, área, orientación, tensión de baterías) y escribe
+           en los campos canónicos del formulario, que son la única fuente
+           de verdad: cada cambio dispara input/change en el canónico y la
+           calculadora recalcula por el camino normal. --- */
+    var popoverAbierto = false;
+    var popoverPanel = null;
+    var usaPopoverAPI = false;
+    try {
+      usaPopoverAPI = !!(popover && typeof popover.showPopover === 'function');
+    } catch (e) { usaPopoverAPI = false; }
+    if (popover && usaPopoverAPI) {
+      popover.classList.add('popover-api');
+      popover.removeAttribute('hidden');
+    }
+    function panelActual(n) {
+      return grupo.querySelector('.casa-panel[data-panel="' + n + '"]');
+    }
+    function valorCanonico(id) {
+      var el = document.getElementById(id);
+      return el ? el.value : '';
+    }
+    function escribirCanonico(id, valor, tipo) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (el.value === String(valor)) return;
+      el.value = String(valor);
+      el.dispatchEvent(new Event(tipo, { bubbles: true }));
+    }
+    function clonarOpciones(origenId, destino) {
+      var origen = document.getElementById(origenId);
+      if (!origen) return;
+      Array.prototype.forEach.call(origen.options, function (o) {
+        var opt = document.createElement('option');
+        opt.value = o.value;
+        opt.textContent = o.textContent;
+        destino.appendChild(opt);
+      });
+      destino.value = origen.value;
+    }
+    function construirPopover() {
+      if (!popoverCuerpo) return;
+      popoverCuerpo.innerHTML = '';
+      var ayuda = function (txt) {
+        var p = document.createElement('p');
+        p.className = 'campo-ayuda';
+        p.textContent = txt;
+        return p;
+      };
+      // Aviso prominente (ronda v4-opt, D6): el cambio afecta a TODOS los
+      // paneles iguales, no solo al clicado; va primero, en negrita.
+      var avisoTodos = document.createElement('p');
+      avisoTodos.className = 'campo-ayuda';
+      var avisoFuerte = document.createElement('strong');
+      avisoFuerte.textContent = 'Se aplica a todos los paneles iguales.';
+      avisoTodos.appendChild(avisoFuerte);
+      popoverCuerpo.appendChild(avisoTodos);
+      // Potencia (select clonado del canónico + manual con «Otro»).
+      var labPot = document.createElement('label');
+      labPot.setAttribute('for', 'casa-popover-potencia');
+      labPot.textContent = 'Potencia nominal del panel (W)';
+      var selPot = document.createElement('select');
+      selPot.id = 'casa-popover-potencia';
+      selPot.setAttribute('data-primer-campo', 'true');
+      clonarOpciones('solar-potencia', selPot);
+      var wrapManual = document.createElement('div');
+      wrapManual.id = 'casa-popover-potencia-manual-wrap';
+      wrapManual.hidden = selPot.value !== 'otro';
+      var labMan = document.createElement('label');
+      labMan.setAttribute('for', 'casa-popover-potencia-manual');
+      labMan.textContent = 'Potencia manual (W)';
+      var inpMan = document.createElement('input');
+      inpMan.id = 'casa-popover-potencia-manual';
+      inpMan.type = 'number';
+      inpMan.step = '1';
+      inpMan.min = '0';
+      inpMan.inputMode = 'decimal';
+      inpMan.placeholder = 'Ej.: 500';
+      inpMan.value = valorCanonico('solar-potencia-manual');
+      wrapManual.appendChild(labMan);
+      wrapManual.appendChild(inpMan);
+      wrapManual.appendChild(ayuda('Valor manual, sin verificar contra estándar.'));
+      selPot.addEventListener('change', function () {
+        escribirCanonico('solar-potencia', selPot.value, 'change');
+        wrapManual.hidden = selPot.value !== 'otro';
+      });
+      inpMan.addEventListener('input', function () {
+        escribirCanonico('solar-potencia-manual', inpMan.value, 'input');
+      });
+      popoverCuerpo.appendChild(labPot);
+      popoverCuerpo.appendChild(selPot);
+      popoverCuerpo.appendChild(wrapManual);
+      // Área (D6): «Vacío = 2,58 m²» no se entendía; la etiqueta dice
+      // qué es el valor por defecto y el placeholder es un ejemplo.
+      var labArea = document.createElement('label');
+      labArea.setAttribute('for', 'casa-popover-area');
+      labArea.textContent = 'Área del panel (m²) — valor por defecto: 2,58 m²';
+      var inpArea = document.createElement('input');
+      inpArea.id = 'casa-popover-area';
+      inpArea.type = 'number';
+      inpArea.step = '0.01';
+      inpArea.min = '0';
+      inpArea.inputMode = 'decimal';
+      inpArea.placeholder = 'Ej.: 2,58';
+      inpArea.value = valorCanonico('solar-area');
+      inpArea.addEventListener('input', function () {
+        escribirCanonico('solar-area', inpArea.value, 'input');
+      });
+      popoverCuerpo.appendChild(labArea);
+      popoverCuerpo.appendChild(inpArea);
+      popoverCuerpo.appendChild(ayuda('Si la dejas vacía se usa 2,58 m² (panel de referencia de 550 W).'));
+      // Orientación.
+      var labOri = document.createElement('label');
+      labOri.setAttribute('for', 'casa-popover-orientacion');
+      labOri.textContent = 'Orientación del techo';
+      var selOri = document.createElement('select');
+      selOri.id = 'casa-popover-orientacion';
+      clonarOpciones('solar-orientacion', selOri);
+      selOri.addEventListener('change', function () {
+        escribirCanonico('solar-orientacion', selOri.value, 'change');
+      });
+      popoverCuerpo.appendChild(labOri);
+      popoverCuerpo.appendChild(selOri);
+      // Por qué Norte (D6): en Chile el sol recorre el norte.
+      popoverCuerpo.appendChild(ayuda('Norte: en Chile el sol recorre el norte, así el techo recibe más sol durante el día.'));
+      // Tensión del sistema para baterías.
+      var labVol = document.createElement('label');
+      labVol.setAttribute('for', 'casa-popover-voltaje');
+      labVol.textContent = 'Tensión del sistema para baterías';
+      var selVol = document.createElement('select');
+      selVol.id = 'casa-popover-voltaje';
+      clonarOpciones('solar-voltaje-sistema', selVol);
+      selVol.addEventListener('change', function () {
+        escribirCanonico('solar-voltaje-sistema', selVol.value, 'change');
+      });
+      popoverCuerpo.appendChild(labVol);
+      popoverCuerpo.appendChild(selVol);
+      // Por qué 48 V (D6): tensión habitual de los bancos de litio.
+      popoverCuerpo.appendChild(ayuda('48 V es la tensión habitual de los bancos con baterías de litio como la Pylontech US5000.'));
+      popoverCuerpo.appendChild(ayuda('Pulsa Enter o «Aceptar» para confirmar.'));
+    }
+    // El recálculo reescribe los paneles (renderizar) y puede cambiar los
+    // canónicos: el popover abierto se sincroniza sin pisar el campo que
+    // se está editando, y se re-ancla al mismo número de panel (el
+    // polígono original ya no existe tras el re-render).
+    function sincronizarPopover() {
+      if (!popoverAbierto) return;
+      var activo = document.activeElement;
+      var poner = function (id, valor) {
+        var el = document.getElementById(id);
+        if (!el || activo === el) return;
+        var v = valor === undefined || valor === null ? '' : String(valor);
+        if (el.value !== v) el.value = v;
+      };
+      poner('casa-popover-potencia', valorCanonico('solar-potencia'));
+      var wrap = document.getElementById('casa-popover-potencia-manual-wrap');
+      var sel = document.getElementById('casa-popover-potencia');
+      if (wrap && sel) wrap.hidden = sel.value !== 'otro';
+      poner('casa-popover-potencia-manual', valorCanonico('solar-potencia-manual'));
+      poner('casa-popover-area', valorCanonico('solar-area'));
+      poner('casa-popover-orientacion', valorCanonico('solar-orientacion'));
+      poner('casa-popover-voltaje', valorCanonico('solar-voltaje-sistema'));
+      if (popoverPanel !== null) {
+        // Si el panel ya no existe porque el cálculo quedó inválido
+        // (renderizar vació la matriz: p. ej. «otro» sin manual todavía),
+        // el popover se queda abierto SIN re-anclar: el usuario corrige
+        // el valor dentro del popover y los paneles vuelven. Si el panel
+        // salió por recorte (menos paneles que antes), se re-ancla al
+        // último que queda.
+        var p = panelActual(popoverPanel);
+        if (!p && mostrar > 0) {
+          popoverPanel = Math.min(popoverPanel, mostrar);
+          p = panelActual(popoverPanel);
+          if (popoverTitulo) popoverTitulo.textContent = 'Editar paneles';
+        }
+        if (p) {
+          if (usaPopoverAPI) posicionarPopoverAPI(p);
+          else posicionarPopover(p);
+        }
+      }
+    }
+    var focoAlCerrar = false;
+    function sincronizarEstadoCerrado() {
+      // El foco vuelve al panel del popover (no al seleccionado actual:
+      // un recálculo mientras se editaba reinicia la selección al panel 1).
+      var panelFoco = popoverPanel !== null ? popoverPanel : seleccionado;
+      popoverAbierto = false;
+      popoverPanel = null;
+      paneles().forEach(function (p) { p.setAttribute('aria-expanded', 'false'); });
+      window.removeEventListener('resize', reponerPopoverAPI);
+      window.removeEventListener('scroll', reponerPopoverAPI, true);
+      if (visor) visor.removeEventListener('scroll', reponerPopoverAPI);
+      if (focoAlCerrar && panelFoco) {
+        var g = panelActual(panelFoco);
+        if (g) g.focus({ preventScroll: true });
+      }
+      focoAlCerrar = false;
+    }
+    if (popover && usaPopoverAPI) {
+      // La API de popover NO dispara 'close' (ese evento es de <dialog>):
+      // el cierre (Aceptar, Esc, light-dismiss) se detecta con 'toggle'
+      // (newState 'closed'). Con 'close' el estado nunca se limpiaba ni
+      // el foco volvía al panel (bug latente, mismo patrón en
+      // caida-diagrama.js; verificado en Chromium: hidePopover solo
+      // dispara beforetoggle/toggle).
+      popover.addEventListener('toggle', function (ev) {
+        if (ev.newState === 'closed') sincronizarEstadoCerrado();
+      });
+    }
+    function posicionarPopover(panelEl) {
+      if (!popover || !visor) return;
+      var rect = panelEl.getBoundingClientRect();
+      var vrect = visor.getBoundingClientRect();
+      popover.style.maxHeight = '';
+      popover.style.overflowY = '';
+      var ph = Math.min(popover.offsetHeight, vrect.height - 16);
+      if (ph < popover.offsetHeight) {
+        popover.style.maxHeight = ph + 'px';
+        popover.style.overflowY = 'auto';
+      }
+      var pw = popover.offsetWidth;
+      var x = rect.left - vrect.left + rect.width / 2 - pw / 2;
+      x = Math.max(8, Math.min(x, vrect.width - pw - 8));
+      var y = rect.top - vrect.top - ph - 8;
+      if (y < 8) y = rect.bottom - vrect.top + 8;
+      y = Math.max(8, Math.min(y, vrect.height - ph - 8));
+      popover.style.left = x + 'px';
+      popover.style.top = y + 'px';
+    }
+    // Ronda v4-opt, D2: en móvil (<640 px) es HOJA INFERIOR no modal
+    // (max. 60 % de la altura, con scroll interno); en escritorio va A UN
+    // LADO del visor (no centrado tapando el techo), más chico (16 rem
+    // por CSS) y con flecha de anclaje hacia el panel (clase
+    // ancla-izquierda/derecha + --flecha-top).
+    function esMovil() { return window.innerWidth < 640; }
+    function posicionarPopoverAPI(panelEl) {
+      if (!popover) return;
+      var rect = panelEl.getBoundingClientRect();
+      if (esMovil()) {
+        // Hoja inferior: el CSS manda (left/top inline se limpian para
+        // no pelear con él); la casa queda visible arriba, con el panel
+        // resaltado (abrirPopover desplaza el visor al inicio).
+        popover.classList.add('hoja-inferior');
+        popover.classList.remove('ancla-izquierda', 'ancla-derecha');
+        popover.style.left = '';
+        popover.style.top = '';
+        popover.style.maxHeight = '';
+        popover.style.overflowY = '';
+        return;
+      }
+      popover.classList.remove('hoja-inferior');
+      var vrect = visor ? visor.getBoundingClientRect() : { left: 0, right: window.innerWidth, width: window.innerWidth };
+      popover.style.maxHeight = '';
+      popover.style.overflowY = '';
+      var ph = Math.min(popover.offsetHeight, window.innerHeight - 16);
+      if (ph < popover.offsetHeight) {
+        popover.style.maxHeight = ph + 'px';
+        popover.style.overflowY = 'auto';
+      }
+      var pw = popover.offsetWidth;
+      // A un lado: si el panel está a la izquierda del centro del visor,
+      // el popover va pegado al borde derecho (y viceversa); el panel
+      // clicado sigue visible y la flecha lo señala.
+      var centroPanel = rect.left + rect.width / 2;
+      var centroVisor = vrect.left + vrect.width / 2;
+      var x, flechaClase;
+      if (centroPanel < centroVisor) {
+        x = Math.min(vrect.right - pw - 8, window.innerWidth - pw - 8);
+        flechaClase = 'ancla-izquierda';
+      } else {
+        x = Math.max(vrect.left + 8, 8);
+        flechaClase = 'ancla-derecha';
+      }
+      x = Math.max(8, Math.min(x, window.innerWidth - pw - 8));
+      var y = Math.max(8, Math.min(rect.top, window.innerHeight - ph - 8));
+      popover.style.left = x + 'px';
+      popover.style.top = y + 'px';
+      popover.classList.remove('ancla-izquierda', 'ancla-derecha');
+      popover.classList.add(flechaClase);
+      var flechaTop = rect.top + rect.height / 2 - y;
+      flechaTop = Math.max(14, Math.min(flechaTop, ph - 14));
+      popover.style.setProperty('--flecha-top', Math.round(flechaTop) + 'px');
+    }
+    function reponerPopoverAPI() {
+      if (!popoverAbierto || !usaPopoverAPI || popoverPanel === null) return;
+      var g = panelActual(popoverPanel);
+      if (g) posicionarPopoverAPI(g);
+    }
+    function abrirPopover(n) {
+      if (!popover) return;
+      var g = panelActual(n);
+      if (!g) return;
+      if (popoverTitulo) popoverTitulo.textContent = 'Editar paneles';
+      construirPopover();
+      var yaAbierto = popoverAbierto;
+      popoverAbierto = true;
+      popoverPanel = n;
+      paneles().forEach(function (p) {
+        p.setAttribute('aria-expanded', Number(p.getAttribute('data-panel')) === n ? 'true' : 'false');
+      });
+      if (usaPopoverAPI) {
+        if (!yaAbierto) {
+          try {
+            popover.showPopover();
+          } catch (e) {
+            popover.classList.remove('popover-api');
+            usaPopoverAPI = false;
+            popover.hidden = false;
+            posicionarPopover(g);
+          }
+        }
+        if (usaPopoverAPI) {
+          posicionarPopoverAPI(g);
+          window.addEventListener('resize', reponerPopoverAPI);
+          window.addEventListener('scroll', reponerPopoverAPI, true);
+          if (visor) visor.addEventListener('scroll', reponerPopoverAPI);
+        }
+      } else {
+        popover.hidden = false;
+        posicionarPopover(g);
+      }
+      // Hoja inferior móvil (D2): la hoja tapa el 60 % inferior; sin
+      // desplazar, el panel quedaría debajo de ella. Se lleva el visor al
+      // inicio del viewport para que el panel resaltado quede visible en
+      // la parte superior. En escritorio no se desplaza nada (B2, v4).
+      if (usaPopoverAPI && esMovil() && visor && visor.scrollIntoView) {
+        visor.scrollIntoView({ block: 'start' });
+      }
+      var primer = popoverCuerpo ? popoverCuerpo.querySelector('[data-primer-campo="true"]') : null;
+      if (primer) primer.focus({ preventScroll: true });
+    }
+    function cerrarPopover(devolverFoco) {
+      if (!popoverAbierto || !popover) return;
+      focoAlCerrar = !!devolverFoco;
+      if (usaPopoverAPI) {
+        popover.hidePopover();
+      } else {
+        popover.hidden = true;
+        sincronizarEstadoCerrado();
+      }
     }
 
     grupo.addEventListener('click', function (ev) {
       var p = ev.target.closest ? ev.target.closest('.casa-panel') : null;
       if (!p) return;
-      seleccionar(Number(p.getAttribute('data-panel')));
+      seleccionar(Number(p.getAttribute('data-panel')), { abrir: true });
     });
     grupo.addEventListener('keydown', function (ev) {
       var p = ev.target.closest ? ev.target.closest('.casa-panel') : null;
@@ -286,7 +656,7 @@
       var cols = Math.min(MAX_COLUMNAS, mostrar);
       if (ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();
-        seleccionar(n);
+        seleccionar(n, { abrir: true });
       } else if (ev.key === 'ArrowRight') {
         ev.preventDefault();
         seleccionar(Math.min(mostrar, n + 1), { enfocar: true });
@@ -311,6 +681,48 @@
       }
     });
 
+    /* --- Cierre del popover (modelo caida-diagrama.js): Enter en un campo
+           o «Aceptar» confirman y devuelven el foco al panel; Esc o
+           «Cerrar» también; clic fuera o Tab que sale lo cierran sin
+           robar el foco. --- */
+    if (popover) {
+      popover.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT')) {
+          ev.preventDefault();
+          cerrarPopover(true);
+        }
+      });
+      root.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && popoverAbierto) {
+          ev.preventDefault();
+          cerrarPopover(true);
+        }
+      });
+      document.addEventListener('click', function (ev) {
+        if (!popoverAbierto) return;
+        if (popover.contains(ev.target)) return;
+        if (ev.target.closest && ev.target.closest('.casa-panel')) return;
+        cerrarPopover(false);
+      });
+      popover.addEventListener('focusout', function (ev) {
+        if (!popoverAbierto) return;
+        var siguiente = ev.relatedTarget;
+        if (siguiente && popover.contains(siguiente)) return;
+        if (siguiente && siguiente.closest && siguiente.closest('.casa-panel')) return;
+        cerrarPopover(false);
+      });
+    }
+    if (btnAceptarPopover) {
+      btnAceptarPopover.addEventListener('click', function () {
+        cerrarPopover(true);
+      });
+    }
+    if (btnCerrarPopover) {
+      btnCerrarPopover.addEventListener('click', function () {
+        cerrarPopover(true);
+      });
+    }
+
     /* --- Modos vista dibujo / números --- */
     var btnDibujo = document.getElementById('casa-vista-dibujo');
     var btnNumeros = document.getElementById('casa-vista-numeros');
@@ -322,6 +734,7 @@
       svg.setAttribute('aria-hidden', numeros ? 'true' : 'false');
       if (numerosPanel) numerosPanel.hidden = !numeros;
       if (numeros) {
+        cerrarPopover(false);
         cerrarZoom(false);
         actualizarNumeros(ultimoResultado);
       }
@@ -358,6 +771,9 @@
 
     document.addEventListener('solar:actualizado', function (ev) {
       renderizar(ev.detail || null);
+      // El recálculo reescribe los paneles: si el popover estaba abierto,
+      // se re-ancla al mismo panel y se sincronizan sus campos.
+      sincronizarPopover();
     });
 
     // Estado inicial: caso precargado (5 paneles); la UI lo confirma por
@@ -368,6 +784,9 @@
       mostrar = inicial.length;
       seleccionado = 1;
     }
+    // Bandera para la verificación (ronda v4-opt, D8): la casa se carga
+    // diferida; las pruebas esperan a que esté lista.
+    window.__casaLista = true;
   }
 
   if (document.readyState === 'loading') {

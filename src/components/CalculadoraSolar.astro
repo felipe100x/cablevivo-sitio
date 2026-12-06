@@ -27,7 +27,7 @@ import CasaSolar from './CasaSolar.astro';
       <summary>
         <span class="summary-cuerpo">
           <span class="summary-titulo">Explorar la casa</span>
-          <span class="summary-desc">Toca un panel para ver su ficha.</span>
+          <span class="summary-desc">Haz clic o toca un panel para ver su ficha.</span>
         </span>
       </summary>
       <CasaSolar />
@@ -83,8 +83,8 @@ import CasaSolar from './CasaSolar.astro';
           </div>
           <div>
             <label for="ficha-area">Área del panel (m²)</label>
-            <input id="ficha-area" name="ficha-area" type="number" step="0.01" min="0" placeholder="Vacío = 2,58 m²" inputmode="decimal" />
-            <p class="campo-ayuda">Área de la ficha de tu modelo; vacía = 2,58 m².</p>
+            <input id="ficha-area" name="ficha-area" type="number" step="0.01" min="0" placeholder="Ej.: 2,58" inputmode="decimal" />
+            <p class="campo-ayuda">Área de la ficha de tu modelo; si la dejas vacía se usa 2,58 m² (valor por defecto).</p>
           </div>
           <div>
             <label for="ficha-orientacion">Orientación del techo</label>
@@ -94,7 +94,7 @@ import CasaSolar from './CasaSolar.astro';
               <option value="sur">Sur</option>
               <option value="no lo sé">No lo sé</option>
             </select>
-            <p class="campo-ayuda">Sin corrección automática: si no es norte, la generación real será menor.</p>
+            <p class="campo-ayuda">Norte: en Chile el sol recorre el norte, así el techo recibe más sol durante el día. Sin corrección automática: si no es norte, la generación real será menor.</p>
           </div>
           <div>
             <label for="ficha-voltaje-sistema">Tensión del sistema para baterías</label>
@@ -103,7 +103,7 @@ import CasaSolar from './CasaSolar.astro';
               <option value="24">24 V</option>
               <option value="48" selected>48 V</option>
             </select>
-            <p class="campo-ayuda">Tensión del banco de baterías, no del panel. Solo se usa con «Quiero agregar baterías».</p>
+            <p class="campo-ayuda">Tensión del banco de baterías, no del panel. 48 V es la tensión habitual de los bancos con baterías de litio como la Pylontech US5000; con 12 o 24 V harían falta más baterías en serie para la misma energía. Solo se usa con «Quiero agregar baterías».</p>
           </div>
         </div>
       </details>
@@ -254,7 +254,7 @@ import CasaSolar from './CasaSolar.astro';
             </select>
           </div>
           <div>
-            <label for="solar-hsp">Horas sol pico (HSP)</label>
+            <label for="solar-hsp">Horas de sol fuerte al día (HSP)</label>
             <input id="solar-hsp" name="hsp" type="number" step="0.01" min="0" value="5.73" inputmode="decimal" data-estado="hsp" aria-describedby="ayuda-solar-hsp" />
             <p class="error-campo" id="err-solar-hsp" hidden></p>
           </div>
@@ -280,7 +280,7 @@ import CasaSolar from './CasaSolar.astro';
           </summary>
         <div>
           <label for="solar-area">Área del panel (m², opcional)</label>
-          <input id="solar-area" name="area" type="number" step="0.01" min="0" placeholder="Vacío = 2,58 m² (panel de referencia)" inputmode="decimal" data-estado="area" aria-describedby="ayuda-solar-area" />
+          <input id="solar-area" name="area" type="number" step="0.01" min="0" placeholder="Ej.: 2,58" inputmode="decimal" data-estado="area" aria-describedby="ayuda-solar-area" />
           <p class="campo-ayuda" id="ayuda-solar-area">Área de la ficha técnica de tu modelo. Si no la ingresas, se usa 2,58 m² (panel de referencia de 550 W) y el techo es estimado. La potencia por sí sola no identifica un modelo.</p>
           <p class="error-campo" id="err-solar-area" hidden></p>
         </div>
@@ -299,7 +299,7 @@ import CasaSolar from './CasaSolar.astro';
             <option value="sur">Sur</option>
             <option value="no lo sé">No lo sé</option>
           </select>
-          <p class="campo-ayuda">Sin corrección automática: si no es norte, la generación real será menor.</p>
+          <p class="campo-ayuda">Norte: en Chile el sol recorre el norte, así el techo recibe más sol durante el día. Sin corrección automática: si no es norte, la generación real será menor.</p>
         </div>
 
         </details>
@@ -414,7 +414,7 @@ import CasaSolar from './CasaSolar.astro';
               <option value="24">24 V</option>
               <option value="48" selected>48 V</option>
             </select>
-            <p class="campo-ayuda">Tensión nominal del banco: 12, 24 o 48 V.</p>
+            <p class="campo-ayuda">Tensión nominal del banco: 12, 24 o 48 V. 48 V es la tensión habitual de los bancos con baterías de litio como la Pylontech US5000.</p>
             <p class="error-campo" id="err-solar-voltaje-sistema" hidden></p>
           </div>
           <div>
@@ -585,5 +585,18 @@ import CasaSolar from './CasaSolar.astro';
 
 <script src="/js/datos/medidas-solar.js" defer></script>
 <script src="/js/calculadora-solar.js" defer></script>
-<script src="/js/solar-diagrama.js" defer></script>
 <script src="/js/calculadora-solar-ui.js" defer></script>
+<!-- Casa diferida (ronda v4-opt, D8): mismo patrón que la caída: el SVG
+     estático ya se ve al cargar; el JS interactivo (32 KB) se carga
+     cuando el hilo principal queda libre. -->
+<script>
+(function () {
+  function cargar() {
+    var s = document.createElement('script');
+    s.src = '/js/solar-diagrama.js';
+    document.head.appendChild(s);
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(cargar, { timeout: 1200 });
+  else setTimeout(cargar, 50);
+})();
+</script>

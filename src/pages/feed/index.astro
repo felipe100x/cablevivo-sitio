@@ -37,6 +37,16 @@ const articulos = await getCollection('articulos', ({ data }) => data.draft === 
         <a href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}>{a.data.title}</a>
         <br />
         <span>{a.data.description}</span>
+        {/* D4 (ronda v4-opt, 6 dic 2026): las dos cifras del caso de caída
+            son DOS ESTADOS del mismo ejemplo, no una contradicción: 165 V
+            al arrancar (con ~50 A) y 209,0 V en marcha (con 10 A). Se
+            rotulan aquí, en la página del feed; el artículo (§2 v7) NO se
+            toca. */}
+        {a.slug.split('/').pop() === 'caida-de-tension-cable-largo' && (
+          <span>
+            {' '}Dos estados del mismo caso: 165 V al arrancar (con ~50 A) y 209,0 V en marcha (con 10 A).
+          </span>
+        )}
       </li>
     ))}
   </ul>

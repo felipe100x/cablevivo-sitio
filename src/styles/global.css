@@ -2,6 +2,18 @@
    Hoja GLOBAL: los estilos de Layout.astro con <style> son de ámbito
    limitado y NO llegan al contenido del <slot> (artículo MDX ni
    componentes); por eso viven aquí y se importan en el layout. */
+/* Inter Variable, subset LATINO solo (ronda v4-opt, 6 dic 2026): el
+   @font-face completo descargaba el griego (19 KB) por los glifos Δ, ρ, φ;
+   esos glifos caen al sistema (system-ui) y el griego ya no se descarga.
+   El archivo vive en /public/fonts (copia del woff2 latino de Fontsource). */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
   /* Tokens semánticos (§12.1). Un cambio de tema = un cambio de valores. */
   :root {
     --bg: #ffffff;
@@ -50,10 +62,15 @@
 
   .site-header {
     background: var(--marca-grafito); color: #fff;
-    padding: 0.75rem 1rem;
-    display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline;
+    padding: 0.5rem 0.75rem;
+    display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center;
+    justify-content: space-between;
   }
-  .brand { color: var(--marca-amarillo); font-weight: 800; text-decoration: none; font-size: 1.25rem; letter-spacing: 0.02em; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
+  /* Con texto al 200 % (390 px) marca + hamburguesa no caben en una barra
+     (404 px): con wrap la hamburguesa baja a su propia fila, a la derecha
+     (margin-left:auto); a 100 % sigue en una sola barra. El nowrap de la
+     v4-opt inicial rompía el «sin scroll horizontal» a 200 %. */
+  .brand { color: var(--marca-amarillo); font-weight: 800; text-decoration: none; font-size: 1.1rem; letter-spacing: 0.02em; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
   /* Logo de marca (A1, plan mejorado): SVG existente, 28 px en móvil,
      32 px en escritorio; el enlace tiene un único nombre accesible (el
      texto) y zona táctil ≥44×44 px. */
@@ -65,11 +82,46 @@
   /* Enlace de la página exacta: amarillo + subrayado (más que color, consenso 2–0). */
   .site-header nav a[aria-current="page"] { color: var(--marca-amarillo); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 
-  /* Desplegable «Guías»: <details>/<summary> sin JS (consenso 2–0,
-     rediseño v2). En móvil el menú fluye en el documento; en escritorio
-     flota sobre el contenido. El summary se distingue del header (fondo
-     más claro + borde visible); el menú abierto es grafito con borde
-     amarillo #FFD400. Chevron 20 px. Sin hamburguesa. */
+  /* Menú hamburguesa móvil (ronda v4-opt, 6 dic 2026): <details> sin JS.
+     En móvil el botón queda en la misma barra que la marca y el menú
+     abierto es un desplegable absoluto bajo la cabecera; en escritorio el
+     <details> es display:contents (la regla de autor sobre el nav vence
+     el ocultado del <details> cerrado) y el summary no se muestra. */
+  .nav-menu { position: relative; margin-left: auto; }
+  .nav-menu > summary {
+    list-style: none; cursor: pointer; color: #fff; min-height: 44px; min-width: 44px;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 212, 0, 0.45); border-radius: 8px;
+    padding: 0 0.75rem; font-weight: 700;
+  }
+  .nav-menu > summary::-webkit-details-marker { display: none; }
+  .nav-menu > summary:hover { color: var(--marca-amarillo); }
+  .nav-menu > summary:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
+  .nav-menu nav {
+    display: none;
+    position: absolute; top: calc(100% + 0.5rem); right: 0; z-index: 30;
+    min-width: 220px; flex-direction: column; align-items: stretch;
+    background: var(--marca-grafito); border: 2px solid var(--marca-amarillo);
+    border-radius: 8px; padding: 0.5rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+  }
+  /* La regla de autor display:flex del nav vencería el ocultado del
+     <details> cerrado: el menú solo se muestra con [open]. */
+  .nav-menu[open] nav { display: flex; }
+  .nav-menu nav a { padding: 0 0.75rem; border-radius: 8px; }
+  .nav-menu nav a:hover { background: rgba(255, 212, 0, 0.1); }
+  @media (min-width: 720px) {
+    .site-header { padding: 0.75rem 1rem; flex-wrap: wrap; }
+    .brand { font-size: 1.25rem; }
+    .nav-menu { display: contents; }
+    .nav-menu > summary { display: none; }
+    .nav-menu nav {
+      position: static; min-width: 0; flex-direction: row; align-items: center;
+      background: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none;
+    }
+    .nav-menu nav a { padding: 0; }
+    .nav-menu nav a:hover { background: transparent; }
+  }
   /* En móvil el grupo ocupa todo el ancho: el menú queda en su propia fila
      y no deja «Calculadoras / Sobre» flotando al lado de los ítems. */
   .nav-grupo { position: relative; flex-basis: 100%; }
@@ -99,9 +151,14 @@
     }
   }
 
-  main { max-width: 68ch; margin: 0 auto; padding: 1rem 1rem 3rem; }
+  /* 41.5rem = 747 px a 18 px de raíz: el mismo ancho que 68ch con Inter
+     (medido 748 px en Chromium a 1280), pero INDEPENDIENTE de la fuente.
+     Con 68ch el ancho saltaba 700→748 px al cargar Inter (fallback más
+     estrecho) y el feed marcaba CLS 0,2244 (ronda v4-opt, D7: la v4 no lo
+     mostraba porque el primer pintado caía tras la fuente; frágil). */
+  main { max-width: 41.5rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
   .site-footer { border-top: 1px solid var(--border); padding: 1.5rem 1rem; color: var(--text-muted); font-size: 0.875rem; }
-  .footer-grid { max-width: 68ch; margin: 0 auto; display: grid; gap: 1.5rem; }
+  .footer-grid { max-width: 41.5rem; margin: 0 auto; display: grid; gap: 1.5rem; }
   @media (min-width: 600px) { .footer-grid { grid-template-columns: repeat(3, 1fr); } }
   .footer-grid p { margin: 0.5rem 0; }
   .footer-grid ul { list-style: none; margin: 0.5rem 0; padding: 0; }
@@ -135,7 +192,7 @@
   th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
   /* Encabezados de tabla grafito con texto blanco (rediseño v2, punto 9). */
   th { background: var(--marca-grafito); color: #ffffff; }
-  code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; }
   code { background: var(--surface-2); padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.9em; }
   pre { overflow-x: auto; padding: 1rem; background: var(--surface); border-radius: 8px; }
   blockquote { border-left: 4px solid var(--marca-amarillo); margin: 1rem 0; padding: 0.25rem 1rem; background: #fffbe6; }
@@ -258,6 +315,8 @@
   .diagrama-zoom-etiqueta { font-size: 0.875rem; color: var(--text-muted); margin-right: 0.25rem; }
   /* Enlace secundario del hero (ronda v3): texto plano, no segundo botón. */
   .hero-secundario { margin-top: 0.75rem; font-size: 1rem; }
+  /* Micro-leyenda del hero (ronda v4-opt, 6 dic 2026): visible sin bajar. */
+  .hero-leyenda { margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-muted); font-weight: 600; }
   .resultado a { color: #93c5fd; }
   .resultado p { margin: 0.5rem 0; }
   /* La ayuda dentro de la tarjeta oscura usa gris claro: el gris
@@ -304,9 +363,11 @@
   }
   @media (min-width: 600px) { .tarjeta-visual { width: 96px; } }
   .tarjeta-visual svg { width: 40px; height: 40px; }
-  /* Miniatura de tarjeta (6 dic 2026, ronda v3): la imagen cubre la
-     franja visual en vez del icono (franja decorativa: alt vacío). */
-  .tarjeta-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Miniatura de tarjeta (ronda v4-opt, 6 dic 2026): la imagen es el SVG
+     completo (tablero + bomba / casa), sin recorte: object-fit: contain
+     sobre el fondo grafito, con aire. Antes, cover en una franja de
+     72×96 px recortaba el dibujo y parecía una captura oscura. */
+  .tarjeta-visual img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 0.5rem; }
   .tarjeta-cuerpo { padding: 1rem 1.25rem; min-width: 0; }
   .tarjeta-cuerpo h3 { margin-top: 0; font-size: 1.125rem; }
   .tarjeta-cuerpo p { margin: 0.5rem 0 0; color: var(--text-muted); }
@@ -472,11 +533,39 @@
   .diagrama-zoom { display: flex; gap: 0.25rem; align-items: center; flex-wrap: wrap; }
   .diagrama-zoom button { min-height: 48px; min-width: 48px; padding: 0.5rem 0.75rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
   .diagrama-zoom input[type="number"] { width: 3.5rem; min-height: 44px; text-align: center; }
+  /* Zoom «1,0×» (ronda v4-opt, D12): el campo es type=text; mismo tamaño
+     con un poco más de ancho para la ×. */
+  .diagrama-zoom input[type="text"] { width: 4rem; min-height: 44px; text-align: center; }
   /* «Restablecer vista» secundario (consenso GPT+Gemini 6 dic 2026,
      diseño compacto): como enlace de texto en su propia fila, para que
      «− [valor] +» queden juntos en una sola fila y no se parta la pareja.
      Sigue siendo botón (mismo id y texto) con objetivo táctil de 44 px. */
   .diagrama-zoom button.diagrama-zoom-restablecer { min-height: 44px; min-width: 0; padding: 0.5rem 0.25rem; border: 0; background: transparent; color: var(--enlace-texto); text-decoration: underline; font-weight: 600; }
+  /* Barra de veredicto bajo el visor (D1): misma barra que la del
+     resultado, sin margen superior extra (va pegada al visor). */
+  #diagrama-veredicto-barra { margin-top: 0.5rem; }
+  /* En móvil la barra a 1 rem ocupaba 2 líneas (80 px) y su fondo caía
+     30 px bajo el viewport 390×844; a 0,875 rem + padding 0,5 rem cabe
+     en 1 línea (~41 px) y dibujo + veredicto entran justos (fondo ~835).
+     En escritorio sigue a 1 rem: ahí el alto no aprieta. */
+  @media (max-width: 719px) {
+    #diagrama-veredicto-barra { font-size: 0.875rem; padding: 0.5rem; }
+  }
+  /* Compacto móvil (ronda v4-opt, D1/D10, 6 dic 2026): la etiqueta
+     «Acercar / alejar» es texto decorativo (aria-hidden) y robaba una
+     fila de la barra; sin ella, vistas + zoom caben en menos alto y el
+     dibujo + veredicto tienen más chance de entrar en 390×844. */
+  @media (max-width: 719px) {
+    .diagrama-zoom-etiqueta { display: none; }
+    .diagrama-barra { gap: 0.5rem; margin-bottom: 0.5rem; }
+    .diagrama-visor { padding: 0.25rem; }
+    .diagrama-vistas button, .diagrama-zoom button { min-height: 44px; padding: 0.5rem; }
+    .hero { padding: 1rem; }
+    /* D10: el dibujo del hero terminaba justo en el borde inferior del
+       viewport (fondo 844 = alto 844); con 230 px de alto máximo queda
+       ~16 px de aire y la etiqueta ΔU (~mitad del dibujo) no se corta. */
+    .hero figure img { max-height: 230px; width: auto; max-width: 100%; margin: 0 auto; }
+  }
   .diagrama-visor { position: relative; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.5rem; }
   .diagrama-visor svg { display: block; width: 100%; height: auto; max-width: 640px; margin: 0 auto; }
   .diagrama-suelo { stroke: var(--text-muted); stroke-width: 2; }
@@ -530,13 +619,14 @@
   .diagrama-parte { cursor: pointer; }
   /* Hover/foco/selección (consenso 2–0): halo azul #1D4ED8 + borde, más
      badge «Clic para editar» (nunca solo color). */
-  .diagrama-parte:hover, .diagrama-parte:focus-visible, .diagrama-parte.seleccionada { filter: drop-shadow(0 0 6px rgba(29, 78, 216, 0.55)); }
+  .diagrama-parte:hover, .diagrama-parte:focus, .diagrama-parte:focus-visible, .diagrama-parte.seleccionada { filter: drop-shadow(0 0 6px rgba(29, 78, 216, 0.55)); }
   /* Bug 5 dic 2026: el outline rectangular amarillo sobre el <g> SVG
      dibujaba un cuadro que englobaba la parte y se salía de sus formas
      (cortaba el cable, la línea de suelo y los rótulos). Sin outline: el
      foco sigue siendo visible por el halo + el borde azul + el badge
      «Clic para editar» (nunca solo color). El outline: none neutraliza
      también la regla global :focus-visible de arriba. */
+  .diagrama-parte:focus { outline: none; }
   .diagrama-parte:focus-visible { outline: none; }
   .etiqueta-dibujo, .etiqueta-numero { font-size: 22px; fill: var(--text); font-weight: 600; }
   .etiqueta-numero { display: none; }
@@ -563,9 +653,39 @@
      light-dismiss y Escape nativos; anclado a la parte con
      position-area (arriba, centrado; voltea abajo si no cabe). */
   .diagrama-popover.popover-api { position: fixed; inset: auto; margin: 0; width: min(19rem, calc(100vw - 16px)); }
+  /* Popover de escritorio (ronda v4-opt, D2): más chico (16 rem) y a un
+     lado del visor, con flecha de anclaje hacia la parte clicada
+     (--flecha-top la pone el JS a la altura de la parte). */
+  @media (min-width: 640px) {
+    .diagrama-popover.popover-api { width: min(16rem, calc(100vw - 16px)); }
+    .diagrama-popover.popover-api.ancla-izquierda::before,
+    .diagrama-popover.popover-api.ancla-derecha::before {
+      content: ""; position: absolute; top: var(--flecha-top, 24px);
+      width: 0; height: 0; border: 9px solid transparent;
+    }
+    .diagrama-popover.popover-api.ancla-izquierda::before {
+      left: 0; border-right-color: #1d4ed8; border-left: 0;
+    }
+    .diagrama-popover.popover-api.ancla-derecha::before {
+      right: 0; border-left-color: #1d4ed8; border-right: 0;
+    }
+  }
+  /* Hoja inferior móvil (ronda v4-opt, D2): NO modal, altura máx. ~60 %
+     del viewport, con scroll interno; el visor y el panel resaltado
+     quedan visibles en la parte superior. El JS limpia left/top inline
+     al entrar en este modo; el !important vence lo que quede. */
+  @media (max-width: 639px) {
+    .diagrama-popover.popover-api.hoja-inferior {
+      left: 0 !important; right: 0; top: auto !important; bottom: 0;
+      width: 100%; max-width: none;
+      max-height: 60vh; max-height: 60dvh; overflow-y: auto;
+      border-radius: 12px 12px 0 0; border-bottom: 0;
+    }
+  }
   .diagrama-popover h4 { margin: 0 0 0.25rem; }
   .diagrama-popover label { display: block; font-weight: 700; margin-top: 0.5rem; }
   .diagrama-popover input[type="number"] { width: 100%; min-height: 44px; margin-top: 0.25rem; }
+  .diagrama-popover select { width: 100%; min-height: 44px; margin-top: 0.25rem; }
   .diagrama-popover .campo-ayuda { margin: 0.5rem 0 0; }
   .diagrama-popover-prioridad label { display: inline-block; margin-right: 1rem; font-weight: 400; }
   /* Bug 5 dic 2026: las acciones van en fila al pie del popover, siempre
@@ -612,14 +732,24 @@
   .sol { fill: #ffd400; stroke: #ea580c; stroke-width: 2; }
   .rayo { stroke: #ea580c; stroke-width: 2; stroke-linecap: round; }
   .brujula { stroke: #0f172a; stroke-width: 3; fill: none; }
+  /* Rótulos con llamada externa (ronda v4-opt, D5, 6 dic 2026): fuera de
+     encima de los iconos, con línea guía fina (.etiqueta-guia) al
+     componente. «Inversor» sobre el inversor (y=344); «Batería» en el
+     muro lateral (x=404, y=384). Antes iban bajo los iconos a 16 px con
+     2,7 px de hueco entre bboxes e ilegibles a 390 px. */
+  .etiqueta-dibujo-chica { font-size: 16px; }
+  .etiqueta-guia { stroke: #334155; stroke-width: 1.5; fill: none; }
   .casa-panel { fill: #1d4ed8; stroke: #94a3b8; stroke-width: 1.5; cursor: pointer; }
-  .casa-panel:hover, .casa-panel:focus-visible { stroke: var(--marca-amarillo); stroke-width: 3; }
+  .casa-panel:hover, .casa-panel:focus, .casa-panel:focus-visible { stroke: var(--marca-amarillo); stroke-width: 3; }
   .casa-panel.seleccionado { stroke: var(--marca-amarillo); stroke-width: 3; fill: #1e40af; }
   /* Bug 5 dic 2026: igual que en .diagrama-parte, el outline rectangular
      sobre el <polygon> dibujaba un cuadro fuera de las formas del panel.
      El foco sigue visible por el borde amarillo + el relleno más oscuro
-     del panel seleccionado. */
-  .casa-panel:focus-visible { outline: none; }
+     del panel seleccionado. Ronda v4 (B1): la regla era solo
+     :focus-visible y con clic de mouse :focus-visible NO se cumple, así
+     que Chromium dibujaba su outline por defecto (auto 5px) sobre el
+     panel clicado; la regla es :focus (cubre ratón y teclado). */
+  .casa-panel:focus { outline: none; }
   .casa-celda { stroke: #60a5fa; stroke-width: 1; fill: none; pointer-events: none; }
   .ficha-detalle { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 1rem; }
   .ficha-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }

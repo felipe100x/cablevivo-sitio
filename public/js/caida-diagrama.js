@@ -126,7 +126,7 @@
     if (parte === 'cable') {
       return {
         titulo: 'Cable — ' + est.material + ' ' + fmt(est.S, 1) + ' mm²',
-        cuerpo: 'Longitud: ' + fmt(est.L, 0) + ' m (solo ida). Sección: ' +
+        cuerpo: 'Longitud: ' + fmt(est.L, 0) + ' m (solo ida, sin contar el regreso). Grosor del cable (sección): ' +
           fmt(est.S, 1) + ' mm². Temperatura: ' + fmt(est.tempC, 0) +
           ' °C. Caída: ' + fmt(est.dU, 1) + ' V (' + fmt(est.dU_pct, 1) +
           ' %). Resistividad efectiva: ' + fmt(est.rho, 4) +
@@ -262,6 +262,21 @@
         // (además del texto, nunca solo color).
         estadoEl.classList.toggle('dentro-limite', !!(est.valido && est.cumple));
         estadoEl.classList.toggle('supera-limite', !!(est.valido && est.cumple === false));
+      }
+      // Barra de veredicto bajo el visor (ronda v4-opt, D1): el mismo
+      // veredicto que la barra del resultado, visible sin bajar.
+      var barraVisor = document.getElementById('diagrama-veredicto-barra');
+      if (barraVisor) {
+        if (!est.valido) {
+          barraVisor.className = 'barra-veredicto sin-veredicto';
+          barraVisor.textContent = 'Revisa los valores';
+        } else if (est.cumple) {
+          barraVisor.className = 'barra-veredicto cumple';
+          barraVisor.textContent = '✓ Cumple el ' + fmtLimite(est.limiteTramo) + '% en el tramo';
+        } else {
+          barraVisor.className = 'barra-veredicto no-cumple';
+          barraVisor.textContent = '✕ No cumple el ' + fmtLimite(est.limiteTramo) + '% en el tramo';
+        }
       }
       var conError = est.valido && est.cumple === false;
       if (grupoBomba) grupoBomba.classList.toggle('diagrama-error', conError);
@@ -481,9 +496,15 @@
       focoAlCerrar = false;
     }
     if (usaPopoverAPI) {
-      // La API cierra sola (light-dismiss, Escape, hidePopover): el
-      // evento 'close' sincroniza el estado de este script.
-      popover.addEventListener('close', function () { sincronizarEstadoCerrado(); });
+      // La API de popover NO dispara 'close' (ese evento es de <dialog>):
+      // el cierre (Aceptar, Esc, light-dismiss) se detecta con 'toggle'
+      // (newState 'closed'). Con 'close' el estado nunca se limpiaba ni
+      // el foco volvía a la parte (bug latente, mismo patrón corregido en
+      // solar-diagrama.js en la ronda v4; verificado en Chromium:
+      // hidePopover solo dispara beforetoggle/toggle).
+      popover.addEventListener('toggle', function (ev) {
+        if (ev.newState === 'closed') sincronizarEstadoCerrado();
+      });
     }
     function posicionarPopover(parteEl) {
       var rect = parteEl.getBoundingClientRect();
@@ -512,8 +533,28 @@
     // Vía API el popover es position: fixed (top layer): las coordenadas
     // son de viewport, no del visor. Se repone al redimensionar o al
     // desplazar el visor, para que siga pegado a la parte.
+    // Ronda v4-opt, D2: en móvil (<640 px) es HOJA INFERIOR no modal
+    // (max. 60 % de la altura, con scroll interno); en escritorio va A UN
+    // LADO del visor (no centrado tapando el dibujo), más chico (16 rem
+    // por CSS) y con flecha de anclaje hacia la parte (clase
+    // ancla-izquierda/derecha + --flecha-top).
+    function esMovil() { return window.innerWidth < 640; }
     function posicionarPopoverAPI(parteEl) {
       var rect = parteEl.getBoundingClientRect();
+      if (esMovil()) {
+        // Hoja inferior: el CSS manda (left/top inline se limpian para
+        // no pelear con él); el visor queda visible arriba, con la parte
+        // resaltada (abrirPopover desplaza el visor al inicio).
+        popover.classList.add('hoja-inferior');
+        popover.classList.remove('ancla-izquierda', 'ancla-derecha');
+        popover.style.left = '';
+        popover.style.top = '';
+        popover.style.maxHeight = '';
+        popover.style.overflowY = '';
+        return;
+      }
+      popover.classList.remove('hoja-inferior');
+      var vrect = visor.getBoundingClientRect();
       // Bug 5 dic 2026: igual que en el fallback, el popover entero (con
       // el botón Aceptar) debe quedar dentro del viewport: se fija al
       // borde con 8 px de margen y, si no cabe, se limita su altura.
@@ -526,13 +567,29 @@
         popover.style.overflowY = 'auto';
       }
       var pw = popover.offsetWidth;
-      var x = rect.left + rect.width / 2 - pw / 2;
+      // A un lado: si la parte está a la izquierda del centro del visor,
+      // el popover va pegado al borde derecho (y viceversa); la parte
+      // clicada sigue visible y la flecha la señala.
+      var centroParte = rect.left + rect.width / 2;
+      var centroVisor = vrect.left + vrect.width / 2;
+      var x, flechaClase;
+      if (centroParte < centroVisor) {
+        x = Math.min(vrect.right - pw - 8, window.innerWidth - pw - 8);
+        flechaClase = 'ancla-izquierda';
+      } else {
+        x = Math.max(vrect.left + 8, 8);
+        flechaClase = 'ancla-derecha';
+      }
       x = Math.max(8, Math.min(x, window.innerWidth - pw - 8));
-      var y = rect.top - ph - 8; // arriba de la parte
-      if (y < 8) y = rect.bottom + 8; // no cabe arriba: abajo
-      y = Math.max(8, Math.min(y, window.innerHeight - ph - 8));
+      // Arriba a la altura de la parte, con tope en el viewport.
+      var y = Math.max(8, Math.min(rect.top, window.innerHeight - ph - 8));
       popover.style.left = x + 'px';
       popover.style.top = y + 'px';
+      popover.classList.remove('ancla-izquierda', 'ancla-derecha');
+      popover.classList.add(flechaClase);
+      var flechaTop = rect.top + rect.height / 2 - y;
+      flechaTop = Math.max(14, Math.min(flechaTop, ph - 14));
+      popover.style.setProperty('--flecha-top', Math.round(flechaTop) + 'px');
     }
     function reponerPopoverAPI() {
       if (!popoverAbierto || !usaPopoverAPI || !seleccionada) return;
@@ -572,6 +629,13 @@
         popover.hidden = false;
         posicionarPopover(g);
       }
+      // Hoja inferior móvil (D2): la hoja tapa el 60 % inferior; sin
+      // desplazar, la parte quedaría debajo de ella. Se lleva el visor al
+      // inicio del viewport para que la parte resaltada quede visible en
+      // la parte superior. En escritorio no se desplaza nada (B2, v4).
+      if (usaPopoverAPI && esMovil() && visor.scrollIntoView) {
+        visor.scrollIntoView({ block: 'start' });
+      }
       if (enfocarCampo !== false) {
         var primer = popoverCuerpo.querySelector('[data-primer-campo="true"]');
         if (primer) primer.focus({ preventScroll: true });
@@ -582,8 +646,8 @@
       if (!popoverAbierto) return;
       focoAlCerrar = !!devolverFoco;
       if (usaPopoverAPI) {
-        // hidePopover dispara 'close', que limpia el estado y devuelve
-        // el foco a la parte.
+        // hidePopover dispara 'toggle' (newState 'closed'), que limpia el
+        // estado y devuelve el foco a la parte.
         popover.hidePopover();
       } else {
         popover.hidden = true;
@@ -591,17 +655,18 @@
       }
     }
 
-    /* --- Zoom manual --- */
+    /* --- Zoom manual: el campo muestra «1,0×» (ronda v4-opt, D12); se
+           lee quitando la × y con coma decimal chilena. --- */
     var campoZoom = document.getElementById('diagrama-zoom-campo');
     function aplicarZoom(z, origen) {
       z = Math.min(3, Math.max(0.5, Math.round(z * 10) / 10));
-      if (campoZoom) campoZoom.value = z.toFixed(1);
+      if (campoZoom) campoZoom.value = z.toFixed(1).replace('.', ',') + '×';
       svg.style.transform = 'scale(' + z + ')';
       svg.style.transformOrigin = origen || 'center center';
       if (btnCerrarZoom) btnCerrarZoom.hidden = z === 1;
     }
     function zoomActual() {
-      var z = campoZoom ? parseFloat(campoZoom.value) : 1;
+      var z = campoZoom ? parseFloat(String(campoZoom.value).replace('×', '').replace(',', '.')) : 1;
       return isFinite(z) ? z : 1;
     }
     function cerrarZoom(devolverFoco) {
@@ -728,6 +793,9 @@
       form.addEventListener('change', function () { refrescar(); });
     }
     refrescar();
+    // Bandera para la verificación (ronda v4-opt, D8): el diagrama se
+    // carga diferido; las pruebas esperan a que esté listo.
+    window.__diagramaListo = true;
   }
 
   if (document.readyState === 'loading') {

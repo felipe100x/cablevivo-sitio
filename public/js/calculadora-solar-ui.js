@@ -565,8 +565,10 @@
       dVista.cabenGeometria = geo ? geo.caben : null;
       ultimoResultado = dVista;
       renderResultado(dVista);
-      renderMetodo(dVista);
-      renderFicha(dVista);
+      // Ronda v4-opt, D8: método y ficha viven en <details> plegados; se
+      // renderizan BAJO DEMANDA al abrirlos, no en la carga.
+      if (estaAbierto('solar-metodo')) renderMetodo(dVista);
+      if (estaAbierto('solar-ficha')) renderFicha(dVista);
       renderElegidos(dVista, d);
       renderTecho(dVista);
       despachar(dVista);
@@ -734,33 +736,20 @@
       syncEditor();
     }
 
-    // Selección de panel (llega desde la casa isométrica): abre la ficha y
-    // actualiza su contenido (6 dic 2026, bug del usuario: antes solo
-    // cambiaba el resumen y la ficha quedaba cerrada, sin nada que
-    // desplegar; decisión 7 derogada por este arreglo). Solo se abre con
-    // selección del USUARIO (origen 'usuario'): el cálculo inicial y cada
-    // recálculo re-despachan la selección como 'sistema' (para reiniciar el
-    // resumen al panel 1) y NO deben abrir una ficha que el usuario cerró.
-    // No roba el foco: el foco queda en el panel. Si la ficha queda fuera
-    // del viewport (móvil), se desplaza lo mínimo para verla (block: 'nearest').
+    // Selección de panel (llega desde la casa isométrica): actualiza el
+    // resumen y el contenido de la ficha, sin abrirla ni desplazar la
+    // página (ronda v4, B2, 6 dic 2026). Antes abría la ficha y hacía
+    // scroll hasta el editor, que vive debajo del dibujo: el usuario
+    // perdía la casa de vista. El editor al clicar un panel vive ahora
+    // en el popover anclado al panel (solar-diagrama.js); la ficha queda
+    // como editor completo accesible y solo se abre si el usuario la abre
+    // a mano, nunca por seleccionar. Tampoco se reabre sola tras un
+    // recálculo: el estado 'open' lo decide solo el usuario.
     document.addEventListener('solar:panel-seleccionado', (ev) => {
       if (!ev.detail) return;
       panelSeleccionado = ev.detail.panel || 1;
       renderFicha(ultimoResultado);
-      if (ev.detail.origen !== 'usuario') { syncEditor(); return; }
-      if (fichaDet) fichaDet.open = true;
       syncEditor();
-      // La ficha puede quedar con su parte baja fuera del viewport (el
-      // editor es alto): se desplaza lo mínimo para que el EDITOR quede
-      // entero visible (block: 'nearest'), sin animación para que la
-      // medición no pelee con el desplazamiento.
-      const editor = $('solar-ficha-editor');
-      if (editor) {
-        const r = editor.getBoundingClientRect();
-        if (r.top < 0 || r.bottom > window.innerHeight) {
-          editor.scrollIntoView({ behavior: 'auto', block: 'nearest' });
-        }
-      }
     });
 
     // ---- Botones ----
@@ -866,6 +855,20 @@
     if (largoEl) largoEl.addEventListener('input', () => calcular());
 
     aplicarComuna(estado.comuna || 'santiago');
+    // Ronda v4-opt, D8: render bajo demanda de lo plegado (método y ficha).
+    function estaAbierto(id) {
+      const el = $(id);
+      return !!(el && el.open);
+    }
+    function alAbrir(id, fn) {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('toggle', () => {
+        if (el.open && ultimoResultado) fn(ultimoResultado);
+      });
+    }
+    alAbrir('solar-metodo', (d) => renderMetodo(d));
+    alAbrir('solar-ficha', (d) => renderFicha(d));
     calcular();
   });
 })();

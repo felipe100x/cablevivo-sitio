@@ -243,7 +243,12 @@ test('B14 — HTML Popover API con fallback (sondeo §4.1): popover="auto" + pos
   assert.match(js, /typeof popover\.showPopover === 'function'/);
   assert.match(js, /popover\.showPopover\(\)/);
   assert.match(js, /popover\.hidePopover\(\)/);
-  assert.match(js, /addEventListener\('close'/);
+  // Ronda v4-opt, D14: la API de popover NO dispara 'close' (ese evento
+  // es de <dialog>); el cierre se detecta con 'toggle' + newState
+  // 'closed'. Con 'close' el estado nunca se limpiaba ni el foco volvía
+  // a la parte (mismo bug ya corregido en solar-diagrama.js, ronda v4).
+  assert.match(js, /popover\.addEventListener\('toggle', function \(ev\) \{[\s\S]*?if \(ev\.newState === 'closed'\) sincronizarEstadoCerrado\(\);/);
+  assert.doesNotMatch(js, /popover\.addEventListener\('close'/);
   // El anclaje CSS (position-anchor sobre el <g> SVG) NO funciona: el <g>
   // no tiene caja CSS y el popover caía en la esquina superior izquierda
   // (captura 5 dic 22:55). El posicionamiento es por JS en viewport.

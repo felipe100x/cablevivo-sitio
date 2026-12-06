@@ -31,7 +31,7 @@
     <div class="diagrama-zoom" role="group" aria-label="Acercamiento">
       <span class="diagrama-zoom-etiqueta" aria-hidden="true">Acercar / alejar</span>
       <button type="button" id="diagrama-zoom-menos" aria-label="Alejar">−</button>
-      <input id="diagrama-zoom-campo" type="number" min="0.5" max="3" step="0.1" value="1" inputmode="decimal" aria-label="Acercamiento (veces)" />
+      <input id="diagrama-zoom-campo" type="text" value="1,0×" inputmode="decimal" aria-label="Acercamiento (veces)" />
       <button type="button" id="diagrama-zoom-mas" aria-label="Acercar">+</button>
       <button type="button" id="diagrama-zoom-reset" class="diagrama-zoom-restablecer">Restablecer vista</button>
       <button type="button" id="diagrama-cerrar-zoom" hidden>Cerrar acercamiento</button>
@@ -159,14 +159,20 @@
     </section>
   </div>
 
+  <!-- Barra de veredicto INMEDIATAMENTE bajo el visor (ronda v4-opt, D1,
+       6 dic 2026): el veredicto se ve sin bajar; la actualiza
+       caida-diagrama.js (refrescarEstado) con el mismo estado que la
+       barra del resultado. -->
+  <p id="diagrama-veredicto-barra" class="barra-veredicto no-cumple" role="status">✕ No cumple el 3% en el tramo</p>
+
   <!-- Vista números: todos los datos en texto, sin SVG (decisión 8). -->
   <div class="diagrama-numeros" id="diagrama-numeros" hidden>
     <h4>Datos del circuito</h4>
     <dl>
       <dt>Tensión de alimentación (U)</dt><dd id="num-U">220 V</dd>
       <dt>Sistema</dt><dd id="num-sistema">Monofásico</dd>
-      <dt>Longitud del cable (solo ida)</dt><dd id="num-L">80 m</dd>
-      <dt>Sección</dt><dd id="num-S">2,5 mm²</dd>
+      <dt>Longitud del cable (solo ida, sin contar el regreso)</dt><dd id="num-L">80 m</dd>
+      <dt>Grosor del cable (sección)</dt><dd id="num-S">2,5 mm²</dd>
       <dt>Material y temperatura</dt><dd id="num-material">Cobre, 20 °C</dd>
       <dt>Corriente de la carga</dt><dd id="num-I">10 A</dd>
       <dt>Caída de tensión</dt><dd id="num-dU">11,0 V (5,0 %)</dd>

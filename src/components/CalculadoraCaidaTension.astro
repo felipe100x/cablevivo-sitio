@@ -40,7 +40,7 @@ const { comoHref } = Astro.props;
       <summary>
         <span class="summary-cuerpo">
           <span class="summary-titulo">Explorar el dibujo</span>
-          <span class="summary-desc">Toca una parte para editar su dato.</span>
+          <span class="summary-desc">Haz clic o toca una parte para editar su dato.</span>
         </span>
       </summary>
       <DiagramaCaida />
@@ -49,7 +49,7 @@ const { comoHref } = Astro.props;
   <p>
     Cambia un valor y el resultado se actualiza al instante. Los datos
     precargados son el ejemplo de la bomba a 80 m: 220 V, monofásico, cobre,
-    80 m, 10 A, 2,5 mm², 20 °C, ramal.
+    80 m, 10 A, 2,5 mm², 20 °C, circuito hasta la carga (ramal).
   </p>
 
   <noscript>
@@ -102,13 +102,13 @@ const { comoHref } = Astro.props;
         <div>
           <label for="calc-tramo">Clasificación del tramo</label>
           <select id="calc-tramo" name="tramo" data-estado="tramo">
-            <option value="ramal" selected>Ramal (circuito)</option>
+            <option value="ramal" selected>Ramal (circuito hasta la carga)</option>
             <option value="alimentador">Alimentador</option>
             <option value="subalimentador">Subalimentador</option>
           </select>
           <p class="campo-ayuda" id="ayuda-calc-tramo">
             Elige el tramo para aplicar su límite de caída. El cable
-            hasta una bomba es un ramal.
+            hasta una bomba es un ramal: el circuito que va del tablero a la carga.
           </p>
         </div>
 
@@ -151,18 +151,18 @@ const { comoHref } = Astro.props;
         </fieldset>
 
         <div>
-          <label for="calc-L">Longitud del cable (m) — solo ida</label>
+          <label for="calc-L">Longitud del cable (m) — solo ida (sin contar el regreso)</label>
           <div class="campo-fila">
             <input id="calc-L" name="L" type="number" step="1" min="0" value="80" inputmode="decimal" data-estado="L" aria-describedby="ayuda-calc-L" />
             <input id="calc-L-slider" type="range" min="1" max="500" step="1" value="80" data-estado="L" aria-label="Longitud en metros (deslizador)" />
           </div>
-          <p class="campo-ayuda" id="ayuda-calc-L">Distancia del tablero a la carga, en metros. Es solo ida: el cálculo duplica en monofásico.</p>
+          <p class="campo-ayuda" id="ayuda-calc-L">Distancia del tablero a la carga, en metros. Es solo ida (sin contar el regreso): el cálculo duplica en monofásico.</p>
           <p class="aviso-largo" id="aviso-calc-L-larga" hidden>Distancia mayor a 500 m: este cálculo solo considera la resistencia del cable; en tendidos tan largos, revisa la instalación con un profesional.</p>
           <p class="error-campo" id="err-calc-L" hidden></p>
         </div>
 
         <div>
-          <label for="calc-S">Sección (mm²)</label>
+          <label for="calc-S">Grosor del cable — sección (mm²)</label>
           <select id="calc-S" name="S" data-estado="S">
             <option value="1.5">1,5</option>
             <option value="2.5" selected>2,5</option>
@@ -174,7 +174,7 @@ const { comoHref } = Astro.props;
             <option value="35">35</option>
             <option value="otro">Otro valor…</option>
           </select>
-          <p class="campo-ayuda">Sección del conductor, en mm². «Otro valor» usa la sección manual de «Límites y ajustes avanzados».</p>
+          <p class="campo-ayuda">Grosor del conductor (la sección), en mm². «Otro valor» usa el grosor manual de «Límites y ajustes avanzados».</p>
         </div>
 
         <!-- Botón «Calcular y ver resultado» (F1.2): navegación, NO cálculo. El
@@ -281,7 +281,7 @@ const { comoHref } = Astro.props;
             <p class="error-campo" id="err-calc-cosPhi" hidden></p>
           </div>
           <div>
-            <label for="calc-S-custom">Sección manual (mm², opcional)</label>
+            <label for="calc-S-custom">Grosor manual del cable — sección (mm², opcional)</label>
             <input id="calc-S-custom" name="Scustom" type="number" step="0.1" min="0" placeholder="Vacío = usa el selector de arriba" inputmode="decimal" data-estado="Scustom" aria-describedby="ayuda-calc-S-custom" />
             <p class="campo-ayuda" id="ayuda-calc-S-custom">Para secciones fuera del selector. Valor manual, sin verificar contra estándar.</p>
             <p class="error-campo" id="err-calc-S-custom" hidden></p>
@@ -528,7 +528,7 @@ const { comoHref } = Astro.props;
           </div>
         </fieldset>
         <div>
-          <label for="sim-L">Longitud del cable (m) — solo ida</label>
+          <label for="sim-L">Longitud del cable (m) — solo ida (sin contar el regreso)</label>
           <input id="sim-L" name="L-sim" type="number" step="1" min="0" value="80" inputmode="decimal" data-estado="L" />
         </div>
         <h4>Paso 2: conductor y caída</h4>
@@ -546,7 +546,7 @@ const { comoHref } = Astro.props;
           </div>
         </div>
         <div>
-          <label for="sim-S">Sección (mm²)</label>
+          <label for="sim-S">Grosor del cable — sección (mm²)</label>
           <select id="sim-S" name="S-sim" data-estado="S">
             <option value="1.5">1,5</option>
             <option value="2.5" selected>2,5</option>
@@ -647,5 +647,20 @@ const { comoHref } = Astro.props;
 
 <script src="/js/datos/medidas-caida.js" defer></script>
 <script src="/js/calculadora-caida-tension.js" defer></script>
-<script src="/js/caida-diagrama.js" defer></script>
 <script src="/js/calculadora-ui.js" defer></script>
+<!-- Diagrama diferido (ronda v4-opt, D8): el SVG estático ya se ve al
+     cargar; el JS interactivo (33 KB) se carga cuando el hilo principal
+     queda libre (requestIdleCallback, tope 1.200 ms), para no sumarse al
+     estallido de la carga. El formulario esencial (motor + UI) sigue con
+     defer y listo al cargar. -->
+<script>
+(function () {
+  function cargar() {
+    var s = document.createElement('script');
+    s.src = '/js/caida-diagrama.js';
+    document.head.appendChild(s);
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(cargar, { timeout: 1200 });
+  else setTimeout(cargar, 50);
+})();
+</script>

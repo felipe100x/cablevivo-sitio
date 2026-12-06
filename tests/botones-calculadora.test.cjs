@@ -496,8 +496,21 @@ test('P1 construido: diagrama isométrico interactivo con zoom y modos Vista dib
     assert.match(html, /Cerrar acercamiento/, rel);
     assert.match(html, /Esquema no a escala/, rel);
     assert.match(html, /id="explorar-dibujo"/, rel);
-    assert.match(html, /<script src="\/js\/caida-diagrama\.js" defer><\/script>/, rel);
+    // Ronda v4-opt, D8: el diagrama ya no carga con <script defer> al
+    // parsear; lo carga un loader inline con requestIdleCallback (tope
+    // 1.200 ms, fallback setTimeout 50 ms) para no sumarse al TBT inicial.
+    // El motor + UI siguen con defer; el formulario esencial queda listo
+    // al cargar y el diagrama marca window.__diagramaListo al iniciar.
+    // En dist el inline va minificado; la forma exacta se fija en fuente.
+    assert.doesNotMatch(html, /<script src="\/js\/caida-diagrama\.js" defer><\/script>/, rel);
+    assert.match(html, /\.src="\/js\/caida-diagrama\.js"/, rel);
+    assert.match(html, /requestIdleCallback/, rel);
+    assert.match(html, /timeout:1200/, rel);
   }
   const diag = leerSrc('src/components/DiagramaCaida.astro');
   assert.match(diag, /Esquema no a escala/);
+  const calc = leerSrc('src/components/CalculadoraCaidaTension.astro');
+  assert.match(calc, /s\.src = '\/js\/caida-diagrama\.js'/);
+  assert.match(calc, /requestIdleCallback\(cargar, \{ timeout: 1200 \}\)/);
+  assert.match(calc, /setTimeout\(cargar, 50\)/);
 });

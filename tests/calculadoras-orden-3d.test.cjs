@@ -54,7 +54,7 @@ test('T84 — Secciones plegables de caída con títulos y descripciones exactos
     assert.match(html, /Comparar secciones/, rel);
     assert.match(html, /Compara el resultado con las secciones disponibles/, rel);
     assert.match(html, /Explorar el dibujo/, rel);
-    assert.match(html, /Toca una parte para editar su dato/, rel);
+    assert.match(html, /Haz clic o toca una parte para editar su dato/, rel); // v4-opt D12
     assert.match(html, /Simulación guiada/, rel);
     assert.match(html, /Practica los pasos disponibles con los datos del cálculo/, rel);
     assert.match(html, /Presupuesto estimado \(educativo\)/, rel);
@@ -81,7 +81,7 @@ test('T84b — Secciones de la calculadora solar con títulos y descripciones ex
   assert.match(html, /Método, fórmula y supuestos/);
   assert.match(html, /Revisa cómo se obtiene la estimación y qué condiciones utiliza/);
   assert.match(html, /Explorar la casa/);
-  assert.match(html, /Toca un panel para ver su ficha\./);
+  assert.match(html, /Haz clic o toca un panel para ver su ficha\./); // v4-opt D12
   assert.match(html, /Ficha del panel seleccionado: panel 1 de 5/);
   // Descripción actualizada 6 dic 2026 (bug del usuario: la ficha ahora se
   // abre al seleccionar y permite editar los datos del panel); la anterior
@@ -211,7 +211,7 @@ test('T89f — Campos de las calculadoras en una columna, mismo ancho y altura; 
   assert.match(css, /\.campo-fila \{ display: flex; flex-direction: column;/);
   assert.match(css, /\.campo-fila input\[type="number"\] \{ flex: none; width: 100%; \}/);
   assert.match(css, /\.campo-fila input\[type="range"\] \{ flex: none; width: 100%; \}/);
-  assert.match(css, /\.casa-panel:focus-visible \{ outline: none; \}/);
+  assert.match(css, /\.casa-panel:focus \{ outline: none; \}/);
   // 2.ª parte (5 dic 2026): el fieldset, el <details> de ajustes, el
   // bloque de norma y el <details> de simulación tenían padding
   // horizontal y sus campos quedaban más adentro y más angostos.
@@ -242,11 +242,14 @@ test('T91 — Teclado del diagrama: Tab + Enter/Espacio en cada parte; foco visi
   // SVG dibujaba un cuadro que englobaba la parte y se salía de sus formas
   // (cortaba el cable, la línea de suelo y los rótulos). El foco sigue
   // siendo visible — halo azul — sin rectángulo: el outline queda en none.
+  // Ronda v4 (B1): la regla era solo :focus-visible y con clic de mouse
+  // :focus-visible NO se cumple, así que Chromium dibujaba su outline por
+  // defecto (auto 5px); la regla es :focus (cubre ratón y teclado).
   // En v3 ya no hay cara-frente que bordear (el tablero y la bomba son
   // frontales/laterales, no isométricos) ni badge «Clic para editar»:
   // el halo es el único realce, y la ayuda vive bajo el dibujo.
-  assert.match(css, /\.diagrama-parte:focus-visible \{ outline: none; \}/);
-  assert.match(css, /\.diagrama-parte:hover, \.diagrama-parte:focus-visible, \.diagrama-parte\.seleccionada \{ filter: drop-shadow\(0 0 6px rgba\(29, 78, 216, 0\.55\)\); \}/);
+  assert.match(css, /\.diagrama-parte:focus \{ outline: none; \}/);
+  assert.match(css, /\.diagrama-parte:hover, \.diagrama-parte:focus, \.diagrama-parte:focus-visible, \.diagrama-parte\.seleccionada \{ filter: drop-shadow\(0 0 6px rgba\(29, 78, 216, 0\.55\)\); \}/);
   assert.doesNotMatch(css, /diagrama-cara-frente/);
   assert.doesNotMatch(comp, /diagrama-cara-frente/);
   assert.doesNotMatch(comp, /etiqueta-accion/);
@@ -373,28 +376,37 @@ test('T97 — Modo corriente/potencia: tercer radio «Corriente y potencia» + s
   assert.match(ui, /La corriente y la potencia cuadran/);
 });
 
-test('T98 — Casa: seleccionar un panel ABRE la ficha con su editor, sin robar el foco (6 dic 2026, bug del usuario; decisión 7 derogada)', () => {
+test('T98 — Casa: seleccionar un panel abre el POPOVER anclado, sin abrir la ficha ni desplazar la página (ronda v4, B2, 6 dic 2026)', () => {
   const html = leer(SOLAR);
   assert.match(html, /Ficha del panel seleccionado: panel 1 de 5/);
-  // La ficha sigue plegada en el HTML estático (se abre por JS al seleccionar).
+  // La ficha sigue plegada en el HTML estático y ya NO se abre por JS al
+  // seleccionar: el editor al clicar un panel vive en el popover anclado
+  // (#casa-popover, dentro del visor). La ficha solo se abre a mano.
   assert.doesNotMatch(html, /<details class="ficha-detalle" id="solar-ficha"[^>]*open/);
+  assert.match(html, /<section id="casa-popover" class="diagrama-popover"[^>]*popover="auto"/);
   const js = leerSrc('public/js/calculadora-solar-ui.js');
-  // Al llegar 'solar:panel-seleccionado' la ficha se abre (open = true).
+  // Al llegar 'solar:panel-seleccionado' la ficha NO se abre ni se hace
+  // scroll: solo se actualizan su resumen/contenido y el editor.
   const sel = js.match(/document\.addEventListener\('solar:panel-seleccionado'[\s\S]*?\}\);/);
   assert.ok(sel, 'existe el manejo de selección de panel');
-  assert.match(sel[0], /fichaDet\.open = true/);
+  assert.doesNotMatch(sel[0], /fichaDet\.open = true/);
+  assert.doesNotMatch(sel[0], /scrollIntoView/);
   assert.match(sel[0], /renderFicha\(ultimoResultado\)/);
-  // Solo la selección del USUARIO abre la ficha: el cálculo inicial y cada
-  // recálculo re-despachan como 'sistema' y no deben abrirla (ni reabrirla
-  // si el usuario la cerró).
-  assert.match(sel[0], /ev\.detail\.origen !== 'usuario'/);
+  assert.match(sel[0], /syncEditor\(\)/);
   const diagramaOrigen = leerSrc('public/js/solar-diagrama.js');
   assert.match(diagramaOrigen, /despacharSeleccion\('usuario'\)/);
   assert.match(diagramaOrigen, /origen: origen \|\| 'sistema'/);
-  // Sin robar el foco: el foco queda en el panel (no hay focus() en ese camino).
-  assert.doesNotMatch(sel[0], /focus\(\)/);
-  // El clic selecciona sin enfocar (el foco solo se mueve con flechas,
-  // por el roving tabindex).
+  // El popover se abre con clic o Enter/Espacio (abrir: true); las flechas
+  // mueven la selección sin abrirlo. El foco entra al primer campo del
+  // popover (con preventScroll: sin desplazar la página) y al cerrar
+  // vuelve al panel.
+  assert.match(diagramaOrigen, /seleccionar\(Number\(p\.getAttribute\('data-panel'\)\), \{ abrir: true \}\)/);
+  assert.match(diagramaOrigen, /seleccionar\(n, \{ abrir: true \}\)/);
+  assert.match(diagramaOrigen, /function abrirPopover\(n\)/);
+  assert.match(diagramaOrigen, /primer\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(diagramaOrigen, /cerrarPopover\(true\)/);
+  // El clic selecciona sin enfocar el panel (el foco va al popover; solo
+  // se mueve con flechas, por el roving tabindex).
   const diagrama = leerSrc('public/js/solar-diagrama.js');
   const clic = diagrama.match(/grupo\.addEventListener\('click'[\s\S]*?\}\);/);
   assert.ok(clic, 'existe el manejo de clic en la matriz');
@@ -528,18 +540,22 @@ test('B4 — Casa v3: dos vertientes, paneles en fila sobre la pendiente frontal
   assert.match(comp, /<rect x="314" y="352" width="30" height="40"[^>]*class="inversor" \/>/);
   assert.match(comp, /<line x1="344" y1="372" x2="352" y2="372" class="cable-bateria" \/>/);
   assert.match(comp, />Inversor<\/text>/);
-  // C2 (6 dic 2026): el rótulo «Inversor» va centrado en x=355 — a 22 px
-  // mide ~88 px, así que su borde izquierdo (~311) queda a la derecha de
-  // la puerta (termina en x=305) y su borde derecho (~399) no alcanza el
-  // rótulo «Batería», que se corrió a x=405 para no chocar con él.
-  assert.match(comp, /<text x="355" y="412" text-anchor="middle" class="etiqueta-dibujo">Inversor<\/text>/);
-  // Etiqueta de la batería entre el cuerpo (termina en y=410) y la línea
-  // de suelo (recta 430–438), sin rozar ninguno.
-  const bat = comp.match(/<text x="(\d+)" y="(\d+)"[^>]*id="casa-bateria-texto"/);
+  // C2 (6 dic 2026) + ronda v4 B3 + v4-opt D5: los dos rótulos van a 16 px
+  // (.etiqueta-dibujo-chica), como LLAMADAS EXTERNAS con línea guía, fuera
+  // de encima de los iconos. «Inversor» sobre el inversor (x=329, y=344,
+  // muro libre entre alero y bornes); «Batería» en el muro lateral
+  // (x=404, y=384, con guía desde el banco). Antes iban bajo los iconos
+  // (355,406 / 371,428) con 2,7 px de hueco entre bboxes e ilegibles a
+  // 390 px. La «Batería» sigue con el texto corto (el largo del banco
+  // vive en el pie HTML #casa-bateria-pie).
+  assert.match(comp, /<text x="329" y="344" text-anchor="middle" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor<\/text>/);
+  assert.match(comp, /<line x1="329" y1="347" x2="329" y2="352" class="etiqueta-guia" \/>/);
+  const bat = comp.match(/<text x="(\d+)" y="(\d+)" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería<\/text>/);
+  assert.ok(bat, 'etiqueta Batería: corta, 16 px, en el muro lateral');
   const batX = Number(bat[1]);
   const batY = Number(bat[2]);
-  assert.equal(batX, 405, 'etiqueta Batería en x=' + batX + ', debe ir en 405 para no chocar con «Inversor» (termina ~399)');
-  assert.ok(batY > 410 && batY < 430, 'etiqueta Batería en y=' + batY + ', debe ir entre el cuerpo (410) y el suelo (430)');
+  assert.equal(batX, 404, 'etiqueta Batería en x=' + batX + ', debe ir en 404 (muro lateral)');
+  assert.ok(batY > 370 && batY < 400, 'etiqueta Batería en y=' + batY + ', debe ir a media altura del banco');
 });
 
 test('T101 — «Otro» en tensión: abre el campo manual, se usa en el cálculo y queda marcado (aclaración 5 dic 2026)', () => {
@@ -670,9 +686,15 @@ test('B8 — Ficha del panel: editor con wattaje, tamaño, orientación y tensi�
   assert.match(ui, /escribirCanonico\('solar-voltaje-sistema', edVoltaje\.value, 'change'\)/);
   // El editor se sincroniza desde los canónicos sin pisar el campo enfocado.
   assert.match(ui, /if \(!el \|\| activo === el\) return;/);
-  // Al seleccionar un panel la ficha se abre y el editor se desplaza lo
-  // mínimo si queda fuera del viewport (sin animación).
-  assert.match(ui, /editor\.scrollIntoView\(\{ behavior: 'auto', block: 'nearest' \}\)/);
+  // Al seleccionar un panel ya NO se abre la ficha ni se desplaza la
+  // página (ronda v4, B2): el editor vive en el popover anclado al panel
+  // (solar-diagrama.js, abrirPopover); la ficha solo se abre a mano. El
+  // manejo de 'solar:panel-seleccionado' no contiene scrollIntoView ni
+  // abre la ficha.
+  const selHandler = ui.match(/document\.addEventListener\('solar:panel-seleccionado'[\s\S]*?\}\);/);
+  assert.ok(selHandler, 'existe el manejo de selección de panel');
+  assert.doesNotMatch(selHandler[0], /scrollIntoView/);
+  assert.doesNotMatch(selHandler[0], /fichaDet\.open = true/);
   // Los eventos que nacen en el editor no disparan la sincronización
   // (pisarían el valor que se está eligiendo: el 'input' del select llega
   // antes que su 'change').

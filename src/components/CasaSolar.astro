@@ -16,18 +16,20 @@
 // por fila; límite visual 50 + «Se muestran 50 de N paneles»; techo
 // insuficiente: dibuja como máximo los que caben por área o por geometría
 // + «Faltan N paneles por ubicar», conservando «Paneles necesarios: 5».
-// Seleccionar un panel abre la ficha (6 dic 2026, bug del usuario: antes
-// solo cambiaba el resumen y la ficha quedaba cerrada) y el editor permite
-// editar wattaje, tamaño, orientación y tensión del sistema; sin robar el
-// foco. Roving tabindex (una parada de Tab + flechas). Sin rotular 28° ni
-// norte. Batería: muestra el banco dimensionado («Banco: 3 × Pylontech
-// US5000 (48 V)») cuando se activa «Quiero agregar baterías» y está
-// marcada «Mostrar baterías en el esquema». Leyenda permanente:
-// «Distribución ilustrativa; no representa el techo ni la instalación
-// real». Sin JS, los 5 paneles del caso precargado quedan dibujados en el
-// HTML estático. Abierta por defecto en el <details> «Explorar la casa»
-// (6 dic 2026, ronda v3: la casa plegada era la causa raíz de que el
-// usuario no viera nada).
+// Seleccionar un panel abre el popover anclado a él (ronda v4, B2, 6 dic
+// 2026: antes abría la ficha de abajo y la página hacía scroll hasta
+// ella, perdiendo la casa de vista) y el editor permite editar wattaje,
+// tamaño, orientación y tensión del sistema; sin robar el foco al cerrar
+// (vuelve al panel). Roving tabindex (una parada de Tab + flechas). Sin
+// rotular 28° ni norte. Batería: el rótulo del SVG es siempre el corto
+// «Batería»; el banco dimensionado («Banco: 3 × Pylontech US5000
+// (48 V)») vive en el pie HTML #casa-bateria-pie bajo el dibujo (ronda
+// v4, B3: dentro del SVG desbordaba 234 px del viewBox). Leyenda
+// permanente: «Distribución ilustrativa; no representa el techo ni la
+// instalación real». Sin JS, los 5 paneles del caso precargado quedan
+// dibujados en el HTML estático. Abierta por defecto en el <details>
+// «Explorar la casa» (6 dic 2026, ronda v3: la casa plegada era la causa
+// raíz de que el usuario no viera nada).
 ---
 <div class="casa-solar" id="casa-solar">
   <div class="diagrama-barra" role="group" aria-label="Vista y acercamiento de la casa">
@@ -38,7 +40,7 @@
     <div class="diagrama-zoom" role="group" aria-label="Acercamiento">
       <span class="diagrama-zoom-etiqueta" aria-hidden="true">Acercar / alejar</span>
       <button type="button" id="casa-zoom-menos" aria-label="Alejar">−</button>
-      <input id="casa-zoom-campo" type="number" min="0.5" max="3" step="0.1" value="1" inputmode="decimal" aria-label="Acercamiento (veces)" />
+      <input id="casa-zoom-campo" type="text" value="1,0×" inputmode="decimal" aria-label="Acercamiento (veces)" />
       <button type="button" id="casa-zoom-mas" aria-label="Acercar">+</button>
       <button type="button" id="casa-zoom-reset" class="diagrama-zoom-restablecer">Restablecer vista</button>
       <button type="button" id="casa-cerrar-zoom" hidden>Cerrar acercamiento</button>
@@ -46,7 +48,13 @@
   </div>
 
   <div class="diagrama-visor" id="casa-visor">
-    <svg id="casa-svg" viewBox="0 0 560 480" role="group" aria-label="Casa con paneles solares en el techo: 5 paneles">
+    <!-- viewBox recortado (ronda v4-opt, D3, 6 dic 2026): 0 20 560 440 —
+         se quitan 20 px de blanco superior y 20 px inferiores; la casa
+         ocupa más alto de visor sin cortar sol ni Norte. El grupo de la
+         casa lleva escala 1,2 sobre (280,320): la casa se ve ~30 % más
+         grande en pantalla (1,2 × 480/440) y el suelo queda en y=452,
+         dentro del viewBox. -->
+    <svg id="casa-svg" viewBox="0 20 560 440" role="group" aria-label="Casa con paneles solares en el techo: 5 paneles">
 <title>Casa con 5 paneles solares en el techo</title>
   <desc>Distribución ilustrativa; no representa el techo ni la instalación real.</desc>
   <!-- Sol al norte (hemisferio sur: el sol recorre el norte) y brújula -->
@@ -62,6 +70,9 @@
   <polygon points="505,38 497,54 513,54" fill="#0f172a" />
   <line x1="505" y1="54" x2="505" y2="80" class="brujula" />
   <text x="505" y="100" text-anchor="middle" class="etiqueta-dibujo">Norte</text>
+  <!-- Grupo de la casa (D3): escala 1,2 sobre (280,320); el sol y el
+       Norte quedan fuera, sin escalar. -->
+  <g transform="translate(-56,-64) scale(1.2)">
   <!-- Suelo -->
   <rect x="40" y="430" width="500" height="8" class="casa-suelo" />
   <line x1="40" y1="430" x2="540" y2="430" class="suelo-linea" />
@@ -102,20 +113,28 @@
   <rect x="352" y="348" width="38" height="62" rx="4" class="bateria" />
   <line x1="366" y1="368" x2="366" y2="392" class="bateria-simbolo-largo" />
   <line x1="376" y1="374" x2="376" y2="386" class="bateria-simbolo-corto" />
+  <!-- Rótulos con llamada externa (ronda v4-opt, D5, 6 dic 2026): fuera de
+       encima de los iconos, con línea guía fina al componente. «Inversor»
+       va sobre el inversor (muro libre entre alero y bornes); «Batería»
+       va en el muro lateral, con guía horizontal desde el banco. A 16 px
+       y con la casa escalada 1,2 se leen a 390 px; las bboxes no se
+       solapan entre sí ni con la puerta (ver verificación). -->
   <rect x="314" y="352" width="30" height="40" rx="3" class="inversor" />
   <text x="329" y="379" text-anchor="middle" class="inversor-simbolo">~</text>
   <line x1="344" y1="372" x2="352" y2="372" class="cable-bateria" />
-  <text x="355" y="412" text-anchor="middle" class="etiqueta-dibujo">Inversor</text>
-  <text x="405" y="428" class="etiqueta-dibujo" id="casa-bateria-texto">Batería</text>
+  <line x1="329" y1="347" x2="329" y2="352" class="etiqueta-guia" />
+  <text x="329" y="344" text-anchor="middle" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor</text>
+  <line x1="390" y1="380" x2="403" y2="381" class="etiqueta-guia" />
+  <text x="404" y="384" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería</text>
   </g>
 
   <!-- Paneles -->
   <g id="casa-paneles">
-    <polygon class="casa-panel seleccionado" data-panel="1" tabindex="0" role="button" aria-label="Panel 1 de 5" points="157.2,292.0 197.5,218.0 238.4,218.0 198.1,292.0" />
-    <polygon class="casa-panel" data-panel="2" tabindex="-1" role="button" aria-label="Panel 2 de 5" points="205.8,292.0 246.1,218.0 287.0,218.0 246.7,292.0" />
-    <polygon class="casa-panel" data-panel="3" tabindex="-1" role="button" aria-label="Panel 3 de 5" points="254.4,292.0 294.7,218.0 335.6,218.0 295.3,292.0" />
-    <polygon class="casa-panel" data-panel="4" tabindex="-1" role="button" aria-label="Panel 4 de 5" points="303.0,292.0 343.3,218.0 384.2,218.0 343.9,292.0" />
-    <polygon class="casa-panel" data-panel="5" tabindex="-1" role="button" aria-label="Panel 5 de 5" points="351.6,292.0 391.9,218.0 432.8,218.0 392.5,292.0" />
+    <polygon class="casa-panel seleccionado" data-panel="1" tabindex="0" role="button" aria-label="Panel 1 de 5" aria-controls="casa-popover" aria-expanded="false" points="157.2,292.0 197.5,218.0 238.4,218.0 198.1,292.0" />
+    <polygon class="casa-panel" data-panel="2" tabindex="-1" role="button" aria-label="Panel 2 de 5" aria-controls="casa-popover" aria-expanded="false" points="205.8,292.0 246.1,218.0 287.0,218.0 246.7,292.0" />
+    <polygon class="casa-panel" data-panel="3" tabindex="-1" role="button" aria-label="Panel 3 de 5" aria-controls="casa-popover" aria-expanded="false" points="254.4,292.0 294.7,218.0 335.6,218.0 295.3,292.0" />
+    <polygon class="casa-panel" data-panel="4" tabindex="-1" role="button" aria-label="Panel 4 de 5" aria-controls="casa-popover" aria-expanded="false" points="303.0,292.0 343.3,218.0 384.2,218.0 343.9,292.0" />
+    <polygon class="casa-panel" data-panel="5" tabindex="-1" role="button" aria-label="Panel 5 de 5" aria-controls="casa-popover" aria-expanded="false" points="351.6,292.0 391.9,218.0 432.8,218.0 392.5,292.0" />
   </g>
   <g id="casa-celdas">
     <line class="casa-celda" x1="170.7" y1="267.3" x2="211.5" y2="267.3" />
@@ -134,7 +153,25 @@
     <line class="casa-celda" x1="378.5" y1="242.7" x2="419.3" y2="242.7" />
     <line class="casa-celda" x1="372.0" y1="292.0" x2="412.4" y2="218.0" />
   </g>
+  </g>
 </svg>
+
+    <!-- Popover NO modal (ronda v4, B2, 6 dic 2026): mismo modelo que
+         DiagramaCaida — campo en contexto junto al panel clicado, sin
+         desplazar la página. Antes, clicar un panel abría la ficha
+         <details> de abajo y la página hacía scroll hasta ella, perdiendo
+         la casa de vista. El popover se ancla por JS al polígono
+         (getBoundingClientRect, con clamp al viewport/visor); Enter o
+         «Aceptar» confirman y devuelven el foco al panel; Esc, «Cerrar»,
+         clic fuera o Tab lo cierran. -->
+    <section id="casa-popover" class="diagrama-popover" aria-labelledby="casa-popover-titulo" popover="auto" hidden>
+      <h4 id="casa-popover-titulo">Editar paneles</h4>
+      <div id="casa-popover-cuerpo"></div>
+      <div class="diagrama-popover-acciones">
+        <button type="button" class="btn-primario" id="casa-popover-aceptar">Aceptar</button>
+        <button type="button" class="btn-secundario" id="casa-popover-cerrar">Cerrar</button>
+      </div>
+    </section>
   </div>
 
   <!-- Contadores BAJO el dibujo (consenso GPT+Gemini 6 dic 2026, diseño
@@ -146,6 +183,11 @@
   <p class="campo-ayuda" id="casa-necesarios">Paneles necesarios: 5</p>
   <p class="campo-ayuda" id="casa-limite" hidden>Se muestran 50 de 5 paneles</p>
   <p class="campo-ayuda" id="casa-faltan" hidden>Faltan 0 paneles por ubicar</p>
+  <!-- Pie del banco (ronda v4, B3): el texto largo del banco dimensionado
+       («Banco: 3 × Pylontech US5000 (48 V)») NO cabe en el SVG (desbordaba
+       234 px del viewBox); vive aquí, en HTML bajo el dibujo, y el rótulo
+       del SVG vuelve a ser siempre el corto «Batería». -->
+  <p class="campo-ayuda" id="casa-bateria-pie" hidden>Banco: 3 × Pylontech US5000 (48 V)</p>
 
   <!-- Vista números: todos los datos en texto, sin SVG (decisión 8). -->
   <div class="diagrama-numeros" id="casa-numeros" hidden>

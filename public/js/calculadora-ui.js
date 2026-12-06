@@ -344,7 +344,9 @@
         const clase = d.v.cumple ? 'cumple' : 'no-cumple';
         const marca = d.v.cumple ? '✓' : '✕';
         html += '<p class="veredicto ' + clase + '">' + marca + ' ' + (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo</p>';
-        html += '<p>' + d.v.criterio + '</p>';
+        // Ronda v4-opt, D9: el criterio normativo NO va en el resumen
+        // (ya está en la tarjeta de norma, justo debajo); el resultado
+        // queda en pérdida, cumplimiento y siguiente acción.
       } else {
         html += '<p>Declara el tramo (ramal, alimentador o subalimentador) para ver el criterio que corresponde.</p>';
       }
@@ -789,11 +791,17 @@
       }
       renderResultado(d);
       renderNorma(d);
-      renderFormula(d);
-      renderDistanciaMaxima(d);
+      // Ronda v4-opt, D8: lo plegado se renderiza BAJO DEMANDA (al abrir
+      // su <details>), no en la carga: fórmula, distancia máxima y
+      // simulación. El presupuesto actualiza siempre su resumen visible;
+      // la tabla completa solo se construye con el detalle abierto
+      // (renderPresupuesto con completo=false actualiza totales y
+      // resumen sin tocar la tabla).
+      if (estaAbierto('calc-formula')) renderFormula(d);
+      if (estaAbierto('calc-distancia-maxima-detalle')) renderDistanciaMaxima(d);
       renderImpresion(d);
-      renderPresupuesto(d, true);
-      renderSim(d);
+      renderPresupuesto(d, estaAbierto('calc-presupuesto-detalle'));
+      if (estaAbierto('calc-simulacion-detalle')) renderSim(d);
       anunciar('Caída ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%), llegan ' + fmtNum(d.r.uFinal) + ' V. ' + (d.v ? (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo.' : 'Sin veredicto.'), false);
     }
 
@@ -1122,6 +1130,25 @@
 
     syncModo();
     reconstruirOpcionesU();
+    // Ronda v4-opt, D8: render bajo demanda de lo plegado. Al abrir el
+    // <details>, su contenido se genera con los últimos datos calculados
+    // (ultimoDatos); si aún no hay cálculo válido, queda el contenido
+    // estático inicial.
+    function estaAbierto(id) {
+      const el = $(id);
+      return !!(el && el.open);
+    }
+    function alAbrir(id, fn) {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('toggle', () => {
+        if (el.open && ultimoDatos) fn(ultimoDatos);
+      });
+    }
+    alAbrir('calc-formula', (d) => renderFormula(d));
+    alAbrir('calc-distancia-maxima-detalle', (d) => renderDistanciaMaxima(d));
+    alAbrir('calc-simulacion-detalle', (d) => renderSim(d));
+    alAbrir('calc-presupuesto-detalle', (d) => renderPresupuesto(d, true));
     calcular();
   });
 })();

@@ -27,6 +27,7 @@
     .rayo { stroke: #ea580c; stroke-width: 2; stroke-linecap: round; }
     .brujula { stroke: #0f172a; stroke-width: 3; fill: none; }
     .etiqueta { font-family: Inter, system-ui, sans-serif; fill: #0f172a; text-anchor: middle; }
+    .etiqueta-guia { stroke: #334155; stroke-width: 1.5; fill: none; }
     .etiqueta-nombre { font-size: 22px; font-weight: 700; }
     .etiqueta-aviso { font-size: 22px; font-weight: 700; fill: #dc2626; }
     .panel { cursor: pointer; }
@@ -73,7 +74,10 @@
   <rect x="360" y="340" width="8" height="8" class="borne" />
   <rect x="374" y="340" width="8" height="8" class="borne" />
   <rect x="352" y="348" width="38" height="62" rx="4" class="bateria" />
-  <text x="371" y="428" class="etiqueta etiqueta-nombre">Batería</text>
+  <!-- Rótulo con llamada externa (ronda v4-opt, D5): en el muro lateral,
+       con guía fina al banco; no encima del icono. -->
+  <line x1="390" y1="380" x2="403" y2="381" class="etiqueta-guia" />
+  <text x="404" y="384" class="etiqueta etiqueta-nombre" style="text-anchor: start">Batería</text>
 
   <!-- Paneles -->
   <g id="casa-paneles">

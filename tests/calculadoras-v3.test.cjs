@@ -182,7 +182,7 @@ test('V3-21: diseño compacto — etiqueta del cable corta y centrada en el tram
   assert.match(html, /<text x="250" y="222" text-anchor="middle" class="etiqueta-dibujo">Cable · 80 m<\/text>/);
   assert.match(html, /<text x="250" y="222" text-anchor="middle" class="etiqueta-numero">L = 80 m · S = 2,5 mm²<\/text>/);
   // La sección y el «solo ida» siguen en vista números, formulario y popover.
-  assert.match(html, /Longitud del cable \(solo ida\)/);
+  assert.match(html, /Longitud del cable \(solo ida, sin contar el regreso\)/); // v4-opt D12
   const js = leerSrc('public/js/caida-diagrama.js');
   assert.match(js, /Cable · ' \+ fmt\(est\.L, 0\) \+ ' m'/);
   assert.doesNotMatch(js, /mm² \(solo ida\)'/);
@@ -226,9 +226,13 @@ test('V3-25: condiciones C1–C3 del equipo (6 dic 2026) — Norte centrado, Inv
   // C1: «Norte» con anclaje medio en x=505 (antes anclaje inicial: la «e»
   // quedaba 5 px fuera del SVG a 1280). Con ~60 px de ancho termina ~535 < 560.
   assert.match(casa, /<text x="505" y="100" text-anchor="middle" class="etiqueta-dibujo">Norte<\/text>/);
-  // C2: «Inversor» centrado en x=355 (borde izquierdo ~311 > puerta 305);
-  // «Batería» corrida a x=405 para no chocar con él (ver B4).
-  assert.match(casa, /<text x="355" y="412" text-anchor="middle" class="etiqueta-dibujo">Inversor<\/text>/);
+  // C2: «Inversor» y «Batería» como llamadas externas (ronda v4-opt, D5):
+  // fuera de encima de los iconos, con línea guía. «Inversor» sobre el
+  // inversor (x=329, y=344); «Batería» en el muro lateral (x=404, y=384).
+  // Antes iban bajo los iconos (355,406 / 371,428) con 2,7 px de hueco
+  // entre bboxes e ilegibles a 390 px.
+  assert.match(casa, /<text x="329" y="344" text-anchor="middle" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor<\/text>/);
+  assert.match(casa, /<text x="404" y="384" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería<\/text>/);
   // C3: plural condicional en el déficit (techo 6×4, 5 elegidos → déficit 1).
   const ui = leerSrc('public/js/calculadora-solar-ui.js');
   assert.match(ui, /Quedaría 1 panel sin espacio estimado/);
