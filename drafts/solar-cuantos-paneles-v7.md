@@ -1,9 +1,9 @@
 # SOLAR — VERSIÓN 7 (no publicar)
 
-- **Estado:** BORRADOR v7. Aplica las correcciones del deep research (verificación cruzada, 5 dic 2026) que tocan esta página —HSP 5,73 en plano inclinado 28° al norte, mes de 30 días, peso monofacial 27–29 kg, tope Net Billing «por inmueble o instalación», roles AFCI (Res. 31.661/2025 origen, Res. 33.038/2025 extensión), «2–10 semanas» solo tramitación tras la instalación, $242,20 BT1 T6 y $110,46 neto— y las correcciones C6–C9 de la delta v4 (margen que no cubre ±10%, entrada de área/modelo en la especificación, kWp con 2 decimales, referencias v3 actualizadas), y las correcciones G2, G4, G6 y N1–N3 de la delta v6 (5 dic 2026). Todo lo demás es la v6. No publicado. APTO técnico final (2.º agente, verificación completa) en `apto-tecnico-final-v7-segundo-agente.md` (5 dic 2026). Falta la puerta de calidad del PLAN §6: aprobación de Felipe por nombre exacto.
+- **Estado:** PUBLICADO 6 dic 2026 como `src/content/articulos/energia-solar/cuantos-paneles-solares-necesito-para-una-casa.mdx` (v7 + corrección de tarifas 6 dic 2026, ver «Publicación» al final). Este archivo queda como registro; el §2 de aquí es idéntico al publicado. BORRADOR v7 original en el historial del repo. Aplica las correcciones del deep research (verificación cruzada, 5 dic 2026) que tocan esta página —HSP 5,73 en plano inclinado 28° al norte, mes de 30 días, peso monofacial 27–29 kg, tope Net Billing «por inmueble o instalación», roles AFCI (Res. 31.661/2025 origen, Res. 33.038/2025 extensión), «2–10 semanas» solo tramitación tras la instalación, $242,20 BT1 T6 y $110,46 neto— y las correcciones C6–C9 de la delta v4 (margen que no cubre ±10%, entrada de área/modelo en la especificación, kWp con 2 decimales, referencias v3 actualizadas), y las correcciones G2, G4, G6 y N1–N3 de la delta v6 (5 dic 2026). Todo lo demás es la v6. No publicado. APTO técnico final (2.º agente, verificación completa) en `apto-tecnico-final-v7-segundo-agente.md` (5 dic 2026). Falta la puerta de calidad del PLAN §6: aprobación de Felipe por nombre exacto.
 - **Fecha de la v7:** 5 dic 2026.
 - **Autor:** Felipe, ingeniero eléctrico (CABLE VIVO).
-- **Fecha de publicación / última revisión:** pendientes (se completan al publicar; no inventar fechas).
+- **Fecha de publicación:** 6 dic 2026. Última revisión: 6 dic 2026 (corrección de tarifas + «Siguiente paso»).
 - **Decisión D1 vigente:** pieza 1 = caída de tensión + calculadora. Esta página solar va segunda, solo con su calculadora ESPECIFICADA (H5 cerrado como especificación: ver `especificacion-calculadora-solar-v7.md`). No se publica antes que la pieza 1 ni por la vía de los hechos.
 - **Aporte de Felipe: CERRADO / APROBADO 5 dic 2026 00:05.** No se reabre ni se cambia.
 - **Decisión del usuario 5 dic 2026 07:16, en sus palabras: «olvida cides, y acepto los nombres». Nombres/títulos de ambas piezas ACEPTADOS.**
@@ -20,10 +20,10 @@
 - **Palabra clave principal:** cuántos paneles solares necesito para una casa
 - **Palabras clave secundarias:** horas sol pico Chile; panel 550 W kWh mes; dimensionar paneles solares boleta
 - **Categoría / clúster:** energía solar (`/guias/energia-solar/`)
-- **Calculadora asociada:** `/calculadoras/cuantos-paneles-solares/` — ESPECIFICADA (`especificacion-calculadora-solar-v7.md`, H5 cerrado como especificación). La página NO promete una calculadora construida: enseña la cuenta a mano y enlaza la especificación. La construcción es una tarea posterior; la página no se publica con una calculadora inexistente.
+- **Calculadora asociada:** `/calculadoras/cuantos-paneles-solares/` — CONSTRUIDA y publicada (motor v7, tests S1–S10 en verde, 5–6 dic 2026). La página enlaza la calculadora construida (botón, «Siguiente paso», anterior/siguiente y relacionados) y enseña la cuenta a mano.
 - **Imagen OG:** 1200×630, paleta CABLE VIVO (grafito #17181A, amarillo #FFD400, cobre #C8752D), texto a ≥90 px de los bordes. Archivo por verificar en build, no solo el tag.
 - **Schema:** Article + BreadcrumbList. FAQPage solo si las preguntas de la FAQ son visibles en la página; sin esperar rich result: el rich result de FAQ se discontinuó en mayo de 2026.
-- **Enlaces internos:** solo a URLs que existan al publicar. Hoy no existe ninguna página enlazable (ni la de costo solar, ni el Short de cuántos paneles, ni la pieza 1): se publica sin enlaces internos vivos y se enlaza cuando esas páginas existan. No se publican enlaces rotos.
+- **Enlaces internos:** solo a URLs que existan. Al publicar (6 dic 2026): calculadora solar `/calculadoras/cuantos-paneles-solares/`, pieza 1 `/guias/fallas/caida-de-tension-cable-largo/` (relacionados) y home `/` (migas). Sin enlaces rotos.
 - **Video:** sin video en la publicación inicial, como excepción registrada al PLAN §3. Cuando el Short exista, se incrusta con fachada (lite embed), sin autoplay, a mitad del artículo. No se inventa ID de YouTube. No se cambia la URL al agregar el video.
 
 ---
@@ -69,7 +69,7 @@ En Santiago, junio tiene 3,45 horas sol pico y enero 7,68; el mismo panel genera
 | Concepción | 4,0–4,4 | 52,8–58,1 | 6 |
 | Puerto Montt | 3,2–3,8 | 42,2–50,2 | 6–8 |
 
-Horas: Calama, Arica y Santiago, Explorador Solar vía calculador.cl (10 sep 2026); Antofagasta, Explorador Solar 2004–2016 vía solarvolt.cl; Concepción y Puerto Montt, rango referencial (ferreteriaukra.cl, nov 2026). Consulta tu comuna en el Explorador Solar antes de decidir. Para 300 kWh, en las comunas de la tabla el rango es de 3 a 8 paneles.
+Horas: Calama, Arica y Santiago, Explorador Solar vía calculador.cl (10 sep 2026); Antofagasta, Explorador Solar 2004–2016 vía solarvolt.cl; Concepción y Puerto Montt, rango referencial (ferreteriaukra.cl, nov 2026). Consulta tu comuna en el Explorador Solar. En las comunas de la tabla el rango es de 3 a 8 paneles.
 
 ## Tabla rápida según tu consumo (Santiago, panel de 550 W)
 
@@ -93,9 +93,9 @@ En invierno las horas bajan y el consumo puede subir: esta cuenta es un promedio
 
 ## El techo: espacio, orientación y peso
 
-Un techo al sur, en Chile, es la peor orientación: recibe menos sol directo que uno al norte. Cuánto menos depende de la inclinación y la latitud (Explorador Solar o PVGIS).
+Un techo al sur es la peor orientación: recibe menos sol directo que uno al norte. Cuánto menos depende de la inclinación y la latitud (Explorador Solar o PVGIS).
 
-El peso y la estructura los define el instalador. Ficha técnica: 2,58 m² y 27–29 kg por panel monofacial con marco (unos 27 kg); doble vidrio, unos 32 kg (31–33 kg). 5 paneles necesitan unos 13 m² despejados, sin sombras. Si el techo es chico, se usan paneles de mayor potencia o se acepta cubrir una parte de la boleta: el monto baja en proporción a la energía que dejas de comprar, no a la generada, porque los cargos fijos se siguen pagando y la inyección vale menos.
+El peso y la estructura los define el instalador. Ficha técnica: 2,58 m² y 27–29 kg por panel monofacial con marco; doble vidrio, unos 32 kg (31–33 kg). 5 paneles necesitan 13 m² despejados, sin sombras. Si el techo es chico, se usan paneles de mayor potencia o se acepta cubrir una parte de la boleta: el monto baja en proporción a la energía que dejas de comprar, no a la generada, porque los cargos fijos se siguen pagando y la inyección vale menos.
 
 ## Baterías: para la boleta, no; para el respaldo, sí
 
@@ -103,7 +103,7 @@ Para bajar la boleta, no necesitas baterías: el sistema inyecta los excedentes 
 
 ## Lo que exige la norma en Chile
 
-Instalar paneles es una instalación eléctrica que se declara, no solo ponerlos en el techo. En Chile rige el Net Billing (Ley 20.571 de 2012, modificada por la Ley 21.118 de 2018, art. 149 bis de la Ley General de Servicios Eléctricos): puedes inyectar tus excedentes a la red, con un tope de 300 kW por inmueble o instalación. Lo inyectado se valoriza al precio que la distribuidora traspasa a clientes regulados, más las menores pérdidas; el saldo se descuenta de las boletas siguientes, reajustado por IPC, y puede traspasarse a otro inmueble del mismo dueño y distribuidora si no se alcanza a descontar en el plazo del contrato, a voluntad del cliente. La capacidad permitida puede ser menor por criterios de seguridad de la red. En Santiago, con Enel BT1 tramo T6 (consumo promedio mayor que 240 kWh al mes), red aérea, sin cargo fijo, el kWh consumido estaba en $242,20 (energía $221,71 + transporte $20,49) y el inyectado en $110,46 neto (pliego desde el 1 sep 2026, SolarPro, nov 2026): el inyectado vale cerca del 46% del consumido; verifica el pliego vigente al cotizar. Por eso generar 378 kWh al mes (5 × 75,6) no equivale a cubrir el monto de la boleta: importan el horario de consumo, la inyección, los cargos fijos y el diseño del sistema.
+Instalar paneles es una instalación eléctrica que se declara, no solo ponerlos en el techo. En Chile rige el Net Billing (Ley 20.571 de 2012, modificada por la Ley 21.118 de 2018, art. 149 bis de la Ley General de Servicios Eléctricos): puedes inyectar tus excedentes a la red, con un tope de 300 kW por inmueble o instalación. Lo inyectado se valoriza al precio que la distribuidora traspasa a clientes regulados, más las menores pérdidas; el saldo se descuenta de las boletas siguientes, reajustado por IPC, y puede traspasarse a otro inmueble del mismo dueño y distribuidora si no se alcanza a descontar en el plazo del contrato, a voluntad del cliente. La capacidad permitida puede ser menor por criterios de seguridad de la red. En Santiago, con Enel BT1 tramo T6 (consumo promedio mayor que 240 kWh al mes), red aérea, sin cargo fijo, el kWh consumido estaba en $203,49 neto (energía $136,17 + compras de potencia $25,08 + distribución $25,02 + transporte $17,22) y el inyectado en $110,46 neto (pliego Enel de octubre de 2026): el inyectado vale cerca del 54% del consumido; verifica el pliego vigente al cotizar. Por eso generar 378 kWh al mes (5 × 75,6) no equivale a cubrir el monto de la boleta: importan el horario de consumo, la inyección, los cargos fijos y el diseño del sistema.
 
 La instalación se declara con el formulario TE4 ante la SEC, firmado por un instalador SEC clase A o B (salvo sistemas con microinversores de hasta 60 V en corriente continua, que pueden declarar instaladores clase C o D con límites). Desde el 1 de enero de 2026, toda TE4 exige inversores con AFCI integrado certificado (IEC 63027 o UL 1699B), salvo proyecto especial con AFCI externo autorizado. La exigencia nace del RGR N° 02/2024 (§12.4; también 5.13) y de la Res. Ex. SEC N° 31.661/2025; la Res. Ex. N° 33.038/2025 (8 jul 2025) solo extendió la transición hasta el 31 dic 2025, cuando vencieron las autorizaciones sin AFCI. Aplica a nuevas declaraciones TE4, no es retroactiva. La SEC responde la TE4 en 10 días hábiles; la tramitación con la distribuidora y el medidor bidireccional, tras la instalación, toma de 2 a 10 semanas según la distribuidora (SolarPro, nov 2026).
 
@@ -138,6 +138,10 @@ Sí, cambiando las horas sol pico: en Puerto Montt (3,2–3,8 horas) la casa de 
 **¿Tengo que cambiar el medidor?**
 El medidor bidireccional lo instala la distribuidora en el trámite TE4. La SEC responde en 10 días hábiles y la tramitación tras la instalación toma de 2 a 10 semanas según la distribuidora.
 
+## Siguiente paso
+
+Haz la cuenta en la [calculadora de paneles solares](/calculadoras/cuantos-paneles-solares/).
+
 ## Disclaimer
 
 Contenido educativo. No reemplaza el proyecto, la visita del instalador ni la norma. La instalación solar la hace un instalador autorizado SEC, con declaración TE4. En Chile, la referencia es el DS N° 8 y sus pliegos RIC y el Net Billing (Ley 20.571/21.118).
@@ -146,7 +150,7 @@ Contenido educativo. No reemplaza el proyecto, la visita del instalador ni la no
 
 - Explorador Solar (Ministerio de Energía / Universidad de Chile) — radiación por comuna, público y gratis. exploradorsolar.minenergia.cl
 - calculador.cl — horas sol pico por comuna, verificadas contra el Explorador Solar el 10 sep 2026: Santiago 5,73 en plano inclinado 28° al norte (enero 7,68; junio 3,45); Calama 7,91; Arica 6,52. La fuente advierte ±10% de incertidumbre en el dato solar. El 5,73 no es un dato PVGIS: calculador.cl dice expresamente que no usa PVGIS.
-- SolarPro — Santiago 5,74 horas sol pico (revisado 23 sep 2026); margen de seguridad: 92% del dato oficial (5,27 HSP sobre nuestro dato 5,73; SolarPro publica 5,28 HSP sobre su dato 5,74); precio de inyección Enel $110,46/kWh neto (pliego desde el 1 sep 2026); tramitación TE4 tras la instalación de 2 a 10 semanas según distribuidora (actualizado nov 2026).
+- SolarPro — Santiago 5,74 horas sol pico (revisado 23 sep 2026); margen de seguridad: 92% del dato oficial (5,27 HSP sobre nuestro dato 5,73; SolarPro publica 5,28 HSP sobre su dato 5,74); precio de inyección Enel $110,46/kWh neto (pliego desde el 1 sep 2026); tramitación TE4 tras la instalación de 2 a 10 semanas según distribuidora (actualizado nov 2026). Corrección 6 dic 2026: la comparación correcta es neto/neto — tarifa BT1 T6 neta $203,49 (energía $136,17 + compras de potencia $25,08 + distribución $25,02 + transporte $17,22), inyección $110,46 neto, 54,3% —, no $242,20 con IVA contra $110,46 neto (45,6%). Fuente primaria: pliego Enel BT1 en enel.cl (oct 2026) + SolarPro (29 nov 2026).
 - solarvolt.cl — Antofagasta 6,2 horas sol pico (Explorador Solar 2004–2016).
 - ferreteriaukra.cl — rango referencial Concepción 4,0–4,4 y Puerto Montt 3,2–3,8 horas sol pico; cofinanciamiento Casa Solar del último llamado (40% hasta 1.000 UF, 20% entre 1.000 y 2.000 UF) (nov 2026).
 - Solarity — Net Billing: Ley 20.571 (2012), Ley 21.118 (2018, publicada 17 nov 2018), art. 149 bis LGSE; tope 300 kW; valorización de la inyección; saldo a boletas siguientes reajustado por IPC; traspaso a otro inmueble del mismo dueño con la misma distribuidora.
@@ -213,8 +217,8 @@ Contenido educativo. No reemplaza el proyecto, la visita del instalador ni la no
 - Tabla central Santiago: sin margen 3/4/6/7/8 paneles (200–600 kWh); con margen 3/5/6/8/9; potencias (con margen) 1,65/2,75/3,30/4,40/4,95 kWp; techos (con margen) 8/13/16/21/24 m² (paneles × 2,58 m², redondeado hacia arriba) ✓
 - Panel 550 W: 2,278 × 1,134 m = **2,5833 m²** → 2,58 m² ✓
 - 5 paneles × 75,636 = **378,18 kWh/mes** ✓
-- Desglose del consumo Enel: 221,71 + 20,49 = **242,20** ✓ (energía + transporte; §2 muestra el desglose en esta v7)
-- Inyección/consumo Enel: 110,46 / 242,20 = **45,6%** ✓
+- Desglose del consumo Enel (neto, pliego oct 2026, verificado 6 dic 2026): 136,17 + 25,08 + 25,02 + 17,22 = **203,49** ✓ (energía + compras de potencia + distribución T6 + transporte; §2 muestra el desglose). La v7 decía 221,71 + 20,49 = 242,20: ese era el total CON IVA (203,53 × 1,19) con la energía mal rotulada (221,71 con IVA = energía + potencia + distribución). Corregido al publicar, ver «Publicación».
+- Inyección/consumo Enel (neto/neto): 110,46 / 203,49 = **54,3%** ✓ (la v7 decía 45,6% porque comparaba neto contra con IVA)
 - Título: 57 caracteres; meta: 151 caracteres (medidos)
 - Artículo: **1.991 palabras** (método: `LC_ALL=C.UTF-8 wc -w` sobre §2, del H1 al final del Disclaimer, sin la sección Fuentes; con locale POSIX da 1.976). Con fuentes: 2.586. Dentro de la guía 1.200–2.000. (La v6 medía 1.983 / 2.578; la v7 suma 8 palabras en §2 por G2 y G6.)
 - Sin voseo (verificado por palabra completa).
@@ -227,7 +231,7 @@ Contenido educativo. No reemplaza el proyecto, la visita del instalador ni la no
 | HSP por comuna | calculador.cl (Calama 7,91; Arica 6,52; Santiago 5,73; enero 7,68; junio 3,45); solarvolt.cl (Antofagasta 6,2, Explorador Solar 2004–2016); ferreteriaukra.cl (Concepción 4,0–4,4; Puerto Montt 3,2–3,8, rango referencial, nov 2026). |
 | Margen: HSP × 0,92 = 5,27 HSP sobre el dato oficial 5,73 (69,6 kWh/panel) | SolarPro, método publicado (revisado 23 sep 2026): SolarPro publica 5,28 HSP porque su dato oficial es 5,74 (5,74 × 0,92 = 5,2808). La v3 mezclaba ambas bases; corregido en esta v4 (N-S2). |
 | Net Billing | Solarity: Ley 20.571 (2012), Ley 21.118 (2018, publicada 17 nov 2018), art. 149 bis LGSE, tope 300 kW, valorización, saldo IPC, traspaso. |
-| Precio de inyección Enel $110,46/kWh neto | SolarPro, pliego Enel desde el 1 sep 2026 (actualizado nov 2026). Consumo $242,20/kWh BT1 tramo T6, red aérea, Santiago, sin cargo fijo (skill solar-chile, sep 2026; verificar el pliego vigente al publicar). |
+| Precio de inyección Enel $110,46/kWh neto; tarifa BT1 T6 neta $203,49/kWh | Pliego Enel BT1 (Santiago, red aérea BT_AA, tramo T6, sin cargo fijo) leído en enel.cl, vigente desde el 1 oct 2026 (energía $136,169; compras de potencia $25,078; distribución T6 $25,022; transporte $17,218; inyección BT $110,4588, exenta de IVA); SolarPro (29 nov 2026): $110,46, 54,3% neto/neto, pliego sep 2026 $203,53; OCC Ingeniería (pliego nov 2026): energía $136,17, transporte $17,22; pliego dic 2026 existe (El Mostrador, 2 dic 2026, mismos decretos 8T/5T) y su titular $238/kWh con IVA no cambia (ahorrahogar.cl, revisado 6 dic 2026). Verificación completa en `publicar-articulo-solar-2026-12-06.md`. |
 | TE4 / AFCI | Lifegreen / ChileAtiende (SEC 10 días hábiles); Ingcer (RGR N° 02/2024 numerales 5.13 y 12.4; Res. Ex. SEC N° 33.038/2025; autorizaciones sin AFCI vencidas 31 dic 2025). |
 | Tramitación tras la instalación 2–10 semanas | SolarPro (actualizado nov 2026). Es solo la tramitación tras la instalación, no el proceso completo. Reemplaza el «45–75 días hábiles» de la skill, sin fuente independiente. |
 | Casa Solar sin llamados | enerlife.cl (revisado 17 nov 2026); ruuf.cl (23 nov 2026); terralink.cl (nov 2026). Cofinanciamiento último llamado: ferreteriaukra.cl (nov 2026, citando casasolar.cl). |
@@ -255,3 +259,16 @@ Contenido educativo. No reemplaza el proyecto, la visita del instalador ni la no
 
 - Artículo (§2, sin fuentes): **1.991 palabras**. Con fuentes: 2.586. Título: 57 caracteres. Meta: 151 caracteres (rango 150–160). Sin voseo.
 - Estado: **APTO técnico final dado por el 2.º agente (5 dic 2026, `apto-tecnico-final-v7-segundo-agente.md`)**; NO PUBLICABLE todavía sin la aprobación de Felipe por nombre. Todo lo de la revisión final de la v3 está ejecutado o corregido, salvo la construcción de la calculadora solar (tarea posterior, con su especificación ya cerrada y corregida en v6).
+
+---
+
+## Publicación (6 dic 2026)
+
+- **Publicado:** 6 dic 2026 en `/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/` (frontmatter: title 57, description 151, pubDate 2026-12-06, category `energia-solar`, calculator `/calculadoras/cuantos-paneles-solares/`, draft false, humanApproved true). Autorización del usuario en sus palabras: «publica articulo solar».
+- **Cambios al §2 respecto de la v7 (únicos):**
+  1. **Tarifas (corrección real, verificada con fuente primaria):** $242,20 (energía $221,71 + transporte $20,49) y «cerca del 46%» → $203,49 neto (energía $136,17 + compras de potencia $25,08 + distribución $25,02 + transporte $17,22) y «cerca del 54%». La v7 mezclaba neto con IVA: $242,20 es el total CON IVA (203,53 × 1,19) y «energía $221,71» era energía + potencia + distribución con IVA. Verificación: pliego Enel BT1 leído en enel.cl (oct 2026) + SolarPro 29 nov 2026 + OCC Ingeniería (pliego nov 2026) + pliego dic 2026 (El Mostrador 2 dic 2026; titular $238/kWh con IVA sin cambio, ahorrahogar.cl 6 dic 2026). Detalle en `publicar-articulo-solar-2026-12-06.md`. **Corrección GPT 6 dic 2026 (hallazgo de la revisión delta, NO APTO → corregido):** la frase publicada atribuía los valores al pliego de diciembre («pliego Enel desde el 1 dic 2026») sin haberlos leído directamente en ese pliego; se atribuyen al pliego de octubre de 2026, que es el leído en enel.cl. El «verifica el pliego vigente al cotizar» se mantiene.
+  2. **«Siguiente paso» (nuevo, +11 palabras):** «Haz la cuenta en la [calculadora de paneles solares](/calculadoras/cuantos-paneles-solares/).» La calculadora ya está construida; el artículo la enlaza como construida (la ficha v7 decía que aún no existía).
+  3. **Recortes (−12 palabras, sin cambio de sentido):** «Para 300 kWh, » (el encabezado ya dice 300 kWh); «antes de decidir»; «(unos 27 kg)» (redundante con 27–29 kg); «unos» en «unos 13 m²»; «en Chile, » en «Un techo al sur, en Chile» (todo el artículo es Chile).
+- **Conteos al publicar:** §2 (sin fuentes) **1.998 palabras** (método: `LC_ALL=C.UTF-8 wc -w`, del H1 al final del Disclaimer), dentro de la guía 1.200–2.000 (a 2 palabras del techo). Título 57, meta 151, sin voseo.
+- **Plantilla:** `src/pages/guias/[...slug].astro` se generalizó por categoría (migas, FAQ por frontmatter con fallback a la pieza 1, ideas clave, anterior/siguiente y relacionados); `Toc.astro` acepta `items` (la pieza 1 no pasa props y no cambia); `config.ts` añade `faq` opcional; `/guias/energia-solar/` lista los artículos publicados como `/guias/fallas/`.
+- **Verificación:** tests completos + build 0 errores + revisión GPT + Gemini + verificación independiente (ver `publicar-articulo-solar-2026-12-06.md`).

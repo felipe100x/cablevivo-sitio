@@ -16,6 +16,12 @@ const articulos = defineCollection({
     category: z.enum(['fallas', 'componentes', 'plc-automatizacion', 'energia-solar']),
     keywords: z.array(z.string()).default([]),
     calculator: z.string().optional(),
+    // FAQ visible del artículo (texto exacto del §2), para el schema
+    // FAQPage. Solo la solar lo trae en frontmatter: la pieza 1 sigue con
+    // su FAQ hardcodeada en [...slug].astro como fallback.
+    faq: z
+      .array(z.object({ q: z.string(), a: z.string() }))
+      .optional(),
     draft: z.boolean().default(false),
     humanApproved: z.boolean().default(false),
   }),

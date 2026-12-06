@@ -38,6 +38,35 @@ test('D1: el §2 v7 del artículo no cambió ni una palabra (md5)', () => {
   assert.equal(md5, MD5_V7);
 });
 
+// D1b (6 dic 2026, publicación solar): mismo método que D1, sobre la
+// solar. md5 del texto visible del .mdx publicado (incluye el botón a la
+// calculadora, como D1 incluye el de la pieza 1). El §2 publicado es la
+// v7 + corrección de tarifas 6 dic 2026 (neto/neto $203,49 / $110,46,
+// 54,3%, atribuido al pliego Enel de octubre de 2026 — corrección del
+// hallazgo GPT, que rechazó atribuirlo al pliego de diciembre sin haberlo
+// leído directamente), «Siguiente paso» y 5 recortes sin cambio de
+// sentido: 1.997 palabras. Si cambia una palabra, este test cae.
+const MD5_SOLAR = '18a4544de720417a234ce045a3c8df70';
+const textoVisibleSolar = () => {
+  let src = fs.readFileSync(
+    path.join(RAIZ, 'src/content/articulos/energia-solar/cuantos-paneles-solares-necesito-para-una-casa.mdx'),
+    'utf8',
+  );
+  let body = src.replace(/^---.*?---\n/s, '');
+  body = body.replace(/^import .*\n/gm, '');
+  body = body.replace(/<Toc items=\{.*?\} \/>/g, '');
+  body = body.replace(/<(CalculadoraCaidaTension|Toc|DiagramaCircuito|ChannelCard)[^>]*\/>/g, '');
+  const texto = body.replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  return texto;
+};
+
+test('D1b: el §2 solar publicado no cambió ni una palabra (md5)', () => {
+  const md5 = crypto.createHash('md5').update(textoVisibleSolar(), 'utf8').digest('hex');
+  assert.equal(md5, MD5_SOLAR);
+  assert.match(textoVisibleSolar(), /203,49 neto/);
+  assert.doesNotMatch(textoVisibleSolar(), /242,20/);
+});
+
 test('D2: home tiene desplegable Guías con solo páginas publicadas', () => {
   const html = leer('index.html');
   assert.match(html, /<details class="nav-grupo">/);
@@ -150,10 +179,14 @@ test('D7: breadcrumbs + BreadcrumbList en sección, calculadora y Sobre; no en h
     assert.match(html, /"@type":"BreadcrumbList"/, rel);
   }
   assert.doesNotMatch(leer('index.html'), /Migas de pan/);
-  // La calculadora dedicada y el artículo ya tenían migas: siguen ahí.
+  // La calculadora dedicada y los artículos ya tenían migas: siguen ahí.
   assert.match(leer('calculadoras/caida-de-tension/index.html'), /aria-label="Migas de pan"/);
   assert.match(
     leer('guias/fallas/caida-de-tension-cable-largo/index.html'),
+    /aria-label="Migas de pan"/,
+  );
+  assert.match(
+    leer('guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/index.html'),
     /aria-label="Migas de pan"/,
   );
 });
@@ -168,6 +201,7 @@ test('D9: sin enlaces a páginas futuras ni a videos inventados', () => {
     'guias/index.html',
     'guias/fallas/index.html',
     'guias/energia-solar/index.html',
+    'guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/index.html',
     'calculadoras/index.html',
     'sobre/index.html',
     '404.html',

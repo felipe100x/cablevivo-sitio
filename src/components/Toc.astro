@@ -7,21 +7,35 @@
 // columna del artículo, no en una barra lateral (bug P0, 5 dic 2026: el
 // sticky tapaba el artículo durante todo el scroll en escritorio).
 // Sin JS, el TOC queda abierto en todos los tamaños (degradación segura).
-// Los anclajes corresponden a los H2 del artículo v7 (ids generados por
+// Los anclajes corresponden a los H2 del artículo (ids generados por
 // Astro/rehype-slug); se verifican en el build.
+// Sin `items`, usa los de la pieza 1 (caída de tensión): esa página no
+// pasa props y su TOC no cambia. La solar pasa sus H2 en el .mdx.
+interface TocItem {
+  href: string;
+  texto: string;
+}
+interface Props {
+  items?: TocItem[];
+}
+const { items = [
+  { href: '#calculadora', texto: 'Calculadora de caída de tensión' },
+  { href: '#la-ilustración-220-v-en-el-tablero-165-v-en-la-bomba', texto: 'La ilustración: 220 V en el tablero, 165 V en la bomba' },
+  { href: '#qué-es-la-caída-de-tensión-en-simple', texto: 'Qué es la caída de tensión, en simple' },
+  { href: '#la-fórmula-y-un-ejemplo-trabajado', texto: 'La fórmula y un ejemplo trabajado' },
+  { href: '#la-regla-del-3-y-el-5-recomendación-no-exigencia', texto: 'La regla del 3% y el 5%' },
+  { href: '#cómo-medir-la-caída-de-tensión-paso-a-paso', texto: 'Cómo medir la caída de tensión' },
+  { href: '#cómo-corregir-la-caída-de-tensión', texto: 'Cómo corregir la caída de tensión' },
+  { href: '#errores-comunes', texto: 'Errores comunes' },
+  { href: '#preguntas-frecuentes', texto: 'Preguntas frecuentes' },
+] } = Astro.props;
 ---
 <details class="toc" open>
   <summary>En esta página</summary>
   <ul>
-    <li><a href="#calculadora">Calculadora de caída de tensión</a></li>
-    <li><a href="#la-ilustración-220-v-en-el-tablero-165-v-en-la-bomba">La ilustración: 220 V en el tablero, 165 V en la bomba</a></li>
-    <li><a href="#qué-es-la-caída-de-tensión-en-simple">Qué es la caída de tensión, en simple</a></li>
-    <li><a href="#la-fórmula-y-un-ejemplo-trabajado">La fórmula y un ejemplo trabajado</a></li>
-    <li><a href="#la-regla-del-3-y-el-5-recomendación-no-exigencia">La regla del 3% y el 5%</a></li>
-    <li><a href="#cómo-medir-la-caída-de-tensión-paso-a-paso">Cómo medir la caída de tensión</a></li>
-    <li><a href="#cómo-corregir-la-caída-de-tensión">Cómo corregir la caída de tensión</a></li>
-    <li><a href="#errores-comunes">Errores comunes</a></li>
-    <li><a href="#preguntas-frecuentes">Preguntas frecuentes</a></li>
+    {items.map((item) => (
+      <li><a href={item.href}>{item.texto}</a></li>
+    ))}
   </ul>
 </details>
 <script is:inline>

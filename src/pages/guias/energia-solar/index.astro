@@ -1,6 +1,9 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
 import Migas from '../../../components/Migas.astro';
+import TarjetaContenido from '../../../components/TarjetaContenido.astro';
+const articulos = await getCollection('articulos', ({ data }) => data.draft === false && data.category === 'energia-solar');
 const url = new URL('/guias/energia-solar/', Astro.site).href;
 ---
 <Layout
@@ -10,10 +13,17 @@ const url = new URL('/guias/energia-solar/', Astro.site).href;
 >
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Energía solar' }]} />
   <h1>Energía solar</h1>
-  <p>
-    La primera guía de esta categoría —cuántos paneles solares necesita una
-    casa en Chile— está en borrador y se publica segunda, solo con su
-    calculadora (decisión D1). Esta página no inventa contenido para llenar
-    la categoría.
-  </p>
+  <p>Dimensionamiento y Net Billing en Chile: cuántos paneles necesita tu casa, qué exige la norma y cómo se descuentan los excedentes.</p>
+  <div class="tarjetas">
+    {
+      articulos.map((a) => (
+        <TarjetaContenido
+          href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}
+          titulo={a.data.title.replace(' | CABLE VIVO', '')}
+          descripcion={a.data.description}
+          icono="sol"
+        />
+      ))
+    }
+  </div>
 </Layout>
