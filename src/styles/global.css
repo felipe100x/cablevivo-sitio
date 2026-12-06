@@ -14,6 +14,11 @@
     --cta: #1d4ed8;
     --cta-text: #ffffff;
     --accent-amber: #ea580c;
+    /* Acento cálido para estados y valores correctos (ítem 10, Gemini web,
+       6 dic 2026): #B45309 sobre fondo claro (AA 4,8:1); #FBBF24 sobre
+       fondo oscuro (tarjeta de resultado). El azul queda para la estructura. */
+    --acento-calido: #b45309;
+    --acento-calido-claro: #fbbf24;
     --marca-grafito: #17181a;
     --marca-amarillo: #ffd400;
     --success: #15803d;
@@ -118,9 +123,8 @@
   h2 { font-size: 1.5rem; margin-top: 2.5rem; border-left: 4px solid var(--accent-amber); padding-left: 0.75rem; }
   @media (min-width: 720px) {
     h2 { font-size: 1.875rem; }
-    h3 { font-size: 1.5rem; }
   }
-  h3 { font-size: 1.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.375rem; margin-top: 2rem; }
   p { overflow-wrap: break-word; }
 
   a { color: var(--link-text); text-decoration: underline; text-underline-offset: 2px; }
@@ -174,15 +178,15 @@
   .btn-secundario:hover { border-color: var(--text-muted); color: var(--text); }
 
   /* Formularios: etiquetas visibles, inputs ≥16 px, 48 px táctil. */
-  label { display: block; font-weight: 600; margin-top: 0.75rem; }
+  label { display: block; font-weight: 600; margin-top: 1rem; }
   input, select {
-    width: 100%; min-height: 48px; padding: 0.5rem 0.75rem; margin-top: 0.25rem;
+    width: 100%; min-height: 48px; padding: 0.5rem 0.75rem; margin-top: 0.5rem;
     font-size: 1rem; font-family: inherit; font-variant-numeric: tabular-nums;
     border: 1px solid #94a3b8; border-radius: 8px; background: var(--bg); color: var(--text);
   }
   input[type="radio"], input[type="checkbox"] { width: auto; min-height: auto; }
   input[type="range"] { min-height: 48px; padding: 0; border: none; accent-color: var(--link); }
-  fieldset { border: 1px solid var(--border); border-radius: 8px; margin-top: 0.75rem; padding: 1rem; }
+  fieldset { border: 1px solid var(--border); border-radius: 8px; margin-top: 1.5rem; padding: 1rem; }
   legend { font-weight: 700; padding: 0 0.5rem; }
 
   /* Calculadora (rediseño v2, punto 7): contenedor superficie #F8FAFC,
@@ -192,7 +196,7 @@
   .calculadora {
     background: var(--surface); border: 1px solid var(--border);
     border-top: 4px solid var(--accent-amber);
-    border-radius: 8px; padding: 1rem; margin: 1.5rem 0;
+    border-radius: 8px; padding: 1rem; margin: 2rem 0;
   }
   @media (min-width: 720px) { .calculadora { padding: 1.5rem; } }
   .calculadora > h2 { margin-top: 0; }
@@ -223,8 +227,37 @@
   .barra-veredicto.no-cumple { background: var(--danger); }
   .barra-veredicto.sin-veredicto { background: var(--text-muted); }
   .resultado .veredicto { font-weight: 700; font-size: 1.125rem; }
-  .resultado .veredicto.cumple { color: #86efac; }
+  .resultado .veredicto.cumple { color: var(--acento-calido-claro); }
   .resultado .veredicto.no-cumple { color: #fca5a5; }
+/* Control de cantidad elegida (metodo §7): stepper [−] [N] [+] de 48 px
+     junto al resultado; mensaje de cobertura en tono neutro, nunca rojo. */
+  .elegidos-control { margin-top: 1rem; padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .elegidos-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .stepper { display: inline-flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
+  .stepper button { min-height: 48px; min-width: 48px; padding: 0.5rem 0.75rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
+  .stepper input[type="number"] { width: 3.5rem; min-height: 48px; text-align: center; margin-top: 0; }
+  .cobertura, .cabida { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; }
+
+  /* Medidas del techo (metodo §8): radios en línea y esquema con cotas. */
+  #solar-techo-medidas [role="radiogroup"] { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.5rem 0 1rem; }
+  #solar-techo-medidas [role="radiogroup"] label { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0; }
+  .techo-esquema { max-width: 320px; width: 100%; height: auto; display: block; margin: 1rem 0; color: var(--text-muted); }
+  .techo-esquema .techo-cota { font-size: 14px; fill: currentColor; }
+
+  /* Frase llana bajo el resultado (ítem 6, Gemini web, 6 dic 2026): la
+     misma idea sin jerga, en 20 px móvil / 22 px escritorio (aire §9). */
+  .frase-llana { font-size: 1.25rem; line-height: 1.5; }
+  @media (min-width: 720px) { .frase-llana { font-size: 1.375rem; } }
+  /* Aviso corto junto al resultado (GPT, diseño compacto 6 dic 2026):
+     una línea, tono secundario, con enlace al aviso completo. */
+  .resultado-orientativo { font-size: 1rem; line-height: 1.5; color: var(--text-muted); margin: 0.5rem 0; }
+  /* Resumen del presupuesto en el resultado principal (ítem 9). */
+  .presupuesto-resumen { margin-top: 1rem; }
+  /* Etiqueta visible del zoom (ítem 8): texto pequeño, sin competir con
+     los botones; el grupo ya tiene aria-label, por eso aria-hidden. */
+  .diagrama-zoom-etiqueta { font-size: 0.875rem; color: var(--text-muted); margin-right: 0.25rem; }
+  /* Enlace secundario del hero (ronda v3): texto plano, no segundo botón. */
+  .hero-secundario { margin-top: 0.75rem; font-size: 1rem; }
   .resultado a { color: #93c5fd; }
   .resultado p { margin: 0.5rem 0; }
   /* La ayuda dentro de la tarjeta oscura usa gris claro: el gris
@@ -271,6 +304,9 @@
   }
   @media (min-width: 600px) { .tarjeta-visual { width: 96px; } }
   .tarjeta-visual svg { width: 40px; height: 40px; }
+  /* Miniatura de tarjeta (6 dic 2026, ronda v3): la imagen cubre la
+     franja visual en vez del icono (franja decorativa: alt vacío). */
+  .tarjeta-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .tarjeta-cuerpo { padding: 1rem 1.25rem; min-width: 0; }
   .tarjeta-cuerpo h3 { margin-top: 0; font-size: 1.125rem; }
   .tarjeta-cuerpo p { margin: 0.5rem 0 0; color: var(--text-muted); }
@@ -292,7 +328,7 @@
   .hero h1 { margin-top: 0; }
   .hero-accesos { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0 0; }
   .hero figure { margin: 0; }
-  .hero figure svg { width: 100%; height: auto; display: block; }
+  .hero figure img { width: 100%; height: auto; display: block; }
   @media (min-width: 720px) { .hero { grid-template-columns: 1fr 320px; } }
 
   /* Comparador de secciones (rediseño v2, punto 8): tabla accesible con
@@ -303,11 +339,12 @@
   .comparador table { margin: 0.5rem 0; }
   .comparador tr.seleccionada td { background: #ffedd5; }
   .comparador-marca { font-weight: 700; color: var(--link-text); }
-  .comparador-leyenda { color: var(--text-muted); font-size: 0.875rem; }
+  .comparador-leyenda { color: var(--text-muted); font-size: 1rem; }
 
-  details.avanzado { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-top: 1rem; background: var(--surface); }
+  details.avanzado, details.parametros-detalle { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-top: 1.5rem; background: var(--surface); }
+  details.parametros-detalle summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; }
   details.avanzado summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; }
-  .campo-grupo { display: grid; gap: 0.75rem; }
+  .campo-grupo { display: grid; gap: 1rem; }
   /* Bug 5 dic 2026 (usuario): con dos columnas, las etiquetas de distinta
      altura (p. ej. «Tensión de alimentación (U)» en dos líneas) dejaban
      los cuadros de texto disparejos en vertical, y los anchos variaban
@@ -337,7 +374,7 @@
   .tabla-artefactos { border-collapse: collapse; }
   .tabla-artefactos th, .tabla-artefactos td { padding: 0.25rem 0.5rem; text-align: left; }
   .tabla-artefactos input[type="number"], .tabla-artefactos input[type="text"] { min-width: 4rem; }
-  .campo-ayuda { color: var(--text-muted); font-size: 0.875rem; margin: 0.25rem 0 0; }
+  .campo-ayuda { color: var(--text-muted); font-size: 1rem; margin: 0.25rem 0 0; }
   .error-campo { color: var(--danger); font-weight: 600; }
 
   /* ===== Botones y calculadora (plan mejorado, 5 dic 2026) ===== */
@@ -347,12 +384,12 @@
   /* Estructura orden+3D (5 dic 2026): «Datos para calcular» y «Resultado»
      visibles; lo demás son <details> plegados con título + descripción
      visible. Sin pestañas: la simulación guiada es un <details> más. */
-  .seccion-desc { color: var(--text-muted); font-size: 0.875rem; margin: 0.25rem 0 1rem; }
+  .seccion-desc { color: var(--text-muted); font-size: 1rem; margin: 0.25rem 0 1rem; }
   #datos-calculo > h3, #resultado > h3 { margin-top: 0; }
   .calculadora summary .summary-cuerpo { display: flex; flex-direction: column; gap: 0.125rem; flex: 1; min-width: 0; }
   .calculadora summary .summary-linea { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem; }
   .calculadora summary .summary-titulo { font-weight: 700; }
-  .calculadora summary .summary-desc { font-weight: 400; font-size: 0.875rem; color: var(--text-muted); }
+  .calculadora summary .summary-desc { font-weight: 400; font-size: 1rem; color: var(--text-muted); }
   .calculadora details > summary::after { content: "▾"; margin-left: auto; padding-left: 0.5rem; font-size: 1.1rem; transition: transform 0.2s; flex: none; }
   .calculadora details[open] > summary::after { transform: rotate(180deg); }
 
@@ -370,7 +407,7 @@
 
   /* Bloque «Normativa y ubicación» (F1.5). */
   .bloque-norma { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
-  .disclaimer-norma { font-size: 0.875rem; color: var(--text-muted); }
+  .disclaimer-norma { font-size: 1rem; color: var(--text-muted); }
 
   /* Slider en la misma fila que su valor numérico (F1.1), etiqueta encima.
      Bug 5 dic 2026 (usuario): el cuadro numérico (7 rem junto al slider)
@@ -429,31 +466,52 @@
      la ficha nombra la parte seleccionada). */
   .diagrama-caida { margin-top: 0.5rem; }
   .diagrama-barra { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
-  .diagrama-vistas { display: flex; gap: 0.5rem; }
-  .diagrama-vistas button { min-height: 44px; padding: 0.5rem 1rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
+  .diagrama-vistas { display: flex; gap: 0.25rem; flex-wrap: wrap; width: max-content; max-width: 100%; }
+  .diagrama-vistas button { min-height: 48px; padding: 0.5rem 0.625rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
   .diagrama-vistas button[aria-pressed="true"] { background: var(--marca-grafito); color: var(--marca-amarillo); border-color: var(--marca-grafito); }
-  .diagrama-zoom { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-  .diagrama-zoom button { min-height: 44px; min-width: 44px; padding: 0.5rem 0.75rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
-  .diagrama-zoom input[type="number"] { width: 4.5rem; min-height: 44px; text-align: center; }
+  .diagrama-zoom { display: flex; gap: 0.25rem; align-items: center; flex-wrap: wrap; }
+  .diagrama-zoom button { min-height: 48px; min-width: 48px; padding: 0.5rem 0.75rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
+  .diagrama-zoom input[type="number"] { width: 3.5rem; min-height: 44px; text-align: center; }
+  /* «Restablecer vista» secundario (consenso GPT+Gemini 6 dic 2026,
+     diseño compacto): como enlace de texto en su propia fila, para que
+     «− [valor] +» queden juntos en una sola fila y no se parta la pareja.
+     Sigue siendo botón (mismo id y texto) con objetivo táctil de 44 px. */
+  .diagrama-zoom button.diagrama-zoom-restablecer { min-height: 44px; min-width: 0; padding: 0.5rem 0.25rem; border: 0; background: transparent; color: var(--enlace-texto); text-decoration: underline; font-weight: 600; }
   .diagrama-visor { position: relative; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.5rem; }
   .diagrama-visor svg { display: block; width: 100%; height: auto; max-width: 640px; margin: 0 auto; }
   .diagrama-suelo { stroke: var(--text-muted); stroke-width: 2; }
   .diagrama-sombra { fill: #0f172a; opacity: 0.12; }
-  /* Paleta dibujos v2 (consenso 2–0): tablero #334155/#CBD5E1, cable
-     #64748B con luz #94A3B8 y cobre #D97706 en terminales, bomba
-     #1D4ED8/#075985, motor #64748B, base #E2E8F0. */
-  .diagrama-parte[data-parte="tablero"] .diagrama-cara-frente { fill: url(#grad-tablero); stroke: #1e293b; stroke-width: 2; }
-  .diagrama-parte[data-parte="bomba"] .diagrama-cara-frente { fill: url(#grad-bomba); stroke: #1e293b; stroke-width: 2; }
-  .diagrama-parte[data-parte="tablero"] .diagrama-cara-top { fill: #475569; stroke: #1e293b; stroke-width: 1.5; }
-  .diagrama-parte[data-parte="tablero"] .diagrama-cara-lado { fill: #1e293b; stroke: #1e293b; stroke-width: 1.5; }
-  .diagrama-parte[data-parte="bomba"] .diagrama-cara-top { fill: #075985; stroke: #0c4a6e; stroke-width: 1.5; }
-  .diagrama-parte[data-parte="bomba"] .diagrama-cara-lado { fill: #0c4a6e; stroke: #0c4a6e; stroke-width: 1.5; }
-  .diagrama-puerta { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; }
-  .diagrama-interruptor { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
-  .diagrama-palanca { stroke: #e2e8f0; stroke-width: 3; }
-  .diagrama-led { fill: #22c55e; stroke: #14532d; stroke-width: 1.5; }
-  .diagrama-cable { stroke: url(#grad-cable); stroke-width: 10; fill: none; stroke-linecap: round; }
-  .diagrama-cable-luz { stroke: #94a3b8; stroke-width: 3; fill: none; stroke-linecap: round; opacity: 0.7; }
+  /* Paleta dibujos v3 (consenso 2–0, 5 dic 2026): tablero frontal
+     abierto con riel DIN, cable de cubierta única grafito, bomba
+     centrífuga lateral con voluta. Sin caras isométricas ni LED suelto. */
+  .tablero-puerta { fill: #64748b; stroke: #1e293b; stroke-width: 2; }
+  .tablero-cuerpo { fill: #334155; stroke: #1e293b; stroke-width: 2.5; }
+  .tablero-interior { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; }
+  .tablero-riel { fill: #94a3b8; }
+  .tablero-modulo { fill: #f8fafc; stroke: #334155; stroke-width: 1.5; }
+  .tablero-palanca { stroke: #334155; stroke-width: 3; stroke-linecap: round; }
+  .tablero-palanca-fina { stroke: #334155; stroke-width: 2.5; stroke-linecap: round; }
+  .tablero-test { fill: #ffd400; stroke: #92400e; stroke-width: 1; }
+  .tablero-hilo-cafe { stroke: #92400e; stroke-width: 2.5; fill: none; }
+  .tablero-hilo-azul { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+  .tablero-hilo-tierra { stroke: #65a30d; stroke-width: 2.5; fill: none; }
+  .tablero-barra { fill: #d97706; stroke: #b45309; stroke-width: 1; }
+  .tablero-tornillo { fill: #92400e; }
+  .bomba-base { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
+  .bomba-pata { fill: #475569; }
+  .bomba-perno { fill: #1e293b; }
+  .bomba-tapa-ventilador { fill: #475569; stroke: #475569; stroke-width: 2; }
+  .bomba-motor { fill: #64748b; stroke: #475569; stroke-width: 2; }
+  .bomba-aleta { stroke: #475569; stroke-width: 2; }
+  .bomba-caja-bornes { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
+  .bomba-acople { fill: #475569; }
+  .bomba-voluta { fill: #1d4ed8; stroke: #1e40af; stroke-width: 2.5; }
+  .bomba-buje { fill: #075985; stroke: #0c4a6e; stroke-width: 2; }
+  .bomba-eje { fill: #e2e8f0; }
+  .bomba-tubo { fill: #94a3b8; stroke: #64748b; stroke-width: 1.5; }
+  .bomba-brida { fill: #64748b; stroke: #475569; stroke-width: 1.5; }
+  .diagrama-cable { stroke: #334155; stroke-width: 22; fill: none; stroke-linecap: round; }
+  .diagrama-cable-brillo { stroke: #64748b; stroke-width: 3; fill: none; stroke-linecap: round; opacity: 0.9; }
   /* Flujo de corriente (sondeo §3 cambio 5, skill iart-svg-animation):
      puntos amarillos (marca #FFD400) que recorren el cable; la velocidad
      la pone JS con --flujo-duracion según la corriente; en rojo si la
@@ -466,20 +524,13 @@
   @media (prefers-reduced-motion: reduce) {
     .flujo-activo .diagrama-flujo { animation: none; }
   }
-  .diagrama-cable-sombra { stroke: #334155; stroke-width: 12; fill: none; stroke-linecap: round; opacity: 0.25; }
   .diagrama-cable-hitbox { stroke: transparent; stroke-width: 44; fill: none; stroke-linecap: round; pointer-events: stroke; }
-  .diagrama-terminal { fill: #d97706; stroke: #b45309; stroke-width: 1.5; }
-  .diagrama-motor { fill: #64748b; stroke: #475569; stroke-width: 1.5; }
-  .diagrama-aleta { stroke: #475569; stroke-width: 2; }
-  .diagrama-rotor { fill: #075985; stroke: #0c4a6e; stroke-width: 2; }
-  .diagrama-rotor-interno { fill: #e2e8f0; stroke: #0c4a6e; stroke-width: 1.5; }
-  .diagrama-eje { fill: #1e293b; }
-  .diagrama-base { fill: #e2e8f0; stroke: #cbd5e1; stroke-width: 1.5; }
+  .diagrama-terminal { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
+  .diagrama-cobre { fill: #d97706; }
   .diagrama-parte { cursor: pointer; }
   /* Hover/foco/selección (consenso 2–0): halo azul #1D4ED8 + borde, más
      badge «Clic para editar» (nunca solo color). */
   .diagrama-parte:hover, .diagrama-parte:focus-visible, .diagrama-parte.seleccionada { filter: drop-shadow(0 0 6px rgba(29, 78, 216, 0.55)); }
-  .diagrama-parte:hover .diagrama-cara-frente, .diagrama-parte:focus-visible .diagrama-cara-frente, .diagrama-parte.seleccionada .diagrama-cara-frente { stroke: #1d4ed8; stroke-width: 3; }
   /* Bug 5 dic 2026: el outline rectangular amarillo sobre el <g> SVG
      dibujaba un cuadro que englobaba la parte y se salía de sus formas
      (cortaba el cable, la línea de suelo y los rótulos). Sin outline: el
@@ -487,9 +538,7 @@
      «Clic para editar» (nunca solo color). El outline: none neutraliza
      también la regla global :focus-visible de arriba. */
   .diagrama-parte:focus-visible { outline: none; }
-  .etiqueta-accion { display: none; font-size: 12px; font-weight: 700; fill: #1d4ed8; }
-  .diagrama-parte:hover .etiqueta-accion, .diagrama-parte:focus-visible .etiqueta-accion, .diagrama-parte.seleccionada .etiqueta-accion { display: block; }
-  .etiqueta-dibujo, .etiqueta-numero { font-size: 15px; fill: var(--text); font-weight: 600; }
+  .etiqueta-dibujo, .etiqueta-numero { font-size: 22px; fill: var(--text); font-weight: 600; }
   .etiqueta-numero { display: none; }
   .modo-numeros .etiqueta-numero { display: block; }
   .modo-numeros .etiqueta-dibujo { display: none; }
@@ -497,10 +546,11 @@
   .diagrama-ficha { border: 1px solid var(--border); border-left: 4px solid var(--marca-amarillo); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 0.75rem; }
   .diagrama-ficha h4 { margin-top: 0; }
   .diagrama-estado { font-weight: 700; margin: 0.75rem 0 0; }
-  .diagrama-estado-svg { display: none; font-size: 13px; fill: var(--danger); font-weight: 700; }
+  .diagrama-estado.dentro-limite { color: var(--acento-calido); }
+  .diagrama-estado.supera-limite { color: var(--danger); }
+  .diagrama-estado-svg { display: none; font-size: 18px; fill: var(--danger); font-weight: 700; }
   .diagrama-con-error .diagrama-estado-svg { display: block; }
-  .diagrama-parte.diagrama-error .diagrama-cara-frente { stroke: var(--danger); stroke-width: 3; }
-  .diagrama-parte.diagrama-error .diagrama-rotor { stroke: var(--danger); }
+  .diagrama-parte.diagrama-error .bomba-voluta { stroke: var(--danger); stroke-width: 3; }
   .diagrama-numeros { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 0.75rem; }
   .diagrama-numeros h4 { margin-top: 0; }
   .diagrama-numeros dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 0; }
@@ -530,20 +580,38 @@
   .aviso-discrepancia, .aviso-largo { border: 1px solid #fcd34d; border-radius: 8px; padding: 0.75rem 1rem; background: #fffbeb; color: #92400e; margin-top: 0.5rem; }
   .aviso-ok { border: 1px solid #86efac; border-radius: 8px; padding: 0.75rem 1rem; background: #f0fdf4; color: #166534; margin-top: 0.5rem; }
 
-  /* Casa solar isométrica (decisión 6): techo con retícula de paneles. */
+  /* Casa solar v3 (decisión 6 + dibujos v3): dos vertientes, sol al
+     norte, batería con bornes +/− e inversor. */
   .casa-solar { margin-top: 0.5rem; }
-  /* Paleta casa solar v2 (consenso 2–0): muros #F1E5D1, techo teja
+  /* Paleta casa solar v3 (consenso 2–0): muros #F1E5D1, techo teja
      #9A5B3D, paneles #1D4ED8 con celdas #60A5FA, ventanas #06B6D4. */
   .casa-suelo { fill: #e8f0e4; }
-  .casa-pomo { fill: #e2e8f0; }
-  .casa-techo { fill: #9a5b3d; stroke: #7c4527; stroke-width: 2; }
-  .casa-teja { stroke: #7c4527; stroke-width: 1; opacity: 0.45; fill: none; }
-  .casa-muro { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
-  .casa-puerta { fill: #7c4527; stroke: #5c341e; stroke-width: 1.5; }
-  .casa-ventana { fill: #06b6d4; stroke: #e2e8f0; stroke-width: 2; }
-  .casa-reflejo { stroke: #ffffff; stroke-width: 2; opacity: 0.6; }
-  .casa-chimenea { fill: #9a5b3d; stroke: #7c4527; stroke-width: 1.5; }
-  .casa-bateria-cuerpo { fill: #f8fafc; stroke: #334155; stroke-width: 2; }
+  .suelo-linea { stroke: #475569; stroke-width: 2; }
+  .muro { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
+  .muro-lado { fill: #e3d2b4; stroke: #c9b79a; stroke-width: 2; }
+  .gablete { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
+  .techo { fill: #9a5b3d; stroke: #7c4527; stroke-width: 2; }
+  .techo-lado { fill: #8a4e33; stroke: #7c4527; stroke-width: 2; }
+  .cumbrera { stroke: #5c341e; stroke-width: 3; fill: none; }
+  .alero { stroke: #5c341e; stroke-width: 3; fill: none; }
+  .teja { stroke: #7c4527; stroke-width: 1; opacity: 0.5; fill: none; }
+  .chimenea { fill: #9a5b3d; stroke: #7c4527; stroke-width: 1.5; }
+  .chimenea-tapa { fill: #7c4527; }
+  .puerta { fill: #7c4527; stroke: #5c341e; stroke-width: 1.5; }
+  .pomo { fill: #e2e8f0; }
+  .ventana { fill: #06b6d4; stroke: #e2e8f0; stroke-width: 2; }
+  .reflejo { stroke: #ffffff; stroke-width: 2; opacity: 0.6; }
+  .bateria { fill: #f8fafc; stroke: #334155; stroke-width: 2; }
+  .borne { fill: #334155; }
+  .borne-simbolo { font-size: 16px; font-weight: 700; fill: #334155; }
+  .bateria-simbolo-largo { stroke: #334155; stroke-width: 2; }
+  .bateria-simbolo-corto { stroke: #334155; stroke-width: 5; }
+  .inversor { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
+  .inversor-simbolo { fill: #ffd400; font-size: 20px; font-weight: 700; }
+  .cable-bateria { stroke: #334155; stroke-width: 2.5; fill: none; }
+  .sol { fill: #ffd400; stroke: #ea580c; stroke-width: 2; }
+  .rayo { stroke: #ea580c; stroke-width: 2; stroke-linecap: round; }
+  .brujula { stroke: #0f172a; stroke-width: 3; fill: none; }
   .casa-panel { fill: #1d4ed8; stroke: #94a3b8; stroke-width: 1.5; cursor: pointer; }
   .casa-panel:hover, .casa-panel:focus-visible { stroke: var(--marca-amarillo); stroke-width: 3; }
   .casa-panel.seleccionado { stroke: var(--marca-amarillo); stroke-width: 3; fill: #1e40af; }

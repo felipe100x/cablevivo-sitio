@@ -2,8 +2,15 @@
 // Calculadora 1 — Caída de tensión (PLAN §5, especificación v7; rediseño 5 dic 2026).
 // La calculadora es el componente compartido (mismo que en el artículo):
 // cálculo on-input, límites editables, avanzadas plegadas, panel marino.
-// Orden de la página dedicada (§10, variante): H1 + respuesta + calculadora
-// + cómo se calcula + relacionados. Sin cambios en el ejemplo ni en el método.
+// Orden de la página dedicada (§10, variante, revisada 6 dic 2026,
+// ronda v3): H1 + calculadora (con el dibujo abierto arriba) + ejemplo
+// precargado + cómo se calcula + relacionados. El ejemplo va DESPUÉS de
+// la calculadora para que el dibujo entre en la primera pantalla sin
+// bajar: antes el ejemplo lo empujaba a 1200–2000 px. La intro y el aviso
+// bajan también bajo la calculadora (el dibujo va justo tras el H1, con
+// solo la cabecera y el título encima). Sin cambios en el ejemplo ni en
+// el método (solo «Lee primero» → «La explicación completa», porque la
+// intro ya no va primera).
 import Layout from '../../../layouts/Layout.astro';
 import CalculadoraCaidaTension from '../../../components/CalculadoraCaidaTension.astro';
 import TarjetaContenido from '../../../components/TarjetaContenido.astro';
@@ -42,14 +49,17 @@ const jsonLd = JSON.stringify({
   </nav>
 
   <h1>Calculadora de caída de tensión</h1>
+
+  <CalculadoraCaidaTension comoHref="#metodo" />
+
   <p>
     Cuánta tensión se pierde en un tramo de cable según su largo y sección, y
     si esa pérdida es aceptable frente a la recomendación del 3% para el tramo
-    calculado. Lee primero la explicación:
+    calculado. La explicación completa:
     <a href="/guias/fallas/caida-de-tension-cable-largo/">Caída de tensión: el cable es el culpable</a>.
   </p>
 
-  <div class="aviso" role="note">
+  <div class="aviso" role="note" id="aviso-orientativo">
     <strong>Cálculo orientativo para aprender y estimar.</strong> No reemplaza
     el proyecto, la placa del equipo ni la norma de tu país. No es
     dimensionamiento completo de conductores ni de protecciones: la sección
@@ -73,7 +83,6 @@ const jsonLd = JSON.stringify({
     <strong>197,1 V</strong>.
   </p>
 
-  <CalculadoraCaidaTension comoHref="#metodo" />
 
   <h2 id="metodo">Método, fórmulas y supuestos</h2>
   <ul>

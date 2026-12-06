@@ -54,13 +54,16 @@ test('T84 — Secciones plegables de caída con títulos y descripciones exactos
     assert.match(html, /Comparar secciones/, rel);
     assert.match(html, /Compara el resultado con las secciones disponibles/, rel);
     assert.match(html, /Explorar el dibujo/, rel);
-    assert.match(html, /Revisa el tablero, el cable y la carga; selecciona una parte para editar su dato/, rel);
+    assert.match(html, /Toca una parte para editar su dato/, rel);
     assert.match(html, /Simulación guiada/, rel);
     assert.match(html, /Practica los pasos disponibles con los datos del cálculo/, rel);
     assert.match(html, /Presupuesto estimado \(educativo\)/, rel);
     assert.match(html, /Revisa las partidas y completa precios para estimar un total/, rel);
-    // Plegados por defecto: ningún <details> de la calculadora lleva open.
-    for (const id of ['calc-ajustes', 'calc-formula', 'calc-comparador-detalle', 'explorar-dibujo', 'calc-simulacion-detalle', 'calc-presupuesto-detalle']) {
+    // Abierto por defecto (6 dic 2026, ronda v3): el dibujo plegado al
+    // final era la causa raíz de que el usuario no viera los cambios.
+    // El resto sigue plegado por defecto.
+    assert.match(html, /<details class="diagrama-detalle" id="explorar-dibujo" open>/, rel);
+    for (const id of ['calc-ajustes', 'calc-formula', 'calc-comparador-detalle', 'calc-simulacion-detalle', 'calc-presupuesto-detalle']) {
       assert.doesNotMatch(html, new RegExp('<details[^>]*id="' + id + '"[^>]*open'), rel + ' ' + id);
     }
   }
@@ -78,12 +81,19 @@ test('T84b — Secciones de la calculadora solar con títulos y descripciones ex
   assert.match(html, /Método, fórmula y supuestos/);
   assert.match(html, /Revisa cómo se obtiene la estimación y qué condiciones utiliza/);
   assert.match(html, /Explorar la casa/);
-  assert.match(html, /Observa la distribución ilustrativa y selecciona un panel/);
+  assert.match(html, /Toca un panel para ver su ficha\./);
   assert.match(html, /Ficha del panel seleccionado: panel 1 de 5/);
-  assert.match(html, /Consulta el aporte estimado y los datos globales del panel/);
+  // Descripción actualizada 6 dic 2026 (bug del usuario: la ficha ahora se
+  // abre al seleccionar y permite editar los datos del panel); la anterior
+  // era «Consulta el aporte estimado y los datos globales del panel».
+  assert.match(html, /Consulta el aporte estimado y edita los datos del panel/);
   assert.match(html, /Presupuesto estimado \(educativo\)/);
   assert.match(html, /Revisa las partidas disponibles y completa sus precios/);
-  for (const id of ['solar-metodo', 'explorar-casa', 'solar-ficha', 'solar-presupuesto']) {
+  // Abierta por defecto (6 dic 2026, ronda v3): la casa plegada al final
+  // era la causa raíz de que el usuario no viera ningún dibujo al entrar.
+  // La ficha del panel sigue plegada: se abre solo al seleccionar un panel.
+  assert.match(html, /<details class="diagrama-detalle" id="explorar-casa" open>/);
+  for (const id of ['solar-metodo', 'solar-ficha', 'solar-presupuesto']) {
     assert.doesNotMatch(html, new RegExp('<details[^>]*id="' + id + '"[^>]*open'), id);
   }
 });
@@ -231,11 +241,15 @@ test('T91 — Teclado del diagrama: Tab + Enter/Espacio en cada parte; foco visi
   // Bug 5 dic 2026 (usuario): el outline rectangular amarillo sobre el <g>
   // SVG dibujaba un cuadro que englobaba la parte y se salía de sus formas
   // (cortaba el cable, la línea de suelo y los rótulos). El foco sigue
-  // siendo visible — halo + borde azul + badge «Clic para editar» — sin
-  // rectángulo: el outline queda en none.
+  // siendo visible — halo azul — sin rectángulo: el outline queda en none.
+  // En v3 ya no hay cara-frente que bordear (el tablero y la bomba son
+  // frontales/laterales, no isométricos) ni badge «Clic para editar»:
+  // el halo es el único realce, y la ayuda vive bajo el dibujo.
   assert.match(css, /\.diagrama-parte:focus-visible \{ outline: none; \}/);
   assert.match(css, /\.diagrama-parte:hover, \.diagrama-parte:focus-visible, \.diagrama-parte\.seleccionada \{ filter: drop-shadow\(0 0 6px rgba\(29, 78, 216, 0\.55\)\); \}/);
-  assert.match(css, /\.diagrama-parte:hover \.diagrama-cara-frente, \.diagrama-parte:focus-visible \.diagrama-cara-frente, \.diagrama-parte\.seleccionada \.diagrama-cara-frente \{ stroke: #1d4ed8; stroke-width: 3; \}/);
+  assert.doesNotMatch(css, /diagrama-cara-frente/);
+  assert.doesNotMatch(comp, /diagrama-cara-frente/);
+  assert.doesNotMatch(comp, /etiqueta-accion/);
 });
 
 test('T92 — Presupuesto estable: mismas 7 filas, total con espacio reservado, sin «cero reflow» prometido (decisión 15)', () => {
@@ -359,22 +373,36 @@ test('T97 — Modo corriente/potencia: tercer radio «Corriente y potencia» + s
   assert.match(ui, /La corriente y la potencia cuadran/);
 });
 
-test('T98 — Casa: seleccionar un panel no abre la ficha ni roba el foco; el resumen visible se actualiza (decisión 7)', () => {
+test('T98 — Casa: seleccionar un panel ABRE la ficha con su editor, sin robar el foco (6 dic 2026, bug del usuario; decisión 7 derogada)', () => {
   const html = leer(SOLAR);
   assert.match(html, /Ficha del panel seleccionado: panel 1 de 5/);
+  // La ficha sigue plegada en el HTML estático (se abre por JS al seleccionar).
   assert.doesNotMatch(html, /<details class="ficha-detalle" id="solar-ficha"[^>]*open/);
-  const js = leerSrc('public/js/solar-diagrama.js');
-  assert.match(js, /solar:panel-seleccionado/);
-  assert.match(js, /Ficha del panel seleccionado: panel /);
-  // El clic selecciona + acerca, sin enfocar (el foco solo se mueve con
-  // flechas, por el roving tabindex).
-  const clic = js.match(/grupo\.addEventListener\('click'[\s\S]*?\}\);/);
+  const js = leerSrc('public/js/calculadora-solar-ui.js');
+  // Al llegar 'solar:panel-seleccionado' la ficha se abre (open = true).
+  const sel = js.match(/document\.addEventListener\('solar:panel-seleccionado'[\s\S]*?\}\);/);
+  assert.ok(sel, 'existe el manejo de selección de panel');
+  assert.match(sel[0], /fichaDet\.open = true/);
+  assert.match(sel[0], /renderFicha\(ultimoResultado\)/);
+  // Solo la selección del USUARIO abre la ficha: el cálculo inicial y cada
+  // recálculo re-despachan como 'sistema' y no deben abrirla (ni reabrirla
+  // si el usuario la cerró).
+  assert.match(sel[0], /ev\.detail\.origen !== 'usuario'/);
+  const diagramaOrigen = leerSrc('public/js/solar-diagrama.js');
+  assert.match(diagramaOrigen, /despacharSeleccion\('usuario'\)/);
+  assert.match(diagramaOrigen, /origen: origen \|\| 'sistema'/);
+  // Sin robar el foco: el foco queda en el panel (no hay focus() en ese camino).
+  assert.doesNotMatch(sel[0], /focus\(\)/);
+  // El clic selecciona sin enfocar (el foco solo se mueve con flechas,
+  // por el roving tabindex).
+  const diagrama = leerSrc('public/js/solar-diagrama.js');
+  const clic = diagrama.match(/grupo\.addEventListener\('click'[\s\S]*?\}\);/);
   assert.ok(clic, 'existe el manejo de clic en la matriz');
   assert.doesNotMatch(clic[0], /focus\(\)/);
   // Roving tabindex: una parada de Tab + flechas.
-  assert.match(js, /tabIndex = activa \? 0 : -1/);
-  assert.match(js, /ArrowRight/);
-  assert.match(js, /ArrowDown/);
+  assert.match(diagrama, /tabIndex = activa \? 0 : -1/);
+  assert.match(diagrama, /ArrowRight/);
+  assert.match(diagrama, /ArrowDown/);
 });
 
 // T99 REESCRITO (dibujos v2, A2, consenso 2–0): seleccionar un panel ya NO
@@ -409,8 +437,10 @@ test('T100 — Sin JavaScript: ejemplo trabajado + SVG estático + secciones + p
   assert.match(html, /69,6 kWh por panel/);
   assert.match(html, /5 paneles de 550 W/);
   assert.match(html, /2,75 kWp, 13 m²/);
-  // SVG estático del caso precargado: 5 paneles dibujados.
-  const paneles = html.match(/class="casa-panel"/g) || [];
+  // SVG estático del caso precargado: 5 paneles dibujados (el primero
+  // lleva además la clase «seleccionado»: por eso el conteo acepta el
+  // sufijo).
+  const paneles = html.match(/class="casa-panel[^"]*"/g) || [];
   assert.equal(paneles.length, 5);
   // Contenido de las secciones en texto (sin JS, los <details> existen).
   assert.match(html, /kWh\/panel\/mes = P\(kW\) × HSP × 30 × PR/);
@@ -420,20 +450,23 @@ test('T100 — Sin JavaScript: ejemplo trabajado + SVG estático + secciones + p
   assert.doesNotMatch(html, /Total incompleto: faltan \d+ precios/, 'la solar no promete un total sin partidas');
 });
 
-// B4 (5 dic 2026, bug del usuario: el rombo flotaba sobre la casa y los
-// paneles subían en diagonal): UNA pendiente frontal apoyada en la parte
-// superior del muro — alero y=310 = borde superior del muro; los 5 paneles
-// estáticos en una fila horizontal paralela al alero, todos dentro del
-// techo y con los mismos vértices que genera solar-diagrama.js; la
-// chimenea nace dentro de la pendiente sin tocar los paneles; la etiqueta
-// «Batería» va sobre la línea de suelo (y=415).
-test('B4 — Casa: techo apoyado en el muro, paneles en fila sobre el techo, chimenea dentro sin solapar, batería sobre el suelo', () => {
+// B4 REESCRITO (dibujos v3, 6 dic 2026): la casa es de DOS vertientes con
+// cumbrera común — pendiente frontal norte apoyada en el muro (alero
+// y=310 = borde superior del muro) y vertiente opuesta (sur) donde vive la
+// chimenea, que EMERGE de la pendiente (su base está dentro, la tapa
+// sobresale, como una chimenea real). Los 5 paneles estáticos van en una
+// fila horizontal paralela al alero, todos dentro de la pendiente frontal
+// y con los mismos vértices que genera solar-diagrama.js (retícula v3
+// du/dv desacoplados). La etiqueta «Batería» va sobre la línea de suelo
+// (y=428; suelo 430–438), bajo el cuerpo de la batería (termina en
+// y=410); la batería lleva bornes +/−, símbolo e inversor con línea.
+test('B4 — Casa v3: dos vertientes, paneles en fila sobre la pendiente frontal, chimenea que emerge de la vertiente opuesta, batería con +/− e inversor', () => {
   const comp = leerSrc('src/components/CasaSolar.astro');
-  const techo = comp.match(/<polygon points="([^"]+)" class="casa-techo" \/>/)[1]
+  const techo = comp.match(/<polygon points="([^"]+)" class="techo" \/>/)[1]
     .trim().split(/\s+/).map((s) => s.split(',').map(Number));
-  assert.deepEqual(techo, [[210, 310], [290, 200], [570, 200], [490, 310]]);
+  assert.deepEqual(techo, [[130, 310], [190, 200], [480, 200], [400, 310]]);
   // El alero (y=310) coincide con el borde superior del muro.
-  assert.match(comp, /<rect x="230" y="310" width="240" height="100" class="casa-muro" \/>/);
+  assert.match(comp, /<rect x="150" y="310" width="250" height="120" class="muro" \/>/);
   const dentro = (px, py, poly) => {
     let c = false;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -442,7 +475,7 @@ test('B4 — Casa: techo apoyado en el muro, paneles en fila sobre el techo, chi
     }
     return c;
   };
-  const paneles = [...comp.matchAll(/<polygon class="casa-panel"[^>]*points="([^"]+)"/g)]
+  const paneles = [...comp.matchAll(/<polygon class="casa-panel[^"]*"[^>]*points="([^"]+)"/g)]
     .map((m) => m[1].trim().split(/\s+/).map((s) => s.split(',').map(Number)));
   assert.equal(paneles.length, 5);
   const yCentros = [];
@@ -454,39 +487,59 @@ test('B4 — Casa: techo apoyado en el muro, paneles en fila sobre el techo, chi
   assert.ok(Math.max(...yCentros) - Math.min(...yCentros) <= 2,
     'los paneles no están en una fila horizontal: centros Y ' + JSON.stringify(yCentros));
   // Los paneles estáticos son los mismos que genera el JS (misma
-  // geometría): se recalculan con la fórmula de solar-diagrama.js y se
+  // geometría v3): se recalculan con la fórmula de solar-diagrama.js y se
   // comparan vértice a vértice.
   const js = leerSrc('public/js/solar-diagrama.js');
-  assert.match(js, /return \[210 \+ 80 \* u \+ 280 \* v, 310 - 110 \* u\];/);
-  const punto = (u, v) => [210 + 80 * u + 280 * v, 310 - 110 * u];
+  assert.match(js, /return \[130 \+ 60 \* u \+ 270 \* v, 310 - 110 \* u\];/);
+  const punto = (u, v) => [130 + 60 * u + 270 * v, 310 - 110 * u];
   const esquinas = (indice, mostrar) => {
     const cols = Math.min(5, mostrar), rows = Math.ceil(mostrar / cols);
-    const d = Math.min(0.90 / cols, 0.80 / rows);
-    const v0 = 0.05 + (0.90 - cols * d) / 2;
-    const u0 = 0.10 + (0.80 - rows * d) / 2;
+    const dv = 0.90 / cols, du = 0.80 / rows;
+    const v0 = 0.05 + (0.90 - cols * dv) / 2;
+    const u0 = 0.10 + (0.80 - rows * du) / 2;
     const c = indice % cols, r = Math.floor(indice / cols);
-    const cv = v0 + c * d, cu = u0 + r * d, iu = 0.08, iv = 0.08;
-    return [[cu + iu * d, cv + iv * d], [cu + iu * d, cv + (1 - iv) * d],
-      [cu + (1 - iu) * d, cv + (1 - iv) * d], [cu + (1 - iu) * d, cv + iv * d]]
+    const cv = v0 + c * dv, cu = u0 + r * du, iu = 0.08 * du, iv = 0.08 * dv;
+    return [[cu + iu, cv + iv], [cu + du - iu, cv + iv],
+      [cu + du - iu, cv + dv - iv], [cu + iu, cv + dv - iv]]
       .map(([u, v]) => punto(u, v).map((n) => Number(n.toFixed(1))));
   };
   paneles.forEach((pts, i) => assert.deepEqual(pts, esquinas(i, 5),
     'el panel estático ' + (i + 1) + ' no coincide con lo que genera el JS'));
-  // Chimenea: rectángulo y tapa dentro del techo, sin solapar paneles.
-  const chim = comp.match(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" class="casa-chimenea" \/>/);
+  // Chimenea en la vertiente opuesta (techo-lado): la BASE está dentro de
+  // la pendiente y la tapa sobresale por arriba (emerge, no flota).
+  const lado = comp.match(/<polygon points="([^"]+)" class="techo-lado" \/>/)[1]
+    .trim().split(/\s+/).map((s) => s.split(',').map(Number));
+  assert.deepEqual(lado, [[400, 310], [480, 200], [540, 240], [460, 340]]);
+  const chim = comp.match(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" class="chimenea" \/>/);
   const [cx, cy, cw, ch] = chim.slice(1).map(Number);
-  for (const [x, y] of [[cx, cy], [cx + cw, cy], [cx, cy + ch], [cx + cw, cy + ch]]) {
-    assert.ok(dentro(x, y, techo), 'esquina de chimenea fuera del techo: ' + x + ',' + y);
-  }
+  assert.deepEqual([cx, cy, cw, ch], [494, 206, 22, 46]);
+  assert.ok(dentro(cx, cy + ch, lado) && dentro(cx + cw, cy + ch, lado),
+    'la base de la chimenea no nace dentro de la vertiente opuesta');
   const solapa = paneles.some((pts) => {
     const xs = pts.map(([x]) => x), ys = pts.map(([, y]) => y);
     return !(cx + cw <= Math.min(...xs) || cx >= Math.max(...xs) || cy + ch <= Math.min(...ys) || cy >= Math.max(...ys));
   });
   assert.ok(!solapa, 'la chimenea se solapa con un panel');
-  // Etiqueta de la batería bajo la línea de suelo (recta 415–423), sin
-  // rozarla ni al cuerpo de la batería (termina en y=404).
-  const batY = Number(comp.match(/<text x="498" y="(\d+)"[^>]*id="casa-bateria-texto"/)[1]);
-  assert.ok(batY > 423, 'etiqueta Batería en y=' + batY + ', debe ir bajo el suelo (recta 415–423)');
+  // Batería: cuerpo + bornes +/− + símbolo + etiqueta + inversor con línea.
+  assert.match(comp, /<text x="364" y="336"[^>]*class="borne-simbolo">\+<\/text>/);
+  assert.match(comp, /<text x="378" y="336"[^>]*class="borne-simbolo">−<\/text>/);
+  assert.match(comp, /<line x1="366" y1="368" x2="366" y2="392" class="bateria-simbolo-largo" \/>/);
+  assert.match(comp, /<line x1="376" y1="374" x2="376" y2="386" class="bateria-simbolo-corto" \/>/);
+  assert.match(comp, /<rect x="314" y="352" width="30" height="40"[^>]*class="inversor" \/>/);
+  assert.match(comp, /<line x1="344" y1="372" x2="352" y2="372" class="cable-bateria" \/>/);
+  assert.match(comp, />Inversor<\/text>/);
+  // C2 (6 dic 2026): el rótulo «Inversor» va centrado en x=355 — a 22 px
+  // mide ~88 px, así que su borde izquierdo (~311) queda a la derecha de
+  // la puerta (termina en x=305) y su borde derecho (~399) no alcanza el
+  // rótulo «Batería», que se corrió a x=405 para no chocar con él.
+  assert.match(comp, /<text x="355" y="412" text-anchor="middle" class="etiqueta-dibujo">Inversor<\/text>/);
+  // Etiqueta de la batería entre el cuerpo (termina en y=410) y la línea
+  // de suelo (recta 430–438), sin rozar ninguno.
+  const bat = comp.match(/<text x="(\d+)" y="(\d+)"[^>]*id="casa-bateria-texto"/);
+  const batX = Number(bat[1]);
+  const batY = Number(bat[2]);
+  assert.equal(batX, 405, 'etiqueta Batería en x=' + batX + ', debe ir en 405 para no chocar con «Inversor» (termina ~399)');
+  assert.ok(batY > 410 && batY < 430, 'etiqueta Batería en y=' + batY + ', debe ir entre el cuerpo (410) y el suelo (430)');
 });
 
 test('T101 — «Otro» en tensión: abre el campo manual, se usa en el cálculo y queda marcado (aclaración 5 dic 2026)', () => {
@@ -565,4 +618,63 @@ test('T105 — Ficha solar: la parte por panel es el TOTAL entre los paneles, no
   assert.match(css, /\.pres-totales \{ min-height: 8rem; \}/);
   assert.match(css, /\.pres-editado \{ display: block;/);
   assert.doesNotMatch(css, /\.pres-editado \{[^}]*white-space: nowrap/);
+});
+
+// B7 (6 dic 2026, bug del usuario: el dibujo de caída seguía mostrando los
+// valores estándar al cambiar L, S o I). refrescarNumeros actualiza TAMBIÉN
+// las .etiqueta-dibujo visibles (antes solo las .etiqueta-numero, ocultas en
+// vista dibujo) y el <desc> del SVG, desde el mismo estado calculado.
+test('B7 — Dibujo de caída: refrescarNumeros actualiza las etiquetas visibles (.etiqueta-dibujo) y el <desc>', () => {
+  const js = leerSrc('public/js/caida-diagrama.js');
+  assert.match(js, /porGrupoDibujo/);
+  assert.match(js, /querySelectorAll\('\.etiqueta-dibujo'\)/);
+  assert.match(js, /Cable · ' \+ fmt\(est\.L, 0\) \+ ' m'/);
+  assert.match(js, /ΔU ' \+ fmt\(est\.dU, 1\) \+ ' V \(' \+ fmt\(est\.dU_pct, 1\) \+ ' %\)'/);
+  assert.match(js, /svg\.querySelector\(':scope > text\.etiqueta-dibujo'\)/);
+  assert.match(js, /svg\.querySelector\('desc'\)/);
+  assert.match(js, /a la bomba llegan ' \+\n?\s*fmt\(est\.Ufinal, 1\) \+ ' V\. Esquema no a escala\.'/);
+  // El badge de estado del SVG también sale del mismo estado (límite elegido).
+  assert.match(js, /Supera el límite de ' \+ fmtLimite\(est\.limiteTramo\) \+ ' %'/);
+  // El HTML estático sigue trayendo los valores del ejemplo precargado.
+  const html = leer(CALC);
+  assert.match(html, /Cable · 80 m<\/text>/);
+  assert.match(html, /ΔU 11,0 V \(5,0 %\)/);
+});
+
+// B8 (6 dic 2026, bug del usuario: al apretar el panel no se desplegaba nada
+// ni se podía poner medidas ni wattaje). La ficha tiene un editor con 4 campos
+// que escriben en los campos canónicos; vive fuera de #solar-ficha-contenido
+// para que renderFicha no lo borre.
+test('B8 — Ficha del panel: editor con wattaje, tamaño, orientación y tensión del sistema; escribe en los canónicos', () => {
+  const html = leer(SOLAR);
+  assert.match(html, /id="solar-ficha-editor"/);
+  assert.match(html, /<label for="ficha-potencia">Potencia nominal del panel \(W\)<\/label>/);
+  assert.match(html, /id="ficha-potencia-manual-wrap" hidden/);
+  assert.match(html, /<label for="ficha-area">Área del panel \(m²\)<\/label>/);
+  assert.match(html, /<label for="ficha-orientacion">Orientación del techo<\/label>/);
+  assert.match(html, /<label for="ficha-voltaje-sistema">Tensión del sistema para baterías<\/label>/);
+  // La tensión es del banco, no del panel (consenso GPT+Gemini 6 dic 2026;
+  // texto acortado en la ronda v3 para que el editor quepa en móvil).
+  assert.match(html, /Tensión del banco de baterías, no del panel\./);
+  assert.match(html, /Solo se usa con «Quiero agregar baterías»\./);
+  // El editor está DENTRO del details de la ficha pero FUERA del contenido
+  // que renderFicha reescribe.
+  const ficha = html.match(/<details class="ficha-detalle" id="solar-ficha">[\s\S]*?<\/details>/);
+  assert.ok(ficha, 'existe el details de la ficha');
+  assert.ok(ficha[0].indexOf('id="solar-ficha-editor"') > ficha[0].indexOf('id="solar-ficha-contenido"'), 'el editor va después del contenido');
+  const ui = leerSrc('public/js/calculadora-solar-ui.js');
+  assert.match(ui, /escribirCanonico\('solar-potencia', edPotencia\.value, 'change'\)/);
+  assert.match(ui, /escribirCanonico\('solar-potencia-manual', edPotenciaManual\.value, 'input'\)/);
+  assert.match(ui, /escribirCanonico\('solar-area', edArea\.value, 'input'\)/);
+  assert.match(ui, /escribirCanonico\('solar-orientacion', edOrientacion\.value, 'change'\)/);
+  assert.match(ui, /escribirCanonico\('solar-voltaje-sistema', edVoltaje\.value, 'change'\)/);
+  // El editor se sincroniza desde los canónicos sin pisar el campo enfocado.
+  assert.match(ui, /if \(!el \|\| activo === el\) return;/);
+  // Al seleccionar un panel la ficha se abre y el editor se desplaza lo
+  // mínimo si queda fuera del viewport (sin animación).
+  assert.match(ui, /editor\.scrollIntoView\(\{ behavior: 'auto', block: 'nearest' \}\)/);
+  // Los eventos que nacen en el editor no disparan la sincronización
+  // (pisarían el valor que se está eligiendo: el 'input' del select llega
+  // antes que su 'change').
+  assert.match(ui, /fueraDelEditor\(ev\)/);
 });

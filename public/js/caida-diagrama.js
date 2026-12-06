@@ -183,11 +183,21 @@
     var modoNumeros = false;
 
     /* --- Refresco de números, estado y ficha --- */
+    // Bug 6 dic 2026 (usuario): al cambiar L, S o I el dibujo seguía
+    // mostrando los valores estándar. Causa: refrescarNumeros solo
+    // actualizaba las .etiqueta-numero, que están ocultas en «Vista
+    // dibujo»; las .etiqueta-dibujo visibles eran texto estático del HTML.
+    // Ahora ambas vistas se actualizan desde el MISMO estado calculado
+    // (una sola fuente de verdad), junto con el <desc> del SVG.
     function refrescarNumeros(est) {
       var porGrupo = {};
+      var porGrupoDibujo = {};
       partes.forEach(function (g) {
-        porGrupo[g.getAttribute('data-parte')] =
+        var parte = g.getAttribute('data-parte');
+        porGrupo[parte] =
           Array.prototype.slice.call(g.querySelectorAll('.etiqueta-numero'));
+        porGrupoDibujo[parte] =
+          Array.prototype.slice.call(g.querySelectorAll('.etiqueta-dibujo'));
       });
       if (porGrupo.tablero && porGrupo.tablero[0])
         porGrupo.tablero[0].textContent = 'U = ' + fmt(est.U, 0) + ' V';
@@ -201,6 +211,31 @@
         porGrupo.bomba[0].textContent = 'U final = ' + fmt(est.Ufinal, 1) + ' V';
       var superior = svg.querySelector(':scope > text.etiqueta-numero');
       if (superior) superior.textContent = 'U = ' + fmt(est.U, 0) + ' V';
+      // Vista dibujo: las mismas cifras, en el formato corto del dibujo.
+      // «Tablero» y «Bomba» no cambian; el cable muestra solo L (consenso
+      // GPT+Gemini 6 dic 2026, diseño compacto: el texto largo con S se
+      // superponía al tablero; S sigue en vista números, formulario y
+      // popover).
+      var superiorDibujo = svg.querySelector(':scope > text.etiqueta-dibujo');
+      if (superiorDibujo) superiorDibujo.textContent = fmt(est.U, 0) + ' V';
+      if (porGrupoDibujo.cable && porGrupoDibujo.cable[0])
+        porGrupoDibujo.cable[0].textContent =
+          'Cable · ' + fmt(est.L, 0) + ' m';
+      if (porGrupoDibujo.cable && porGrupoDibujo.cable[1])
+        porGrupoDibujo.cable[1].textContent =
+          'ΔU ' + fmt(est.dU, 1) + ' V (' + fmt(est.dU_pct, 1) + ' %)';
+      // v3 (6 dic 2026, NOTAS-INTEGRACION): la bomba tiene una segunda
+      // línea visible en vista dibujo («U final = … V», y=392); sin esta
+      // línea quedaría con el valor inicial para siempre (mismo bug del
+      // 6 dic 2026). [0] es «Bomba» (no cambia); [1] es el valor.
+      if (porGrupoDibujo.bomba && porGrupoDibujo.bomba[1])
+        porGrupoDibujo.bomba[1].textContent =
+          'U final = ' + fmt(est.Ufinal, 1) + ' V';
+      var desc = svg.querySelector('desc');
+      if (desc) desc.textContent = 'El tablero alimenta con ' + fmt(est.U, 0) +
+        ' V; el cable de ' + fmt(est.L, 0) + ' metros y ' + fmt(est.S, 1) +
+        ' mm² pierde ' + fmt(est.dU, 1) + ' V; a la bomba llegan ' +
+        fmt(est.Ufinal, 1) + ' V. Esquema no a escala.';
       var set = function (id, txt) {
         var el = document.getElementById(id);
         if (el) el.textContent = txt;
@@ -220,10 +255,23 @@
     }
 
     function refrescarEstado(est) {
-      if (estadoEl) estadoEl.textContent = textoEstado(est);
+      if (estadoEl) {
+        estadoEl.textContent = textoEstado(est);
+        // Ítem 10 (Gemini web, 6 dic 2026): el estado se marca con color
+        // cálido cuando está dentro del límite y rojo cuando lo supera
+        // (además del texto, nunca solo color).
+        estadoEl.classList.toggle('dentro-limite', !!(est.valido && est.cumple));
+        estadoEl.classList.toggle('supera-limite', !!(est.valido && est.cumple === false));
+      }
       var conError = est.valido && est.cumple === false;
       if (grupoBomba) grupoBomba.classList.toggle('diagrama-error', conError);
       svg.classList.toggle('diagrama-con-error', conError);
+      // El badge del SVG solo se muestra cuando se supera el límite; su
+      // texto también sale del mismo estado (límite del tramo elegido).
+      var estadoSvg = grupoBomba ? grupoBomba.querySelector('.diagrama-estado-svg') : null;
+      if (estadoSvg && conError) {
+        estadoSvg.textContent = '✕ Supera el límite de ' + fmtLimite(est.limiteTramo) + ' %';
+      }
       // Flujo de corriente animado (sondeo §3 cambio 5): activo solo con
       // cálculo válido; la duración sigue a la corriente (más corriente,
       // más rápido; entre 0,4 y 2 s) y el color pasa a rojo si la caída

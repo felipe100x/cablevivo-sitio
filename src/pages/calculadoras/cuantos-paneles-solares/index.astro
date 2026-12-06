@@ -3,6 +3,10 @@
 // 5 dic 2026; plan orden+3D). Segunda calculadora del sitio (D1): se
 // publica con su calculadora construida y sus tests S1–S10 en verde.
 // El artículo solar v7 sigue en borrador y no se enlaza hasta publicarse.
+// Orden (6 dic 2026, ronda v3): H1 + calculadora (casa abierta arriba) +
+// intro + aviso + ejemplo precargado + método. La intro y el aviso bajan
+// bajo la calculadora para que la casa entre en la primera pantalla sin
+// bajar (justo tras el H1, con solo la cabecera y el título encima).
 import Layout from '../../../layouts/Layout.astro';
 import CalculadoraSolar from '../../../components/CalculadoraSolar.astro';
 import TarjetaContenido from '../../../components/TarjetaContenido.astro';
@@ -37,17 +41,20 @@ const jsonLd = JSON.stringify({
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Migas de pan">
-    <a href="/">Inicio</a> › <a href="/calculadoras/">Calculadoras</a> › Calculadora solar: ¿cuántos paneles necesito?
+    <a href="/">Inicio</a> › <a href="/calculadoras/">Calculadoras</a> › Calculadora solar
   </nav>
 
   <h1>Calculadora solar: ¿cuántos paneles necesito?</h1>
+
+  <CalculadoraSolar />
+
   <p>
     Cuántos paneles solares necesita una casa según su consumo mensual, la
     potencia del panel y las horas sol pico de su comuna, con y sin margen de
     seguridad.
   </p>
 
-  <div class="aviso" role="note">
+  <div class="aviso" role="note" id="aviso-orientativo">
     <strong>Cálculo orientativo para aprender y estimar.</strong> No reemplaza
     el proyecto, la visita del instalador ni la norma. No es dimensionamiento
     de la instalación, del inversor, de la estructura ni de las protecciones:
@@ -69,7 +76,6 @@ const jsonLd = JSON.stringify({
     75,6 kWh por panel; 4 paneles (2,20 kWp, 11 m²).
   </p>
 
-  <CalculadoraSolar />
 
   <h2 id="metodo">Método, fórmulas y supuestos</h2>
   <ul>

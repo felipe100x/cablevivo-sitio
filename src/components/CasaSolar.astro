@@ -1,28 +1,33 @@
 ---
-// Casa solar isométrica (plan orden+3D, 5 dic 2026; decisiones 6–8, D3/D7;
+// Casa solar v3 (dibujos-v3, 5 dic 2026; dos vertientes, norte y sol, decisiones 6–8, D3/D7;
 // dibujos v2, consenso 2–0, 5 dic 2026: paleta muros #F1E5D1, techo teja
 // #9A5B3D, paneles #1D4ED8 con celdas #60A5FA interpoladas, ventanas
 // #06B6D4; sin zoom automático al seleccionar un panel, A2).
-// Techo (bug 5 dic 2026, usuario: el rombo flotaba sobre la casa y los
-// paneles subían en diagonal): UNA pendiente frontal apoyada en la parte
-// superior del muro — alero (210,310)–(490,310) sobre el muro (230–470,
-// y=310), cumbrera (290,200)–(570,200). Los paneles van en filas
-// horizontales paralelas al alero, nunca en diagonal; la chimenea nace
-// dentro de la pendiente (x 515–539, y 205–240), sin tocar los paneles;
-// la etiqueta «Batería» va bajo la línea de suelo (y=440), sin rozarla
-// ni al cuerpo de la batería.
-// Retícula de paneles (máx. 5 columnas por fila; límite visual 50 +
-// «Se muestran 50 de N paneles»); techo insuficiente: dibuja como máximo
-// los que caben por área + «Faltan N paneles por ubicar»,
-// conservando «Paneles necesarios: 5». Seleccionar un panel NO abre la
-// ficha ni roba el foco; el resumen visible se actualiza a «Ficha del
-// panel seleccionado: panel 3 de 5». Roving tabindex (una parada de Tab +
-// flechas). Sin rotular 28° ni norte. Batería: muestra el banco
-// dimensionado («Banco: 3 × Pylontech US5000 (48 V)») cuando se activa
-// «Quiero agregar baterías» y está marcada «Mostrar baterías en el
-// esquema». Leyenda permanente: «Distribución ilustrativa; no representa
-// el techo ni la instalación real». Sin JS, los 5 paneles del caso
-// precargado quedan dibujados en el HTML estático.
+// Techo v3: DOS vertientes con cumbrera común — pendiente frontal norte
+// apoyada en el muro (alero (130,310)–(400,310) sobre el muro (150–400,
+// y=310), cumbrera (190,200)–(480,200)). Los paneles van en filas
+// horizontales paralelas al alero, nunca en diagonal; la chimenea vive en
+// la vertiente opuesta (sur, x 494–516, y 206–252), sin tocar los paneles.
+// Batería adosada al muro con bornes +/−, símbolo y etiqueta «Batería»
+// (y=428, sobre la línea de suelo y=430, sin rozarla ni al cuerpo, que
+// termina en y=410); línea al inversor, adosado al mismo muro.
+// Retícula de paneles v3 (du/dv desacoplados: con 1 fila los paneles son
+// altos, retrato, como un panel real de 1,13 × 2,28 m); máx. 5 columnas
+// por fila; límite visual 50 + «Se muestran 50 de N paneles»; techo
+// insuficiente: dibuja como máximo los que caben por área o por geometría
+// + «Faltan N paneles por ubicar», conservando «Paneles necesarios: 5».
+// Seleccionar un panel abre la ficha (6 dic 2026, bug del usuario: antes
+// solo cambiaba el resumen y la ficha quedaba cerrada) y el editor permite
+// editar wattaje, tamaño, orientación y tensión del sistema; sin robar el
+// foco. Roving tabindex (una parada de Tab + flechas). Sin rotular 28° ni
+// norte. Batería: muestra el banco dimensionado («Banco: 3 × Pylontech
+// US5000 (48 V)») cuando se activa «Quiero agregar baterías» y está
+// marcada «Mostrar baterías en el esquema». Leyenda permanente:
+// «Distribución ilustrativa; no representa el techo ni la instalación
+// real». Sin JS, los 5 paneles del caso precargado quedan dibujados en el
+// HTML estático. Abierta por defecto en el <details> «Explorar la casa»
+// (6 dic 2026, ronda v3: la casa plegada era la causa raíz de que el
+// usuario no viera nada).
 ---
 <div class="casa-solar" id="casa-solar">
   <div class="diagrama-barra" role="group" aria-label="Vista y acercamiento de la casa">
@@ -31,83 +36,116 @@
       <button type="button" id="casa-vista-numeros" aria-pressed="false">Vista números</button>
     </div>
     <div class="diagrama-zoom" role="group" aria-label="Acercamiento">
+      <span class="diagrama-zoom-etiqueta" aria-hidden="true">Acercar / alejar</span>
       <button type="button" id="casa-zoom-menos" aria-label="Alejar">−</button>
       <input id="casa-zoom-campo" type="number" min="0.5" max="3" step="0.1" value="1" inputmode="decimal" aria-label="Acercamiento (veces)" />
       <button type="button" id="casa-zoom-mas" aria-label="Acercar">+</button>
-      <button type="button" id="casa-zoom-reset">Restablecer vista</button>
+      <button type="button" id="casa-zoom-reset" class="diagrama-zoom-restablecer">Restablecer vista</button>
       <button type="button" id="casa-cerrar-zoom" hidden>Cerrar acercamiento</button>
     </div>
   </div>
 
+  <div class="diagrama-visor" id="casa-visor">
+    <svg id="casa-svg" viewBox="0 0 560 480" role="group" aria-label="Casa con paneles solares en el techo: 5 paneles">
+<title>Casa con 5 paneles solares en el techo</title>
+  <desc>Distribución ilustrativa; no representa el techo ni la instalación real.</desc>
+  <!-- Sol al norte (hemisferio sur: el sol recorre el norte) y brújula -->
+  <circle cx="300" cy="58" r="16" class="sol" />
+  <line x1="300" y1="34" x2="300" y2="26" class="rayo" />
+  <line x1="300" y1="90" x2="300" y2="82" class="rayo" />
+  <line x1="276" y1="58" x2="268" y2="58" class="rayo" />
+  <line x1="324" y1="58" x2="332" y2="58" class="rayo" />
+  <line x1="283" y1="41" x2="277" y2="35" class="rayo" />
+  <line x1="317" y1="41" x2="323" y2="35" class="rayo" />
+  <line x1="283" y1="75" x2="277" y2="81" class="rayo" />
+  <line x1="317" y1="75" x2="323" y2="81" class="rayo" />
+  <polygon points="505,38 497,54 513,54" fill="#0f172a" />
+  <line x1="505" y1="54" x2="505" y2="80" class="brujula" />
+  <text x="505" y="100" text-anchor="middle" class="etiqueta-dibujo">Norte</text>
+  <!-- Suelo -->
+  <rect x="40" y="430" width="500" height="8" class="casa-suelo" />
+  <line x1="40" y1="430" x2="540" y2="430" class="suelo-linea" />
+  <!-- Muros: frente + costado (volumen) -->
+  <rect x="150" y="310" width="250" height="120" class="muro" />
+  <polygon points="400,310 460,340 460,430 400,430" class="muro-lado" />
+  <polygon points="130,310 190,200 150,310" class="gablete" />
+  <!-- Techo: dos vertientes con cumbrera común; paneles en la frontal (norte) -->
+  <polygon points="400,310 480,200 540,240 460,340" class="techo-lado" />
+  <polygon points="130,310 190,200 480,200 400,310" class="techo" />
+  <line x1="190" y1="200" x2="480" y2="200" class="cumbrera" />
+  <line x1="130" y1="310" x2="400" y2="310" class="alero" />
+  <!-- Tejas de la vertiente frontal -->
+  <line x1="197.5" y1="310" x2="262.5" y2="200" class="teja" />
+  <line x1="265" y1="310" x2="335" y2="200" class="teja" />
+  <line x1="332.5" y1="310" x2="407.5" y2="200" class="teja" />
+  <line x1="149.8" y1="273.7" x2="426.4" y2="273.7" class="teja" />
+  <line x1="169.6" y1="237.3" x2="452.8" y2="237.3" class="teja" />
+  <!-- Chimenea en la vertiente opuesta (sur), lejos de los paneles -->
+  <rect x="494" y="206" width="22" height="46" class="chimenea" />
+  <rect x="490" y="198" width="30" height="8" class="chimenea-tapa" />
+  <!-- Puerta, ventana y batería adosada al muro -->
+  <rect x="255" y="350" width="50" height="80" class="puerta" />
+  <circle cx="297" cy="392" r="3" class="pomo" />
+  <rect x="175" y="335" width="40" height="35" class="ventana" />
+  <line x1="207" y1="337" x2="177" y2="368" class="reflejo" />
+  <!-- Batería con terminales +/−, símbolo y etiqueta, con línea al
+       inversor (6 dic 2026, ronda v3, punto 2 de Gemini web: el rectángulo
+       blanco sin bornes ni etiqueta no se entendía como batería). El
+       inversor va adosado al mismo muro, entre la puerta y la batería;
+       la línea une ambos a media altura. Todo el grupo aparece junto
+       cuando se activa «Mostrar baterías en el esquema». -->
+  <g id="casa-bateria" hidden>
+  <text x="364" y="336" text-anchor="middle" class="borne-simbolo">+</text>
+  <text x="378" y="336" text-anchor="middle" class="borne-simbolo">−</text>
+  <rect x="360" y="340" width="8" height="8" class="borne" />
+  <rect x="374" y="340" width="8" height="8" class="borne" />
+  <rect x="352" y="348" width="38" height="62" rx="4" class="bateria" />
+  <line x1="366" y1="368" x2="366" y2="392" class="bateria-simbolo-largo" />
+  <line x1="376" y1="374" x2="376" y2="386" class="bateria-simbolo-corto" />
+  <rect x="314" y="352" width="30" height="40" rx="3" class="inversor" />
+  <text x="329" y="379" text-anchor="middle" class="inversor-simbolo">~</text>
+  <line x1="344" y1="372" x2="352" y2="372" class="cable-bateria" />
+  <text x="355" y="412" text-anchor="middle" class="etiqueta-dibujo">Inversor</text>
+  <text x="405" y="428" class="etiqueta-dibujo" id="casa-bateria-texto">Batería</text>
+  </g>
+
+  <!-- Paneles -->
+  <g id="casa-paneles">
+    <polygon class="casa-panel seleccionado" data-panel="1" tabindex="0" role="button" aria-label="Panel 1 de 5" points="157.2,292.0 197.5,218.0 238.4,218.0 198.1,292.0" />
+    <polygon class="casa-panel" data-panel="2" tabindex="-1" role="button" aria-label="Panel 2 de 5" points="205.8,292.0 246.1,218.0 287.0,218.0 246.7,292.0" />
+    <polygon class="casa-panel" data-panel="3" tabindex="-1" role="button" aria-label="Panel 3 de 5" points="254.4,292.0 294.7,218.0 335.6,218.0 295.3,292.0" />
+    <polygon class="casa-panel" data-panel="4" tabindex="-1" role="button" aria-label="Panel 4 de 5" points="303.0,292.0 343.3,218.0 384.2,218.0 343.9,292.0" />
+    <polygon class="casa-panel" data-panel="5" tabindex="-1" role="button" aria-label="Panel 5 de 5" points="351.6,292.0 391.9,218.0 432.8,218.0 392.5,292.0" />
+  </g>
+  <g id="casa-celdas">
+    <line class="casa-celda" x1="170.7" y1="267.3" x2="211.5" y2="267.3" />
+    <line class="casa-celda" x1="184.1" y1="242.7" x2="224.9" y2="242.7" />
+    <line class="casa-celda" x1="177.6" y1="292.0" x2="218.0" y2="218.0" />
+    <line class="casa-celda" x1="219.3" y1="267.3" x2="260.1" y2="267.3" />
+    <line class="casa-celda" x1="232.7" y1="242.7" x2="273.5" y2="242.7" />
+    <line class="casa-celda" x1="226.2" y1="292.0" x2="266.6" y2="218.0" />
+    <line class="casa-celda" x1="267.9" y1="267.3" x2="308.7" y2="267.3" />
+    <line class="casa-celda" x1="281.3" y1="242.7" x2="322.1" y2="242.7" />
+    <line class="casa-celda" x1="274.8" y1="292.0" x2="315.2" y2="218.0" />
+    <line class="casa-celda" x1="316.5" y1="267.3" x2="357.3" y2="267.3" />
+    <line class="casa-celda" x1="329.9" y1="242.7" x2="370.7" y2="242.7" />
+    <line class="casa-celda" x1="323.4" y1="292.0" x2="363.8" y2="218.0" />
+    <line class="casa-celda" x1="365.1" y1="267.3" x2="405.9" y2="267.3" />
+    <line class="casa-celda" x1="378.5" y1="242.7" x2="419.3" y2="242.7" />
+    <line class="casa-celda" x1="372.0" y1="292.0" x2="412.4" y2="218.0" />
+  </g>
+</svg>
+  </div>
+
+  <!-- Contadores BAJO el dibujo (consenso GPT+Gemini 6 dic 2026, diseño
+       compacto): antes iban entre la barra y el SVG y robaban ~50 px de
+       primera pantalla en móvil; describen el dibujo, así que van como
+       pie de la casa. El JS los actualiza por id; el orden en el DOM no
+       le afecta. -->
   <p class="campo-ayuda" id="casa-contador">Paneles para explorar: 5</p>
   <p class="campo-ayuda" id="casa-necesarios">Paneles necesarios: 5</p>
   <p class="campo-ayuda" id="casa-limite" hidden>Se muestran 50 de 5 paneles</p>
   <p class="campo-ayuda" id="casa-faltan" hidden>Faltan 0 paneles por ubicar</p>
-
-  <div class="diagrama-visor" id="casa-visor">
-    <svg id="casa-svg" viewBox="0 0 640 460" role="group" aria-label="Casa con paneles solares en el techo: 5 paneles">
-      <title>Casa con 5 paneles solares en el techo</title>
-      <desc>Distribución ilustrativa de 5 paneles de 550 W en el techo; no representa el techo ni la instalación real.</desc>
-      <!-- Suelo -->
-      <rect x="40" y="415" width="560" height="8" class="casa-suelo" />
-      <line x1="40" y1="415" x2="600" y2="415" class="diagrama-suelo" />
-      <!-- Muro, puerta y ventanas -->
-      <rect x="230" y="310" width="240" height="100" class="casa-muro" />
-      <rect x="325" y="350" width="50" height="60" class="casa-puerta" />
-      <circle cx="365" cy="380" r="3" class="casa-pomo" />
-      <rect x="250" y="330" width="40" height="35" class="casa-ventana" />
-      <line x1="282" y1="332" x2="254" y2="363" class="casa-reflejo" />
-      <rect x="410" y="330" width="40" height="35" class="casa-ventana" />
-      <line x1="442" y1="332" x2="414" y2="363" class="casa-reflejo" />
-      <!-- Techo: una pendiente frontal apoyada en la parte superior del
-           muro (alero y=310 = borde superior del muro). -->
-      <polygon points="210,310 290,200 570,200 490,310" class="casa-techo" />
-      <!-- Tejas: líneas interpoladas en el paralelogramo del techo -->
-      <line x1="280" y1="310" x2="360" y2="200" class="casa-teja" />
-      <line x1="350" y1="310" x2="430" y2="200" class="casa-teja" />
-      <line x1="420" y1="310" x2="500" y2="200" class="casa-teja" />
-      <line x1="230" y1="282.5" x2="510" y2="282.5" class="casa-teja" />
-      <line x1="250" y1="255" x2="530" y2="255" class="casa-teja" />
-      <line x1="270" y1="227.5" x2="550" y2="227.5" class="casa-teja" />
-      <!-- Chimenea: nace dentro de la pendiente, a la derecha de los
-           paneles y sin tocarlos; se dibuja sobre el techo. -->
-      <rect x="515" y="205" width="24" height="35" class="casa-chimenea" />
-      <rect x="511" y="197" width="32" height="8" class="casa-chimenea" />
-      <!-- Paneles del caso precargado (5 × 550 W, Santiago, 300 kWh):
-           una fila horizontal paralela al alero. -->
-      <g id="casa-paneles">
-        <polygon class="casa-panel" data-panel="1" tabindex="0" role="button" aria-label="Panel 1 de 5" points="262.0,263.3 304.3,263.3 316.4,246.7 274.1,246.7" />
-        <polygon class="casa-panel" data-panel="2" tabindex="-1" role="button" aria-label="Panel 2 de 5" points="312.4,263.3 354.7,263.3 366.8,246.7 324.5,246.7" />
-        <polygon class="casa-panel" data-panel="3" tabindex="-1" role="button" aria-label="Panel 3 de 5" points="362.8,263.3 405.1,263.3 417.2,246.7 374.9,246.7" />
-        <polygon class="casa-panel" data-panel="4" tabindex="-1" role="button" aria-label="Panel 4 de 5" points="413.2,263.3 455.5,263.3 467.6,246.7 425.3,246.7" />
-        <polygon class="casa-panel" data-panel="5" tabindex="-1" role="button" aria-label="Panel 5 de 5" points="463.6,263.3 505.9,263.3 518.0,246.7 475.7,246.7" />
-      </g>
-      <!-- Celdas de los paneles: líneas interpoladas en cada paralelogramo -->
-      <g id="casa-celdas">
-        <line class="casa-celda" x1="276.1" y1="263.3" x2="288.2" y2="246.7" />
-        <line class="casa-celda" x1="290.2" y1="263.3" x2="302.3" y2="246.7" />
-        <line class="casa-celda" x1="268.0" y1="255.0" x2="310.4" y2="255.0" />
-        <line class="casa-celda" x1="326.5" y1="263.3" x2="338.6" y2="246.7" />
-        <line class="casa-celda" x1="340.6" y1="263.3" x2="352.7" y2="246.7" />
-        <line class="casa-celda" x1="318.4" y1="255.0" x2="360.8" y2="255.0" />
-        <line class="casa-celda" x1="376.9" y1="263.3" x2="389.0" y2="246.7" />
-        <line class="casa-celda" x1="391.0" y1="263.3" x2="403.1" y2="246.7" />
-        <line class="casa-celda" x1="368.8" y1="255.0" x2="411.2" y2="255.0" />
-        <line class="casa-celda" x1="427.3" y1="263.3" x2="439.4" y2="246.7" />
-        <line class="casa-celda" x1="441.4" y1="263.3" x2="453.5" y2="246.7" />
-        <line class="casa-celda" x1="419.2" y1="255.0" x2="461.6" y2="255.0" />
-        <line class="casa-celda" x1="477.7" y1="263.3" x2="489.8" y2="246.7" />
-        <line class="casa-celda" x1="491.8" y1="263.3" x2="503.9" y2="246.7" />
-        <line class="casa-celda" x1="469.6" y1="255.0" x2="512.0" y2="255.0" />
-      </g>
-      <!-- Batería: banco dimensionado cuando se activa «Quiero agregar baterías» -->
-      <g id="casa-bateria" hidden>
-        <rect x="480" y="350" width="36" height="54" rx="4" class="casa-bateria-cuerpo" />
-        <rect x="492" y="342" width="12" height="8" class="casa-bateria-cuerpo" />
-        <text x="498" y="440" text-anchor="middle" class="etiqueta-dibujo" id="casa-bateria-texto">Batería</text>
-      </g>
-    </svg>
-  </div>
 
   <!-- Vista números: todos los datos en texto, sin SVG (decisión 8). -->
   <div class="diagrama-numeros" id="casa-numeros" hidden>

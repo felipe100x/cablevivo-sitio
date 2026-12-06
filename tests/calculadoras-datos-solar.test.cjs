@@ -354,3 +354,63 @@ test('T104-datos — Protecciones estándar por tipo; etiquetaManual marca el va
     '25 A (valor manual, sin verificar contra estándar)'
   );
 });
+
+// ---------------------------------------------------------------------------
+// Ronda v3 (6 dic 2026): cantidad elegida + cabida por geometría del techo
+// (metodo-dibujo.md §7–§8, consenso 2–0). Panel de referencia JA Solar
+// JAM72S30-550/MR, 2278 × 1134 mm; margen perimetral 0,30 m; separación
+// 0,02 m. Ejemplo de referencia: 6 × 4 m → caben 4 (4 en vertical y 4 en
+// horizontal; la corrección aritmética del supervisor: GPT escribió 2 en
+// horizontal y Gemini 0 — ambos errores).
+// ---------------------------------------------------------------------------
+
+test('V3-1: panelesQueCabenGeometria — ejemplo 6×4 m → 4 (vertical 4, horizontal 4)', () => {
+  assert.deepEqual(solar.panelesQueCabenGeometria(6, 4), { vertical: 4, horizontal: 4, caben: 4 });
+  assert.deepEqual(solar.panelesQueCabenGeometria(4, 6), { vertical: 4, horizontal: 4, caben: 4 });
+});
+
+test('V3-2: panelesQueCabenGeometria — techo chico no cabe ninguno; sin datos, null', () => {
+  assert.deepEqual(solar.panelesQueCabenGeometria(2, 2), { vertical: 0, horizontal: 0, caben: 0 });
+  assert.equal(solar.panelesQueCabenGeometria(0, 4), null);
+  assert.equal(solar.panelesQueCabenGeometria(6, null), null);
+  assert.equal(solar.panelesQueCabenGeometria(undefined, 4), null);
+});
+
+test('V3-3: panelesQueCabenGeometria — techo grande: vertical y horizontal difieren y se toma el máximo', () => {
+  // 10 × 5 m: vertical: piso(9,42/1,15)=8 × piso(4,42/2,30)=1 → 8;
+  // horizontal: piso(9,42/2,30)=4 × piso(4,42/1,15)=3 → 12.
+  assert.deepEqual(solar.panelesQueCabenGeometria(10, 5), { vertical: 8, horizontal: 12, caben: 12 });
+});
+
+test('V3-4: derivarElegidos — menos paneles que lo necesario: kWp, techo y generación bajan; déficit = consumo − generación', () => {
+  const d = solar.estimarSolar({ consumo: 300, potenciaW: 550, hsp: 5.73, pr: 0.8, comuna: 'Santiago' });
+  assert.equal(d.paneles, 5);
+  const e = solar.derivarElegidos(d, 3);
+  assert.equal(e.paneles, 3);
+  assert.equal(e.panelesCalculados, 5);
+  assert.equal(e.potenciaKWp, 1.65);
+  assert.equal(e.techoNecesario, 8); // techo(3 × 2,58) = 7,74 → 8
+  assert.ok(Math.abs(e.generacionMensual - 3 * d.kwhPorPanel) < 1e-9);
+  assert.ok(Math.abs(e.deficit - (300 - e.generacionMensual)) < 1e-9);
+  assert.ok(e.deficit > 0, 'con 3 paneles falta energía');
+  // El estacional escala en la misma proporción (3/5).
+  assert.ok(Math.abs(e.estacional.junio - d.estacional.junio * 0.6) < 1e-9);
+  assert.ok(Math.abs(e.estacional.promedioAnual - d.estacional.promedioAnual * 0.6) < 1e-9);
+});
+
+test('V3-5: derivarElegidos — más paneles que lo necesario: déficit 0; rechaza entero < 1', () => {
+  const d = solar.estimarSolar({ consumo: 300, potenciaW: 550, hsp: 5.73, pr: 0.8, comuna: 'Santiago' });
+  const e = solar.derivarElegidos(d, 7);
+  assert.equal(e.deficit, 0);
+  assert.ok(e.generacionMensual > d.consumo);
+  assert.throws(() => solar.derivarElegidos(d, 0), /entero mayor o igual que 1/);
+  assert.throws(() => solar.derivarElegidos(d, 2.5), /entero mayor o igual que 1/);
+  assert.throws(() => solar.derivarElegidos(d, -1), /entero mayor o igual que 1/);
+});
+
+test('V3-6: estimarSolar NO cambia — los calculados siguen siendo 5 para el caso Santiago 300 kWh', () => {
+  const d = solar.estimarSolar({ consumo: 300, potenciaW: 550, hsp: 5.73, pr: 0.8, comuna: 'Santiago' });
+  assert.equal(d.paneles, 5);
+  assert.equal(d.potenciaKWp, 2.75);
+  assert.equal(d.techoNecesario, 13);
+});

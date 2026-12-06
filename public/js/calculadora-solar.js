@@ -391,6 +391,73 @@ function estimarInversor(kwp, opts) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Cantidad elegida y cabida por geometría (ronda v3, 6 dic 2026; consenso
+// 2–0, metodo-dibujo.md §7–§8). Funciones puras ADITIVAS: no tocan S1–S10
+// ni ninguna fórmula v7. El panel de referencia es el JA Solar
+// JAM72S30-550/MR de 550 W: 2278 × 1134 mm (1,13 × 2,28 m; 2,58 m²).
+// La cabida es una ESTIMACIÓN con supuestos declarados de la calculadora
+// (margen perimetral 0,30 m, separación 0,02 m), no una norma: no verifica
+// estructura, orientación, sombras ni requisitos; no descuenta chimeneas
+// ni otros obstáculos; en techos no rectangulares, usar la vertiente
+// rectangular más grande.
+//   columnas = piso((A − 2m + s) / (p + s))
+//   filas    = piso((L − 2m + s) / (q + s))
+//   caben    = columnas × filas
+// Se evalúa en vertical (p=1,13, q=2,28) y en horizontal y se toma el
+// máximo. Ejemplo: 6 × 4 m → 4 (4 en vertical, 4 en horizontal).
+// ---------------------------------------------------------------------------
+
+const PANEL_ANCHO_M = 1.13;
+const PANEL_LARGO_M = 2.28;
+const MARGEN_TECHO_M = 0.30;
+const SEPARACION_PANEL_M = 0.02;
+
+function panelesQueCabenGeometria(ancho, largo) {
+  if (typeof ancho !== 'number' || typeof largo !== 'number' ||
+      !Number.isFinite(ancho) || !Number.isFinite(largo) || ancho <= 0 || largo <= 0) return null;
+  function caben(p, q) {
+    const columnas = Math.floor((ancho - 2 * MARGEN_TECHO_M + SEPARACION_PANEL_M) / (p + SEPARACION_PANEL_M));
+    const filas = Math.floor((largo - 2 * MARGEN_TECHO_M + SEPARACION_PANEL_M) / (q + SEPARACION_PANEL_M));
+    return Math.max(0, columnas) * Math.max(0, filas);
+  }
+  const vertical = caben(PANEL_ANCHO_M, PANEL_LARGO_M);
+  const horizontal = caben(PANEL_LARGO_M, PANEL_ANCHO_M);
+  return { vertical: vertical, horizontal: horizontal, caben: Math.max(vertical, horizontal) };
+}
+
+// Deriva lo que depende de la cantidad ELEGIDA de paneles a partir del
+// resultado de estimarSolar (que siempre trae los CALCULADOS). Recalcula
+// kWp, techo necesario, generación mensual y rango estacional; el déficit
+// es lo que falta para cubrir el consumo (0 si sobra). NO cambia el
+// consumo, la cantidad calculada ni las baterías (dependen del consumo).
+function derivarElegidos(d, elegidos) {
+  if (!d || typeof d !== 'object') throw new Error('falta el resultado de estimarSolar');
+  if (!Number.isInteger(elegidos) || elegidos < 1) throw new Error('la cantidad de paneles elegidos debe ser un entero mayor o igual que 1');
+  const potenciaKWp = potenciaInstalada(elegidos, d.potenciaW);
+  const techo = techoNecesario(elegidos, d.areaPanel);
+  const generacionMensual = generacionSistema(elegidos, d.kwhPorPanel);
+  const deficit = Math.max(0, d.consumo - generacionMensual);
+  let estacional = null;
+  if (d.estacional) {
+    const factor = elegidos / d.paneles;
+    estacional = {
+      junio: d.estacional.junio * factor,
+      enero: d.estacional.enero * factor,
+      promedioAnual: d.estacional.promedioAnual * factor,
+    };
+  }
+  return {
+    paneles: elegidos,
+    panelesCalculados: d.paneles,
+    potenciaKWp: potenciaKWp,
+    techoNecesario: techo,
+    generacionMensual: generacionMensual,
+    deficit: deficit,
+    estacional: estacional,
+  };
+}
+
 const api = {
   DIAS_MES: DIAS_MES,
   MARGEN_HSP: MARGEN_HSP,
@@ -408,6 +475,12 @@ const api = {
   techoNecesario: techoNecesario,
   generacionSistema: generacionSistema,
   panelesQueCaben: panelesQueCaben,
+  PANEL_ANCHO_M: PANEL_ANCHO_M,
+  PANEL_LARGO_M: PANEL_LARGO_M,
+  MARGEN_TECHO_M: MARGEN_TECHO_M,
+  SEPARACION_PANEL_M: SEPARACION_PANEL_M,
+  panelesQueCabenGeometria: panelesQueCabenGeometria,
+  derivarElegidos: derivarElegidos,
   formatearNumero: formatearNumero,
   redondear1: redondear1,
   redondear2: redondear2,

@@ -367,12 +367,11 @@ test('F1.1: un solo <details> de ajustes con subtítulos Límites/Conductor/Otro
   assert.match(css, /\.calc-layout \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1\.05fr\)/);
 });
 
-test('F1.2: botón «Ver resultado» (navegación, no cálculo) con frase de actualización automática; sin verde', () => {
+test('F1.2: botón «Calcular y ver resultado» (navegación, no cálculo) con frase de actualización automática; sin verde', () => {
   for (const rel of [ARTICULO, CALC]) {
     const html = leer(rel);
-    assert.match(html, /<button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Ver resultado<\/button>/, rel);
+    assert.match(html, /<button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Calcular y ver resultado<\/button>/, rel);
     assert.match(html, /El resultado también se actualiza automáticamente al cambiar los valores/, rel);
-    assert.doesNotMatch(html, /Calcular y ver resultado/, rel);
   }
   const css = leerSrc('src/styles/global.css');
   assert.match(css, /\.btn-ver-resultado \{[^}]*background: var\(--marca-grafito\); color: var\(--marca-amarillo\)/);
@@ -474,7 +473,7 @@ test('F2.2/F2.3 en HTML: presupuesto en sección propia al final y simulación g
     assert.match(html, /hipótesis — edítala según tu instalación/, rel);
     assert.match(html, /<details class="simulacion-detalle" id="calc-simulacion-detalle">/, rel);
     assert.match(html, /<details class="presupuesto-detalle" id="calc-presupuesto-detalle">/, rel);
-    assert.ok(html.indexOf('calc-simulacion-detalle') < html.indexOf('calc-presupuesto-detalle'), 'el presupuesto va al final, después de la simulación: ' + rel);
+    assert.ok(html.indexOf('<details class="simulacion-detalle"') < html.indexOf('<details class="presupuesto-detalle"'), 'el presupuesto va al final, después de la simulación: ' + rel);
     assert.match(html, /Simulación guiada: caída de tensión paso a paso/, rel);
     assert.match(html, /no evalúa tableros ni diferenciales en esta fase/, rel);
     assert.doesNotMatch(html, /role="tablist"/, rel);

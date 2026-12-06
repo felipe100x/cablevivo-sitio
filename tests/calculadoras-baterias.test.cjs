@@ -163,8 +163,10 @@ test('B10 — UI solar: resultado con enlaces cliqueables + batería e inversor 
   const ui = leerSrc('public/js/calculadora-solar-ui.js');
   assert.match(ui, /function enlaceValor\(href, texto, destino\)/);
   assert.match(ui, /class="resultado-enlace"/);
-  assert.match(ui, /d\.bateria = calcularBateria\(d\)/);
-  assert.match(ui, /d\.inversor = calcularInversor\(d\)/);
+  // Ronda v3 (6 dic 2026): batería e inversor se calculan sobre la VISTA
+  // (dVista, cantidad elegida); el inversor usa el kWp elegido.
+  assert.match(ui, /dVista\.bateria = calcularBateria\(dVista\)/);
+  assert.match(ui, /dVista\.inversor = calcularInversor\(dVista\)/);
   assert.match(ui, /resultado-enlace/);
   // Delegación: abrir el <details> del destino y enfocar con foco visible.
   assert.match(ui, /destino\.closest \? destino\.closest\('details'\) : null/);
@@ -217,12 +219,11 @@ test('B12 — Distancia máxima (sondeo §3 cambio 8): despeje del motor v9; 48,
   assert.ok(cerca(rTri.pct, 3.0, 0.01), 'pct a Lmax tri ' + rTri.pct);
 });
 
-test('B13 — Flujo de corriente animado (sondeo §3 cambio 5, skill iart-svg-animation): 2 paths con pathLength="1", velocidad por corriente, rojo si es excesivo, respeta prefers-reduced-motion', () => {
+test('B13 — Flujo de corriente animado (sondeo §3 cambio 5, skill iart-svg-animation): 1 path con pathLength="1" (cubierta única v3.1, flujo en un solo sentido), velocidad por corriente, rojo si es excesivo, respeta prefers-reduced-motion', () => {
   const comp = leerSrc('src/components/DiagramaCaida.astro');
   const flujos = comp.match(/class="diagrama-flujo"/g) || [];
-  assert.equal(flujos.length, 2, 'ida + vuelta');
-  assert.match(comp, /<path d="M180,178 C280,170 380,170 470,178" pathLength="1" class="diagrama-flujo" \/>/);
-  assert.match(comp, /<path d="M470,192 C380,200 280,200 180,192" pathLength="1" class="diagrama-flujo" \/>/);
+  assert.equal(flujos.length, 1, 'un solo flujo: la cubierta v3.1 es única y el flujo va en un solo sentido (re-veredicto cable 2–0, 5 dic 2026; la v2 tenía ida + vuelta)');
+  assert.match(comp, /<path d="M136,248 C200,268 270,268 340,272" pathLength="1" class="diagrama-flujo" \/>/);
   const css = leerSrc('src/styles/global.css');
   assert.match(css, /\.diagrama-flujo \{[^}]*stroke: var\(--marca-amarillo\);/);
   assert.match(css, /@keyframes flujo-corriente \{ to \{ stroke-dashoffset: -0\.12; \} \}/);

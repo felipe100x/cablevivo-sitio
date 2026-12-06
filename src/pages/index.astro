@@ -1,12 +1,16 @@
 ---
-// Home — CABLE VIVO. Lista solo lo construido: Pieza 1 + su calculadora.
-// La solar NO aparece: es borrador (D1) y no existe en el build.
+// Home — CABLE VIVO. Lista solo lo construido: Pieza 1 + su calculadora
+// y la calculadora solar (ya está en el build; D1 quedó atrás).
 // Rediseño v2: hero compacto (H1 + frase + accesos + esquema unifilar
 // propio) y tarjetas horizontales con franja visual (puntos 4 y 6).
+// Ronda v3 (6 dic 2026): UNA sola acción principal en el hero
+// («Calcula la caída de tensión de tu cable») + enlace en texto plano a
+// la solar; el esquema abstracto se reemplaza por el diagrama v3 real
+// (imagen visible sin clicar); «Calculadoras» sube por encima de
+// «Artículos» — el blog y los recursos van bajo el primer cálculo.
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import TarjetaContenido from '../components/TarjetaContenido.astro';
-import EsquemaUnifilar from '../components/EsquemaUnifilar.astro';
 
 const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
 const url = new URL('/', Astro.site).href;
@@ -35,12 +39,39 @@ const jsonLd = JSON.stringify({
         de tu país.
       </p>
       <p class="hero-accesos">
-        <a class="btn-primario" href="/calculadoras/">Calculadoras</a>
-        <a class="btn-secundario" href="/guias/">Guías</a>
+        <a class="btn-primario" href="/calculadoras/caida-de-tension/">Calcula la caída de tensión de tu cable</a>
+      </p>
+      <p class="hero-secundario">
+        O <a href="/calculadoras/cuantos-paneles-solares/">calcula cuántos paneles solares necesita tu casa</a>.
       </p>
     </div>
-    <EsquemaUnifilar />
+    <figure>
+      <img
+        src="/img/diagrama-caida.svg"
+        alt="Diagrama del cálculo: el tablero alimenta con 220 V, el cable de 80 metros y 2,5 mm² pierde 11,0 V y la bomba recibe 209,0 V."
+        width="560"
+        height="430"
+      />
+    </figure>
   </section>
+
+  <h2>Calculadoras</h2>
+  <div class="tarjetas">
+    <TarjetaContenido
+      href="/calculadoras/caida-de-tension/"
+      titulo="Calculadora de caída de tensión"
+      descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
+      icono="calculadora"
+      imagen="/img/diagrama-caida.svg"
+    />
+    <TarjetaContenido
+      href="/calculadoras/cuantos-paneles-solares/"
+      titulo="Calculadora solar: cuántos paneles necesitas"
+      descripcion="Cuántos paneles solares necesita tu casa según tu consumo, si caben en el techo y qué baterías convienen."
+      icono="sol"
+      imagen="/img/casa-solar.svg"
+    />
+  </div>
 
   <h2>Artículos</h2>
   <div class="tarjetas">
@@ -54,15 +85,5 @@ const jsonLd = JSON.stringify({
         />
       ))
     }
-  </div>
-
-  <h2>Calculadoras</h2>
-  <div class="tarjetas">
-    <TarjetaContenido
-      href="/calculadoras/caida-de-tension/"
-      titulo="Calculadora de caída de tensión"
-      descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
-      icono="calculadora"
-    />
   </div>
 </Layout>

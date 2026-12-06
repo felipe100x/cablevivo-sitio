@@ -4,11 +4,14 @@
 // respuesta corta) y en la página dedicada. Lógica: /js/calculadora-caida-tension.js v9 (motor) +
 // /js/calculadora-ui.js (UI, estado único) + /js/caida-diagrama.js
 // (diagrama interactivo) + /js/datos/medidas-caida.js (medidas estándar).
-// Cálculo instantáneo on-input, sin botón «Calcular»: «Ver resultado»
+// Cálculo instantáneo on-input, sin botón «Calcular»: «Calcular y ver
+// resultado»
 // solo valida, desplaza y enfoca.
-// Estructura (decisión 10 del plan): «Datos para calcular» y «Resultado»
-// visibles; lo demás plegado por defecto con título + descripción visible
-// (regla transversal: lo esencial a la vista, el detalle a un clic).
+// Estructura (decisión 10 del plan, revisada 6 dic 2026, ronda v3):
+// el DIBUJO va primero y abierto por defecto (el visitante lo ve sin
+// clicar); «Datos para calcular» y «Resultado» visibles; lo demás plegado
+// por defecto con título + descripción visible (regla transversal: lo
+// esencial a la vista, el detalle a un clic).
 // La simulación guiada ya NO es pestaña: es <details> plegado (decisión 10).
 // El presupuesto es <details> propio al final (decisión 14).
 // Nunca se pide correo. El texto del artículo §2 v7 NO se toca.
@@ -23,7 +26,26 @@ const { comoHref } = Astro.props;
 ---
 
 <section class="calculadora" id="calculadora" aria-labelledby="titulo-calculadora">
-  <h2 id="titulo-calculadora">Calculadora de caída de tensión</h2>
+  <!-- H2 solo para lectores de pantalla (consenso GPT+Gemini 6 dic 2026,
+       diseño compacto): el H1 de la página ya dice lo mismo y el H2
+       visible repetía el título dos veces seguidas, robando altura antes
+       del dibujo en móvil. El aria-labelledby sigue funcionando. -->
+  <h2 id="titulo-calculadora" class="sr-only">Calculadora de caída de tensión</h2>
+    <!-- Diagrama interactivo (6 dic 2026, ronda v3): ABIERTO por defecto y
+         JUSTO TRAS EL TÍTULO — el dibujo plegado al final era la causa raíz
+         de que el usuario no viera los cambios ni ningún dibujo al entrar.
+         El visitante ve tablero → cable → bomba sin clicar ni bajar, en la
+         primera pantalla (la intro del componente va después del dibujo). -->
+    <details class="diagrama-detalle" id="explorar-dibujo" open>
+      <summary>
+        <span class="summary-cuerpo">
+          <span class="summary-titulo">Explorar el dibujo</span>
+          <span class="summary-desc">Toca una parte para editar su dato.</span>
+        </span>
+      </summary>
+      <DiagramaCaida />
+    </details>
+
   <p>
     Cambia un valor y el resultado se actualiza al instante. Los datos
     precargados son el ejemplo de la bomba a 80 m: 220 V, monofásico, cobre,
@@ -45,45 +67,6 @@ const { comoHref } = Astro.props;
       <section id="datos-calculo" aria-labelledby="titulo-datos-calculo">
         <h3 id="titulo-datos-calculo">Datos para calcular</h3>
         <p class="seccion-desc">Ingresa la alimentación, el tramo y los datos de la carga.</p>
-
-        <!-- Normativa y ubicación (F1.5, fase 1: Chile + resto de países
-             solo para sugerir tensión; los perfiles normativos de los demás
-             países siguen inactivos hasta leer el texto oficial). -->
-        <div class="bloque-norma">
-          <h3>Normativa y ubicación</h3>
-          <div>
-            <label for="calc-pais">País o norma de referencia</label>
-            <select id="calc-pais" name="pais" data-estado="perfil">
-              <option value="chile" selected>Chile — RIC / SEC</option>
-              <option value="espana">España — REBT (solo tensión sugerida)</option>
-              <option value="eeuu">EE. UU. — NEC (solo tensión sugerida)</option>
-              <option value="mexico">México — NOM-001 (solo tensión sugerida)</option>
-              <option value="argentina">Argentina — AEA (solo tensión sugerida)</option>
-              <option value="peru">Perú — CNE (solo tensión sugerida)</option>
-              <option value="otro">Otro país — límites editables</option>
-            </select>
-            <p class="campo-ayuda">La referencia solo compara los criterios indicados; no verifica toda la instalación. Para los demás países, la calculadora solo sugiere la tensión habitual; su criterio normativo no está verificado.</p>
-          </div>
-          <p class="disclaimer-norma">
-            Esta calculadora estima la caída de tensión con los datos
-            ingresados. La referencia seleccionada solo compara los
-            criterios indicados y no verifica toda la instalación.
-            Comprueba la normativa vigente y las condiciones reales con un
-            profesional competente.
-          </p>
-          <div id="calc-sugerencia-tension" hidden>
-            <p>
-              <span id="calc-sugerencia-texto">La tensión habitual en Chile es 220 V (monofásico) / 380 V (trifásico).</span>
-              <button type="button" class="btn-secundario" id="calc-aplicar-tension">Aplicar 220 V</button>
-            </p>
-          </div>
-          <div id="calc-aviso-limite" hidden>
-            <p>
-              Límite ajustado según la norma seleccionada.
-              <button type="button" class="btn-secundario" id="calc-restaurar-limite">Restaurar mi valor personalizado</button>
-            </p>
-          </div>
-        </div>
 
         <div class="campo-grupo dos">
           <div>
@@ -194,10 +177,10 @@ const { comoHref } = Astro.props;
           <p class="campo-ayuda">Sección del conductor, en mm². «Otro valor» usa la sección manual de «Límites y ajustes avanzados».</p>
         </div>
 
-        <!-- Botón «Ver resultado» (F1.2): navegación, NO cálculo. El
+        <!-- Botón «Calcular y ver resultado» (F1.2): navegación, NO cálculo. El
              cálculo sigue siendo instantáneo al cambiar un valor. -->
         <p>
-          <button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Ver resultado</button>
+          <button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Calcular y ver resultado</button>
         </p>
         <p class="campo-ayuda">Valida los datos y muestra el resultado del cálculo. El resultado también se actualiza automáticamente al cambiar los valores.</p>
 
@@ -215,6 +198,48 @@ const { comoHref } = Astro.props;
               <span class="summary-desc">Revisa los límites, el conductor y la opción de otro tramo.</span>
             </span>
           </summary>
+          <!-- Normativa y ubicación (F1.5, fase 1: Chile + resto de países
+               solo para sugerir tensión; los perfiles normativos de los
+               demás países siguen inactivos hasta leer el texto oficial).
+               Dentro de ajustes avanzados (ronda v3, aire visual §9): en
+               móvil se ven como máximo 4 campos esenciales; el país no es
+               un dato del cálculo. -->
+        <div class="bloque-norma">
+          <h3>Normativa y ubicación</h3>
+          <div>
+            <label for="calc-pais">País o norma de referencia</label>
+            <select id="calc-pais" name="pais" data-estado="perfil">
+              <option value="chile" selected>Chile — RIC / SEC</option>
+              <option value="espana">España — REBT (solo tensión sugerida)</option>
+              <option value="eeuu">EE. UU. — NEC (solo tensión sugerida)</option>
+              <option value="mexico">México — NOM-001 (solo tensión sugerida)</option>
+              <option value="argentina">Argentina — AEA (solo tensión sugerida)</option>
+              <option value="peru">Perú — CNE (solo tensión sugerida)</option>
+              <option value="otro">Otro país — límites editables</option>
+            </select>
+            <p class="campo-ayuda">La referencia solo compara los criterios indicados; no verifica toda la instalación. Para los demás países, la calculadora solo sugiere la tensión habitual; su criterio normativo no está verificado.</p>
+          </div>
+          <p class="disclaimer-norma">
+            Esta calculadora estima la caída de tensión con los datos
+            ingresados. La referencia seleccionada solo compara los
+            criterios indicados y no verifica toda la instalación.
+            Comprueba la normativa vigente y las condiciones reales con un
+            profesional competente.
+          </p>
+          <div id="calc-sugerencia-tension" hidden>
+            <p>
+              <span id="calc-sugerencia-texto">La tensión habitual en Chile es 220 V (monofásico) / 380 V (trifásico).</span>
+              <button type="button" class="btn-secundario" id="calc-aplicar-tension">Aplicar 220 V</button>
+            </p>
+          </div>
+          <div id="calc-aviso-limite" hidden>
+            <p>
+              Límite ajustado según la norma seleccionada.
+              <button type="button" class="btn-secundario" id="calc-restaurar-limite">Restaurar mi valor personalizado</button>
+            </p>
+          </div>
+        </div>
+
           <h4>Límites</h4>
           <div class="campo-grupo dos">
             <div>
@@ -300,6 +325,11 @@ const { comoHref } = Astro.props;
       <section id="resultado" aria-labelledby="calc-resultado-titulo">
         <h3 id="calc-resultado-titulo" tabindex="-1">Resultado</h3>
         <p class="seccion-desc">Consulta la caída, la tensión que llega y el veredicto.</p>
+        <!-- Aviso corto junto al resultado (GPT, diseño compacto 6 dic
+             2026): la limitación («no es dimensionamiento, no verifica
+             ampacidad») debe verse antes de interpretar el resultado; el
+             aviso completo vive bajo la calculadora (#aviso-orientativo). -->
+        <p class="resultado-orientativo"><a href="#aviso-orientativo">Resultado orientativo</a>: estima y aprende, no es dimensionamiento.</p>
         <div id="calc-resultado" class="resultado">
           <div id="calc-resultado-contenido">
             <p>
@@ -311,6 +341,7 @@ const { comoHref } = Astro.props;
               la caída es de <strong>11,0 V (5,0%)</strong> y llegan
               <strong>209,0 V</strong> a la carga.
             </p>
+            <p class="frase-llana">Pierdes 11,0 V de 220 V en el camino, un 5,0 %. Sobre 3 % hay que agrandar el cable.</p>
             <p>
               Sección mínima que cumple: <strong>6 mm²</strong>. Solo por
               caída de tensión; no verifica la corriente admisible
@@ -320,6 +351,10 @@ const { comoHref } = Astro.props;
           </div>
         </div>
         <div id="calc-veredicto-barra" class="barra-veredicto no-cumple" role="status">✕ No cumple el 3% en el tramo</div>
+        <p id="calc-presupuesto-resumen" class="presupuesto-resumen">
+          Presupuesto estimado: <strong>Total incompleto: faltan 7 precios</strong>.
+          <a href="#calc-presupuesto-detalle">Ver el detalle de las partidas</a>.
+        </p>
 
         <!-- Tarjeta de norma (F1.5): criterio y estado en breve; fuente y
              explicación detallada en «Ver criterio y fuente». -->
@@ -413,17 +448,6 @@ const { comoHref } = Astro.props;
         </span>
       </summary>
       <ComparadorSecciones />
-    </details>
-
-    <!-- Diagrama interactivo (plegado): tablero → cable → bomba. -->
-    <details class="diagrama-detalle" id="explorar-dibujo">
-      <summary>
-        <span class="summary-cuerpo">
-          <span class="summary-titulo">Explorar el dibujo</span>
-          <span class="summary-desc">Revisa el tablero, el cable y la carga; selecciona una parte para editar su dato.</span>
-        </span>
-      </summary>
-      <DiagramaCaida />
     </details>
 
     <!-- Simulación guiada (F2.3, fase 2 reducida): solo caída de tensión.

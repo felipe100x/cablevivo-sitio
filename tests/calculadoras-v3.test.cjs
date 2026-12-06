@@ -1,0 +1,239 @@
+// calculadoras-v3.test.cjs — Tests de la ronda v3 (6 dic 2026): dibujos
+// v3 integrados + lista de Gemini web + diseño compacto (dibujo/imagen
+// visibles sin clicar) + stepper solar + medidas del techo + aire visual.
+// Se corre con: node --test tests/calculadoras-v3.test.cjs
+// Requiere haber corrido antes `npm run build` (lee dist/ y src/).
+// Lo conductual (clics, stepper, cabida 6×4→4, ficha en pantalla, feed)
+// se verifica con Playwright en verificacion-orden-3d/.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const RAIZ = path.join(__dirname, '..');
+const DIST = path.join(RAIZ, 'dist');
+const leer = (rel) => fs.readFileSync(path.join(DIST, rel), 'utf8');
+const leerSrc = (rel) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
+const CALC = 'calculadoras/caida-de-tension/index.html';
+const SOLAR = 'calculadoras/cuantos-paneles-solares/index.html';
+const HOME = 'index.html';
+
+test('V3-10: dibujo abierto por defecto en ambas calculadoras (causa raíz: el plegado escondía los cambios)', () => {
+  const caida = leer(CALC);
+  assert.match(caida, /<details class="diagrama-detalle" id="explorar-dibujo" open>/);
+  // El dibujo va ANTES del formulario (entra en la primera pantalla).
+  assert.ok(caida.indexOf('id="explorar-dibujo"') < caida.indexOf('id="calc-form"'), 'el dibujo va antes del formulario');
+  const solar = leer(SOLAR);
+  assert.match(solar, /<details class="diagrama-detalle" id="explorar-casa" open>/);
+  assert.ok(solar.indexOf('id="explorar-casa"') < solar.indexOf('id="solar-form"'), 'la casa va antes del formulario');
+  // La ficha del panel sigue plegada (se abre solo al seleccionar un panel).
+  assert.doesNotMatch(solar, /<details[^>]*id="solar-ficha"[^>]*open/);
+});
+
+test('V3-11: home — una sola acción principal + imagen real del diagrama v3; calculadoras antes que artículos', () => {
+  const home = leer(HOME);
+  assert.match(home, /<a class="btn-primario" href="\/calculadoras\/caida-de-tension\/">Calcula la caída de tensión de tu cable<\/a>/);
+  assert.doesNotMatch(home, /btn-secundario/);
+  assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg"/);
+  assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg"/);
+  assert.ok(home.indexOf('<h2>Calculadoras</h2>') < home.indexOf('<h2>Artículos</h2>'));
+  // Las miniaturas también están en el índice de calculadoras.
+  const indice = leer('calculadoras/index.html');
+  assert.match(indice, /<img[^>]*src="\/img\/diagrama-caida\.svg"/);
+  assert.match(indice, /<img[^>]*src="\/img\/casa-solar\.svg"/);
+});
+
+test('V3-12: batería con +/−, símbolo e inversor con línea (ítem 2 Gemini)', () => {
+  const comp = leerSrc('src/components/CasaSolar.astro');
+  assert.match(comp, /class="borne-simbolo">\+<\/text>/);
+  assert.match(comp, /class="borne-simbolo">−<\/text>/);
+  assert.match(comp, /class="bateria-simbolo-largo"/);
+  assert.match(comp, /class="bateria-simbolo-corto"/);
+  assert.match(comp, /class="inversor"/);
+  assert.match(comp, /class="cable-bateria"/);
+  assert.match(comp, />Inversor<\/text>/);
+  const css = leerSrc('src/styles/global.css');
+  assert.match(css, /\.borne-simbolo/);
+  assert.match(css, /\.inversor \{/);
+  assert.match(css, /\.cable-bateria \{/);
+});
+
+test('V3-13: frase llana bajo el resultado (ítem 6) y resumen de presupuesto (ítem 9)', () => {
+  const caida = leer(CALC);
+  assert.match(caida, /class="frase-llana"/);
+  assert.match(caida, /Pierdes 11,0 V de 220 V en el camino, un 5,0 %\. Sobre 3 % hay que agrandar el cable\./);
+  assert.match(caida, /id="calc-presupuesto-resumen" class="presupuesto-resumen"/);
+  assert.match(caida, /Ver el detalle de las partidas/);
+  const ui = leerSrc('public/js/calculadora-ui.js');
+  assert.match(ui, /class="frase-llana">Pierdes /);
+  assert.match(ui, /Dentro del límite de /);
+  assert.match(ui, /hay que agrandar el cable/);
+  assert.match(ui, /calc-presupuesto-resumen/);
+  const solar = leer(SOLAR);
+  assert.match(solar, /id="solar-presupuesto-resumen" class="presupuesto-resumen"/);
+  assert.match(solar, /Presupuesto estimado: partidas por definir\./);
+});
+
+test('V3-14: botón «Calcular y ver resultado» + etiqueta «Acercar / alejar» (ítem 8)', () => {
+  for (const rel of [CALC, SOLAR]) {
+    const html = leer(rel);
+    assert.match(html, /Calcular y ver resultado<\/button>/, rel);
+    assert.doesNotMatch(html, />Ver resultado<\/button>/, rel);
+    assert.match(html, /class="diagrama-zoom-etiqueta"[^>]*>Acercar \/ alejar<\/span>/, rel);
+  }
+  const css = leerSrc('src/styles/global.css');
+  assert.match(css, /\.diagrama-zoom-etiqueta \{/);
+});
+
+test('V3-15: acento cálido para estados (ítem 10) — tokens y clases, barra de veredicto sigue verde', () => {
+  const css = leerSrc('src/styles/global.css');
+  assert.match(css, /--acento-calido: #b45309;/);
+  assert.match(css, /--acento-calido-claro: #fbbf24;/);
+  assert.match(css, /\.resultado \.veredicto\.cumple \{ color: var\(--acento-calido-claro\); \}/);
+  assert.match(css, /\.diagrama-estado\.dentro-limite \{[^}]*color: var\(--acento-calido\);/);
+  assert.match(css, /\.diagrama-estado\.supera-limite \{[^}]*color: var\(--danger\);/);
+  assert.match(css, /\.barra-veredicto\.cumple \{ background: var\(--success\); \}/);
+  const js = leerSrc('public/js/caida-diagrama.js');
+  assert.match(js, /estadoEl\.classList\.toggle\('dentro-limite'/);
+  assert.match(js, /estadoEl\.classList\.toggle\('supera-limite'/);
+});
+
+test('V3-16: stepper solar — control en el resultado, sin data-estado, con reset y cobertura', () => {
+  const solar = leer(SOLAR);
+  assert.match(solar, /id="solar-elegidos" class="elegidos-control"/);
+  assert.match(solar, /Según tu consumo, necesitas <strong>5 paneles<\/strong>/);
+  assert.match(solar, /id="solar-elegidos-menos" aria-label="Quitar un panel">−<\/button>/);
+  assert.match(solar, /id="solar-elegidos-campo" type="number" min="1" max="200" step="1" value="5"/);
+  assert.match(solar, /id="solar-elegidos-mas" aria-label="Agregar un panel">\+<\/button>/);
+  assert.match(solar, /id="solar-elegidos-reset"[^>]*>Volver a lo calculado<\/button>/);
+  assert.match(solar, /id="solar-elegidos-cobertura" class="cobertura"/);
+  // El campo del stepper NO lleva data-estado (no alimenta el motor).
+  assert.doesNotMatch(solar, /id="solar-elegidos-campo"[^>]*data-estado/);
+  const ui = leerSrc('public/js/calculadora-solar-ui.js');
+  assert.match(ui, /MAX_ELEGIDOS = 200/);
+  assert.match(ui, /elegidosManual/);
+  assert.match(ui, /derivarElegidos\(d, elegidosManual\)/);
+  assert.match(ui, /Son .* kWh menos que tu consumo mensual/);
+  // La vista (dVista) es la que se renderiza y se despacha al dibujo.
+  assert.match(ui, /renderResultado\(dVista\)/);
+  assert.match(ui, /despachar\(dVista\)/);
+  assert.match(ui, /panelesCalculados: d\.paneles/);
+});
+
+test('V3-17: medidas del techo — dos modos, ejemplo 6×4, esquema con cotas y línea de cabida', () => {
+  const solar = leer(SOLAR);
+  assert.match(solar, /id="solar-techo-medidas"/);
+  assert.match(solar, /Mide la superficie inclinada donde irían los paneles, no el ancho y largo de la casa/);
+  assert.match(solar, /id="solar-techo-modo-dimensiones" value="dimensiones" checked/);
+  assert.match(solar, /id="solar-techo-modo-area" value="area"/);
+  assert.match(solar, /id="solar-techo-ancho"/);
+  assert.match(solar, /id="solar-techo-largo"/);
+  assert.match(solar, /una vertiente de 6 × 4 m tiene espacio estimado para 4 paneles/);
+  assert.match(solar, /class="techo-esquema"/);
+  assert.match(solar, /id="solar-techo-cabida" class="cabida"/);
+  assert.match(solar, /La cabida es una estimación: no verifica estructura, orientación ni sombras/);
+  // El campo de área sigue existiendo UNA sola vez (modo área).
+  assert.equal((solar.match(/id="solar-techo"/g) || []).length, 1);
+  const ui = leerSrc('public/js/calculadora-solar-ui.js');
+  assert.match(ui, /panelesQueCabenGeometria\(ancho, largo\)/);
+  assert.match(ui, /Quedarían .* paneles sin espacio estimado/);
+  const diag = leerSrc('public/js/solar-diagrama.js');
+  assert.match(diag, /d\.cabenGeometria/);
+  assert.match(diag, /Paneles necesarios: ' \+ necesarios/);
+});
+
+test('V3-18: densidad — norma dentro de ajustes (caída); parámetros adicionales plegados (solar)', () => {
+  const caida = leer(CALC);
+  assert.ok(caida.indexOf('id="calc-ajustes"') < caida.indexOf('class="bloque-norma"') && caida.indexOf('class="bloque-norma"') < caida.indexOf('id="calc-reset-limites"'), 'el bloque de norma vive dentro de #calc-ajustes');
+  const solar = leer(SOLAR);
+  assert.match(solar, /<details class="parametros-detalle" id="solar-parametros-adicionales">/);
+  assert.ok(solar.indexOf('id="solar-parametros-adicionales"') < solar.indexOf('id="solar-area"'));
+  assert.ok(solar.indexOf('id="solar-area"') < solar.indexOf('id="solar-orientacion"'));
+});
+
+test('V3-19: aire visual §9 — títulos, ayuda 16 px, gaps en múltiplos de 8', () => {
+  const css = leerSrc('src/styles/global.css');
+  assert.match(css, /h3 \{ font-size: 1\.375rem; margin-top: 2rem; \}/);
+  assert.match(css, /\.campo-ayuda \{[^}]*font-size: 1rem;/);
+  assert.match(css, /\.seccion-desc \{[^}]*font-size: 1rem;/);
+  assert.match(css, /label \{[^}]*margin-top: 1rem;/);
+  assert.match(css, /input, select \{[^}]*margin-top: 0\.5rem;/);
+  assert.match(css, /\.campo-grupo \{[^}]*gap: 1rem;/);
+  assert.match(css, /\.frase-llana \{ font-size: 1\.25rem;/);
+  assert.match(css, /@media \(min-width: 720px\) \{ \.frase-llana \{ font-size: 1\.375rem; \} \}/);
+  // Controles de 48 px: stepper y zoom.
+  assert.match(css, /\.stepper button \{[^}]*min-height: 48px; min-width: 48px;/);
+  assert.match(css, /\.diagrama-zoom button \{[^}]*min-height: 48px; min-width: 48px;/);
+});
+
+test('V3-20: diseño compacto — H2 de la calculadora solo para lectores de pantalla (consenso GPT+Gemini 6 dic 2026: el H1 ya dice lo mismo)', () => {
+  const caida = leer(CALC);
+  assert.match(caida, /<h2 id="titulo-calculadora" class="sr-only">Calculadora de caída de tensión<\/h2>/);
+  const solar = leer(SOLAR);
+  assert.match(solar, /<h2 id="titulo-calculadora-solar" class="sr-only">Calculadora solar<\/h2>/);
+  // El aria-labelledby sigue apuntando al H2 (nombre accesible intacto).
+  assert.match(caida, /aria-labelledby="titulo-calculadora"/);
+  assert.match(solar, /aria-labelledby="titulo-calculadora-solar"/);
+});
+
+test('V3-21: diseño compacto — etiqueta del cable corta y centrada en el tramo libre (consenso GPT+Gemini: el texto largo se superponía al tablero)', () => {
+  const html = leer(CALC);
+  assert.match(html, /<text x="250" y="222" text-anchor="middle" class="etiqueta-dibujo">Cable · 80 m<\/text>/);
+  assert.match(html, /<text x="250" y="222" text-anchor="middle" class="etiqueta-numero">L = 80 m · S = 2,5 mm²<\/text>/);
+  // La sección y el «solo ida» siguen en vista números, formulario y popover.
+  assert.match(html, /Longitud del cable \(solo ida\)/);
+  const js = leerSrc('public/js/caida-diagrama.js');
+  assert.match(js, /Cable · ' \+ fmt\(est\.L, 0\) \+ ' m'/);
+  assert.doesNotMatch(js, /mm² \(solo ida\)'/);
+});
+
+test('V3-22: diseño compacto — zoom en una fila: «− [valor] +» juntos, «Restablecer vista» secundario (consenso GPT+Gemini)', () => {
+  const css = leerSrc('src/styles/global.css');
+  assert.match(css, /\.diagrama-zoom \{[^}]*gap: 0\.25rem;/);
+  assert.match(css, /\.diagrama-zoom input\[type="number"\] \{[^}]*width: 3\.5rem;/);
+  assert.match(css, /\.diagrama-zoom button\.diagrama-zoom-restablecer \{[^}]*border: 0;[^}]*text-decoration: underline;/);
+  for (const rel of [CALC, SOLAR]) {
+    const html = leer(rel);
+    assert.match(html, /class="diagrama-zoom-restablecer">Restablecer vista<\/button>/);
+    assert.match(html, /Acercar \/ alejar/);
+  }
+});
+
+test('V3-23: diseño compacto — contadores solares bajo el dibujo (GPT: aclarar/compactar; antes robaban ~50 px antes del SVG)', () => {
+  const solar = leer(SOLAR);
+  const visor = solar.indexOf('id="casa-visor"');
+  const contador = solar.indexOf('id="casa-contador"');
+  const necesarios = solar.indexOf('id="casa-necesarios"');
+  assert.ok(visor > 0 && contador > visor, 'el contador va después del visor');
+  assert.ok(necesarios > contador, 'necesarios sigue al contador');
+  assert.match(solar, /Paneles para explorar: 5/);
+  assert.match(solar, /Paneles necesarios: 5/);
+});
+
+test('V3-24: diseño compacto — aviso corto «Resultado orientativo» junto al resultado, con enlace al aviso completo (GPT)', () => {
+  for (const rel of [CALC, SOLAR]) {
+    const html = leer(rel);
+    assert.match(html, /<p class="resultado-orientativo"><a href="#aviso-orientativo">Resultado orientativo<\/a>: estima y aprende, no es dimensionamiento\.<\/p>/);
+    assert.match(html, /<div class="aviso" role="note" id="aviso-orientativo">/);
+  }
+  const css = leerSrc('src/styles/global.css');
+  assert.match(css, /\.resultado-orientativo \{[^}]*font-size: 1rem;/);
+});
+
+test('V3-25: condiciones C1–C3 del equipo (6 dic 2026) — Norte centrado, Inversor fuera de la puerta, plural singular', () => {
+  const casa = leerSrc('src/components/CasaSolar.astro');
+  // C1: «Norte» con anclaje medio en x=505 (antes anclaje inicial: la «e»
+  // quedaba 5 px fuera del SVG a 1280). Con ~60 px de ancho termina ~535 < 560.
+  assert.match(casa, /<text x="505" y="100" text-anchor="middle" class="etiqueta-dibujo">Norte<\/text>/);
+  // C2: «Inversor» centrado en x=355 (borde izquierdo ~311 > puerta 305);
+  // «Batería» corrida a x=405 para no chocar con él (ver B4).
+  assert.match(casa, /<text x="355" y="412" text-anchor="middle" class="etiqueta-dibujo">Inversor<\/text>/);
+  // C3: plural condicional en el déficit (techo 6×4, 5 elegidos → déficit 1).
+  const ui = leerSrc('public/js/calculadora-solar-ui.js');
+  assert.match(ui, /Quedaría 1 panel sin espacio estimado/);
+  assert.match(ui, /Quedarían ' \+ deficit \+ ' paneles sin espacio estimado/);
+  const diag = leerSrc('public/js/solar-diagrama.js');
+  assert.match(diag, /Falta 1 panel por ubicar/);
+  assert.match(diag, /'Faltan ' \+ faltan \+ ' paneles por ubicar'/);
+});

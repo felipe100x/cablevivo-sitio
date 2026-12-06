@@ -27,6 +27,11 @@ const ogImage = image ?? new URL('/og/og-cablevivo.png', Astro.site).href;
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
+<!-- Feed RSS (6 dic 2026, bug del usuario: el enlace visible llevaba al XML
+  crudo; la consulta GPT+Gemini asumió que este autodiscovery existía, pero
+  NO existía en BaseHead: se añade ahora para que los lectores encuentren
+  /rss.xml sin pasar por el footer). -->
+<link rel="alternate" type="application/rss+xml" title="CABLE VIVO — Feed RSS" href="/rss.xml" />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 <meta property="og:type" content="website" />
 <meta property="og:title" content={title} />

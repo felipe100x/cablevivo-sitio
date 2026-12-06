@@ -64,7 +64,14 @@ test('D4: footer en 3 bloques con canal, RSS y mapa del sitio', () => {
   assert.match(html, /Navegación/);
   assert.match(html, /Canal y recursos/);
   assert.match(html, /https:\/\/www\.youtube\.com\/@cablevivo/);
-  assert.match(html, /href="\/rss\.xml"/);
+  // Bug 6 dic 2026 (usuario): el feed «sigue sin llevar a nada». El enlace
+  // visible «Feed RSS» lleva ahora a la página HTML /feed/ (legible en
+  // cualquier navegador, tenga o no XSLT); el archivo /rss.xml sigue intacto
+  // para lectores (D4c) y se enlaza desde /feed/ (D4d). El autodiscovery NO
+  // existía en BaseHead (la consulta GPT+Gemini lo asumió): se añadió el
+  // 6 dic 2026 para que los lectores encuentren /rss.xml.
+  assert.match(html, /href="\/feed\/"/);
+  assert.match(html, /<link[^>]*rel="alternate"[^>]*href="\/rss\.xml"/);
   // Bug 5 dic 2026 (usuario): «Mapa del sitio» llevaba al sitemap XML sin
   // formato y parecía no llevar a nada. Ahora apunta a la página legible
   // /mapa-del-sitio/; el XML para buscadores sigue en /sitemap-index.xml
@@ -95,6 +102,17 @@ test('D4c: el feed RSS lleva hoja XSL para verse como página legible (bug 5 dic
   const xsl = leer('rss.xsl');
   assert.match(xsl, /<xsl:stylesheet/);
   assert.match(xsl, /Este es el feed RSS del sitio/);
+});
+
+test('D4d: página /feed/ legible (bug 6 dic 2026): lista artículos, explica cómo suscribirse y enlaza el XML', () => {
+  assert.ok(existe('feed/index.html'));
+  const html = leer('feed/index.html');
+  assert.match(html, /<h1>Feed RSS<\/h1>/);
+  assert.match(html, /cablevivo\.cl\/rss\.xml/);
+  assert.match(html, /href="\/rss\.xml"/);
+  assert.match(html, /Caída de tensión: el cable es el culpable/);
+  assert.match(html, /href="\/guias\/fallas\/caida-de-tension-cable-largo\/"/);
+  assert.match(html, /lector de feeds/);
 });
 
 test('D5: favicon SVG declarado; ICO y apple-touch NO declarados (pendiente)', () => {

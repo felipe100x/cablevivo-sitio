@@ -329,6 +329,9 @@
         ? enlaceValor('#calc-P', fmtNum(d.Pingresada) + ' W', 'cambiar la potencia de la carga')
         : enlaceValor('#calc-I', fmtNum(d.Iingresada) + ' A', 'cambiar la corriente de la carga');
       html += '<p>Para ' + enlaceValor('#calc-L', fmt(d.L) + ' m', 'cambiar la longitud del cable') + ' desde el tablero hasta la carga, con ' + enlaceValor('#calc-U', fmt(d.U) + ' V', 'cambiar la tensión de alimentación') + ' y ' + entradaTxt + ', la caída es de ' + enlaceValor('#calc-formula-titulo', fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + ' %)', 'ver el cálculo de la caída') + ' y llegan ' + enlaceValor('#calc-formula-titulo', fmtNum(d.r.uFinal) + ' V', 'ver el cálculo de la tensión que llega') + ' a la carga.</p>';
+      // Ítem 6 (Gemini web, 6 dic 2026): la misma idea en una frase llana,
+      // sin «caída de tensión» ni porcentajes sueltos.
+      html += '<p class="frase-llana">Pierdes ' + fmtNum(d.r.dU) + ' V de ' + fmt(d.U) + ' V en el camino, un ' + fmtNum(d.r.pct) + ' %. ' + (d.v ? (d.v.cumple ? 'Dentro del límite de ' + fmt(d.v.limite) + ' %: el cable alcanza.' : 'Sobre ' + fmt(d.v.limite) + ' % hay que agrandar el cable.') : 'Declara el tramo para ver si el cable alcanza.') + '</p>';
       if (d.modo === 'ambos') {
         html += '<p>Cálculo realizado con: ' + (d.prioridad === 'potencia' ? 'potencia ingresada.' : 'corriente ingresada.') + '</p>';
       }
@@ -564,6 +567,12 @@
         }
       }
       totalEl.textContent = est.estimate.totalTexto;
+      // Ítem 9 (Gemini web, 6 dic 2026): el resumen vive en el resultado
+      // principal y espeja el total (el detalle sigue plegado abajo).
+      const resumenEl = $('calc-presupuesto-resumen');
+      if (resumenEl) {
+        resumenEl.innerHTML = 'Presupuesto estimado: <strong>' + est.estimate.totalTexto + '</strong>. <a href="#calc-presupuesto-detalle">Ver el detalle de las partidas</a>.';
+      }
       subEl.textContent = 'Subtotal de partidas con precio: $' + est.estimate.subtotalConPrecio.toLocaleString('es-CL');
     }
 

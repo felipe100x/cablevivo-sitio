@@ -9,11 +9,17 @@ interface Props {
   titulo: string;
   descripcion: string;
   icono?: 'rayo' | 'sol' | 'calculadora' | 'guias';
+  imagen?: string; // Miniatura (6 dic 2026, ronda v3): si se pasa, la
+  // franja visual muestra la imagen en vez del icono SVG.
 }
-const { href, titulo, descripcion, icono = 'guias' } = Astro.props;
+const { href, titulo, descripcion, icono = 'guias', imagen } = Astro.props;
 ---
 <article class="tarjeta">
   <div class="tarjeta-visual" aria-hidden="true">
+    {imagen ? (
+      <img src={imagen} alt="" loading="lazy" />
+    ) : (
+    <>
     {
       icono === 'rayo' && (
         <svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" /></svg>
@@ -34,6 +40,8 @@ const { href, titulo, descripcion, icono = 'guias' } = Astro.props;
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></svg>
       )
     }
+    </>
+    )}
   </div>
   <div class="tarjeta-cuerpo">
     <h3><a href={href}>{titulo}</a></h3>

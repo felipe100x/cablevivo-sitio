@@ -250,6 +250,95 @@
     let ultimoTexto = '';
     let panelSeleccionado = 1;
 
+    // ---- Cantidad elegida (ronda v3, 6 dic 2026; metodo §7) ----
+    // elegidosManual = null → la elegida sigue a la calculada; con valor,
+    // la elección manual se conserva aunque cambie el consumo (con aviso).
+    // El stepper NO lleva data-estado: no alimenta el motor directamente.
+    const MAX_ELEGIDOS = 200;
+    let elegidosManual = null;
+    let ultimoRecorte = null;
+    function elegidosActual() {
+      if (elegidosManual !== null) return elegidosManual;
+      return ultimoResultado && ultimoResultado.panelesCalculados ? ultimoResultado.panelesCalculados : 5;
+    }
+    function renderElegidos(dVista, d) {
+      const wrap = $('solar-elegidos');
+      if (!wrap || !dVista) return;
+      wrap.hidden = false;
+      const nec = $('solar-elegidos-necesarios');
+      if (nec) nec.innerHTML = 'Según tu consumo, necesitas <strong>' + d.paneles + ' paneles</strong>.';
+      const campo = $('solar-elegidos-campo');
+      if (campo && document.activeElement !== campo) campo.value = String(dVista.paneles);
+      const reset = $('solar-elegidos-reset');
+      if (reset) reset.hidden = !(elegidosManual !== null && elegidosManual !== d.paneles);
+      const aviso = $('solar-elegidos-aviso');
+      if (aviso) {
+        if (ultimoRecorte) {
+          aviso.hidden = false;
+          aviso.textContent = ultimoRecorte;
+          ultimoRecorte = null;
+        } else if (elegidosManual !== null && elegidosManual !== d.paneles) {
+          aviso.hidden = false;
+          aviso.textContent = 'Elegiste ' + elegidosManual + ' paneles, pero con este consumo se necesitan ' + d.paneles + '. El resultado y el dibujo usan los ' + elegidosManual + ' que elegiste.';
+        } else {
+          aviso.hidden = true;
+          aviso.textContent = '';
+        }
+      }
+      const cob = $('solar-elegidos-cobertura');
+      if (cob) {
+        // Menos paneles que lo necesario NO es un error: mensaje de
+        // cobertura en tono neutro (nunca rojo).
+        if (dVista.deficit > 0) {
+          cob.hidden = false;
+          cob.textContent = 'Con ' + dVista.paneles + ' paneles, generarías aproximadamente ' + fmt1(dVista.generacionMensual) + ' kWh al mes. Son ' + fmt1(dVista.deficit) + ' kWh menos que tu consumo mensual.';
+        } else if (elegidosManual !== null && elegidosManual > d.paneles) {
+          cob.hidden = false;
+          cob.textContent = 'Con ' + dVista.paneles + ' paneles, generarías aproximadamente ' + fmt1(dVista.generacionMensual) + ' kWh al mes, ' + fmt1(dVista.generacionMensual - d.consumo) + ' kWh más que tu consumo mensual.';
+        } else {
+          cob.hidden = true;
+          cob.textContent = '';
+        }
+      }
+    }
+
+    // ---- Medidas del techo y cabida (ronda v3, 6 dic 2026; metodo §8) ----
+    function modoTecho() {
+      const r = document.querySelector('input[name="solar-techo-modo"]:checked');
+      return r ? r.value : 'dimensiones';
+    }
+    function cabidaGeometria() {
+      if (modoTecho() !== 'dimensiones') return null;
+      const anchoEl = $('solar-techo-ancho');
+      const largoEl = $('solar-techo-largo');
+      const ancho = anchoEl ? num(anchoEl.value) : NaN;
+      const largo = largoEl ? num(largoEl.value) : NaN;
+      if (!(ancho > 0) || !(largo > 0)) return null;
+      const g = api.panelesQueCabenGeometria(ancho, largo);
+      return g ? { ancho: ancho, largo: largo, caben: g.caben } : null;
+    }
+    function renderTecho(dVista) {
+      const linea = $('solar-techo-cabida');
+      if (!linea) return;
+      const geo = cabidaGeometria();
+      if (geo) {
+        linea.hidden = false;
+        if (dVista && geo.caben < dVista.paneles) {
+          var deficit = dVista.paneles - geo.caben;
+          linea.textContent = 'Elegiste ' + dVista.paneles + ' paneles. Con estas medidas y los supuestos indicados, estimamos espacio para ' + geo.caben + '. ' + (deficit === 1 ? 'Quedaría 1 panel sin espacio estimado.' : 'Quedarían ' + deficit + ' paneles sin espacio estimado.');
+        } else if (dVista) {
+          linea.textContent = 'Con estas medidas estimamos espacio para ' + geo.caben + ' paneles; los ' + dVista.paneles + ' que elegiste caben.';
+        } else {
+          linea.textContent = 'Con estas medidas estimamos espacio para ' + geo.caben + ' paneles.';
+        }
+        return;
+      }
+      // Modo área: la cabida por área vive en el motor (d.panelesQueCaben)
+      // y su advertencia sale en las advertencias del resultado.
+      linea.hidden = true;
+      linea.textContent = '';
+    }
+
     // Enlace de un valor del resultado a su campo de origen (aclaración
     // del usuario, 5 dic 2026): cada dato va en negrita y es cliqueable;
     // al clicar lleva directo al campo donde se puso ese valor, con foco
@@ -410,6 +499,9 @@
         renderError(errores);
         ultimoResultado = null;
         renderFicha(null);
+        const wrapElegidos = $('solar-elegidos');
+        if (wrapElegidos) wrapElegidos.hidden = true;
+        renderTecho(null);
         despachar(null);
         anunciar('Revisa los valores: ' + errores[0].etiqueta + ': ' + errores[0].mensaje, false);
         return;
@@ -431,30 +523,54 @@
         renderError([{ key: '', inputId: '', etiqueta: 'Cálculo', mensaje: e.message }]);
         ultimoResultado = null;
         renderFicha(null);
+        const wrapElegidos2 = $('solar-elegidos');
+        if (wrapElegidos2) wrapElegidos2.hidden = true;
+        renderTecho(null);
         despachar(null);
         anunciar('Revisa los valores: ' + e.message, false);
         return;
+      }
+      // Cantidad elegida (ronda v3, metodo §7): la vista usa la elegida;
+      // el motor siempre trae los calculados. La elegida recalcula kWp,
+      // techo, generación, estacional e inversor; NO cambia consumo,
+      // cantidad calculada ni baterías.
+      let dVista = d;
+      if (elegidosManual !== null && elegidosManual !== d.paneles) {
+        try {
+          const der = api.derivarElegidos(d, elegidosManual);
+          dVista = Object.assign({}, d, der, {
+            frase: 'Elegiste ' + elegidosManual + ' paneles de ' + d.potenciaW + ' W.',
+          });
+        } catch (e) { /* elegidos inválidos: se sigue lo calculado */ }
+      } else {
+        dVista = Object.assign({}, d, { panelesCalculados: d.paneles, deficit: 0 });
       }
       // Baterías e inversor (estimación educativa, aditiva; no tocan S1–S10).
       // Si el dimensionamiento de baterías falla (serie no entera, datos
       // manuales incompletos), los paneles y el inversor se muestran igual
       // y la línea de baterías informa el error (no se pierde el cálculo).
       try {
-        d.bateria = calcularBateria(d);
+        dVista.bateria = calcularBateria(dVista);
       } catch (e) {
-        d.bateria = { error: e.message };
+        dVista.bateria = { error: e.message };
       }
       try {
-        d.inversor = calcularInversor(d);
+        dVista.inversor = calcularInversor(dVista);
       } catch (e) {
-        d.inversor = { kwp: d.potenciaKWp, porArregloKw: d.potenciaKWp / 1.2, porRespaldoKw: null, referenciaKw: d.potenciaKWp / 1.2, escalonKw: null, tipo: estado.incluirBaterias ? 'hibrido' : 'on-grid', notaEscalon: 'No se pudo estimar el escalón comercial: ' + e.message };
+        dVista.inversor = { kwp: dVista.potenciaKWp, porArregloKw: dVista.potenciaKWp / 1.2, porRespaldoKw: null, referenciaKw: dVista.potenciaKWp / 1.2, escalonKw: null, tipo: estado.incluirBaterias ? 'hibrido' : 'on-grid', notaEscalon: 'No se pudo estimar el escalón comercial: ' + e.message };
       }
-      ultimoResultado = d;
-      renderResultado(d);
-      renderMetodo(d);
-      renderFicha(d);
-      despachar(d);
-      anunciar(d.frase + ' Potencia instalada: ' + fmt2(d.potenciaKWp) + ' kWp. Techo necesario: ' + d.techoNecesario + ' m².', false);
+      // Cabida por geometría del techo (metodo §8): el dibujo dibuja solo
+      // los que caben, sin achicarlos, y avisa cuántos quedan sin espacio.
+      const geo = cabidaGeometria();
+      dVista.cabenGeometria = geo ? geo.caben : null;
+      ultimoResultado = dVista;
+      renderResultado(dVista);
+      renderMetodo(dVista);
+      renderFicha(dVista);
+      renderElegidos(dVista, d);
+      renderTecho(dVista);
+      despachar(dVista);
+      anunciar(dVista.frase + ' Potencia instalada: ' + fmt2(dVista.potenciaKWp) + ' kWp. Techo necesario: ' + dVista.techoNecesario + ' m².', false);
     }
 
     // ---- Eventos del formulario ----
@@ -545,12 +661,106 @@
       });
     }
 
-    // Selección de panel (llega desde la casa isométrica): actualiza la
-    // ficha SIN abrirla ni robar el foco (decisión 7).
+    // ---- Editor de la ficha del panel (6 dic 2026, bug del usuario: al
+    // apretar el panel no se desplegaba nada ni se podía poner medidas ni
+    // wattaje). El editor escribe en los campos canónicos, que siguen siendo
+    // la única fuente de verdad: cada cambio dispara input/change en el campo
+    // canónico y la calculadora recalcula por el camino normal. El editor
+    // vive fuera de #solar-ficha-contenido para que renderFicha no lo borre
+    // al reescribir su innerHTML en cada cálculo.
+    const fichaDet = $('solar-ficha');
+    const edPotencia = $('ficha-potencia');
+    const edPotenciaManualWrap = $('ficha-potencia-manual-wrap');
+    const edPotenciaManual = $('ficha-potencia-manual');
+    const edArea = $('ficha-area');
+    const edOrientacion = $('ficha-orientacion');
+    const edVoltaje = $('ficha-voltaje-sistema');
+    const editorPresente = () => !!(fichaDet && edPotencia && edArea && edOrientacion && edVoltaje);
+    function escribirCanonico(id, valor, tipo) {
+      const el = $(id);
+      if (!el) return;
+      if (el.value === String(valor)) return;
+      el.value = String(valor);
+      el.dispatchEvent(new Event(tipo, { bubbles: true }));
+    }
+    function syncEditor() {
+      if (!editorPresente()) return;
+      const activo = document.activeElement;
+      const poner = (el, valor) => {
+        if (!el || activo === el) return; // no pisar mientras se escribe
+        const v = valor === undefined || valor === null ? '' : String(valor);
+        if (el.value !== v) el.value = v;
+      };
+      const pot = $('solar-potencia');
+      const potManual = $('solar-potencia-manual');
+      poner(edPotencia, pot ? pot.value : '');
+      if (edPotenciaManualWrap) edPotenciaManualWrap.hidden = !(edPotencia && edPotencia.value === 'otro');
+      poner(edPotenciaManual, potManual ? potManual.value : '');
+      const area = $('solar-area');
+      poner(edArea, area ? area.value : '');
+      const ori = $('solar-orientacion');
+      poner(edOrientacion, ori ? ori.value : '');
+      const vs = $('solar-voltaje-sistema');
+      poner(edVoltaje, vs ? vs.value : '');
+    }
+    if (editorPresente()) {
+      edPotencia.addEventListener('change', () => {
+        escribirCanonico('solar-potencia', edPotencia.value, 'change');
+        if (edPotenciaManualWrap) edPotenciaManualWrap.hidden = edPotencia.value !== 'otro';
+      });
+      if (edPotenciaManual) {
+        edPotenciaManual.addEventListener('input', () => {
+          escribirCanonico('solar-potencia-manual', edPotenciaManual.value, 'input');
+        });
+      }
+      edArea.addEventListener('input', () => {
+        escribirCanonico('solar-area', edArea.value, 'input');
+      });
+      edOrientacion.addEventListener('change', () => {
+        escribirCanonico('solar-orientacion', edOrientacion.value, 'change');
+      });
+      edVoltaje.addEventListener('change', () => {
+        escribirCanonico('solar-voltaje-sistema', edVoltaje.value, 'change');
+      });
+      // Al cambiar un campo canónico fuera del editor, el editor se
+      // sincroniza (sin pisar el campo que se está editando). Los eventos
+      // que NACEN en el editor no disparan la sincronización: el editor ya
+      // escribe en el canónico por su propio camino, y sincronizar aquí
+      // pisaría el valor que se está eligiendo (el 'input' del select llega
+      // antes que su 'change').
+      const fueraDelEditor = (ev) => !(ev.target && ev.target.closest && ev.target.closest('#solar-ficha-editor'));
+      form.addEventListener('input', (ev) => { if (fueraDelEditor(ev)) syncEditor(); });
+      form.addEventListener('change', (ev) => { if (fueraDelEditor(ev)) syncEditor(); });
+      syncEditor();
+    }
+
+    // Selección de panel (llega desde la casa isométrica): abre la ficha y
+    // actualiza su contenido (6 dic 2026, bug del usuario: antes solo
+    // cambiaba el resumen y la ficha quedaba cerrada, sin nada que
+    // desplegar; decisión 7 derogada por este arreglo). Solo se abre con
+    // selección del USUARIO (origen 'usuario'): el cálculo inicial y cada
+    // recálculo re-despachan la selección como 'sistema' (para reiniciar el
+    // resumen al panel 1) y NO deben abrir una ficha que el usuario cerró.
+    // No roba el foco: el foco queda en el panel. Si la ficha queda fuera
+    // del viewport (móvil), se desplaza lo mínimo para verla (block: 'nearest').
     document.addEventListener('solar:panel-seleccionado', (ev) => {
       if (!ev.detail) return;
       panelSeleccionado = ev.detail.panel || 1;
       renderFicha(ultimoResultado);
+      if (ev.detail.origen !== 'usuario') { syncEditor(); return; }
+      if (fichaDet) fichaDet.open = true;
+      syncEditor();
+      // La ficha puede quedar con su parte baja fuera del viewport (el
+      // editor es alto): se desplaza lo mínimo para que el EDITOR quede
+      // entero visible (block: 'nearest'), sin animación para que la
+      // medición no pelee con el desplazamiento.
+      const editor = $('solar-ficha-editor');
+      if (editor) {
+        const r = editor.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) {
+          editor.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+        }
+      }
     });
 
     // ---- Botones ----
@@ -603,6 +813,57 @@
         setTimeout(() => { btnCopiar.textContent = 'Copiar resultado'; }, ok ? 2000 : 4000);
       });
     }
+
+    // ---- Stepper de cantidad elegida (ronda v3, metodo §7) ----
+    function fijarElegidos(n) {
+      let recortado = null;
+      if (!Number.isFinite(n)) n = elegidosActual();
+      n = Math.trunc(n);
+      if (n < 1) { n = 1; recortado = 'La cantidad mínima es 1 panel.'; }
+      if (n > MAX_ELEGIDOS) { n = MAX_ELEGIDOS; recortado = 'La cantidad máxima es ' + MAX_ELEGIDOS + ' paneles.'; }
+      elegidosManual = n;
+      if (recortado) ultimoRecorte = recortado;
+      calcular();
+    }
+    const btnElegidosMenos = $('solar-elegidos-menos');
+    if (btnElegidosMenos) btnElegidosMenos.addEventListener('click', () => fijarElegidos(elegidosActual() - 1));
+    const btnElegidosMas = $('solar-elegidos-mas');
+    if (btnElegidosMas) btnElegidosMas.addEventListener('click', () => fijarElegidos(elegidosActual() + 1));
+    const campoElegidos = $('solar-elegidos-campo');
+    if (campoElegidos) campoElegidos.addEventListener('change', () => {
+      const v = Math.trunc(num(campoElegidos.value));
+      if (!Number.isFinite(v)) { campoElegidos.value = String(elegidosActual()); return; }
+      fijarElegidos(v);
+    });
+    const btnElegidosReset = $('solar-elegidos-reset');
+    if (btnElegidosReset) btnElegidosReset.addEventListener('click', () => { elegidosManual = null; calcular(); });
+
+    // ---- Medidas del techo: modo y campos (ronda v3, metodo §8) ----
+    // Los campos de ancho/largo NO llevan data-estado: alimentan solo la
+    // cabida por geometría, no el motor. Al cambiar de modo se vacía el
+    // dato del otro modo para que quede claro cuál se usa.
+    const radiosTecho = document.querySelectorAll('input[name="solar-techo-modo"]');
+    radiosTecho.forEach((r) => r.addEventListener('change', () => {
+      const dims = $('solar-techo-dimensiones');
+      const area = $('solar-techo-area');
+      if (dims) dims.hidden = modoTecho() !== 'dimensiones';
+      if (area) area.hidden = modoTecho() !== 'area';
+      if (modoTecho() === 'dimensiones') {
+        const techoEl = $('solar-techo');
+        if (techoEl && techoEl.value !== '') {
+          techoEl.value = '';
+          techoEl.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      } else {
+        const a = $('solar-techo-ancho'); if (a) a.value = '';
+        const l = $('solar-techo-largo'); if (l) l.value = '';
+      }
+      calcular();
+    }));
+    const anchoEl = $('solar-techo-ancho');
+    if (anchoEl) anchoEl.addEventListener('input', () => calcular());
+    const largoEl = $('solar-techo-largo');
+    if (largoEl) largoEl.addEventListener('input', () => calcular());
 
     aplicarComuna(estado.comuna || 'santiago');
     calcular();

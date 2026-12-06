@@ -1,4 +1,4 @@
-/* Casa solar isométrica (plan orden+3D, 5 dic 2026; decisiones 6–8, D3/D7;
+/* Casa solar v3 (dibujos-v3, 5 dic 2026; techo de dos vertientes, decisiones 6–8, D3/D7;
    dibujos v2, consenso 2–0, 5 dic 2026).
    - Retícula de paneles (máx. 5 columnas por fila; límite visual 50 +
      «Se muestran 50 de N paneles»); techo insuficiente: dibuja como máximo
@@ -10,9 +10,11 @@
      (290,200)–(570,200). Las columnas van por el alero (v, horizontal) y
      las filas suben la pendiente (u): los paneles quedan en filas
      horizontales paralelas al alero, nunca en diagonal.
-   - Seleccionar un panel NO abre la ficha ni roba el foco; despacha
-     'solar:panel-seleccionado' y la UI actualiza el resumen visible a
-     «Ficha del panel seleccionado: panel 3 de 5». Roving tabindex (una
+   - Seleccionar un panel abre la ficha (6 dic 2026, bug del usuario:
+     antes solo cambiaba el resumen y la ficha quedaba cerrada) y despacha
+     'solar:panel-seleccionado'; la UI actualiza el resumen visible a
+     «Ficha del panel seleccionado: panel 3 de 5» y abre el editor de la
+     ficha, sin robar el foco. Roving tabindex (una
      parada de Tab + flechas).
    - SIN zoom automático al seleccionar un panel (A2, 2–0): la selección
      conserva el encuadre; el zoom manual sigue disponible y «Cerrar
@@ -31,28 +33,36 @@
   var MAX_MOSTRAR = 50;
   var MAX_COLUMNAS = 5;
 
-  // Plano del techo (paralelogramo, pendiente frontal): A(210,310)
-  // B(290,200) C(570,200) D(490,310). point(u,v) = A + u*(B-A) + v*(D-A):
-  // u sube la pendiente, v va por el alero (horizontal).
+  // Plano del techo v3 (pendiente frontal norte, dos vertientes):
+  // A(130,310) B(190,200) C(480,200) D(400,310).
+  // point(u,v) = A + u*(B-A) + v*(D-A): u sube la pendiente, v va por
+  // el alero (horizontal). La chimenea vive en la vertiente opuesta.
   function punto(u, v) {
-    return [210 + 80 * u + 280 * v, 310 - 110 * u];
+    return [130 + 60 * u + 270 * v, 310 - 110 * u];
   }
   function esquinasPanel(indice, mostrar) {
+    // Retícula v3: du y dv desacoplados. El min() acoplado de v2 dejaba
+    // los paneles como franjas finas (17 unidades de 110 de pendiente).
+    // Ahora cada panel usa toda la altura útil de su fila (du) y todo el
+    // ancho útil de su columna (dv): con 1 fila son altos (retrato, como
+    // un panel real de 1,13 × 2,28 m); con varias filas, cada fila usa
+    // su franja completa.
     var cols = Math.min(MAX_COLUMNAS, mostrar);
     var rows = Math.ceil(mostrar / cols);
-    var d = Math.min(0.90 / cols, 0.80 / rows);
-    var v0 = 0.05 + (0.90 - cols * d) / 2;
-    var u0 = 0.10 + (0.80 - rows * d) / 2;
+    var dv = 0.90 / cols;
+    var du = 0.80 / rows;
+    var v0 = 0.05 + (0.90 - cols * dv) / 2;
+    var u0 = 0.10 + (0.80 - rows * du) / 2;
     var c = indice % cols;
     var r = Math.floor(indice / cols);
-    var cv = v0 + c * d;
-    var cu = u0 + r * d;
-    var iu = 0.08, iv = 0.08;
+    var cv = v0 + c * dv;
+    var cu = u0 + r * du;
+    var iu = 0.08 * du, iv = 0.08 * dv;
     var esquinas = [
-      [cu + iu * d, cv + iv * d],
-      [cu + (1 - iu) * d, cv + iv * d],
-      [cu + (1 - iu) * d, cv + (1 - iv) * d],
-      [cu + iu * d, cv + (1 - iv) * d]
+      [cu + iu, cv + iv],
+      [cu + du - iu, cv + iv],
+      [cu + du - iu, cv + dv - iv],
+      [cu + iu, cv + dv - iv]
     ];
     return esquinas.map(function (p) { return punto(p[0], p[1]); });
   }
@@ -125,10 +135,20 @@
         return;
       }
       total = d.paneles;
-      var caben = (d.techoDisponible !== null && d.techoDisponible !== undefined && d.techoNecesario > d.techoDisponible)
-        ? d.panelesQueCaben : null;
+      // «Necesarios» son los calculados según el consumo, no los elegidos
+      // (la UI pasa panelesCalculados en la vista; si falta, total).
+      var necesarios = (d.panelesCalculados !== null && d.panelesCalculados !== undefined) ? d.panelesCalculados : total;
+      // Cabida: la geometría del techo (ancho × largo) manda cuando está;
+      // si no, la de área (motor). Solo se recorta cuando caben menos que
+      // el total: el dibujo muestra solo los que caben, sin achicarlos.
+      var caben = null;
+      if (d.cabenGeometria !== null && d.cabenGeometria !== undefined && d.cabenGeometria < total) {
+        caben = d.cabenGeometria;
+      } else if (d.techoDisponible !== null && d.techoDisponible !== undefined && d.techoNecesario > d.techoDisponible) {
+        caben = d.panelesQueCaben;
+      }
       mostrar = Math.min(total, MAX_MOSTRAR);
-      if (caben !== null) mostrar = Math.min(caben, MAX_MOSTRAR);
+      if (caben !== null) mostrar = Math.min(mostrar, caben);
       // Al cambiar una entrada válida, la selección vuelve al resultado
       // (panel 1) y se comunica el reinicio por el resumen de la ficha.
       seleccionado = 1;
@@ -157,7 +177,7 @@
         }
       }
       if (contadorEl) contadorEl.textContent = 'Paneles para explorar: ' + mostrar;
-      if (necesariosEl) necesariosEl.textContent = 'Paneles necesarios: ' + total;
+      if (necesariosEl) necesariosEl.textContent = 'Paneles necesarios: ' + necesarios;
       if (limiteEl) {
         limiteEl.hidden = total <= MAX_MOSTRAR;
         limiteEl.textContent = 'Se muestran ' + MAX_MOSTRAR + ' de ' + total + ' paneles';
@@ -165,7 +185,7 @@
       if (faltanEl) {
         var faltan = caben !== null ? total - caben : 0;
         faltanEl.hidden = faltan <= 0;
-        faltanEl.textContent = 'Faltan ' + faltan + ' paneles por ubicar';
+        faltanEl.textContent = faltan === 1 ? 'Falta 1 panel por ubicar' : 'Faltan ' + faltan + ' paneles por ubicar';
       }
       var titulo = svg.querySelector('title');
       if (titulo) titulo.textContent = 'Casa con ' + total + ' paneles solares en el techo';
@@ -206,9 +226,12 @@
       set('cnum-seleccionado', 'Panel ' + seleccionado + ' de ' + total);
     }
 
-    function despacharSeleccion() {
+    // B3 (6 dic 2026): el evento lleva 'origen': 'usuario' al seleccionar
+    // por clic/teclado, 'sistema' al renderizar (el cálculo inicial y los
+    // recálculos reinician el resumen al panel 1 sin abrir la ficha).
+    function despacharSeleccion(origen) {
       document.dispatchEvent(new CustomEvent('solar:panel-seleccionado', {
-        detail: { panel: seleccionado, total: total }
+        detail: { panel: seleccionado, total: total, origen: origen || 'sistema' }
       }));
     }
 
@@ -244,7 +267,7 @@
         p.tabIndex = activa ? 0 : -1;
       });
       actualizarNumeros(ultimoResultado);
-      despacharSeleccion();
+      despacharSeleccion('usuario');
       if (opts.enfocar) {
         var q = grupo.querySelector('.casa-panel[data-panel="' + n + '"]');
         if (q) q.focus();

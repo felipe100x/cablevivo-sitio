@@ -52,17 +52,26 @@ test('V3: desplegable Guías visible — chevron 20 px, summary con fondo y bord
   assert.match(css, /min-height: 48px; min-width: 48px;/);
 });
 
-test('V4: hero de home compacto — H1 + frase + accesos a Calculadoras y Guías + esquema unifilar propio', () => {
+test('V4 (revisado 6 dic 2026, ronda v3): hero de home compacto — H1 + frase + UNA sola acción principal + diagrama v3 real como imagen; sin segundo botón ni esquema abstracto', () => {
   const home = leer('index.html');
   assert.match(home, /<section class="hero"/);
   assert.match(home, /<h1[^>]*>CABLE VIVO<\/h1>/);
-  assert.match(home, /<a class="btn-primario" href="\/calculadoras\/">Calculadoras<\/a>/);
-  assert.match(home, /<a class="btn-secundario" href="\/guias\/">Guías<\/a>/);
-  assert.match(home, /Esquema unifilar simplificado/);
-  assert.match(home, /MAGNÉTICO/);
-  assert.match(home, /DIFERENCIAL/);
-  // En móvil el SVG va después de los accesos (orden del DOM).
-  assert.ok(home.indexOf('hero-accesos') < home.indexOf('unifilar-titulo'));
+  // Una sola acción principal: el CTA a la calculadora de caída.
+  assert.match(home, /<a class="btn-primario" href="\/calculadoras\/caida-de-tension\/">Calcula la caída de tensión de tu cable<\/a>/);
+  assert.doesNotMatch(home, /<a class="btn-secundario" href="\/guias\/">Guías<\/a>/);
+  assert.doesNotMatch(home, /<a class="btn-primario" href="\/calculadoras\/">Calculadoras<\/a>/);
+  // La solar es un enlace en texto plano, no un segundo botón.
+  assert.match(home, /O <a href="\/calculadoras\/cuantos-paneles-solares\/">calcula cuántos paneles solares necesita tu casa<\/a>/);
+  // Imagen real (diagrama v3) en vez del esquema unifilar abstracto.
+  assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg"/);
+  assert.doesNotMatch(home, /Esquema unifilar simplificado/);
+  assert.doesNotMatch(home, /MAGNÉTICO/);
+  // En móvil la imagen va después de los accesos (orden del DOM).
+  assert.ok(home.indexOf('hero-accesos') < home.indexOf('diagrama-caida.svg'));
+  // Las calculadoras van por encima de los artículos (el blog baja).
+  assert.ok(home.indexOf('<h2>Calculadoras</h2>') < home.indexOf('<h2>Artículos</h2>'), 'Calculadoras antes que Artículos');
+  assert.match(home, /href="\/calculadoras\/cuantos-paneles-solares\/"/);
+  assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg"/);
 });
 
 test('V5: tarjetas horizontales con franja grafito + icono amarillo, solo páginas publicadas', () => {

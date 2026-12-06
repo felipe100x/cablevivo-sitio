@@ -3,9 +3,12 @@
 // 5 dic 2026; plan orden+3D, decisiones 11, 17–19). Motor v7 en
 // /js/calculadora-solar.js; UI en /js/calculadora-solar-ui.js; casa en
 // /js/solar-diagrama.js; datos en /js/datos/medidas-solar.js.
-// Estructura (decisión 11): «Datos para calcular» y «Resultado» visibles;
-// método, casa, ficha y presupuesto plegados por defecto, con título +
-// descripción visible. Cálculo instantáneo on-input; «Ver resultado» solo
+// Estructura (decisión 11, revisada 6 dic 2026, ronda v3): la CASA va
+// JUSTO TRAS EL TÍTULO y abierta por defecto (el visitante la ve sin
+// clicar, en la primera pantalla);
+// «Datos para calcular» y «Resultado» visibles; método, ficha y
+// presupuesto plegados por defecto, con título + descripción visible. Cálculo instantáneo on-input; «Calcular y ver
+// resultado» solo
 // valida, desplaza y enfoca. Sin JavaScript, el ejemplo trabajado queda en
 // texto. Nunca se pide correo. El artículo solar v7 sigue en borrador y no
 // se enlaza hasta publicarse.
@@ -13,7 +16,99 @@ import CasaSolar from './CasaSolar.astro';
 ---
 
 <section class="calculadora calculadora-solar" id="calculadora-solar" aria-labelledby="titulo-calculadora-solar">
-  <h2 id="titulo-calculadora-solar">Calculadora solar: ¿cuántos paneles necesito?</h2>
+  <!-- H2 solo para lectores de pantalla (consenso GPT+Gemini 6 dic 2026,
+       diseño compacto): el H1 de la página ya dice lo mismo. El
+       aria-labelledby sigue funcionando. -->
+  <h2 id="titulo-calculadora-solar" class="sr-only">Calculadora solar</h2>
+    <!-- Explorar la casa (6 dic 2026, ronda v3): ABIERTA por defecto y ANTES
+         del formulario — la casa plegada al final era la causa raíz de que
+         el usuario no viera ningún dibujo al entrar. -->
+    <details class="diagrama-detalle" id="explorar-casa" open>
+      <summary>
+        <span class="summary-cuerpo">
+          <span class="summary-titulo">Explorar la casa</span>
+          <span class="summary-desc">Toca un panel para ver su ficha.</span>
+        </span>
+      </summary>
+      <CasaSolar />
+      <details class="ficha-detalle" id="solar-ficha">
+        <summary>
+          <span class="summary-cuerpo">
+            <span class="summary-linea">
+              <span class="summary-titulo" id="solar-ficha-resumen">Ficha del panel seleccionado: panel 1 de 5</span>
+            </span>
+            <span class="summary-desc">Consulta el aporte estimado y edita los datos del panel.</span>
+          </span>
+        </summary>
+        <div id="solar-ficha-contenido">
+          <p><strong>Panel 1 de 5, seleccionado.</strong> Potencia: 550 W. Área: 2,58 m² (panel de referencia de 550 W).</p>
+          <p><strong>Parte estimada del total por panel: 69,6 kWh/mes.</strong> Se calcula dividiendo la generación total estimada entre 5 paneles iguales (347,9 ÷ 5). Es un reparto aritmético del total, no una medición por panel.</p>
+          <h4>Voltajes de referencia del panel</h4>
+          <p>Consulta valores de referencia por modelo; no modifican el voltaje de tu instalación ni este cálculo.</p>
+          <p>550 W: Vmp 40,8–42,4 V, Voc 49,6–50,7 V (rango adoptado, fichas de modelos de 550 W).</p>
+        </div>
+        <!-- Editor de la ficha (6 dic 2026, bug del usuario: al apretar el
+             panel no se desplegaba nada ni se podía poner medidas ni
+             wattaje). Escribe en los campos canónicos del formulario
+             (#solar-potencia, #solar-area, #solar-orientacion,
+             #solar-voltaje-sistema) y la calculadora recalcula al instante.
+             Vive FUERA de #solar-ficha-contenido: renderFicha reescribe ese
+             innerHTML en cada cálculo y borraría los campos. Los datos son
+             del modelo de panel y se aplican a TODOS los paneles iguales
+             del sistema, no solo al seleccionado. -->
+        <div id="solar-ficha-editor">
+          <h4>Datos del panel</h4>
+          <p class="campo-ayuda">Se aplican a todos los paneles iguales.</p>
+          <div>
+            <label for="ficha-potencia">Potencia nominal del panel (W)</label>
+            <select id="ficha-potencia" name="ficha-potencia">
+              <option value="450">450 W</option>
+              <option value="475">475 W</option>
+              <option value="550" selected>550 W</option>
+              <option value="555">555 W</option>
+              <option value="580">580 W</option>
+              <option value="600">600 W</option>
+              <option value="605">605 W</option>
+              <option value="610">610 W</option>
+              <option value="645">645 W</option>
+              <option value="650">650 W</option>
+              <option value="660">660 W</option>
+              <option value="otro">Otro valor…</option>
+            </select>
+            <div id="ficha-potencia-manual-wrap" hidden>
+              <label for="ficha-potencia-manual">Potencia manual (W)</label>
+              <input id="ficha-potencia-manual" name="ficha-potencia-manual" type="number" step="1" min="0" placeholder="Ej.: 500" inputmode="decimal" />
+              <p class="campo-ayuda">Valor manual, sin verificar contra estándar.</p>
+            </div>
+          </div>
+          <div>
+            <label for="ficha-area">Área del panel (m²)</label>
+            <input id="ficha-area" name="ficha-area" type="number" step="0.01" min="0" placeholder="Vacío = 2,58 m²" inputmode="decimal" />
+            <p class="campo-ayuda">Área de la ficha de tu modelo; vacía = 2,58 m².</p>
+          </div>
+          <div>
+            <label for="ficha-orientacion">Orientación del techo</label>
+            <select id="ficha-orientacion" name="ficha-orientacion">
+              <option value="norte" selected>Norte</option>
+              <option value="este u oeste">Este u oeste</option>
+              <option value="sur">Sur</option>
+              <option value="no lo sé">No lo sé</option>
+            </select>
+            <p class="campo-ayuda">Sin corrección automática: si no es norte, la generación real será menor.</p>
+          </div>
+          <div>
+            <label for="ficha-voltaje-sistema">Tensión del sistema para baterías</label>
+            <select id="ficha-voltaje-sistema" name="ficha-voltaje-sistema">
+              <option value="12">12 V</option>
+              <option value="24">24 V</option>
+              <option value="48" selected>48 V</option>
+            </select>
+            <p class="campo-ayuda">Tensión del banco de baterías, no del panel. Solo se usa con «Quiero agregar baterías».</p>
+          </div>
+        </div>
+      </details>
+    </details>
+
   <p>
     Cuántos paneles solares necesita una casa según su consumo mensual, la
     potencia del panel y las horas sol pico de su comuna, con y sin margen de
@@ -145,13 +240,6 @@ import CasaSolar from './CasaSolar.astro';
           </div>
         </div>
 
-        <div>
-          <label for="solar-area">Área del panel (m², opcional)</label>
-          <input id="solar-area" name="area" type="number" step="0.01" min="0" placeholder="Vacío = 2,58 m² (panel de referencia)" inputmode="decimal" data-estado="area" aria-describedby="ayuda-solar-area" />
-          <p class="campo-ayuda" id="ayuda-solar-area">Área de la ficha técnica de tu modelo. Si no la ingresas, se usa 2,58 m² (panel de referencia de 550 W) y el techo es estimado. La potencia por sí sola no identifica un modelo.</p>
-          <p class="error-campo" id="err-solar-area" hidden></p>
-        </div>
-
         <div class="campo-grupo dos">
           <div>
             <label for="solar-comuna">Comuna</label>
@@ -173,21 +261,6 @@ import CasaSolar from './CasaSolar.astro';
         </div>
         <p class="campo-ayuda" id="ayuda-solar-hsp">Promedio anual, plano inclinado 28° al norte (Explorador Solar, Ministerio de Energía / Universidad de Chile).</p>
 
-        <div class="campo-grupo dos">
-          <div>
-            <label for="solar-pr">Factor de rendimiento global (PR)</label>
-            <input id="solar-pr" name="pr" type="number" step="0.01" min="0.7" max="0.9" value="0.80" inputmode="decimal" data-estado="pr" aria-describedby="ayuda-solar-pr" />
-            <p class="campo-ayuda" id="ayuda-solar-pr">Descuenta suciedad, temperatura, cables e inversor; es un supuesto, no una medición de tu techo.</p>
-            <p class="error-campo" id="err-solar-pr" hidden></p>
-          </div>
-          <div>
-            <label for="solar-techo">Techo disponible (m², opcional)</label>
-            <input id="solar-techo" name="techoDisponible" type="number" step="1" min="0" placeholder="Opcional" inputmode="decimal" data-estado="techoDisponible" aria-describedby="ayuda-solar-techo" />
-            <p class="campo-ayuda" id="ayuda-solar-techo">Solo si conoces el techo disponible en m².</p>
-            <p class="error-campo" id="err-solar-techo" hidden></p>
-          </div>
-        </div>
-
         <div>
           <label>
             <input type="checkbox" id="solar-margen" name="margen" data-estado="margen" checked /> Margen de seguridad (recomendado)
@@ -195,6 +268,29 @@ import CasaSolar from './CasaSolar.astro';
           <p class="campo-ayuda">Con margen, la HSP efectiva es HSP × 0,92 (92% del dato oficial). Se muestran los dos valores: con y sin margen.</p>
         </div>
 
+        <!-- Parámetros adicionales (ronda v3, aire visual §9): en móvil se
+             ven como máximo 4 campos esenciales; área, PR y orientación
+             viven aquí, plegados, con sus valores por defecto intactos. -->
+        <details class="parametros-detalle" id="solar-parametros-adicionales">
+          <summary>
+            <span class="summary-cuerpo">
+              <span class="summary-titulo">Parámetros adicionales</span>
+              <span class="summary-desc">Área del panel, factor de rendimiento y orientación del techo.</span>
+            </span>
+          </summary>
+        <div>
+          <label for="solar-area">Área del panel (m², opcional)</label>
+          <input id="solar-area" name="area" type="number" step="0.01" min="0" placeholder="Vacío = 2,58 m² (panel de referencia)" inputmode="decimal" data-estado="area" aria-describedby="ayuda-solar-area" />
+          <p class="campo-ayuda" id="ayuda-solar-area">Área de la ficha técnica de tu modelo. Si no la ingresas, se usa 2,58 m² (panel de referencia de 550 W) y el techo es estimado. La potencia por sí sola no identifica un modelo.</p>
+          <p class="error-campo" id="err-solar-area" hidden></p>
+        </div>
+
+          <div>
+            <label for="solar-pr">Factor de rendimiento global (PR)</label>
+            <input id="solar-pr" name="pr" type="number" step="0.01" min="0.7" max="0.9" value="0.80" inputmode="decimal" data-estado="pr" aria-describedby="ayuda-solar-pr" />
+            <p class="campo-ayuda" id="ayuda-solar-pr">Descuenta suciedad, temperatura, cables e inversor; es un supuesto, no una medición de tu techo.</p>
+            <p class="error-campo" id="err-solar-pr" hidden></p>
+          </div>
         <div>
           <label for="solar-orientacion">Orientación del techo</label>
           <select id="solar-orientacion" name="orientacion" data-estado="orientacion">
@@ -205,6 +301,8 @@ import CasaSolar from './CasaSolar.astro';
           </select>
           <p class="campo-ayuda">Sin corrección automática: si no es norte, la generación real será menor.</p>
         </div>
+
+        </details>
 
         <!-- Baterías (ronda dibujos v2, consenso 2–0): opt-in, desmarcada
              por defecto («si quieres banco de baterías»). Al marcarla
@@ -330,7 +428,7 @@ import CasaSolar from './CasaSolar.astro';
         </details>
 
         <p>
-          <button type="button" class="btn-ver-resultado" id="solar-ver-resultado">Ver resultado</button>
+          <button type="button" class="btn-ver-resultado" id="solar-ver-resultado">Calcular y ver resultado</button>
         </p>
         <p class="campo-ayuda">Valida los datos y muestra el resultado del cálculo. El resultado también se actualiza automáticamente al cambiar los valores.</p>
       </section>
@@ -339,6 +437,12 @@ import CasaSolar from './CasaSolar.astro';
       <section id="resultado" aria-labelledby="solar-resultado-titulo">
         <h3 id="solar-resultado-titulo" tabindex="-1">Resultado</h3>
         <p class="seccion-desc">Consulta qué necesitas: paneles, techo, inversor y, si quieres, baterías.</p>
+        <!-- Aviso corto junto al resultado (GPT, diseño compacto 6 dic
+             2026): la limitación («no es dimensionamiento, la instalación
+             la hace un instalador autorizado SEC») debe verse antes de
+             interpretar el resultado; el aviso completo vive bajo la
+             calculadora (#aviso-orientativo). -->
+        <p class="resultado-orientativo"><a href="#aviso-orientativo">Resultado orientativo</a>: estima y aprende, no es dimensionamiento.</p>
         <div id="solar-resultado" class="resultado">
           <div id="solar-resultado-contenido">
             <p><strong>Con estos datos, necesitas 5 paneles de 550 W.</strong></p>
@@ -357,11 +461,81 @@ import CasaSolar from './CasaSolar.astro';
             <li>Techo estimado con el panel de referencia de 550 W (2,58 m²); usa el área de la ficha de tu modelo para un techo exacto.</li>
           </ul>
         </div>
+        <!-- Control de cantidad elegida (ronda v3, 6 dic 2026; metodo §7):
+             dos cantidades siempre visibles — la calculada según el
+             consumo y la elegida con stepper [−] [N] [+]. El resultado y
+             el dibujo usan la elegida; al inicio elegida = calculada.
+             Sin data-estado: no alimenta el motor directamente. -->
+        <div id="solar-elegidos" class="elegidos-control" hidden>
+          <p id="solar-elegidos-necesarios">Según tu consumo, necesitas <strong>5 paneles</strong>.</p>
+          <p class="elegidos-fila">
+            <span id="solar-elegidos-etiqueta">Paneles que quieres instalar:</span>
+            <span class="stepper" role="group" aria-labelledby="solar-elegidos-etiqueta">
+              <button type="button" id="solar-elegidos-menos" aria-label="Quitar un panel">−</button>
+              <input id="solar-elegidos-campo" type="number" min="1" max="200" step="1" value="5" inputmode="numeric" aria-label="Paneles que quieres instalar" />
+              <button type="button" id="solar-elegidos-mas" aria-label="Agregar un panel">+</button>
+            </span>
+            <button type="button" id="solar-elegidos-reset" class="btn-secundario" hidden>Volver a lo calculado</button>
+          </p>
+          <p id="solar-elegidos-aviso" class="campo-ayuda" hidden></p>
+          <p id="solar-elegidos-cobertura" class="cobertura" hidden></p>
+        </div>
         <p class="calc-acciones">
           <button type="button" class="btn-secundario" id="solar-copiar">Copiar resultado</button>
         </p>
+        <!-- Ítem 9 (Gemini web, 6 dic 2026): la solar no tiene partidas ni
+             totales que resumir — la línea es estática y enlaza al detalle. -->
+        <p id="solar-presupuesto-resumen" class="presupuesto-resumen">
+          Presupuesto estimado: partidas por definir.
+          <a href="#solar-presupuesto">Ver el detalle de las partidas</a>.
+        </p>
       </section>
     </div>
+
+    <!-- Medidas del techo y cabida (ronda v3, 6 dic 2026; metodo §8): dos
+         modos alternativos — ancho × largo de la vertiente útil, o área
+         útil en m² (el campo #solar-techo de siempre). Sin medidas no se
+         estima cabida. Panel de referencia JA Solar 550 W, 2278 × 1134 mm;
+         margen perimetral 0,30 m y separación 0,02 m (supuestos de la
+         calculadora, no norma). Ejemplo: 6 × 4 m → caben 4. -->
+    <section id="solar-techo-medidas" aria-labelledby="solar-techo-titulo">
+      <h3 id="solar-techo-titulo">Medidas del techo</h3>
+      <p class="seccion-desc">¿Caben los paneles en tu techo? Mide la superficie inclinada donde irían los paneles, no el ancho y largo de la casa. Considera el espacio realmente disponible y deja fuera chimeneas, bordes y otras zonas que no puedas ocupar.</p>
+      <div role="radiogroup" aria-label="Cómo medir el techo">
+        <label><input type="radio" name="solar-techo-modo" id="solar-techo-modo-dimensiones" value="dimensiones" checked /> Ancho × largo de la vertiente</label>
+        <label><input type="radio" name="solar-techo-modo" id="solar-techo-modo-area" value="area" /> Área útil (m²)</label>
+      </div>
+      <div id="solar-techo-dimensiones">
+        <div class="campo-grupo dos">
+          <div>
+            <label for="solar-techo-ancho">Ancho de la vertiente (m)</label>
+            <input id="solar-techo-ancho" type="number" step="0.1" min="0" placeholder="Ej.: 6" inputmode="decimal" aria-describedby="ayuda-solar-techo-ancho" />
+          </div>
+          <div>
+            <label for="solar-techo-largo">Largo de la vertiente (m)</label>
+            <input id="solar-techo-largo" type="number" step="0.1" min="0" placeholder="Ej.: 4" inputmode="decimal" aria-describedby="ayuda-solar-techo-largo" />
+          </div>
+        </div>
+        <p class="campo-ayuda" id="ayuda-solar-techo-ancho">Ejemplo: una vertiente de 6 × 4 m tiene espacio estimado para 4 paneles de 550 W (2278 × 1134 mm).</p>
+        <svg class="techo-esquema" viewBox="0 0 320 120" role="img" aria-label="Rectángulo de la vertiente con el ancho y el largo marcados">
+          <rect x="40" y="20" width="240" height="80" fill="none" stroke="currentColor" stroke-width="2" />
+          <line x1="40" y1="8" x2="280" y2="8" stroke="currentColor" stroke-width="1" />
+          <text x="160" y="6" text-anchor="middle" class="techo-cota">ancho</text>
+          <line x1="292" y1="20" x2="292" y2="100" stroke="currentColor" stroke-width="1" />
+          <text x="306" y="62" text-anchor="middle" class="techo-cota" transform="rotate(90 306 62)">largo</text>
+        </svg>
+      </div>
+      <div id="solar-techo-area" hidden>
+        <div>
+          <label for="solar-techo">Techo disponible (m², opcional)</label>
+          <input id="solar-techo" name="techoDisponible" type="number" step="1" min="0" placeholder="Opcional" inputmode="decimal" data-estado="techoDisponible" aria-describedby="ayuda-solar-techo" />
+          <p class="campo-ayuda" id="ayuda-solar-techo">Solo si conoces el techo disponible en m².</p>
+          <p class="error-campo" id="err-solar-techo" hidden></p>
+        </div>
+      </div>
+      <p id="solar-techo-cabida" class="cabida" hidden></p>
+      <p class="campo-ayuda">La cabida es una estimación: no verifica estructura, orientación ni sombras, y no descuenta chimeneas ni otros obstáculos. En techos no rectangulares, usa la vertiente rectangular más grande.</p>
+    </section>
 
     <!-- Método, fórmula y supuestos (plegado): el detalle a un clic. -->
     <details class="formula-detalle" id="solar-metodo">
@@ -386,34 +560,6 @@ import CasaSolar from './CasaSolar.astro';
         <p><strong>Caso precargado:</strong> Caso Santiago, casa de 300 kWh al mes. Dato oficial: 5,73 horas sol pico de promedio anual, en plano inclinado 28° al norte (Explorador Solar, Ministerio de Energía / Universidad de Chile). El margen (92% del dato oficial = 5,27 HSP) es una decisión de diseño declarada, no un dato medido de tu techo.</p>
         <p>Consulta tu comuna en el <a href="https://exploradorsolar.minenergia.cl" target="_blank" rel="noopener noreferrer">Explorador Solar <span class="sr-only">(abre en pestaña nueva)</span></a>.</p>
       </div>
-    </details>
-
-    <!-- Explorar la casa (plegado): distribución ilustrativa + ficha. -->
-    <details class="diagrama-detalle" id="explorar-casa">
-      <summary>
-        <span class="summary-cuerpo">
-          <span class="summary-titulo">Explorar la casa</span>
-          <span class="summary-desc">Observa la distribución ilustrativa y selecciona un panel. Toca un panel para ver su ficha.</span>
-        </span>
-      </summary>
-      <CasaSolar />
-      <details class="ficha-detalle" id="solar-ficha">
-        <summary>
-          <span class="summary-cuerpo">
-            <span class="summary-linea">
-              <span class="summary-titulo" id="solar-ficha-resumen">Ficha del panel seleccionado: panel 1 de 5</span>
-            </span>
-            <span class="summary-desc">Consulta el aporte estimado y los datos globales del panel.</span>
-          </span>
-        </summary>
-        <div id="solar-ficha-contenido">
-          <p><strong>Panel 1 de 5, seleccionado.</strong> Potencia: 550 W. Área: 2,58 m² (panel de referencia de 550 W).</p>
-          <p><strong>Parte estimada del total por panel: 69,6 kWh/mes.</strong> Se calcula dividiendo la generación total estimada entre 5 paneles iguales (347,9 ÷ 5). Es un reparto aritmético del total, no una medición por panel.</p>
-          <h4>Voltajes de referencia del panel</h4>
-          <p>Consulta valores de referencia por modelo; no modifican el voltaje de tu instalación ni este cálculo.</p>
-          <p>550 W: Vmp 40,8–42,4 V, Voc 49,6–50,7 V (rango adoptado, fichas de modelos de 550 W).</p>
-        </div>
-      </details>
     </details>
 
     <!-- Presupuesto estimado (educativo): partidas por definir (decisión 14). -->

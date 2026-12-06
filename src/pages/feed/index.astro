@@ -1,0 +1,50 @@
+---
+// Página HTML del feed (6 dic 2026, bug del usuario: el feed «sigue sin llevar
+// a nada»). El enlace visible «Feed RSS» del footer lleva aquí, no al XML
+// crudo: esta página lista los artículos y explica cómo suscribirse, y funciona
+// en cualquier navegador, tenga o no soporte XSLT. El archivo /rss.xml sigue
+// intacto para los lectores de feeds (con su hoja XSL y el autodiscovery del
+// <head>), y se enlaza desde aquí.
+import Layout from '../../layouts/Layout.astro';
+import Migas from '../../components/Migas.astro';
+import { getCollection } from 'astro:content';
+const url = new URL('/feed/', Astro.site).href;
+const feedUrl = new URL('/rss.xml', Astro.site).href;
+const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
+---
+<Layout
+  title="Feed RSS | CABLE VIVO"
+  description="Suscríbete al feed RSS de CABLE VIVO y lee los artículos publicados: guías, fallas y energía solar."
+  canonical={url}
+>
+  <Migas items={[{ name: 'Feed RSS' }]} />
+  <h1>Feed RSS</h1>
+  <p>
+    Este es el feed RSS del sitio: cada artículo nuevo aparece aquí. Para seguir
+    las publicaciones, copia esta dirección en tu lector de feeds:
+  </p>
+  <p><code>{feedUrl}</code></p>
+  <p>
+    También puedes abrir el feed directamente en
+    <a href="/rss.xml">rss.xml</a> (archivo XML para lectores; algunos navegadores
+    lo muestran sin formato) o leer los artículos abajo, en esta página.
+  </p>
+
+  <h2>Artículos</h2>
+  <ul>
+    {articulos.map((a) => (
+      <li>
+        <a href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}>{a.data.title}</a>
+        <br />
+        <span>{a.data.description}</span>
+      </li>
+    ))}
+  </ul>
+
+  <p>
+    ¿Qué es un lector de feeds? Una aplicación (como Feedly, NetNewsWire o
+    Thunderbird) que revisa esta dirección y te avisa cuando hay un artículo nuevo,
+    sin que tengas que visitar el sitio.
+  </p>
+  <p><a href="/mapa-del-sitio/">Mapa del sitio</a></p>
+</Layout>
