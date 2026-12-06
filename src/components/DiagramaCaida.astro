@@ -4,7 +4,7 @@
 // Tablero → cable → bomba. Paleta: tablero #334155/#CBD5E1, cable conduit
 // #64748B con luz #94A3B8 y cobre #D97706 solo en terminales, bomba
 // #1D4ED8/#075985, motor #64748B, base #E2E8F0. SVG hecho a mano con
-// gradientes y sombras, 0 KB de librerías. Hover realza la parte (halo
+// gradientes y sombras, 0 KB de librerías. Hover resalta la parte (halo
 // #1D4ED8, sin badge: en v3 no hay texto «Clic para editar» dentro del
 // SVG; la ayuda vive en el texto bajo el dibujo); activarla (clic o
 // Enter/Espacio)
@@ -37,6 +37,11 @@
       <button type="button" id="diagrama-cerrar-zoom" hidden>Cerrar acercamiento</button>
     </div>
   </div>
+
+  <!-- Barra de veredicto SOBRE el visor (corrección auditoría continua
+       6 dic 2026, punto 7): antes iba bajo el visor y quedaba cortada en
+       la primera pantalla. Aquí entra sin bajar. -->
+  <p id="diagrama-veredicto-barra" class="barra-veredicto no-cumple" role="status">✕ No cumple el 3% en el tramo</p>
 
   <div class="diagrama-visor" id="diagrama-visor">
     <svg id="diagrama-svg" viewBox="0 0 560 430" role="group" aria-label="Diagrama del circuito: tablero, cable de 80 metros y bomba">
@@ -136,7 +141,6 @@
     <text x="442" y="366" text-anchor="middle" class="etiqueta-dibujo">Bomba</text>
     <text x="442" y="366" text-anchor="middle" class="etiqueta-numero">U final = 209,0 V</text>
     <text x="442" y="392" text-anchor="middle" class="etiqueta-dibujo">U final = 209,0 V</text>
-    <text x="442" y="418" text-anchor="middle" class="diagrama-estado-svg">✕ Supera el límite</text>
   </g>
 </svg>
 
@@ -150,20 +154,16 @@
       <div id="diagrama-popover-cuerpo"></div>
       <!-- Bug 5 dic 2026 (usuario): el popover no tenía cómo confirmar: el
            Enter no hacía nada y el único botón («Cerrar») quedaba abajo y
-           a veces fuera de vista. «Aceptar» confirma el valor y cierra el
-           popover devolviendo el foco a la parte; Enter hace lo mismo. -->
+           a veces fuera de vista. «Aceptar» cierra el editor devolviendo
+           el foco a la parte; Enter hace lo mismo. El valor ya se aplica
+           al escribirlo (corrección auditoría continua 6 dic 2026,
+           punto 12: «Aceptar» no confirma un cálculo, cierra la edición). -->
       <div class="diagrama-popover-acciones">
         <button type="button" class="btn-primario" id="diagrama-popover-aceptar">Aceptar</button>
         <button type="button" class="btn-secundario" id="diagrama-popover-cerrar">Cerrar</button>
       </div>
     </section>
   </div>
-
-  <!-- Barra de veredicto INMEDIATAMENTE bajo el visor (ronda v4-opt, D1,
-       6 dic 2026): el veredicto se ve sin bajar; la actualiza
-       caida-diagrama.js (refrescarEstado) con el mismo estado que la
-       barra del resultado. -->
-  <p id="diagrama-veredicto-barra" class="barra-veredicto no-cumple" role="status">✕ No cumple el 3% en el tramo</p>
 
   <!-- Vista números: todos los datos en texto, sin SVG (decisión 8). -->
   <div class="diagrama-numeros" id="diagrama-numeros" hidden>
@@ -181,11 +181,11 @@
     </dl>
   </div>
 
-  <p class="campo-ayuda">Esquema no a escala. Pasa el cursor (o toca, en el celular) sobre una parte para realzarla; actívala para editar su dato junto al dibujo. El acercamiento va de 0,5× a 3×.</p>
-
-  <!-- Estado por el límite del tramo elegido (decisión 4): en la carga,
-       nunca en el tablero. Sin datos válidos, «Resultado pendiente». -->
-  <p class="diagrama-estado" id="diagrama-estado" aria-live="polite">Caída 5,0 %: supera el límite configurado de 3 %</p>
+  <!-- Corrección auditoría continua 6 dic 2026, punto 10: «realzarla» →
+       «resaltarla» y sin «Pasa el cursor» (en el celular no hay cursor).
+       Punto 7: la línea de estado («Caída 5,0 %: supera…») duplicaba la
+       banda roja del veredicto; se quita y queda una sola frase. -->
+  <p class="campo-ayuda">Esquema no a escala. Toca o haz clic en una parte para resaltarla; actívala para editar su dato junto al dibujo. El acercamiento va de 0,5× a 3×.</p>
 
   <!-- Ficha permanente en flujo (decisión 11): solo lectura, sin campo
        editable (el campo vive en el popover junto al dibujo). -->

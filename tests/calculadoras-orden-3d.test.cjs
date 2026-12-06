@@ -81,19 +81,18 @@ test('T84b — Secciones de la calculadora solar con títulos y descripciones ex
   assert.match(html, /Método, fórmula y supuestos/);
   assert.match(html, /Revisa cómo se obtiene la estimación y qué condiciones utiliza/);
   assert.match(html, /Explorar la casa/);
-  assert.match(html, /Haz clic o toca un panel para ver su ficha\./); // v4-opt D12
-  assert.match(html, /Ficha del panel seleccionado: panel 1 de 5/);
-  // Descripción actualizada 6 dic 2026 (bug del usuario: la ficha ahora se
-  // abre al seleccionar y permite editar los datos del panel); la anterior
-  // era «Consulta el aporte estimado y los datos globales del panel».
-  assert.match(html, /Consulta el aporte estimado y edita los datos del panel/);
+  // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 13):
+  // la ficha del panel ya NO es un <details> aparte («Ficha del panel
+  // seleccionado: panel 1 de 5» / «Consulta el aporte estimado…»): vive
+  // DENTRO del popover de la casa. La descripción lo dice así.
+  assert.match(html, /Haz clic o toca un panel para ver su ficha y editar sus datos\./);
+  assert.doesNotMatch(html, /id="solar-ficha"/);
   assert.match(html, /Presupuesto estimado \(educativo\)/);
   assert.match(html, /Revisa las partidas disponibles y completa sus precios/);
   // Abierta por defecto (6 dic 2026, ronda v3): la casa plegada al final
   // era la causa raíz de que el usuario no viera ningún dibujo al entrar.
-  // La ficha del panel sigue plegada: se abre solo al seleccionar un panel.
   assert.match(html, /<details class="diagrama-detalle" id="explorar-casa" open>/);
-  for (const id of ['solar-metodo', 'solar-ficha', 'solar-presupuesto']) {
+  for (const id of ['solar-metodo', 'solar-presupuesto']) {
     assert.doesNotMatch(html, new RegExp('<details[^>]*id="' + id + '"[^>]*open'), id);
   }
 });
@@ -125,10 +124,23 @@ test('T86 — Temperatura vacía: la UI la valida como error (condición 1)', ()
   assert.match(ui, /tempC.*trim\(\) === ''/);
 });
 
+// ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 7):
+// la línea de estado duplicada #diagrama-estado (que decía «Caída 5,0 %:
+// supera el límite configurado de 3 %» / «dentro del límite configurado
+// de…») se ELIMINÓ: queda UNA sola frase, la banda de veredicto sobre el
+// visor («✓ Cumple el 3% en el tramo» / «✕ No cumple el 3% en el tramo»).
+// CORRECCIÓN DE CONDICIONES DEL SEGUNDO AGENTE (6 dic 2026): el badge
+// del SVG («✕ Supera el límite de 3 %») también se ELIMINÓ — era la
+// segunda frase de veredicto en la misma vista. El estado sigue saliendo
+// del límite del tramo ELEGIDO (veredictoTramo), en la carga.
 test('T87 — Diagrama de caída: estado por el límite del tramo ELEGIDO, en la carga; sin umbrales fijos ni rotación (decisión 4)', () => {
   const js = leerSrc('public/js/caida-diagrama.js');
-  assert.match(js, /supera el límite configurado de/);
-  assert.match(js, /dentro del límite configurado de/);
+  assert.match(js, /✓ Cumple el /);
+  assert.match(js, /✕ No cumple el /);
+  // Sin referencia funcional al badge eliminado (el nombre solo queda
+  // en comentarios que documentan la eliminación).
+  assert.doesNotMatch(js, /querySelector\('\.diagrama-estado-svg'\)/);
+  assert.doesNotMatch(js, /límite configurado de/);
   assert.match(js, /veredictoTramo\(r\.pct, tramo, limiteTramo\)/);
   assert.match(js, /diagrama-error/);
   assert.doesNotMatch(js, /NO CONFORME/);
@@ -143,8 +155,16 @@ test('T88 — Diagrama de caída: sin datos válidos, «Resultado pendiente», s
   const js = leerSrc('public/js/caida-diagrama.js');
   assert.match(js, /Resultado pendiente: revisa los datos indicados/);
   assert.match(js, /est\.valido = false/);
+  // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 7):
+  // la frase larga «Caída 5,0 %: supera el límite configurado de 3 %»
+  // era la línea duplicada eliminada. El HTML estático trae la banda de
+  // veredicto («✕ No cumple el 3% en el tramo») y NADA más: el badge del
+  // SVG («✕ Supera el límite») se eliminó en la corrección de condiciones
+  // del segundo agente, 6 dic 2026 (segunda frase de veredicto).
   const html = leer(CALC);
-  assert.match(html, /Caída 5,0 %: supera el límite configurado de 3 %/);
+  assert.match(html, /✕ No cumple el 3% en el tramo/);
+  assert.doesNotMatch(html, /diagrama-estado-svg/);
+  assert.doesNotMatch(html, /límite configurado de/);
 });
 
 // T89 REESCRITO (dibujos v2, A2, consenso 2–0): ya NO hay zoom automático
@@ -298,8 +318,11 @@ test('T94 — Cambiar 550 → 580 W recalcula con el motor v7 (5 paneles, 2,90 k
   assert.doesNotMatch(ui, /\$\('solar-area'\)\.value =/);
 });
 
+// ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 13):
+// textoVoltajes (y la ficha) se mudó de calculadora-solar-ui.js a
+// solar-diagrama.js, que dibuja la ficha dentro del popover.
 test('T95 — Ficha de 605/610/645/660 W: «Sin rango adoptado» en la UI; 660 W solo Vmpp/Impp, sin Voc (decisión 22)', () => {
-  const ui = leerSrc('public/js/calculadora-solar-ui.js');
+  const ui = leerSrc('public/js/solar-diagrama.js');
   assert.match(ui, /sin Voc\./);
   assert.match(ui, /Solo Vmpp /);
   for (const w of [605, 610, 645]) {
@@ -314,7 +337,7 @@ test('T95 — Ficha de 605/610/645/660 W: «Sin rango adoptado» en la UI; 660 W
   assert.equal(ref660.voc, undefined);
 });
 
-test('T96 — Tensión por país: el selector ofrece solo las tensiones del país y sistema; cambiar de país NO cambia la tensión hasta aceptar «Usar tensión sugerida» (decisión 20)', () => {
+test('T96 — Tensión por país: el selector ofrece solo las tensiones del país y sistema; al cambiar de país un estándar vigente pasa al estándar del país nuevo (condición 5, 6 dic 2026)', () => {
   // Oferta por país y sistema (datos verificados; Argentina distingue
   // histórico de nominal actual con etiqueta).
   assert.deepEqual(medidasCaida.tensionesPorPais('chile', 'monofasico').map((t) => t.valor), [220]);
@@ -334,9 +357,15 @@ test('T96 — Tensión por país: el selector ofrece solo las tensiones del paí
   assert.match(ui, /function reconstruirOpcionesU\(\)/);
   assert.match(ui, /M\.tensionesPorPais\(estado\.perfil, estado\.sistema\)/);
   assert.equal((ui.match(/reconstruirOpcionesU\(\);/g) || []).length, 4);
-  // Si la tensión vigente no está en la nueva oferta, pasa a manual con el
-  // MISMO valor (no se sobrescribe); si el manual vigente sí está en la
-  // oferta, vuelve a estándar.
+  // CORRECCIÓN DE CONDICIONES DEL SEGUNDO AGENTE (6 dic 2026,
+  // condición 5): un valor ESTÁNDAR vigente que no está en la nueva
+  // oferta pasa al estándar verificado del país nuevo (primera opción,
+  // la habitual: Chile 220 V → España 230 V) en vez de quedar en manual
+  // con el valor viejo. Un valor MANUAL escrito por el usuario se
+  // respeta: si no está en la oferta sigue en manual (ramas 'otro' +
+  // Umanual); si SÍ está en la oferta, vuelve a estándar. La sugerencia
+  // («Usar tensión sugerida») sigue existiendo para el caso manual.
+  assert.match(ui, /estado\.U = String\(oferta\[0\]\.valor\);/);
   assert.match(ui, /estado\.U = 'otro';/);
   assert.match(ui, /estado\.Umanual = String\(uEf\);/);
   assert.match(ui, /estado\.U = String\(manual\);/);
@@ -376,26 +405,25 @@ test('T97 — Modo corriente/potencia: tercer radio «Corriente y potencia» + s
   assert.match(ui, /La corriente y la potencia cuadran/);
 });
 
-test('T98 — Casa: seleccionar un panel abre el POPOVER anclado, sin abrir la ficha ni desplazar la página (ronda v4, B2, 6 dic 2026)', () => {
+// ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 13):
+// la ficha ya NO es un <details> aparte que se abre a mano: vive DENTRO
+// del popover anclado (#casa-popover-ficha, renderFichaPopover). La UI ya
+// no escucha 'solar:panel-seleccionado' ni tiene editor de ficha.
+test('T98 — Casa: seleccionar un panel abre el POPOVER anclado, con la ficha dentro, sin desplazar la página (ronda v4, B2, 6 dic 2026)', () => {
   const html = leer(SOLAR);
-  assert.match(html, /Ficha del panel seleccionado: panel 1 de 5/);
-  // La ficha sigue plegada en el HTML estático y ya NO se abre por JS al
-  // seleccionar: el editor al clicar un panel vive en el popover anclado
-  // (#casa-popover, dentro del visor). La ficha solo se abre a mano.
-  assert.doesNotMatch(html, /<details class="ficha-detalle" id="solar-ficha"[^>]*open/);
+  assert.doesNotMatch(html, /id="solar-ficha"/);
   assert.match(html, /<section id="casa-popover" class="diagrama-popover"[^>]*popover="auto"/);
   const js = leerSrc('public/js/calculadora-solar-ui.js');
-  // Al llegar 'solar:panel-seleccionado' la ficha NO se abre ni se hace
-  // scroll: solo se actualizan su resumen/contenido y el editor.
-  const sel = js.match(/document\.addEventListener\('solar:panel-seleccionado'[\s\S]*?\}\);/);
-  assert.ok(sel, 'existe el manejo de selección de panel');
-  assert.doesNotMatch(sel[0], /fichaDet\.open = true/);
-  assert.doesNotMatch(sel[0], /scrollIntoView/);
-  assert.match(sel[0], /renderFicha\(ultimoResultado\)/);
-  assert.match(sel[0], /syncEditor\(\)/);
+  // Sin escucha del evento ni función de ficha (los comentarios que
+  // documentan la mudanza sí nombran el evento: se busca el listener).
+  assert.doesNotMatch(js, /addEventListener\('solar:panel-seleccionado'/);
+  assert.doesNotMatch(js, /function renderFicha\(/);
   const diagramaOrigen = leerSrc('public/js/solar-diagrama.js');
   assert.match(diagramaOrigen, /despacharSeleccion\('usuario'\)/);
   assert.match(diagramaOrigen, /origen: origen \|\| 'sistema'/);
+  assert.match(diagramaOrigen, /casa-popover-ficha/);
+  assert.match(diagramaOrigen, /function renderFichaPopover\(\)/);
+  assert.match(diagramaOrigen, /La selección identifica este panel; los cambios se aplican a todos/);
   // El popover se abre con clic o Enter/Espacio (abrir: true); las flechas
   // mueven la selección sin abrirlo. El foco entra al primer campo del
   // popover (con preventScroll: sin desplazar la página) y al cerrar
@@ -533,29 +561,36 @@ test('B4 — Casa v3: dos vertientes, paneles en fila sobre la pendiente frontal
   });
   assert.ok(!solapa, 'la chimenea se solapa con un panel');
   // Batería: cuerpo + bornes +/− + símbolo + etiqueta + inversor con línea.
-  assert.match(comp, /<text x="364" y="336"[^>]*class="borne-simbolo">\+<\/text>/);
-  assert.match(comp, /<text x="378" y="336"[^>]*class="borne-simbolo">−<\/text>/);
-  assert.match(comp, /<line x1="366" y1="368" x2="366" y2="392" class="bateria-simbolo-largo" \/>/);
-  assert.match(comp, /<line x1="376" y1="374" x2="376" y2="386" class="bateria-simbolo-corto" \/>/);
-  assert.match(comp, /<rect x="314" y="352" width="30" height="40"[^>]*class="inversor" \/>/);
-  assert.match(comp, /<line x1="344" y1="372" x2="352" y2="372" class="cable-bateria" \/>/);
+  // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 5):
+  // inversor y batería YA NO van en el muro frontal entre la puerta y la
+  // esquina (ahí quedaban pegados a la puerta y «Inversor» se montaba
+  // sobre los bornes + −). Ahora tienen su propio espacio en el MURO
+  // LATERAL (x 400–460), apilados en vertical con aire: inversor arriba
+  // (rect 406,330), batería abajo (rect 406,394), unidos por una línea
+  // vertical; cada rótulo va a la derecha de su aparato, con su guía.
+  // (Corrección 6 dic 2026: el grupo con escala 1,2 cortaba el
+  // «Inversor»; todo el grupo se movió 8 px a la izquierda.)
+  assert.match(comp, /<text x="416" y="382" text-anchor="middle" class="borne-simbolo">\+<\/text>/);
+  assert.match(comp, /<text x="430" y="382" text-anchor="middle" class="borne-simbolo">−<\/text>/);
+  assert.match(comp, /<line x1="420" y1="404" x2="420" y2="420" class="bateria-simbolo-largo" \/>/);
+  assert.match(comp, /<line x1="430" y1="409" x2="430" y2="415" class="bateria-simbolo-corto" \/>/);
+  assert.match(comp, /<rect x="406" y="330" width="30" height="40"[^>]*class="inversor" \/>/);
+  assert.match(comp, /<line x1="421" y1="370" x2="421" y2="382" class="cable-bateria" \/>/);
   assert.match(comp, />Inversor<\/text>/);
   // C2 (6 dic 2026) + ronda v4 B3 + v4-opt D5: los dos rótulos van a 16 px
   // (.etiqueta-dibujo-chica), como LLAMADAS EXTERNAS con línea guía, fuera
-  // de encima de los iconos. «Inversor» sobre el inversor (x=329, y=344,
-  // muro libre entre alero y bornes); «Batería» en el muro lateral
-  // (x=404, y=384, con guía desde el banco). Antes iban bajo los iconos
-  // (355,406 / 371,428) con 2,7 px de hueco entre bboxes e ilegibles a
-  // 390 px. La «Batería» sigue con el texto corto (el largo del banco
-  // vive en el pie HTML #casa-bateria-pie).
-  assert.match(comp, /<text x="329" y="344" text-anchor="middle" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor<\/text>/);
-  assert.match(comp, /<line x1="329" y1="347" x2="329" y2="352" class="etiqueta-guia" \/>/);
+  // de encima de los iconos. «Inversor» a la derecha del inversor
+  // (x=444, y=354, con guía 436→442); «Batería» a la derecha del banco
+  // (x=450, y=416, con guía 442→448). La «Batería» sigue con el texto
+  // corto (el largo del banco vive en el pie HTML #casa-bateria-pie).
+  assert.match(comp, /<text x="444" y="354" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor<\/text>/);
+  assert.match(comp, /<line x1="436" y1="350" x2="442" y2="350" class="etiqueta-guia" \/>/);
   const bat = comp.match(/<text x="(\d+)" y="(\d+)" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería<\/text>/);
-  assert.ok(bat, 'etiqueta Batería: corta, 16 px, en el muro lateral');
+  assert.ok(bat, 'etiqueta Batería: corta, 16 px, a la derecha del banco');
   const batX = Number(bat[1]);
   const batY = Number(bat[2]);
-  assert.equal(batX, 404, 'etiqueta Batería en x=' + batX + ', debe ir en 404 (muro lateral)');
-  assert.ok(batY > 370 && batY < 400, 'etiqueta Batería en y=' + batY + ', debe ir a media altura del banco');
+  assert.equal(batX, 450, 'etiqueta Batería en x=' + batX + ', debe ir en 450 (a la derecha del banco)');
+  assert.ok(batY > 400 && batY < 430, 'etiqueta Batería en y=' + batY + ', debe ir a media altura del banco');
 });
 
 test('T101 — «Otro» en tensión: abre el campo manual, se usa en el cálculo y queda marcado (aclaración 5 dic 2026)', () => {
@@ -614,15 +649,21 @@ test('T105 — Ficha solar: la parte por panel es el TOTAL entre los paneles, no
   assert.ok(Math.abs(d.kwhPorPanel - 69.58512) < 1e-9);
   assert.ok(Math.abs(d.generacionMensual - 347.9256) < 1e-9);
   assert.ok(Math.abs(d.generacionMensual / d.paneles - d.kwhPorPanel) < 1e-9);
-  // La UI calcula la parte desde el total, no desde kwhPorPanel.
-  const ui = leerSrc('public/js/calculadora-solar-ui.js');
+  // La ficha calcula la parte desde el total, no desde kwhPorPanel.
+  // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 13):
+  // la ficha ya no vive en calculadora-solar-ui.js (renderFicha) sino en
+  // solar-diagrama.js (renderFichaPopover, dentro del popover). La parte
+  // por panel ya NO está en el HTML estático (se dibuja por JS al abrir
+  // el popover); el estático conserva los valores del ejemplo (347,9 y
+  // 69,6 kWh/mes) y nunca el 13,92 falso.
+  const ui = leerSrc('public/js/solar-diagrama.js');
   assert.match(ui, /d\.generacionMensual \/ d\.paneles/);
   assert.doesNotMatch(ui, /d\.kwhPorPanel \/ d\.paneles/);
-  // El HTML estático (sin JS) muestra los valores correctos y no el 13,92.
+  assert.match(ui, /Parte estimada del total por panel: /);
+  assert.match(ui, /÷/);
   const html = leer(SOLAR);
   assert.match(html, /347,9 kWh\/mes/);
-  assert.match(html, /Parte estimada del total por panel: 69,6 kWh\/mes/);
-  assert.match(html, /347,9 ÷ 5/);
+  assert.match(html, /69,6 kWh\/mes/);
   assert.doesNotMatch(html, /13,92/);
   assert.doesNotMatch(html, /348,0 kWh\/mes/);
   // El ancho de precios del presupuesto es en ch (decisión 15).
@@ -649,8 +690,9 @@ test('B7 — Dibujo de caída: refrescarNumeros actualiza las etiquetas visibles
   assert.match(js, /svg\.querySelector\(':scope > text\.etiqueta-dibujo'\)/);
   assert.match(js, /svg\.querySelector\('desc'\)/);
   assert.match(js, /a la bomba llegan ' \+\n?\s*fmt\(est\.Ufinal, 1\) \+ ' V\. Esquema no a escala\.'/);
-  // El badge de estado del SVG también sale del mismo estado (límite elegido).
-  assert.match(js, /Supera el límite de ' \+ fmtLimite\(est\.limiteTramo\) \+ ' %'/);
+  // (Corrección de condiciones del segundo agente, 6 dic 2026: el badge
+  // de estado del SVG se eliminó; la única frase de veredicto es la
+  // banda sobre el visor.)
   // El HTML estático sigue trayendo los valores del ejemplo precargado.
   const html = leer(CALC);
   assert.match(html, /Cable · 80 m<\/text>/);
@@ -658,45 +700,45 @@ test('B7 — Dibujo de caída: refrescarNumeros actualiza las etiquetas visibles
 });
 
 // B8 (6 dic 2026, bug del usuario: al apretar el panel no se desplegaba nada
-// ni se podía poner medidas ni wattaje). La ficha tiene un editor con 4 campos
-// que escriben en los campos canónicos; vive fuera de #solar-ficha-contenido
-// para que renderFicha no lo borre.
-test('B8 — Ficha del panel: editor con wattaje, tamaño, orientación y tensión del sistema; escribe en los canónicos', () => {
+// ni se podía poner medidas ni wattaje). ACTUALIZACIÓN JUSTIFICADA
+// (auditoría continua, punto 13): el editor con 4 campos ya NO vive en el
+// <details id="solar-ficha"> aparte — ese details se eliminó —, vive en el
+// POPOVER anclado al panel (solar-diagrama.js, construirPopover) junto con
+// la ficha (#casa-popover-ficha). Escribe en los mismos campos canónicos.
+test('B8 — Ficha del panel: editor con wattaje, tamaño, orientación y tensión del sistema dentro del popover; escribe en los canónicos', () => {
   const html = leer(SOLAR);
-  assert.match(html, /id="solar-ficha-editor"/);
-  assert.match(html, /<label for="ficha-potencia">Potencia nominal del panel \(W\)<\/label>/);
-  assert.match(html, /id="ficha-potencia-manual-wrap" hidden/);
-  assert.match(html, /<label for="ficha-area">Área del panel \(m²\)<\/label>/);
-  assert.match(html, /<label for="ficha-orientacion">Orientación del techo<\/label>/);
-  assert.match(html, /<label for="ficha-voltaje-sistema">Tensión del sistema para baterías<\/label>/);
-  // La tensión es del banco, no del panel (consenso GPT+Gemini 6 dic 2026;
-  // texto acortado en la ronda v3 para que el editor quepa en móvil).
-  assert.match(html, /Tensión del banco de baterías, no del panel\./);
-  assert.match(html, /Solo se usa con «Quiero agregar baterías»\./);
-  // El editor está DENTRO del details de la ficha pero FUERA del contenido
-  // que renderFicha reescribe.
-  const ficha = html.match(/<details class="ficha-detalle" id="solar-ficha">[\s\S]*?<\/details>/);
-  assert.ok(ficha, 'existe el details de la ficha');
-  assert.ok(ficha[0].indexOf('id="solar-ficha-editor"') > ficha[0].indexOf('id="solar-ficha-contenido"'), 'el editor va después del contenido');
+  assert.doesNotMatch(html, /id="solar-ficha"/);
+  assert.doesNotMatch(html, /id="solar-ficha-editor"/);
+  const diag = leerSrc('public/js/solar-diagrama.js');
+  // El popover agrupa cada campo en su <div class="popover-campo"> y la
+  // ficha ocupa el ancho completo (punto 3: dos columnas en escritorio).
+  assert.match(diag, /className = 'popover-campo'/);
+  assert.match(diag, /className = 'popover-ancho'/);
+  assert.match(diag, /id = 'casa-popover-potencia'/);
+  assert.match(diag, /Potencia nominal del panel \(W\)/);
+  assert.match(diag, /id = 'casa-popover-potencia-manual-wrap'/);
+  assert.match(diag, /Área del panel \(m²\) — valor por defecto: 2,58 m²/);
+  assert.match(diag, /Orientación del techo/);
+  assert.match(diag, /Tensión del sistema para baterías/);
+  // La tensión es del banco, no del panel (consenso GPT+Gemini 6 dic 2026).
+  assert.match(diag, /48 V es la tensión habitual de los bancos con baterías de litio/);
+  // El editor del popover escribe en los canónicos (solar-diagrama.js,
+  // no la UI: la UI ya no tiene editor de ficha ni escucha la selección).
+  assert.match(diag, /escribirCanonico\('solar-potencia', selPot\.value, 'change'\)/);
+  assert.match(diag, /escribirCanonico\('solar-potencia-manual', inpMan\.value, 'input'\)/);
+  assert.match(diag, /escribirCanonico\('solar-area', inpArea\.value, 'input'\)/);
+  assert.match(diag, /escribirCanonico\('solar-orientacion', selOri\.value, 'change'\)/);
+  assert.match(diag, /escribirCanonico\('solar-voltaje-sistema', selVol\.value, 'change'\)/);
+  // La ficha se dibuja dentro del popover con el último resultado y se
+  // actualiza al recalcular sin pisar el campo enfocado.
+  assert.match(diag, /function renderFichaPopover\(\)/);
+  assert.match(diag, /Ficha del panel ' \+ sel \+ ' de ' \+ total/);
+  assert.match(diag, /área supuesta: corresponde al panel de referencia de 550 W, no a tu panel de/);
+  assert.match(diag, /renderFichaPopover\(\);/);
+  assert.match(diag, /if \(!el \|\| activo === el\) return;/);
   const ui = leerSrc('public/js/calculadora-solar-ui.js');
-  assert.match(ui, /escribirCanonico\('solar-potencia', edPotencia\.value, 'change'\)/);
-  assert.match(ui, /escribirCanonico\('solar-potencia-manual', edPotenciaManual\.value, 'input'\)/);
-  assert.match(ui, /escribirCanonico\('solar-area', edArea\.value, 'input'\)/);
-  assert.match(ui, /escribirCanonico\('solar-orientacion', edOrientacion\.value, 'change'\)/);
-  assert.match(ui, /escribirCanonico\('solar-voltaje-sistema', edVoltaje\.value, 'change'\)/);
-  // El editor se sincroniza desde los canónicos sin pisar el campo enfocado.
-  assert.match(ui, /if \(!el \|\| activo === el\) return;/);
-  // Al seleccionar un panel ya NO se abre la ficha ni se desplaza la
-  // página (ronda v4, B2): el editor vive en el popover anclado al panel
-  // (solar-diagrama.js, abrirPopover); la ficha solo se abre a mano. El
-  // manejo de 'solar:panel-seleccionado' no contiene scrollIntoView ni
-  // abre la ficha.
-  const selHandler = ui.match(/document\.addEventListener\('solar:panel-seleccionado'[\s\S]*?\}\);/);
-  assert.ok(selHandler, 'existe el manejo de selección de panel');
-  assert.doesNotMatch(selHandler[0], /scrollIntoView/);
-  assert.doesNotMatch(selHandler[0], /fichaDet\.open = true/);
-  // Los eventos que nacen en el editor no disparan la sincronización
-  // (pisarían el valor que se está eligiendo: el 'input' del select llega
-  // antes que su 'change').
-  assert.match(ui, /fueraDelEditor\(ev\)/);
+  assert.doesNotMatch(ui, /addEventListener\('solar:panel-seleccionado'/);
+  assert.doesNotMatch(ui, /function renderFicha\(/);
+  assert.doesNotMatch(ui, /function syncEditor\(/);
+  assert.doesNotMatch(ui, /fueraDelEditor\(ev\)/);
 });

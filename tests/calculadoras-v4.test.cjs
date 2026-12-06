@@ -82,25 +82,31 @@ test('V4-2 (B2): el editor del panel es un popover anclado dentro del visor, no 
   // sincroniza sin pisar el campo enfocado.
   assert.match(diag, /function sincronizarPopover\(\)/);
   assert.match(diag, /sincronizarPopover\(\);/);
-  // La selección ya NO abre la ficha ni desplaza la página (ver T98/B8).
+  // La selección ya NO abre una ficha aparte ni desplaza la página
+  // (ver T98/B8): la ficha vive DENTRO del popover anclado.
   const ui = leerSrc('public/js/calculadora-solar-ui.js');
-  const selHandler = ui.match(/document\.addEventListener\('solar:panel-seleccionado'[\s\S]*?\}\);/);
-  assert.ok(selHandler, 'existe el manejo de selección de panel');
-  assert.doesNotMatch(selHandler[0], /scrollIntoView/);
-  assert.doesNotMatch(selHandler[0], /fichaDet\.open = true/);
-  // La ficha sigue existiendo como editor completo accesible a mano.
+  assert.doesNotMatch(ui, /addEventListener\('solar:panel-seleccionado'/);
+  assert.doesNotMatch(ui, /function renderFicha\(/);
+  // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 13):
+  // el <details id="solar-ficha"> aparte se eliminó; la ficha es la
+  // sección #casa-popover-ficha dentro del popover (solar-diagrama.js).
   const solarHtml = leer(SOLAR);
-  assert.match(solarHtml, /<details class="ficha-detalle" id="solar-ficha">/);
-  assert.match(solarHtml, /id="solar-ficha-editor"/);
+  assert.doesNotMatch(solarHtml, /id="solar-ficha"/);
+  assert.doesNotMatch(solarHtml, /id="solar-ficha-editor"/);
+  assert.match(diag, /casa-popover-ficha/);
+  assert.match(diag, /function renderFichaPopover\(\)/);
 });
 
 test('V4-3 (B3): el rótulo del SVG es siempre el corto «Batería»; el texto largo del banco vive en un pie HTML', () => {
   const casa = leerSrc('src/components/CasaSolar.astro');
   // Dentro del SVG, solo el rótulo corto, centrado en la batería.
-  // v4-opt D5: «Batería» ya no va bajo el icono (x=371, y=428) sino en el
-  // muro lateral, con línea guía al banco (x=404, y=384).
-  assert.match(casa, /<text x="404" y="384" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería<\/text>/);
-  assert.match(casa, /<line x1="390" y1="380" x2="403" y2="381" class="etiqueta-guia" \/>/);
+  // v4-opt D5: «Batería» ya no va bajo el icono (x=371, y=428) ni en el
+  // muro frontal (x=404, y=384): con la mudanza al muro lateral (punto 5,
+  // auditoría continua 6 dic 2026) va a la derecha del banco (x=450,
+  // y=416), con línea guía al banco (442→448, y=412). (El grupo se movió
+  // 8 px a la izquierda porque la escala 1,2 cortaba el «Inversor».)
+  assert.match(casa, /<text x="450" y="416" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería<\/text>/);
+  assert.match(casa, /<line x1="442" y1="412" x2="448" y2="412" class="etiqueta-guia" \/>/);
   // El pie HTML bajo el visor, junto a los contadores, con el texto largo.
   const pie = casa.match(/<p class="campo-ayuda" id="casa-bateria-pie" hidden>Banco: 3 × Pylontech US5000 \(48 V\)<\/p>/);
   assert.ok(pie, 'existe el pie del banco bajo el visor');
@@ -119,13 +125,17 @@ test('V4-3 (B3): el rótulo del SVG es siempre el corto «Batería»; el texto l
 test('V4-4 (B3): «Inversor» y «Batería» caben en el viewBox sin solaparse — geometría fijada (ver B4)', () => {
   const casa = leerSrc('src/components/CasaSolar.astro');
   // v4-opt D5: llamadas externas con línea guía, fuera de encima de los
-  // iconos. «Inversor» sobre el inversor (x=329, y=344, muro libre entre
-  // alero y bornes); «Batería» en el muro lateral (x=404, y=384). La
-  // verificación de que los bboxes medidos con getBBox() no se solapan
+  // iconos. ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua,
+  // punto 5): inversor y batería se mudaron al MURO LATERAL (x 400–460),
+  // apilados en vertical con aire: «Inversor» a la derecha del inversor
+  // (444,354, guía 436→442); «Batería» a la derecha del banco (450,416).
+  // (El grupo se movió 8 px a la izquierda porque la escala 1,2 cortaba
+  // el «Inversor» en el borde del viewBox.)
+  // La verificación de que los bboxes medidos con getBBox() no se solapan
   // entre sí ni con la puerta y quedan dentro del viewBox es Playwright,
   // en verificacion-orden-3d/verificar-optimizacion-v4.py.
-  assert.match(casa, /<text x="329" y="344" text-anchor="middle" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor<\/text>/);
-  assert.match(casa, /<line x1="329" y1="347" x2="329" y2="352" class="etiqueta-guia" \/>/);
+  assert.match(casa, /<text x="444" y="354" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor<\/text>/);
+  assert.match(casa, /<line x1="436" y1="350" x2="442" y2="350" class="etiqueta-guia" \/>/);
   const css = leerSrc('src/styles/global.css');
   assert.match(css, /\.etiqueta-dibujo-chica \{ font-size: 16px; \}/);
 });

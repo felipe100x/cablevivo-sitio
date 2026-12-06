@@ -15,7 +15,11 @@
 // estándar» (aclaración del usuario, 5 dic 2026).
 'use strict';
 (function () {
-  window.addEventListener('DOMContentLoaded', () => {
+  // Guarda de readyState (punto 6 / B3, auditoría continua 6 dic 2026):
+  // inyectado tarde por el cargador diferido del artículo, DOMContentLoaded
+  // ya pasó y la inicialización nunca corría. Mismo patrón que
+  // caida-diagrama.js (init inmediato si el documento ya está listo).
+  function init() {
     const api = window.CalculadoraCaidaTension;
     const form = document.getElementById('calc-form');
     if (!api || !form) return;
@@ -180,18 +184,28 @@
 
     // Selector de tensión por país y sistema (decisión 20): solo las
     // tensiones verificadas del país y sistema activos, + «Otro valor».
-    // Al cambiar país o sistema la tensión NO se sobrescribe: si el valor
-    // vigente no está en la nueva oferta, pasa a manual («otro» + el mismo
-    // valor en el campo manual, marcado como manual); si el manual vigente
-    // SÍ está en la oferta, vuelve a ser estándar. «Otro país» ofrece todos
-    // los valores verificados. Sin el módulo de datos, queda la lista
-    // estática del HTML (sin JS, igual). Se aplica a ambos selectores
-    // (calculadora y simulación), que son contrapartes sincronizadas.
+    // Al cambiar país o sistema, un valor ESTÁNDAR vigente que no está en
+    // la nueva oferta pasa al estándar verificado del país nuevo (la
+    // primera opción de la oferta, la habitual) en vez de quedar en
+    // manual con el valor viejo (corrección de condiciones del segundo
+    // agente, 6 dic 2026, condición 5: Chile 220 V → España 230 V).
+    // Un valor MANUAL escrito por el usuario se respeta: si no está en
+    // la oferta sigue en manual; si SÍ está en la oferta, vuelve a ser
+    // estándar. «Otro país» ofrece todos los valores verificados y, sin
+    // estándar propio, conserva el viejo manual. Se aplica a ambos
+    // selectores (calculadora y simulación), que son contrapartes
+    // sincronizadas.
     function reconstruirOpcionesU() {
       const M = window.MedidasCaida;
       if (!M || !M.tensionesPorPais) return;
       let oferta = null;
+      let ofertaEspecifica = false;
       try { oferta = M.tensionesPorPais(estado.perfil, estado.sistema); } catch (e) { oferta = null; }
+      if (oferta && oferta.length > 0) {
+        ofertaEspecifica = true;
+      } else {
+        oferta = null;
+      }
       if (!oferta || oferta.length === 0) {
         const vistos = {};
         oferta = [];
@@ -204,10 +218,21 @@
       const esManual = String(estado.U).trim() === 'otro';
       const uEf = tensionEfectiva();
       if (!esManual && valores.indexOf(uEf) === -1) {
-        estado.U = 'otro';
-        estado.Umanual = String(uEf);
-        const m1 = $('calc-U-manual'); if (m1) m1.value = String(uEf);
-        const m2 = $('sim-U-manual'); if (m2) m2.value = String(uEf);
+        if (ofertaEspecifica) {
+          // Estándar del país anterior que el país nuevo no ofrece:
+          // pasa al estándar verificado del país nuevo (habitual).
+          estado.U = String(oferta[0].valor);
+          estado.Umanual = '';
+          const m1 = $('calc-U-manual'); if (m1) m1.value = '';
+          const m2 = $('sim-U-manual'); if (m2) m2.value = '';
+        } else {
+          // Sin estándar propio («Otro país»): conserva el valor viejo
+          // en manual, marcado como manual.
+          estado.U = 'otro';
+          estado.Umanual = String(uEf);
+          const m1 = $('calc-U-manual'); if (m1) m1.value = String(uEf);
+          const m2 = $('sim-U-manual'); if (m2) m2.value = String(uEf);
+        }
       } else if (esManual) {
         const manual = num(estado.Umanual);
         if (manual > 0 && valores.indexOf(manual) !== -1) {
@@ -341,12 +366,12 @@
         html += '<p>Sección mínima que cumple: ' + enlaceValor('#calc-S', d.sMin + ' mm²', 'cambiar la sección') + '. Solo por caída de tensión; no verifica la corriente admisible (ampacidad).</p>';
       }
       if (d.v) {
-        const clase = d.v.cumple ? 'cumple' : 'no-cumple';
-        const marca = d.v.cumple ? '✓' : '✕';
-        html += '<p class="veredicto ' + clase + '">' + marca + ' ' + (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo</p>';
-        // Ronda v4-opt, D9: el criterio normativo NO va en el resumen
-        // (ya está en la tarjeta de norma, justo debajo); el resultado
-        // queda en pérdida, cumplimiento y siguiente acción.
+        // Corrección auditoría continua 6 dic 2026, punto 7: la frase de
+        // veredicto NO va aquí: duplicaba la banda roja
+        // #calc-veredicto-barra, que está justo debajo de la tarjeta y es
+        // la única frase de veredicto del resultado. (Ronda v4-opt, D9:
+        // el criterio normativo tampoco va en el resumen; ya está en la
+        // tarjeta de norma, justo debajo.)
       } else {
         html += '<p>Declara el tramo (ramal, alimentador o subalimentador) para ver el criterio que corresponde.</p>';
       }
@@ -387,6 +412,12 @@
       ultimoValido = true;
     }
 
+    // Corrección auditoría continua 6 dic 2026, punto 2: renderNorma YA
+    // NO reescribe el innerHTML de #calc-norma (eso borraba el <details
+    // id="calc-norma-detalle"> en cada cálculo y «Ver criterio y fuente»
+    // no existía en el DOM vivo). Actualiza cada campo por textContent
+    // sobre sus ids; el desplegable sobrevive y la fuente, el alcance y
+    // la verificación quedan dentro de él. Una sola presentación.
     function renderNorma(d) {
       const el = $('calc-norma');
       if (!el) return;
@@ -400,29 +431,48 @@
           limiteEditado = ' (límite editado por el usuario; el perfil Chile indica ' + fmt(crit.limiteTramo) + '%)';
         }
       }
+      const setTxt = (id, txt) => { const e = $(id); if (e) e.textContent = txt; };
+      setTxt('calc-norma-titulo', 'Norma: ' + n.pais + ' — ' + n.documento);
+      setTxt('calc-norma-edicion', '(' + n.edicion + ')');
+      setTxt('calc-norma-criterio', 'Criterio aplicado: ' + n.criterio + limiteEditado);
+      setTxt('calc-norma-estado-valor', estadoTxt);
+      setTxt('calc-norma-estado-nota', n.nota);
+      // País seleccionado con perfil normativo inactivo: se evalúa con
+      // «otro» (límites editables) y se dice expresamente.
+      const NOMBRES_PAIS = { espana: 'España', eeuu: 'EE. UU.', mexico: 'México', argentina: 'Argentina', peru: 'Perú' };
+      const lineaPais = $('calc-norma-pais');
+      if (lineaPais) {
+        const nombre = d.perfilSeleccionado && NOMBRES_PAIS[d.perfilSeleccionado];
+        lineaPais.hidden = !nombre;
+        if (nombre) lineaPais.textContent = 'País seleccionado: ' + nombre + ' — criterio normativo no verificado; se aplican tus límites editables. La calculadora solo sugiere la tensión habitual.';
+      }
       // Fuente del CRITERIO aplicado por tramo (condición 2, 5 dic 2026):
       // ramal → NEC 2023 210.19 (NFPA); alimentador/subalimentador → RIC
       // N°03 §5.1.3 (sec.cl). Sin criterio por tramo (Otro país, sin
       // veredicto), cae a la fuente del perfil o al texto sin enlace.
-      const fuente = n.fuenteUrl
-        ? '<a href="' + n.fuenteUrl + '" target="_blank" rel="noopener noreferrer">' + n.fuenteCorta + ' <span class="sr-only">(abre en pestaña nueva)</span></a>'
-        : (n.fuente && n.fuente.url
-          ? '<a href="' + n.fuente.url + '" target="_blank" rel="noopener noreferrer">' + n.fuente.apartado + ' <span class="sr-only">(abre en pestaña nueva)</span></a>'
-          : (n.fuenteTexto || 'Sin fuente normativa.'));
-      // País seleccionado con perfil normativo inactivo: se evalúa con
-      // «otro» (límites editables) y se dice expresamente.
-      const NOMBRES_PAIS = { espana: 'España', eeuu: 'EE. UU.', mexico: 'México', argentina: 'Argentina', peru: 'Perú' };
-      const lineaPais = (d.perfilSeleccionado && NOMBRES_PAIS[d.perfilSeleccionado])
-        ? '<p>País seleccionado: <strong>' + NOMBRES_PAIS[d.perfilSeleccionado] + '</strong> — criterio normativo no verificado; se aplican tus límites editables. La calculadora solo sugiere la tensión habitual.</p>'
-        : '';
-      el.innerHTML =
-        '<p><strong>Norma: ' + n.pais + ' — ' + n.documento + '</strong> (' + n.edicion + ')</p>' +
-        lineaPais +
-        '<p>Criterio aplicado: ' + n.criterio + limiteEditado + '</p>' +
-        '<p>Fuente: ' + fuente + '</p>' +
-        '<p>Estado: <strong>' + estadoTxt + '</strong>. ' + n.nota + '</p>' +
-        '<p class="meta">Alcance: ' + n.alcance + ' Vigencia: ' + n.vigencia + '</p>' +
-        '<p class="meta">Verificado: 5 dic 2026. ' + n.notaEstado + '</p>';
+      const enlace = $('calc-norma-fuente');
+      const textoSinEnlace = $('calc-norma-fuente-texto');
+      const url = n.fuenteUrl || (n.fuente && n.fuente.url) || null;
+      const textoEnlace = n.fuenteUrl ? n.fuenteCorta : (n.fuente && n.fuente.url ? n.fuente.apartado : null);
+      if (enlace && textoSinEnlace) {
+        if (url && textoEnlace) {
+          enlace.hidden = false;
+          textoSinEnlace.hidden = true;
+          enlace.href = url;
+          enlace.textContent = textoEnlace;
+          const aviso = document.createElement('span');
+          aviso.className = 'sr-only';
+          aviso.textContent = '(abre en pestaña nueva)';
+          enlace.appendChild(document.createTextNode(' '));
+          enlace.appendChild(aviso);
+        } else {
+          enlace.hidden = true;
+          textoSinEnlace.hidden = false;
+          textoSinEnlace.textContent = n.fuenteTexto || 'Sin fuente normativa.';
+        }
+      }
+      setTxt('calc-norma-alcance', 'Alcance: ' + n.alcance + ' Vigencia: ' + n.vigencia);
+      setTxt('calc-norma-verificado', 'Verificado: 5 dic 2026. ' + n.notaEstado);
     }
 
     function renderFormula(d) {
@@ -1150,5 +1200,11 @@
     alAbrir('calc-simulacion-detalle', (d) => renderSim(d));
     alAbrir('calc-presupuesto-detalle', (d) => renderPresupuesto(d, true));
     calcular();
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();

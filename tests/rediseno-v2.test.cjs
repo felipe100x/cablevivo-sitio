@@ -52,10 +52,14 @@ test('V3: desplegable Guías visible — chevron 20 px, summary con fondo y bord
   assert.match(css, /min-height: 48px; min-width: 48px;/);
 });
 
+// ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, decisión 16;
+ // Gemini + 2.º agente; GPT sin respuesta): el H1 ya no es solo la marca;
+ // lleva la frase con la palabra clave. El párrafo ya no repite la frase.
 test('V4 (revisado 6 dic 2026, ronda v3): hero de home compacto — H1 + frase + UNA sola acción principal + diagrama v3 real como imagen; sin segundo botón ni esquema abstracto', () => {
   const home = leer('index.html');
   assert.match(home, /<section class="hero"/);
-  assert.match(home, /<h1[^>]*>CABLE VIVO<\/h1>/);
+  assert.match(home, /<h1[^>]*>CABLE VIVO: Electricidad y automatización en simple<\/h1>/);
+  assert.doesNotMatch(home, /Electricidad y automatización en simple\. Cada artículo/);
   // Una sola acción principal: el CTA a la calculadora de caída.
   assert.match(home, /<a class="btn-primario" href="\/calculadoras\/caida-de-tension\/">Calcula la caída de tensión de tu cable<\/a>/);
   assert.doesNotMatch(home, /<a class="btn-secundario" href="\/guias\/">Guías<\/a>/);

@@ -20,9 +20,14 @@
      ambos campos + el selector de dato prioritario.
    - Ficha permanente en flujo: solo lectura, sin campo editable.
    - Estado por el LÍMITE DEL TRAMO ELEGIDO (decisión 4): con 5,0 % y
-     límite 3 %, «Caída 5,0 %: supera el límite configurado de 3 %» en la
-     carga; el tablero NUNCA se marca como defectuoso. Sin datos válidos:
-     «Resultado pendiente: revisa los datos indicados», sin estado eléctrico.
+     límite 3 %, la banda dice «✕ No cumple el 3% en el tramo», en la
+     carga; el tablero NUNCA se marca como defectuoso. Sin datos
+     válidos: «Resultado pendiente: revisa los datos indicados», sin
+     estado eléctrico. (Punto 7, auditoría continua 6 dic 2026: la frase
+     larga de la línea duplicada —«Caída 5,0 %: supera…»— se eliminó;
+     queda una sola frase. Corrección de condiciones del segundo agente,
+     6 dic 2026: el badge del SVG «✕ Supera el límite de 3 %» también
+     se eliminó — era la segunda frase de veredicto en la misma vista.)
    - Modos «Vista dibujo» / «Vista números» (D7/decisión 8): en números el
      SVG se oculta y queda fuera del teclado; cambiar de modo cierra el
      popover y el zoom.
@@ -144,23 +149,18 @@
     };
   }
 
-  function textoEstado(est) {
-    if (!est.valido) return 'Resultado pendiente: revisa los datos indicados';
-    if (est.cumple === false) {
-      return 'Caída ' + fmt(est.dU_pct, 1) + ' %: supera el límite configurado de ' +
-        fmtLimite(est.limiteTramo) + ' %';
-    }
-    return 'Caída ' + fmt(est.dU_pct, 1) + ' %: dentro del límite configurado de ' +
-      fmtLimite(est.limiteTramo) + ' %';
-  }
-
+  /* textoEstado ELIMINADO (corrección auditoría continua 6 dic 2026,
+     punto 7): alimentaba la línea #diagrama-estado, que duplicaba la
+     banda roja del veredicto. El estado vive en la barra de veredicto
+     (refrescarEstado) y en la vista números (num-veredicto). El badge
+     del SVG (.diagrama-estado-svg) se eliminó en la corrección de
+     condiciones del segundo agente, 6 dic 2026, por el mismo motivo. */
   function init() {
     var root = document.getElementById('diagrama-caida');
     if (!root) return;
     var svg = document.getElementById('diagrama-svg');
     var visor = document.getElementById('diagrama-visor');
     var numerosPanel = document.getElementById('diagrama-numeros');
-    var estadoEl = document.getElementById('diagrama-estado');
     var fichaTitulo = document.getElementById('diagrama-ficha-titulo');
     var fichaCuerpo = document.getElementById('diagrama-ficha-cuerpo');
     var popover = document.getElementById('diagrama-popover');
@@ -255,16 +255,10 @@
     }
 
     function refrescarEstado(est) {
-      if (estadoEl) {
-        estadoEl.textContent = textoEstado(est);
-        // Ítem 10 (Gemini web, 6 dic 2026): el estado se marca con color
-        // cálido cuando está dentro del límite y rojo cuando lo supera
-        // (además del texto, nunca solo color).
-        estadoEl.classList.toggle('dentro-limite', !!(est.valido && est.cumple));
-        estadoEl.classList.toggle('supera-limite', !!(est.valido && est.cumple === false));
-      }
-      // Barra de veredicto bajo el visor (ronda v4-opt, D1): el mismo
-      // veredicto que la barra del resultado, visible sin bajar.
+      // Barra de veredicto SOBRE el visor (ronda v4-opt, D1 + corrección
+      // auditoría continua 6 dic 2026, punto 7): el mismo veredicto que
+      // la barra del resultado, visible sin bajar. La línea
+      // #diagrama-estado duplicaba esta banda y se quitó.
       var barraVisor = document.getElementById('diagrama-veredicto-barra');
       if (barraVisor) {
         if (!est.valido) {
@@ -280,13 +274,10 @@
       }
       var conError = est.valido && est.cumple === false;
       if (grupoBomba) grupoBomba.classList.toggle('diagrama-error', conError);
-      svg.classList.toggle('diagrama-con-error', conError);
-      // El badge del SVG solo se muestra cuando se supera el límite; su
-      // texto también sale del mismo estado (límite del tramo elegido).
-      var estadoSvg = grupoBomba ? grupoBomba.querySelector('.diagrama-estado-svg') : null;
-      if (estadoSvg && conError) {
-        estadoSvg.textContent = '✕ Supera el límite de ' + fmtLimite(est.limiteTramo) + ' %';
-      }
+      // (Corrección de condiciones del segundo agente, 6 dic 2026: el
+      // badge del SVG «✕ Supera el límite de 3 %» se eliminó; era la
+      // segunda frase de veredicto en la misma vista. La banda sobre el
+      // visor es la única frase de veredicto del diagrama.)
       // Flujo de corriente animado (sondeo §3 cambio 5): activo solo con
       // cálculo válido; la duración sigue a la corriente (más corriente,
       // más rápido; entre 0,4 y 2 s) y el color pasa a rojo si la caída
@@ -427,7 +418,11 @@
       var ayuda = document.createElement('p');
       ayuda.className = 'campo-ayuda';
       ayuda.id = 'diagrama-popover-ayuda';
-      ayuda.textContent = 'Edita el valor; la calculadora se actualiza al instante. Pulsa Enter o «Aceptar» para confirmar.';
+      // Punto 12 (auditoría continua 6 dic 2026): el valor ya se aplica
+      // al escribirlo; «Aceptar» solo cierra el editor, no confirma un
+      // cálculo. La frase vieja («se actualiza al instante» + «Aceptar
+      // para confirmar») se contradecía.
+      ayuda.textContent = 'Edita el valor; el resultado se actualiza al instante. Pulsa Enter o «Aceptar» para cerrar el editor.';
       popoverCuerpo.appendChild(ayuda);
       actualizarAyudaTablero(parte);
     }
@@ -439,7 +434,7 @@
     function actualizarAyudaTablero(parte) {
       var ayuda = document.getElementById('diagrama-popover-ayuda');
       if (!ayuda) return;
-      var base = 'Edita el valor; la calculadora se actualiza al instante. Pulsa Enter o «Aceptar» para confirmar.';
+      var base = 'Edita el valor; el resultado se actualiza al instante. Pulsa Enter o «Aceptar» para cerrar el editor.';
       if (parte !== 'tablero') { ayuda.textContent = base; return; }
       var input = document.getElementById('diagrama-popover-campo-U');
       var selU = document.getElementById('calc-U');
@@ -522,10 +517,15 @@
         popover.style.overflowY = 'auto';
       }
       var pw = popover.offsetWidth;
-      var x = rect.left - vrect.left + rect.width / 2 - pw / 2;
+      // Punto 4 (auditoría continua 6 dic 2026): a un lado, nunca encima
+      // de la parte editada ni de «U final». El tablero va a la derecha;
+      // el cable y la bomba, a la izquierda: la bomba y su «U final»
+      // quedan a la derecha, despejadas. Antes se centraba sobre la
+      // parte y tapaba la voluta, el rótulo «Bomba» y «U final».
+      var parte = parteEl.getAttribute('data-parte');
+      var x = parte === 'tablero' ? vrect.width - pw - 8 : 8;
       x = Math.max(8, Math.min(x, vrect.width - pw - 8));
-      var y = rect.top - vrect.top - ph - 8; // arriba de la parte
-      if (y < 8) y = rect.bottom - vrect.top + 8; // no cabe arriba: abajo
+      var y = rect.top - vrect.top + rect.height / 2 - ph / 2;
       y = Math.max(8, Math.min(y, vrect.height - ph - 8));
       popover.style.left = x + 'px';
       popover.style.top = y + 'px';
@@ -561,19 +561,25 @@
       // Se limpia el tope antes de medir, para no arrastrar un tope viejo.
       popover.style.maxHeight = '';
       popover.style.overflowY = '';
-      var ph = Math.min(popover.offsetHeight, window.innerHeight - 16);
+      // Punto 3/4 (auditoría continua 6 dic 2026): el popover no tapa la
+      // barra de zoom («Acercar / alejar»): empieza bajo ella y su altura
+      // máxima se recorta en consecuencia (con scroll interno).
+      var barraCaida = document.querySelector('#diagrama-caida .diagrama-barra');
+      var yMinCaida = barraCaida ? Math.round(barraCaida.getBoundingClientRect().bottom) + 8 : 8;
+      var ph = Math.min(popover.offsetHeight, window.innerHeight - yMinCaida - 8);
       if (ph < popover.offsetHeight) {
         popover.style.maxHeight = ph + 'px';
         popover.style.overflowY = 'auto';
       }
       var pw = popover.offsetWidth;
-      // A un lado: si la parte está a la izquierda del centro del visor,
-      // el popover va pegado al borde derecho (y viceversa); la parte
-      // clicada sigue visible y la flecha la señala.
-      var centroParte = rect.left + rect.width / 2;
-      var centroVisor = vrect.left + vrect.width / 2;
+      // Punto 4 (auditoría continua 6 dic 2026): a un lado por PARTE, no
+      // por centro del visor. El tablero va a la derecha; el cable y la
+      // bomba, a la izquierda: la bomba y su «U final» quedan despejadas.
+      // La regla vieja (por centro) mandaba el popover del cable a la
+      // derecha y tapaba la voluta, el rótulo «Bomba» y «U final».
+      var parte = parteEl.getAttribute('data-parte');
       var x, flechaClase;
-      if (centroParte < centroVisor) {
+      if (parte === 'tablero') {
         x = Math.min(vrect.right - pw - 8, window.innerWidth - pw - 8);
         flechaClase = 'ancla-izquierda';
       } else {
@@ -581,8 +587,9 @@
         flechaClase = 'ancla-derecha';
       }
       x = Math.max(8, Math.min(x, window.innerWidth - pw - 8));
-      // Arriba a la altura de la parte, con tope en el viewport.
-      var y = Math.max(8, Math.min(rect.top, window.innerHeight - ph - 8));
+      // Centrado en vertical a la altura de la parte, con tope en el viewport
+      // y sin subir sobre la barra de zoom.
+      var y = Math.max(yMinCaida, Math.min(rect.top + rect.height / 2 - ph / 2, window.innerHeight - ph - 8));
       popover.style.left = x + 'px';
       popover.style.top = y + 'px';
       popover.classList.remove('ancla-izquierda', 'ancla-derecha');

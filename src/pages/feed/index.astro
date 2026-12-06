@@ -23,7 +23,36 @@ const articulos = await getCollection('articulos', ({ data }) => data.draft === 
     Este es el feed RSS del sitio: cada artículo nuevo aparece aquí. Para seguir
     las publicaciones, copia esta dirección en tu lector de feeds:
   </p>
-  <p><code>{feedUrl}</code></p>
+  <p>
+    <code id="feed-url">{feedUrl}</code>
+    <!-- Punto 14 (auditoría continua 6 dic 2026): en móvil copiar la
+         dirección a mano es incómodo; el botón la copia con un clic. -->
+    <button type="button" class="btn-copiar-feed" id="btn-copiar-feed">Copiar dirección</button>
+  </p>
+  <script>
+    const btn = document.getElementById('btn-copiar-feed');
+    if (btn) {
+      btn.addEventListener('click', async () => {
+        const url = document.getElementById('feed-url')?.textContent ?? '';
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(url);
+          ok = true;
+        } catch (e) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (e2) { ok = false; }
+        }
+        btn.textContent = ok ? 'Copiada ✓' : 'No se pudo copiar: selecciona la dirección y cópiala a mano';
+        setTimeout(() => { btn.textContent = 'Copiar dirección'; }, ok ? 2000 : 4000);
+      });
+    }
+  </script>
   <p>
     También puedes abrir el feed directamente en
     <a href="/rss.xml">rss.xml</a> (archivo XML para lectores; algunos navegadores

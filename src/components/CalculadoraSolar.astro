@@ -6,9 +6,11 @@
 // Estructura (decisión 11, revisada 6 dic 2026, ronda v3): la CASA va
 // JUSTO TRAS EL TÍTULO y abierta por defecto (el visitante la ve sin
 // clicar, en la primera pantalla);
-// «Datos para calcular» y «Resultado» visibles; método, ficha y
-// presupuesto plegados por defecto, con título + descripción visible. Cálculo instantáneo on-input; «Calcular y ver
-// resultado» solo
+// «Datos para calcular» y «Resultado» visibles; método y presupuesto
+// plegados por defecto, con título + descripción visible. La ficha del
+// panel vive DENTRO del popover (punto 13, auditoría continua 6 dic
+// 2026), no en sección aparte. Cálculo instantáneo on-input; «Ver
+// resultado ↓» solo
 // valida, desplaza y enfoca. Sin JavaScript, el ejemplo trabajado queda en
 // texto. Nunca se pide correo. El artículo solar v7 sigue en borrador y no
 // se enlaza hasta publicarse.
@@ -23,90 +25,25 @@ import CasaSolar from './CasaSolar.astro';
     <!-- Explorar la casa (6 dic 2026, ronda v3): ABIERTA por defecto y ANTES
          del formulario — la casa plegada al final era la causa raíz de que
          el usuario no viera ningún dibujo al entrar. -->
+    <!-- Corrección auditoría continua 6 dic 2026, punto 13: la ficha
+         plegada aparte (#solar-ficha, con su propio editor duplicado)
+         SE ELIMINA. Había dos mecanismos para el mismo clic (popover
+         para editar + ficha plegada para consultar) y el visitante no
+         veía que abajo había aparecido una ficha (el registro dio
+         «FALLO ficha no abierta»). Ahora hay UN SOLO mecanismo: al clicar
+         un panel se abre el popover «Editar paneles» y la ficha vive
+         DENTRO de él (solar-diagrama.js la dibuja con el último
+         resultado), junto a los campos que editan los mismos datos. La
+         selección identifica el panel; los cambios se aplican a todos los
+         paneles iguales (aviso dentro del popover). -->
     <details class="diagrama-detalle" id="explorar-casa" open>
       <summary>
         <span class="summary-cuerpo">
           <span class="summary-titulo">Explorar la casa</span>
-          <span class="summary-desc">Haz clic o toca un panel para ver su ficha.</span>
+          <span class="summary-desc">Haz clic o toca un panel para ver su ficha y editar sus datos.</span>
         </span>
       </summary>
       <CasaSolar />
-      <details class="ficha-detalle" id="solar-ficha">
-        <summary>
-          <span class="summary-cuerpo">
-            <span class="summary-linea">
-              <span class="summary-titulo" id="solar-ficha-resumen">Ficha del panel seleccionado: panel 1 de 5</span>
-            </span>
-            <span class="summary-desc">Consulta el aporte estimado y edita los datos del panel.</span>
-          </span>
-        </summary>
-        <div id="solar-ficha-contenido">
-          <p><strong>Panel 1 de 5, seleccionado.</strong> Potencia: 550 W. Área: 2,58 m² (panel de referencia de 550 W).</p>
-          <p><strong>Parte estimada del total por panel: 69,6 kWh/mes.</strong> Se calcula dividiendo la generación total estimada entre 5 paneles iguales (347,9 ÷ 5). Es un reparto aritmético del total, no una medición por panel.</p>
-          <h4>Voltajes de referencia del panel</h4>
-          <p>Consulta valores de referencia por modelo; no modifican el voltaje de tu instalación ni este cálculo.</p>
-          <p>550 W: Vmp 40,8–42,4 V, Voc 49,6–50,7 V (rango adoptado, fichas de modelos de 550 W).</p>
-        </div>
-        <!-- Editor de la ficha (6 dic 2026, bug del usuario: al apretar el
-             panel no se desplegaba nada ni se podía poner medidas ni
-             wattaje). Escribe en los campos canónicos del formulario
-             (#solar-potencia, #solar-area, #solar-orientacion,
-             #solar-voltaje-sistema) y la calculadora recalcula al instante.
-             Vive FUERA de #solar-ficha-contenido: renderFicha reescribe ese
-             innerHTML en cada cálculo y borraría los campos. Los datos son
-             del modelo de panel y se aplican a TODOS los paneles iguales
-             del sistema, no solo al seleccionado. -->
-        <div id="solar-ficha-editor">
-          <h4>Datos del panel</h4>
-          <p class="campo-ayuda">Se aplican a todos los paneles iguales.</p>
-          <div>
-            <label for="ficha-potencia">Potencia nominal del panel (W)</label>
-            <select id="ficha-potencia" name="ficha-potencia">
-              <option value="450">450 W</option>
-              <option value="475">475 W</option>
-              <option value="550" selected>550 W</option>
-              <option value="555">555 W</option>
-              <option value="580">580 W</option>
-              <option value="600">600 W</option>
-              <option value="605">605 W</option>
-              <option value="610">610 W</option>
-              <option value="645">645 W</option>
-              <option value="650">650 W</option>
-              <option value="660">660 W</option>
-              <option value="otro">Otro valor…</option>
-            </select>
-            <div id="ficha-potencia-manual-wrap" hidden>
-              <label for="ficha-potencia-manual">Potencia manual (W)</label>
-              <input id="ficha-potencia-manual" name="ficha-potencia-manual" type="number" step="1" min="0" placeholder="Ej.: 500" inputmode="decimal" />
-              <p class="campo-ayuda">Valor manual, sin verificar contra estándar.</p>
-            </div>
-          </div>
-          <div>
-            <label for="ficha-area">Área del panel (m²)</label>
-            <input id="ficha-area" name="ficha-area" type="number" step="0.01" min="0" placeholder="Ej.: 2,58" inputmode="decimal" />
-            <p class="campo-ayuda">Área de la ficha de tu modelo; si la dejas vacía se usa 2,58 m² (valor por defecto).</p>
-          </div>
-          <div>
-            <label for="ficha-orientacion">Orientación del techo</label>
-            <select id="ficha-orientacion" name="ficha-orientacion">
-              <option value="norte" selected>Norte</option>
-              <option value="este u oeste">Este u oeste</option>
-              <option value="sur">Sur</option>
-              <option value="no lo sé">No lo sé</option>
-            </select>
-            <p class="campo-ayuda">Norte: en Chile el sol recorre el norte, así el techo recibe más sol durante el día. Sin corrección automática: si no es norte, la generación real será menor.</p>
-          </div>
-          <div>
-            <label for="ficha-voltaje-sistema">Tensión del sistema para baterías</label>
-            <select id="ficha-voltaje-sistema" name="ficha-voltaje-sistema">
-              <option value="12">12 V</option>
-              <option value="24">24 V</option>
-              <option value="48" selected>48 V</option>
-            </select>
-            <p class="campo-ayuda">Tensión del banco de baterías, no del panel. 48 V es la tensión habitual de los bancos con baterías de litio como la Pylontech US5000; con 12 o 24 V harían falta más baterías en serie para la misma energía. Solo se usa con «Quiero agregar baterías».</p>
-          </div>
-        </div>
-      </details>
     </details>
 
   <p>
@@ -428,9 +365,12 @@ import CasaSolar from './CasaSolar.astro';
         </details>
 
         <p>
-          <button type="button" class="btn-ver-resultado" id="solar-ver-resultado">Calcular y ver resultado</button>
+          <!-- Punto 12 (auditoría continua 6 dic 2026): «Calcular y ver
+               resultado» prometía lo que ya pasó (el resultado se
+               actualiza solo). Ahora es «Ver resultado ↓»: navegación. -->
+          <button type="button" class="btn-ver-resultado" id="solar-ver-resultado">Ver resultado ↓</button>
         </p>
-        <p class="campo-ayuda">Valida los datos y muestra el resultado del cálculo. El resultado también se actualiza automáticamente al cambiar los valores.</p>
+        <p class="campo-ayuda">El resultado se actualiza solo al cambiar un valor; este botón solo te lleva hasta él.</p>
       </section>
 
       <!-- Resultado (visible siempre): lo esencial. -->
@@ -448,9 +388,11 @@ import CasaSolar from './CasaSolar.astro';
             <p><strong>Con estos datos, necesitas 5 paneles de 550 W.</strong></p>
             <p>Para un consumo de <strong>300 kWh al mes</strong> en Santiago, la estimación es:</p>
             <ul class="resultado-lista">
-              <li><strong>Paneles:</strong> 5 paneles de 550 W, con 2,75 kWp de potencia instalada.</li>
+              <!-- Punto 10 (auditoría continua 6 dic 2026): «kWp» y
+                   «on-grid» se explican en su primera aparición. -->
+              <li><strong>Paneles:</strong> 5 paneles de 550 W, con 2,75 kWp (kilovatios pico: la potencia máxima del conjunto) de potencia instalada.</li>
               <li><strong>Techo:</strong> 13 m² aproximadamente.</li>
-              <li><strong>Inversor:</strong> unos 2,5 kW (on-grid) como referencia inicial.</li>
+              <li><strong>Inversor:</strong> unos 2,5 kW (on-grid: conectado a la red, sin baterías) como referencia inicial.</li>
             </ul>
             <p>Generación por panel: <strong>75,6 kWh/mes</strong> sin margen; <strong>69,6 kWh/mes</strong> con margen (HSP efectiva 5,27).</p>
             <p>Potencia instalada: <strong>2,75 kWp</strong>. Techo necesario: <strong>13 m²</strong>.</p>
@@ -566,12 +508,14 @@ import CasaSolar from './CasaSolar.astro';
     <details class="presupuesto-detalle" id="solar-presupuesto">
       <summary>
         <span class="summary-cuerpo">
-          <span class="summary-titulo">Presupuesto estimado (educativo)</span>
+          <!-- Punto 9: el título se repetía dos veces seguidas (summary +
+               h3 interior). El h3 se quita; el aria-labelledby apunta al
+               título del summary. -->
+          <span class="summary-titulo" id="titulo-presupuesto-solar">Presupuesto estimado (educativo)</span>
           <span class="summary-desc">Revisa las partidas disponibles y completa sus precios.</span>
         </span>
       </summary>
       <section class="presupuesto" id="solar-presupuesto-seccion" aria-labelledby="titulo-presupuesto-solar">
-        <h3 id="titulo-presupuesto-solar">Presupuesto estimado (educativo)</h3>
         <p class="presupuesto-disclaimer">Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica.</p>
         <p>Las partidas del presupuesto solar están por definir: se completarán con partidas verificadas (paneles, inversor, estructura, protecciones, mano de obra) cuando exista su especificación. No se inventan partidas ni precios.</p>
         <p id="solar-pres-baterias" hidden>Baterías: precio por definir.</p>

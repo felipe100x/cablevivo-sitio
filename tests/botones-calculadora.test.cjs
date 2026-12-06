@@ -367,11 +367,15 @@ test('F1.1: un solo <details> de ajustes con subtítulos Límites/Conductor/Otro
   assert.match(css, /\.calc-layout \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1\.05fr\)/);
 });
 
-test('F1.2: botón «Calcular y ver resultado» (navegación, no cálculo) con frase de actualización automática; sin verde', () => {
+// ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 12):
+// «Calcular y ver resultado» prometía lo que ya pasó (el resultado se
+// actualiza solo); ahora es «Ver resultado ↓» y la ayuda dice que el
+// botón solo lleva hasta el resultado.
+test('F1.2: botón «Ver resultado ↓» (navegación, no cálculo) con frase de actualización automática; sin verde', () => {
   for (const rel of [ARTICULO, CALC]) {
     const html = leer(rel);
-    assert.match(html, /<button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Calcular y ver resultado<\/button>/, rel);
-    assert.match(html, /El resultado también se actualiza automáticamente al cambiar los valores/, rel);
+    assert.match(html, /<button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Ver resultado ↓<\/button>/, rel);
+    assert.match(html, /El resultado se actualiza solo al cambiar un valor; este botón solo te lleva hasta él/, rel);
   }
   const css = leerSrc('src/styles/global.css');
   assert.match(css, /\.btn-ver-resultado \{[^}]*background: var\(--marca-grafito\); color: var\(--marca-amarillo\)/);
@@ -478,8 +482,16 @@ test('F2.2/F2.3 en HTML: presupuesto en sección propia al final y simulación g
     assert.match(html, /no evalúa tableros ni diferenciales en esta fase/, rel);
     assert.doesNotMatch(html, /role="tablist"/, rel);
     assert.doesNotMatch(html, /role="tabpanel"/, rel);
-    assert.match(html, /<script src="\/js\/calculadora-ui\.js" defer><\/script>/, rel);
   }
+  // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 6):
+  // en el ARTÍCULO el JS de la calculadora carga diferido al acercarse
+  // (IntersectionObserver, 600 px): ya no hay <script src="...defer"> de
+  // la calculadora en su HTML, sino el cargador en línea con la lista de
+  // fuentes en orden. La página DEDICADA sigue con defer al cargar.
+  assert.doesNotMatch(leer(ARTICULO), /<script src="\/js\/calculadora-ui\.js" defer><\/script>/, ARTICULO);
+  assert.match(leer(ARTICULO), /IntersectionObserver/, ARTICULO);
+  assert.match(leer(ARTICULO), /calculadora-caida-tension\.js/, ARTICULO);
+  assert.match(leer(CALC), /<script src="\/js\/calculadora-ui\.js" defer><\/script>/, CALC);
 });
 
 // ACTUALIZACIÓN JUSTIFICADA (5 dic 2026, plan orden+3D, decisión 15,
@@ -496,17 +508,25 @@ test('P1 construido: diagrama isométrico interactivo con zoom y modos Vista dib
     assert.match(html, /Cerrar acercamiento/, rel);
     assert.match(html, /Esquema no a escala/, rel);
     assert.match(html, /id="explorar-dibujo"/, rel);
-    // Ronda v4-opt, D8: el diagrama ya no carga con <script defer> al
-    // parsear; lo carga un loader inline con requestIdleCallback (tope
-    // 1.200 ms, fallback setTimeout 50 ms) para no sumarse al TBT inicial.
-    // El motor + UI siguen con defer; el formulario esencial queda listo
-    // al cargar y el diagrama marca window.__diagramaListo al iniciar.
-    // En dist el inline va minificado; la forma exacta se fija en fuente.
     assert.doesNotMatch(html, /<script src="\/js\/caida-diagrama\.js" defer><\/script>/, rel);
-    assert.match(html, /\.src="\/js\/caida-diagrama\.js"/, rel);
-    assert.match(html, /requestIdleCallback/, rel);
-    assert.match(html, /timeout:1200/, rel);
+    // El cargador en línea del artículo (is:inline) conserva espacios
+    // (d.src = "..."), el de la dedicada va minificado (a.src="...").
+    assert.match(html, /\.src\s*=\s*"\/js\/caida-diagrama\.js"/, rel);
   }
+  // Ronda v4-opt, D8: en la página DEDICADA el diagrama lo carga un
+  // loader inline con requestIdleCallback (tope 1.200 ms, fallback
+  // setTimeout 50 ms) para no sumarse al TBT inicial; el motor + UI
+  // siguen con defer y el formulario esencial queda listo al cargar.
+  // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 6):
+  // en el ARTÍCULO todo el JS (motor + UI + diagrama) carga diferido al
+  // acercarse (IntersectionObserver, 600 px): ya no hay requestIdleCallback
+  // ahí; el cargador en línea lista las fuentes en orden y el diagrama
+  // tras la UI.
+  assert.match(leer(CALC), /requestIdleCallback/, CALC);
+  assert.match(leer(CALC), /timeout:1200/, CALC);
+  assert.match(leer(ARTICULO), /IntersectionObserver/, ARTICULO);
+  assert.match(leer(ARTICULO), /rootMargin: '600px'/, ARTICULO);
+  assert.doesNotMatch(leer(ARTICULO), /requestIdleCallback/, ARTICULO);
   const diag = leerSrc('src/components/DiagramaCaida.astro');
   assert.match(diag, /Esquema no a escala/);
   const calc = leerSrc('src/components/CalculadoraCaidaTension.astro');

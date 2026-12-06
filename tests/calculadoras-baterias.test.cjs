@@ -145,9 +145,12 @@ test('B9 — Resultado solar llano en HTML: lista completa (paneles, techo, inve
   const html = leer(SOLAR);
   assert.match(html, /Con estos datos, necesitas 5 paneles de 550 W\./);
   assert.match(html, /Para un consumo de <strong>300 kWh al mes<\/strong> en Santiago, la estimación es:/);
-  assert.match(html, /<li><strong>Paneles:<\/strong> 5 paneles de 550 W, con 2,75 kWp de potencia instalada\.<\/li>/);
+  // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 10):
+  // «kWp» y «on-grid» se explican en su primera aparición (la lista del
+  // resultado, estática y dinámica). La línea del método no cambia.
+  assert.match(html, /<li><strong>Paneles:<\/strong> 5 paneles de 550 W, con 2,75 kWp \(kilovatios pico: la potencia máxima del conjunto\) de potencia instalada\.<\/li>/);
   assert.match(html, /<li><strong>Techo:<\/strong> 13 m² aproximadamente\.<\/li>/);
-  assert.match(html, /<li><strong>Inversor:<\/strong> unos 2,5 kW \(on-grid\) como referencia inicial\.<\/li>/);
+  assert.match(html, /<li><strong>Inversor:<\/strong> unos 2,5 kW \(on-grid: conectado a la red, sin baterías\) como referencia inicial\.<\/li>/);
   assert.match(html, /id="solar-formula-titulo"/);
   assert.match(html, /id="solar-formula-baterias"/);
   assert.match(html, /id="solar-formula-inversor"/);

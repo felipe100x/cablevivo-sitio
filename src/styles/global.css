@@ -20,7 +20,10 @@
     --surface: #f8fafc;
     --surface-2: #f1f5f9;
     --text: #0f172a;
-    --text-muted: #475569;
+    /* Decisión 18 (auditoría continua 6 dic 2026; Gemini + 2.º agente):
+       sin colores nuevos; el gris de ayuda se oscurece un punto, #475569
+       → #334155 (Slate 700; contraste 10,35:1 sobre blanco, antes 7,58:1). */
+    --text-muted: #334155;
     --link: #1d4ed8;
     --link-text: #8a4d12;
     --cta: #1d4ed8;
@@ -65,6 +68,8 @@
     padding: 0.5rem 0.75rem;
     display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center;
     justify-content: space-between;
+    /* Ancla del desplegable móvil del nav (hermano del <details>). */
+    position: relative;
   }
   /* Con texto al 200 % (390 px) marca + hamburguesa no caben en una barra
      (404 px): con wrap la hamburguesa baja a su propia fila, a la derecha
@@ -82,11 +87,16 @@
   /* Enlace de la página exacta: amarillo + subrayado (más que color, consenso 2–0). */
   .site-header nav a[aria-current="page"] { color: var(--marca-amarillo); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 
-  /* Menú hamburguesa móvil (ronda v4-opt, 6 dic 2026): <details> sin JS.
-     En móvil el botón queda en la misma barra que la marca y el menú
-     abierto es un desplegable absoluto bajo la cabecera; en escritorio el
-     <details> es display:contents (la regla de autor sobre el nav vence
-     el ocultado del <details> cerrado) y el summary no se muestra. */
+  /* Menú hamburguesa móvil (ronda v4-opt, 6 dic 2026; reestructurado por
+     la corrección de la auditoría continua, punto 1, 6 dic 2026): el
+     <nav> es HERMANO del <details>, no su hijo. El intento anterior
+     (display:flex en el nav dentro del <details> cerrado) NO funcionó:
+     un <details> cerrado colapsa la caja de su contenido y el nav
+     quedaba con ancho 0 y los enlaces fuera de la pantalla. En móvil el
+     botón queda en la misma barra que la marca y el menú abierto es un
+     desplegable absoluto bajo la cabecera (`.nav-menu[open] + nav`, solo
+     <720 px); en escritorio el <details> se oculta y el <nav> va en
+     línea, siempre visible. */
   .nav-menu { position: relative; margin-left: auto; }
   .nav-menu > summary {
     list-style: none; cursor: pointer; color: #fff; min-height: 44px; min-width: 44px;
@@ -98,29 +108,35 @@
   .nav-menu > summary::-webkit-details-marker { display: none; }
   .nav-menu > summary:hover { color: var(--marca-amarillo); }
   .nav-menu > summary:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
-  .nav-menu nav {
+  .site-header > nav {
     display: none;
     position: absolute; top: calc(100% + 0.5rem); right: 0; z-index: 30;
     min-width: 220px; flex-direction: column; align-items: stretch;
     background: var(--marca-grafito); border: 2px solid var(--marca-amarillo);
     border-radius: 8px; padding: 0.5rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
   }
-  /* La regla de autor display:flex del nav vencería el ocultado del
-     <details> cerrado: el menú solo se muestra con [open]. */
-  .nav-menu[open] nav { display: flex; }
-  .nav-menu nav a { padding: 0 0.75rem; border-radius: 8px; }
-  .nav-menu nav a:hover { background: rgba(255, 212, 0, 0.1); }
+  /* El menú móvil solo se muestra con [open] (y solo <720 px: en
+     escritorio el <details> está oculto y no se puede abrir). */
+  @media (max-width: 719px) {
+    .nav-menu[open] + nav { display: flex; }
+  }
+  .site-header > nav a { padding: 0 0.75rem; border-radius: 8px; }
+  .site-header > nav a:hover { background: rgba(255, 212, 0, 0.1); }
   @media (min-width: 720px) {
     .site-header { padding: 0.75rem 1rem; flex-wrap: wrap; }
     .brand { font-size: 1.25rem; }
-    .nav-menu { display: contents; }
-    .nav-menu > summary { display: none; }
-    .nav-menu nav {
+    .nav-menu { display: none; }
+    /* Punto 1: el nav de escritorio va en línea, siempre visible, fuera
+       del <details> (ver comentario del bloque: el <details> cerrado lo
+       colapsaba). */
+    .site-header > nav {
+      display: flex;
       position: static; min-width: 0; flex-direction: row; align-items: center;
       background: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none;
+      margin-left: auto;
     }
-    .nav-menu nav a { padding: 0; }
-    .nav-menu nav a:hover { background: transparent; }
+    .site-header > nav a { padding: 0; }
+    .site-header > nav a:hover { background: transparent; }
   }
   /* En móvil el grupo ocupa todo el ancho: el menú queda en su propia fila
      y no deja «Calculadoras / Sobre» flotando al lado de los ítems. */
@@ -256,6 +272,17 @@
     border-radius: 8px; padding: 1rem; margin: 2rem 0;
   }
   @media (min-width: 720px) { .calculadora { padding: 1.5rem; } }
+  /* Decisión 15 (auditoría continua 6 dic 2026; Gemini + 2.º agente):
+     en MÓVIL el formulario va primero y el dibujo después (el visitante
+     llega desde un Short a calcular); en escritorio el dibujo sigue
+     primero (orden del DOM). Solo CSS (order): el DOM no cambia.
+     Contrapartida: en móvil el dibujo queda tras TODO el formulario,
+     incluidas las secciones plegadas. */
+  @media (max-width: 719px) {
+    .calculadora { display: flex; flex-direction: column; }
+    .calculadora > #calc-form,
+    .calculadora > #solar-form { order: -1; }
+  }
   .calculadora > h2 { margin-top: 0; }
 
   /* Tarjeta de resultado: panel marino, número grande blanco/amarillo (§10, bloque 6). */
@@ -493,6 +520,26 @@
   .btn-ver-resultado:hover { background: #2a2c2f; color: var(--marca-amarillo); }
   @media (min-width: 720px) { .btn-ver-resultado { width: auto; } }
 
+  /* Botón «Copiar dirección» del feed (punto 14, auditoría continua
+     6 dic 2026): mismo estilo de botón, tamaño contenido. */
+  .btn-copiar-feed {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0.5rem 1rem; margin-left: 0.5rem;
+    background: var(--marca-grafito); color: var(--marca-amarillo);
+    border: 2px solid var(--marca-grafito); border-radius: 8px;
+    font-weight: 700; font-size: 0.875rem; font-family: inherit; cursor: pointer;
+  }
+  .btn-copiar-feed:hover { background: #2a2c2f; color: var(--marca-amarillo); }
+
+  /* Ficha del panel dentro del popover solar (punto 13): separa la
+     ficha de los campos con una línea y aire; títulos compactos. */
+  #casa-popover-ficha {
+    border-top: 1px solid var(--border); margin-top: 0.5rem; padding-top: 0.75rem;
+  }
+  #casa-popover-ficha h4 { font-size: 0.95rem; margin: 0.75rem 0 0.25rem; }
+  #casa-popover-ficha h4:first-child { margin-top: 0; }
+  #casa-popover-ficha p { margin: 0.25rem 0; font-size: 0.875rem; }
+
   /* Distintivos del <summary> de ajustes (F1.1): «Ajustes modificados» y
      «[!] Error en ajustes» (icono + texto, nunca solo color). */
   .ajustes-modificados { font-size: 0.875rem; font-weight: 700; color: var(--link-text); margin-left: 0.5rem; }
@@ -517,8 +564,17 @@
 
   /* Diagrama, simulación y presupuesto plegados (orden+3D, 5 dic 2026):
      mismo marco que fórmula y comparador. */
-  .diagrama-detalle, .simulacion-detalle, .presupuesto-detalle { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 1rem; }
-  .diagrama-detalle summary, .simulacion-detalle summary, .presupuesto-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  /* Corrección auditoría continua 6 dic 2026, punto 9: «¿Qué distancia
+     máxima…?» no estaba en este grupo: su <details> no tenía marco ni
+     relleno y su summary no era flex, así que el «▼» caía en su propia
+     línea. Entra en el mismo marco y en el mismo summary flex. */
+  .diagrama-detalle, .simulacion-detalle, .presupuesto-detalle, .distancia-maxima-detalle { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 1rem; }
+  .diagrama-detalle summary, .simulacion-detalle summary, .presupuesto-detalle summary, .distancia-maxima-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  /* Punto 9, 2.ª parte: «Simulación guiada» tiene padding horizontal 0
+     en el <details> (alineación de campos, 5 dic 2026), así que su título
+     quedaba pegado al borde. El relleno va en el summary, no en el
+     <details>: el título respira y los campos siguen alineados. */
+  .simulacion-detalle > summary { padding-left: 1rem; padding-right: 1rem; }
   .presupuesto-detalle .presupuesto { margin-top: 0.5rem; border-top: none; padding-top: 0; }
   .norma-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 
@@ -541,9 +597,12 @@
      «− [valor] +» queden juntos en una sola fila y no se parta la pareja.
      Sigue siendo botón (mismo id y texto) con objetivo táctil de 44 px. */
   .diagrama-zoom button.diagrama-zoom-restablecer { min-height: 44px; min-width: 0; padding: 0.5rem 0.25rem; border: 0; background: transparent; color: var(--enlace-texto); text-decoration: underline; font-weight: 600; }
-  /* Barra de veredicto bajo el visor (D1): misma barra que la del
-     resultado, sin margen superior extra (va pegada al visor). */
-  #diagrama-veredicto-barra { margin-top: 0.5rem; }
+  /* Barra de veredicto (D1 + corrección auditoría continua 6 dic 2026,
+     punto 7): va SOBRE el visor, entre la barra de controles y el dibujo,
+     para que entre en la primera pantalla sin bajar; antes iba bajo el
+     visor y quedaba cortada por el borde inferior. Misma barra que la
+     del resultado. */
+  #diagrama-veredicto-barra { margin-top: 0.5rem; margin-bottom: 0.5rem; }
   /* En móvil la barra a 1 rem ocupaba 2 líneas (80 px) y su fondo caía
      30 px bajo el viewport 390×844; a 0,875 rem + padding 0,5 rem cabe
      en 1 línea (~41 px) y dibujo + veredicto entran justos (fondo ~835).
@@ -561,10 +620,13 @@
     .diagrama-visor { padding: 0.25rem; }
     .diagrama-vistas button, .diagrama-zoom button { min-height: 44px; padding: 0.5rem; }
     .hero { padding: 1rem; }
-    /* D10: el dibujo del hero terminaba justo en el borde inferior del
-       viewport (fondo 844 = alto 844); con 230 px de alto máximo queda
-       ~16 px de aire y la etiqueta ΔU (~mitad del dibujo) no se corta. */
-    .hero figure img { max-height: 230px; width: auto; max-width: 100%; margin: 0 auto; }
+    /* Corrección auditoría continua 6 dic 2026, punto 8: el tope de
+       230 px encogía el dibujo del héroe en móvil (300 px de ancho, rótulos
+       de ~12 px) y sus rótulos se solapaban con el tablero y el cable.
+       Sin tope, el dibujo va a ancho completo (~358 px) y los rótulos se
+       leen; la etiqueta ΔU queda dentro de la imagen, sin cortarse. El
+       tope D10 queda DEROGADO por esta corrección. */
+    .hero figure img { max-height: none; }
   }
   .diagrama-visor { position: relative; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.5rem; }
   .diagrama-visor svg { display: block; width: 100%; height: auto; max-width: 640px; margin: 0 auto; }
@@ -635,11 +697,12 @@
   .modo-numeros .diagrama-visor { display: none; }
   .diagrama-ficha { border: 1px solid var(--border); border-left: 4px solid var(--marca-amarillo); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 0.75rem; }
   .diagrama-ficha h4 { margin-top: 0; }
-  .diagrama-estado { font-weight: 700; margin: 0.75rem 0 0; }
-  .diagrama-estado.dentro-limite { color: var(--acento-calido); }
-  .diagrama-estado.supera-limite { color: var(--danger); }
-  .diagrama-estado-svg { display: none; font-size: 18px; fill: var(--danger); font-weight: 700; }
-  .diagrama-con-error .diagrama-estado-svg { display: block; }
+  /* .diagrama-estado (línea de texto bajo el dibujo) ELIMINADO en la
+     corrección de la auditoría continua 6 dic 2026, punto 7: duplicaba
+     la banda roja del veredicto. El badge del SVG (.diagrama-estado-svg)
+     se eliminó en la corrección de condiciones del segundo agente,
+     6 dic 2026, por el mismo motivo: segunda frase de veredicto en la
+     misma vista. */
   .diagrama-parte.diagrama-error .bomba-voluta { stroke: var(--danger); stroke-width: 3; }
   .diagrama-numeros { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 0.75rem; }
   .diagrama-numeros h4 { margin-top: 0; }
@@ -690,7 +753,21 @@
   .diagrama-popover-prioridad label { display: inline-block; margin-right: 1rem; font-weight: 400; }
   /* Bug 5 dic 2026: las acciones van en fila al pie del popover, siempre
      visibles dentro de él (el JS lo mantiene entero en el viewport). */
-  .diagrama-popover-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  /* Corrección auditoría continua 6 dic 2026, punto 3: con el popover
+     alto (solar) los botones quedaban bajo el pliegue aunque el JS
+     limitara la altura. Las acciones son sticky al pie del popover, con
+     fondo propio: al desplazar el cuerpo, «Aceptar» y «Cerrar» siguen
+     visibles. Rige para el popover de escritorio y para la hoja
+     inferior móvil (que ya tiene scroll interno). */
+  .diagrama-popover-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; position: sticky; bottom: 0; background: var(--bg); padding: 0.5rem 0 0.25rem; }
+  /* Punto 3, 2.ª parte: el popover solar en escritorio va en dos
+     columnas (los campos se agrupan de dos en dos; aviso, ayudas y ficha
+     ocupan el ancho completo), para que no tape el título ni el zoom. */
+  @media (min-width: 640px) {
+    #casa-popover-cuerpo { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.75rem; align-items: start; }
+    #casa-popover-cuerpo .popover-campo { min-width: 0; }
+    #casa-popover-cuerpo .popover-ancho { grid-column: 1 / -1; }
+  }
   .diagrama-popover-acciones .btn-primario, .diagrama-popover-acciones .btn-secundario { flex: 1 1 auto; }
   /* Valores del resultado cliqueables (aclaración 5 dic 2026): negrita +
      subrayado, nunca solo color; foco visible al llegar al campo. */

@@ -2,7 +2,8 @@
 // Layout base — CABLE VIVO, rediseño 5 dic 2026 (estudio de diseño §12) +
 // completitud 5 dic 2026 (consenso GPT + Gemini 2–0).
 // Paleta clara final: fondo #FFFFFF, texto #0F172A (18,9:1 AAA), secundario
-// #475569 (5,9:1 AA), enlace/botón #1D4ED8 (5,9:1 AA). Amarillo de marca
+// #334155 (10,35:1 AAA; antes #475569, oscurecido un punto por la decisión
+// 18 de la auditoría continua, 6 dic 2026), enlace/botón #1D4ED8 (5,9:1 AA). Amarillo de marca
 // #FFD400 solo no-textual (sobre grafito 12,41:1). Enlaces de texto siguen
 // en #8A4D12 (6,66:1 AA): la P5 de Gemini (cobre #C8752D, 3,48:1) se RECHAZÓ
 // con medición. Sin modo oscuro en el lanzamiento (P0-7 del estudio).
@@ -28,8 +29,9 @@ interface Props {
   image?: string;
   noindex?: boolean;
   jsonLd?: string;
+  keywords?: string[];
 }
-const { title, description, canonical, image, noindex, jsonLd } = Astro.props;
+const { title, description, canonical, image, noindex, jsonLd, keywords } = Astro.props;
 const ruta = Astro.url.pathname;
 const enGuias = ruta.startsWith('/guias/');
 const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as const } : {});
@@ -37,20 +39,26 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
 <!doctype html>
 <html lang="es-CL">
   <head>
-    <BaseHead title={title} description={description} canonical={canonical} image={image} noindex={noindex} jsonLd={jsonLd} />
+    <BaseHead title={title} description={description} canonical={canonical} image={image} noindex={noindex} jsonLd={jsonLd} keywords={keywords} />
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
       <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" />CABLE VIVO</a>
-      <!-- Menú móvil (ronda v4-opt, 6 dic 2026): en <720 px la navegación
-           vive tras una hamburguesa (<details>/<summary>, sin JS, mismo
-           patrón que «Guías»); la cabecera queda en una sola barra y no
-           come ~140 px de primera pantalla. En escritorio el <details>
-           es display:contents y el menú se ve siempre (el summary se
-           oculta); el desplegable «Guías» interior no cambia. -->
+      <!-- Menú (ronda v4-opt, 6 dic 2026; reestructurado por la corrección
+           de la auditoría continua, punto 1, 6 dic 2026): el <nav> es
+           HERMANO del <details>, no su hijo. Un <details> cerrado colapsa
+           la caja de su contenido aunque el hijo declare display:flex
+           (verificado en Chromium: el nav quedaba con ancho 0 y los
+           enlaces fuera de la pantalla, a la derecha). En móvil (<720 px)
+           la navegación vive tras la hamburguesa (<details>/<summary>,
+           sin JS); el CSS muestra el <nav> hermano cuando el <details>
+           está abierto (`.nav-menu[open] + nav`). En escritorio el
+           <details> se oculta y el <nav> va en línea, siempre visible.
+           El desplegable «Guías» interior no cambia. -->
       <details class="nav-menu">
         <summary><span aria-hidden="true">☰</span> Menú</summary>
+      </details>
       <nav aria-label="Principal">
         <details class="nav-grupo">
           <summary class={enGuias ? 'activo' : undefined}>
@@ -66,7 +74,6 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         <a href="/calculadoras/" {...actual('/calculadoras/')}>Calculadoras</a>
         <a href="/sobre/" {...actual('/sobre/')}>Sobre</a>
       </nav>
-      </details>
     </header>
     <main id="contenido">
       <slot />

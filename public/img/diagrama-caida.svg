@@ -101,8 +101,13 @@
     <rect x="336" y="260" width="12" height="26" rx="2" class="terminal" />
     <circle cx="342" cy="268" r="2.5" fill="#d97706" />
     <circle cx="342" cy="278" r="2.5" fill="#d97706" />
-    <text x="238" y="222" class="etiqueta etiqueta-valor">Cable · 80 m (solo ida)</text>
-    <text x="238" y="306" class="etiqueta etiqueta-valor">ΔU 11,0 V (5,0 %)</text>
+    <!-- Corrección auditoría continua 6 dic 2026, punto 8: el rótulo largo
+         «Cable · 80 m (solo ida)» se montaba sobre el tablero en móvil
+         (empieza en x=123, el tablero termina en x=132). Rótulo corto
+         centrado en el tramo (x=250), igual que en el diagrama
+         interactivo; «solo ida» sigue en la vista números y el formulario. -->
+    <text x="250" y="222" class="etiqueta etiqueta-valor">Cable · 80 m</text>
+    <text x="250" y="306" class="etiqueta etiqueta-valor">ΔU 11,0 V (5,0 %)</text>
   </g>
 
   <!-- Bomba centrífuga de superficie, vista lateral: motor con aletas + voluta con descarga arriba y succión al costado -->

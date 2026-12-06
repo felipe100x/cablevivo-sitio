@@ -13,11 +13,14 @@
    - Seleccionar un panel abre el POPOVER anclado a él (ronda v4, B2,
      6 dic 2026: antes abría la ficha de abajo y la página hacía scroll
      hasta ella, perdiendo la casa de vista) y despacha
-     'solar:panel-seleccionado'; la UI actualiza el resumen visible a
-     «Ficha del panel seleccionado: panel 3 de 5» sin abrir la ficha ni
-     desplazar la página. El popover sigue el modelo de caida-diagrama.js
-     (Popover API + fallback, Enter/Aceptar confirman y devuelven el foco
-     al panel). Las flechas mueven la selección sin abrir el popover.
+     'solar:panel-seleccionado'. El popover es AHORA el único mecanismo
+     por clic (corrección auditoría continua 6 dic 2026, punto 13):
+     edita los 4 campos Y muestra la ficha del panel dentro; la
+     <details id="solar-ficha"> aparte se eliminó y la UI ya no escucha
+     la selección. El popover sigue el modelo de caida-diagrama.js
+     (Popover API + fallback, Enter/Aceptar cierran y devuelven el foco
+     al panel; el valor ya se aplica al teclear). Las flechas mueven la
+     selección sin abrir el popover.
      Roving tabindex (una parada de Tab + flechas).
    - SIN zoom automático al seleccionar un panel (A2, 2–0): la selección
      conserva el encuadre; el zoom manual sigue disponible y «Cerrar
@@ -162,7 +165,8 @@
       mostrar = Math.min(total, MAX_MOSTRAR);
       if (caben !== null) mostrar = Math.min(mostrar, caben);
       // Al cambiar una entrada válida, la selección vuelve al resultado
-      // (panel 1) y se comunica el reinicio por el resumen de la ficha.
+      // (panel 1); el popover abierto re-renderiza su ficha con el
+      // resultado nuevo (sincronizarPopover, punto 13).
       seleccionado = 1;
       grupo.innerHTML = '';
       if (grupoCeldas) grupoCeldas.innerHTML = '';
@@ -249,7 +253,9 @@
 
     // B3 (6 dic 2026): el evento lleva 'origen': 'usuario' al seleccionar
     // por clic/teclado, 'sistema' al renderizar (el cálculo inicial y los
-    // recálculos reinician el resumen al panel 1 sin abrir la ficha).
+    // recálculos reinician la selección al panel 1 sin abrir el popover).
+    // La UI ya no escucha este evento (punto 13): solo el popover usa la
+    // selección, y la vista números la muestra en #cnum-seleccionado.
     function despacharSeleccion(origen) {
       document.dispatchEvent(new CustomEvent('solar:panel-seleccionado', {
         detail: { panel: seleccionado, total: total, origen: origen || 'sistema' }
@@ -302,11 +308,12 @@
     /* --- Popover anclado al panel (ronda v4, B2; modelo caida-diagrama.js:
            HTML Popover API + fallback a <div> absoluto; posicionamiento
            por JS con getBoundingClientRect, con clamp al viewport/visor).
-           Edita los mismos 4 campos del editor de la ficha (potencia con
-           «Otro» manual, área, orientación, tensión de baterías) y escribe
-           en los campos canónicos del formulario, que son la única fuente
-           de verdad: cada cambio dispara input/change en el canónico y la
-           calculadora recalcula por el camino normal. --- */
+           Edita los 4 campos (potencia con «Otro» manual, área,
+           orientación, tensión de baterías) y escribe en los campos
+           canónicos del formulario, que son la única fuente de verdad:
+           cada cambio dispara input/change en el canónico y la
+           calculadora recalcula por el camino normal. La ficha del panel
+           vive dentro del popover (punto 13). --- */
     var popoverAbierto = false;
     var popoverPanel = null;
     var usaPopoverAPI = false;
@@ -351,13 +358,27 @@
         p.textContent = txt;
         return p;
       };
+      // Un campo del popover: su <div class="popover-campo"> lo agrupa
+      // (corrección auditoría continua 6 dic 2026, punto 3: en escritorio
+      // los campos van en dos columnas por CSS; en móvil, una columna).
+      var campo = function (lab, control, ayudaEl) {
+        var div = document.createElement('div');
+        div.className = 'popover-campo';
+        div.appendChild(lab);
+        div.appendChild(control);
+        if (ayudaEl) div.appendChild(ayudaEl);
+        popoverCuerpo.appendChild(div);
+        return div;
+      };
       // Aviso prominente (ronda v4-opt, D6): el cambio afecta a TODOS los
       // paneles iguales, no solo al clicado; va primero, en negrita.
+      // Punto 13: aclara que la selección solo IDENTIFICA este panel.
       var avisoTodos = document.createElement('p');
-      avisoTodos.className = 'campo-ayuda';
+      avisoTodos.className = 'campo-ayuda popover-ancho';
       var avisoFuerte = document.createElement('strong');
       avisoFuerte.textContent = 'Se aplica a todos los paneles iguales.';
       avisoTodos.appendChild(avisoFuerte);
+      avisoTodos.appendChild(document.createTextNode(' La selección identifica este panel; los cambios se aplican a todos.'));
       popoverCuerpo.appendChild(avisoTodos);
       // Potencia (select clonado del canónico + manual con «Otro»).
       var labPot = document.createElement('label');
@@ -391,9 +412,8 @@
       inpMan.addEventListener('input', function () {
         escribirCanonico('solar-potencia-manual', inpMan.value, 'input');
       });
-      popoverCuerpo.appendChild(labPot);
-      popoverCuerpo.appendChild(selPot);
-      popoverCuerpo.appendChild(wrapManual);
+      var campoPot = campo(labPot, selPot);
+      campoPot.appendChild(wrapManual);
       // Área (D6): «Vacío = 2,58 m²» no se entendía; la etiqueta dice
       // qué es el valor por defecto y el placeholder es un ejemplo.
       var labArea = document.createElement('label');
@@ -410,9 +430,7 @@
       inpArea.addEventListener('input', function () {
         escribirCanonico('solar-area', inpArea.value, 'input');
       });
-      popoverCuerpo.appendChild(labArea);
-      popoverCuerpo.appendChild(inpArea);
-      popoverCuerpo.appendChild(ayuda('Si la dejas vacía se usa 2,58 m² (panel de referencia de 550 W).'));
+      campo(labArea, inpArea, ayuda('Si la dejas vacía se usa 2,58 m² (panel de referencia de 550 W).'));
       // Orientación.
       var labOri = document.createElement('label');
       labOri.setAttribute('for', 'casa-popover-orientacion');
@@ -423,10 +441,8 @@
       selOri.addEventListener('change', function () {
         escribirCanonico('solar-orientacion', selOri.value, 'change');
       });
-      popoverCuerpo.appendChild(labOri);
-      popoverCuerpo.appendChild(selOri);
       // Por qué Norte (D6): en Chile el sol recorre el norte.
-      popoverCuerpo.appendChild(ayuda('Norte: en Chile el sol recorre el norte, así el techo recibe más sol durante el día.'));
+      campo(labOri, selOri, ayuda('Norte: en Chile el sol recorre el norte, así el techo recibe más sol durante el día.'));
       // Tensión del sistema para baterías.
       var labVol = document.createElement('label');
       labVol.setAttribute('for', 'casa-popover-voltaje');
@@ -437,11 +453,92 @@
       selVol.addEventListener('change', function () {
         escribirCanonico('solar-voltaje-sistema', selVol.value, 'change');
       });
-      popoverCuerpo.appendChild(labVol);
-      popoverCuerpo.appendChild(selVol);
       // Por qué 48 V (D6): tensión habitual de los bancos de litio.
-      popoverCuerpo.appendChild(ayuda('48 V es la tensión habitual de los bancos con baterías de litio como la Pylontech US5000.'));
-      popoverCuerpo.appendChild(ayuda('Pulsa Enter o «Aceptar» para confirmar.'));
+      campo(labVol, selVol, ayuda('48 V es la tensión habitual de los bancos con baterías de litio como la Pylontech US5000.'));
+      // Ficha del panel (punto 13): el contenido se dibuja en
+      // renderFichaPopover con el último resultado; aquí solo se crea el
+      // contenedor, que ocupa el ancho completo del popover.
+      var ficha = document.createElement('section');
+      ficha.id = 'casa-popover-ficha';
+      ficha.className = 'popover-ancho';
+      popoverCuerpo.appendChild(ficha);
+      renderFichaPopover();
+      // Punto 12: «Aceptar» no confirma nada — el valor ya se aplica al
+      // teclear —, cierra el editor (misma frase que en caída).
+      popoverCuerpo.appendChild(ayuda('Edita el valor; el resultado se actualiza al instante. Pulsa Enter o «Aceptar» para cerrar el editor.'));
+    }
+    // Ficha del panel dentro del popover (corrección auditoría continua
+    // 6 dic 2026, punto 13): un solo mecanismo por clic — el popover
+    // edita Y muestra la ficha; la <details id="solar-ficha"> aparte se
+    // eliminó. El texto del área ya no dice «panel de referencia de
+    // 550 W» a secas tras elegir 450 W (punto 10): aclara que es el área
+    // supuesta del panel de referencia, no la de tu panel elegido.
+    function textoVoltajes(potenciaW) {
+      var M = window.MedidasSolar;
+      var fmtV = function (x) { return String(x).replace('.', ','); };
+      var sinRango = fmtV(potenciaW) + ' W: Sin rango adoptado; consulta la ficha de tu modelo.';
+      if (!M || !M.referenciaVoltajes) return sinRango;
+      var ref = M.referenciaVoltajes(potenciaW);
+      var fmtV1 = function (o) {
+        if (!o) return null;
+        if (o.valor !== undefined) return fmtV(o.valor) + ' V';
+        if (o.min !== undefined && o.max !== undefined) return fmtV(o.min) + '–' + fmtV(o.max) + ' V';
+        return null;
+      };
+      if (ref.sinRango) {
+        var t = fmtV(potenciaW) + ' W: ' + ref.texto + '.';
+        if (ref.vmpp && ref.impp) {
+          t += ' Solo Vmpp ' + fmtV(ref.vmpp.valor) + ' V / Impp ' + fmtV(ref.impp.valor) + ' A (' + ref.modelo + '), sin Voc.';
+        } else if (ref.modelo) {
+          t += ' (' + ref.modelo + ', solo wattaje verificado).';
+        }
+        return t;
+      }
+      return fmtV(potenciaW) + ' W: Vmp ' + fmtV1(ref.vmp) + ', Voc ' + fmtV1(ref.voc) + ' (' + ref.modelo + ').';
+    }
+    function renderFichaPopover() {
+      var ficha = document.getElementById('casa-popover-ficha');
+      if (!ficha) return;
+      ficha.innerHTML = '';
+      var d = ultimoResultado;
+      var total = d ? d.paneles : mostrar;
+      var sel = popoverPanel !== null ? Math.min(popoverPanel, total) || 1 : 1;
+      var h = document.createElement('h4');
+      h.textContent = 'Ficha del panel ' + sel + ' de ' + total;
+      ficha.appendChild(h);
+      if (!d) {
+        var sin = document.createElement('p');
+        sin.textContent = 'Aún no hay un cálculo válido: corrige los valores para ver la ficha.';
+        ficha.appendChild(sin);
+        return;
+      }
+      // La parte por panel es el TOTAL entre los paneles (347,9 ÷ 5 =
+      // 69,6 kWh/mes), no kwhPorPanel dividido otra vez (13,92, falso).
+      var parte = d.paneles > 0 ? d.generacionMensual / d.paneles : null;
+      var p1 = document.createElement('p');
+      // Si el panel elegido ES el de referencia (550 W), la aclaración
+      // «no a tu panel de 550 W» se contradice sola: se omite.
+      var areaTxt = d.areaEstimada
+        ? (d.potenciaW === 550
+          ? ' (área supuesta del panel de referencia de 550 W)'
+          : ' (área supuesta: corresponde al panel de referencia de 550 W, no a tu panel de ' + fmt(d.potenciaW, 0) + ' W)')
+        : ' (de la ficha de tu modelo)';
+      p1.textContent = 'Panel ' + sel + ' de ' + total + ', seleccionado. Potencia: ' + fmt(d.potenciaW, 0) + ' W. Área: ' + fmt(d.areaPanel, 2) + ' m²' + areaTxt + '.';
+      ficha.appendChild(p1);
+      if (parte !== null) {
+        var p2 = document.createElement('p');
+        p2.textContent = 'Parte estimada del total por panel: ' + fmt(parte, 1) + ' kWh/mes. Se calcula dividiendo la generación total estimada entre ' + total + ' paneles iguales (' + fmt(d.generacionMensual, 1) + ' ÷ ' + total + '). Es un reparto aritmético del total, no una medición por panel.';
+        ficha.appendChild(p2);
+      }
+      var h5 = document.createElement('h4');
+      h5.textContent = 'Voltajes de referencia del panel';
+      ficha.appendChild(h5);
+      var p3 = document.createElement('p');
+      p3.textContent = 'Consulta valores de referencia por modelo; no modifican el voltaje de tu instalación ni este cálculo.';
+      ficha.appendChild(p3);
+      var p4 = document.createElement('p');
+      p4.textContent = textoVoltajes(d.potenciaW);
+      ficha.appendChild(p4);
     }
     // El recálculo reescribe los paneles (renderizar) y puede cambiar los
     // canónicos: el popover abierto se sincroniza sin pisar el campo que
@@ -482,6 +579,9 @@
           else posicionarPopover(p);
         }
       }
+      // La ficha del popover también se actualiza con el recálculo
+      // (punto 13): potencia, área y parte por panel siguen al resultado.
+      renderFichaPopover();
     }
     var focoAlCerrar = false;
     function sincronizarEstadoCerrado() {
@@ -556,7 +656,13 @@
       var vrect = visor ? visor.getBoundingClientRect() : { left: 0, right: window.innerWidth, width: window.innerWidth };
       popover.style.maxHeight = '';
       popover.style.overflowY = '';
-      var ph = Math.min(popover.offsetHeight, window.innerHeight - 16);
+      // Punto 3 (auditoría continua 6 dic 2026): el popover no tapa la
+      // barra de zoom («Acercar / alejar»): empieza bajo ella y su altura
+      // máxima se recorta en consecuencia (con scroll interno; los botones
+      // Aceptar/Cerrar son sticky y siguen visibles).
+      var barraCasa = document.querySelector('#casa-solar .diagrama-barra');
+      var yMinCasa = barraCasa ? Math.round(barraCasa.getBoundingClientRect().bottom) + 8 : 8;
+      var ph = Math.min(popover.offsetHeight, window.innerHeight - yMinCasa - 8);
       if (ph < popover.offsetHeight) {
         popover.style.maxHeight = ph + 'px';
         popover.style.overflowY = 'auto';
@@ -576,7 +682,7 @@
         flechaClase = 'ancla-derecha';
       }
       x = Math.max(8, Math.min(x, window.innerWidth - pw - 8));
-      var y = Math.max(8, Math.min(rect.top, window.innerHeight - ph - 8));
+      var y = Math.max(yMinCasa, Math.min(rect.top, window.innerHeight - ph - 8));
       popover.style.left = x + 'px';
       popover.style.top = y + 'px';
       popover.classList.remove('ancla-izquierda', 'ancla-derecha');
@@ -595,10 +701,12 @@
       var g = panelActual(n);
       if (!g) return;
       if (popoverTitulo) popoverTitulo.textContent = 'Editar paneles';
+      // popoverPanel ANTES de construir: la ficha del popover dice
+      // «Panel N de M» y se dibuja dentro de construirPopover.
+      popoverPanel = n;
       construirPopover();
       var yaAbierto = popoverAbierto;
       popoverAbierto = true;
-      popoverPanel = n;
       paneles().forEach(function (p) {
         p.setAttribute('aria-expanded', Number(p.getAttribute('data-panel')) === n ? 'true' : 'false');
       });
@@ -775,6 +883,14 @@
       // se re-ancla al mismo panel y se sincronizan sus campos.
       sincronizarPopover();
     });
+
+    // Estado inicial (corrección auditoría continua 6 dic 2026, punto 13):
+    // la casa carga diferida (requestIdleCallback) y se pierde el primer
+    // 'solar:actualizado' que la UI despacha al calcular: sin esto, la
+    // ficha del popover decía «Aún no hay un cálculo válido» al abrirla
+    // por primera vez sin haber tocado nada. Al iniciar, se pide el
+    // resultado vigente y la UI lo re-despacha.
+    document.dispatchEvent(new CustomEvent('solar:pedir-actualizado'));
 
     // Estado inicial: caso precargado (5 paneles); la UI lo confirma por
     // evento al calcular. Si el evento no llega, el HTML estático queda.

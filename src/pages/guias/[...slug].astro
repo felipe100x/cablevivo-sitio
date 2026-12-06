@@ -86,13 +86,15 @@ const jsonLd = JSON.stringify({
   ],
 });
 ---
-<Layout title={entry.data.title} description={entry.data.description} canonical={url} jsonLd={jsonLd}>
+<!-- Punto 10 (auditoría continua 6 dic 2026): las palabras clave
+     salen de la línea visible y pasan al <head> como meta (BaseHead). -->
+<Layout title={entry.data.title} description={entry.data.description} canonical={url} jsonLd={jsonLd} keywords={entry.data.keywords}>
   <nav class="breadcrumbs" aria-label="Migas de pan">
     <a href="/">Inicio</a> › <a href="/guias/">Guías</a> ›
     <a href="/guias/fallas/">Fallas</a> › {entry.data.title.replace(' | CABLE VIVO', '')}
   </nav>
   <p class="meta">
-    Por {entry.data.author} · Última revisión: {fecha} · {minutos} min de lectura · Palabras clave: {entry.data.keywords.join(', ')}
+    Por {entry.data.author} · Última revisión: {fecha} · {minutos} min de lectura
   </p>
   <Content />
 

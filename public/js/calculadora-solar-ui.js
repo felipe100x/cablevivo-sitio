@@ -7,11 +7,16 @@
    estándar». La comuna con preset llena la HSP; Concepción/Puerto Montt
    son rangos sin preset y «Otra comuna» exige HSP manual. Cada cálculo
    válido despacha 'solar:actualizado' con el resultado (o null con error)
-   para la casa isométrica; cada selección de panel llega como
-   'solar:panel-seleccionado' y actualiza la ficha. */
+   para la casa isométrica. La ficha del panel vive en el popover de la
+   casa (solar-diagrama.js, punto 13, auditoría continua 6 dic 2026):
+   esta UI ya no escucha 'solar:panel-seleccionado' ni tiene editor de
+   ficha; el popover edita los campos canónicos por su propio camino. */
 'use strict';
 (function () {
-  window.addEventListener('DOMContentLoaded', () => {
+  // Guarda de readyState (preventiva, mismo defecto que calculadora-ui.js:
+  // B3, auditoría continua 6 dic 2026). Si el script se inyecta tarde,
+  // DOMContentLoaded ya pasó; inicializar de inmediato en ese caso.
+  function init() {
     const api = window.CalculadoraSolar;
     const form = document.getElementById('solar-form');
     if (!api || !form) return;
@@ -248,7 +253,6 @@
     let ultimoResultado = null;
     let ultimoValido = false;
     let ultimoTexto = '';
-    let panelSeleccionado = 1;
 
     // ---- Cantidad elegida (ronda v3, 6 dic 2026; metodo §7) ----
     // elegidosManual = null → la elegida sigue a la calculada; con valor,
@@ -352,11 +356,13 @@
       let html = '<p><strong>' + d.frase + '</strong></p>';
       html += '<p>Para un consumo de ' + enlaceValor('#solar-consumo', fmtEntero(num(estado.consumo)) + ' kWh al mes', 'cambiar el consumo mensual') + ' en ' + enlaceValor('#solar-comuna', nombreComuna(estado.comuna), 'cambiar la comuna') + ', la estimación es:</p>';
       html += '<ul class="resultado-lista">';
-      html += '<li><strong>Paneles:</strong> ' + enlaceValor('#solar-formula-titulo', d.paneles + ' paneles', 'ver el cálculo de paneles') + ' de ' + enlaceValor('#solar-potencia', fmtV(d.potenciaW) + ' W', 'cambiar la potencia del panel') + ', con ' + enlaceValor('#solar-formula-titulo', fmt2(d.potenciaKWp) + ' kWp', 'ver el cálculo de la potencia instalada') + ' de potencia instalada.</li>';
+      // Punto 10 (auditoría continua 6 dic 2026): «kWp» y «on-grid» se
+      // explican en su primera aparición (la lista del resultado).
+      html += '<li><strong>Paneles:</strong> ' + enlaceValor('#solar-formula-titulo', d.paneles + ' paneles', 'ver el cálculo de paneles') + ' de ' + enlaceValor('#solar-potencia', fmtV(d.potenciaW) + ' W', 'cambiar la potencia del panel') + ', con ' + enlaceValor('#solar-formula-titulo', fmt2(d.potenciaKWp) + ' kWp', 'ver el cálculo de la potencia instalada') + ' (kilovatios pico: la potencia máxima del conjunto) de potencia instalada.</li>';
       html += '<li><strong>Techo:</strong> ' + enlaceValor('#solar-formula-titulo', d.techoNecesario + ' m²', 'ver el cálculo del techo') + ' aproximadamente.</li>';
       const inv = d.inversor;
       const invTxt = inv.escalonKw !== null ? 'unos ' + fmtV(inv.escalonKw) + ' kW' : 'unos ' + fmt1(inv.referenciaKw) + ' kW';
-      const invTipo = inv.tipo === 'hibrido' ? 'híbrido' : 'on-grid';
+      const invTipo = inv.tipo === 'hibrido' ? 'híbrido' : 'on-grid: conectado a la red, sin baterías';
       html += '<li><strong>Inversor:</strong> ' + enlaceValor('#solar-formula-inversor', invTxt, 'ver el cálculo del inversor') + ' (' + enlaceValor('#solar-formula-inversor', invTipo, 'ver el tipo de inversor') + ') como referencia inicial.</li>';
       if (d.bateria && !d.bateria.error) {
         const b = d.bateria;
@@ -439,52 +445,16 @@
       ultimoValido = false;
     }
 
-    function textoVoltajes(potenciaW) {
-      const M = window.MedidasSolar;
-      const w = fmtV(potenciaW);
-      const sinRango = w + ' W: Sin rango adoptado; consulta la ficha de tu modelo.';
-      if (!M || !M.referenciaVoltajes) return sinRango;
-      const ref = M.referenciaVoltajes(potenciaW);
-      const fmtV1 = (o) => {
-        if (!o) return null;
-        if (o.valor !== undefined) return fmtV(o.valor) + ' V';
-        if (o.min !== undefined && o.max !== undefined) return fmtV(o.min) + '–' + fmtV(o.max) + ' V';
-        return null;
-      };
-      if (ref.sinRango) {
-        let t = w + ' W: ' + ref.texto + '.';
-        if (ref.vmpp && ref.impp) {
-          t += ' Solo Vmpp ' + fmtV(ref.vmpp.valor) + ' V / Impp ' + fmtV(ref.impp.valor) + ' A (' + ref.modelo + '), sin Voc.';
-        } else if (ref.modelo) {
-          t += ' (' + ref.modelo + ', solo wattaje verificado).';
-        }
-        return t;
-      }
-      return w + ' W: Vmp ' + fmtV1(ref.vmp) + ', Voc ' + fmtV1(ref.voc) + ' (' + ref.modelo + ').';
-    }
-
-    function renderFicha(d) {
-      const resumen = $('solar-ficha-resumen');
-      const el = $('solar-ficha-contenido');
-      const total = d ? d.paneles : 5;
-      const sel = Math.min(panelSeleccionado, total) || 1;
-      if (resumen) resumen.textContent = 'Ficha del panel seleccionado: panel ' + sel + ' de ' + total;
-      if (!el || !d) return;
-      // CORRECCIÓN 5 dic 2026 (revisión del equipo, FALLO 7): kwhPorPanel YA es
-      // la generación por panel (69,6 con margen); dividirlo otra vez entre
-      // los paneles daba 13,92, falso. La parte por panel es el TOTAL entre
-      // los paneles: generacionMensual / paneles = 347,9 ÷ 5 = 69,6.
-      const parte = d.paneles > 0 ? d.generacionMensual / d.paneles : null;
-      let html = '<p><strong>Panel ' + sel + ' de ' + total + ', seleccionado.</strong> Potencia: ' + fmtV(d.potenciaW) + ' W. Área: ' + fmtV(api.redondear2(d.areaPanel)) + ' m²' + (d.areaEstimada ? ' (panel de referencia de 550 W)' : ' (de la ficha de tu modelo)') + '.</p>';
-      if (parte !== null) {
-        html += '<p><strong>Parte estimada del total por panel: ' + fmt1(parte) + ' kWh/mes.</strong> Se calcula dividiendo la generación total estimada entre ' + total + ' paneles iguales (' + fmt1(d.generacionMensual) + ' ÷ ' + total + '). Es un reparto aritmético del total, no una medición por panel.</p>';
-      }
-      html += '<h4>Voltajes de referencia del panel</h4>';
-      html += '<p>Consulta valores de referencia por modelo; no modifican el voltaje de tu instalación ni este cálculo.</p>';
-      html += '<p>' + textoVoltajes(d.potenciaW) + '</p>';
-      el.innerHTML = html;
-    }
-
+    // textoVoltajes ELIMINADO junto con renderFicha (punto 13): la misma
+    // lógica vive ahora en solar-diagrama.js, que dibuja la ficha dentro
+    // del popover.
+    // renderFicha ELIMINADA (corrección auditoría continua 6 dic 2026,
+    // punto 13): la ficha del panel vive ahora DENTRO del popover de la
+    // casa (solar-diagrama.js, con el mismo cálculo de la parte por panel
+    // —TOTAL entre paneles, 347,9 ÷ 5 = 69,6— y los voltajes de referencia).
+    // El texto del área ya no dice «panel de referencia de 550 W» a secas
+    // tras elegir 450 W (punto 10): dice que es el área supuesta del panel
+    // de referencia, no la de tu panel elegido.
     function despachar(d) {
       document.dispatchEvent(new CustomEvent('solar:actualizado', { detail: d }));
     }
@@ -498,7 +468,6 @@
       if (errores.length > 0) {
         renderError(errores);
         ultimoResultado = null;
-        renderFicha(null);
         const wrapElegidos = $('solar-elegidos');
         if (wrapElegidos) wrapElegidos.hidden = true;
         renderTecho(null);
@@ -522,7 +491,6 @@
       } catch (e) {
         renderError([{ key: '', inputId: '', etiqueta: 'Cálculo', mensaje: e.message }]);
         ultimoResultado = null;
-        renderFicha(null);
         const wrapElegidos2 = $('solar-elegidos');
         if (wrapElegidos2) wrapElegidos2.hidden = true;
         renderTecho(null);
@@ -565,10 +533,11 @@
       dVista.cabenGeometria = geo ? geo.caben : null;
       ultimoResultado = dVista;
       renderResultado(dVista);
-      // Ronda v4-opt, D8: método y ficha viven en <details> plegados; se
-      // renderizan BAJO DEMANDA al abrirlos, no en la carga.
+      // Ronda v4-opt, D8: el método vive en <details> plegado; se
+      // renderiza BAJO DEMANDA al abrirlo, no en la carga. La ficha ya no
+      // se renderiza aquí: vive en el popover (punto 13) y se alimenta
+      // del 'solar:actualizado' que se despacha abajo.
       if (estaAbierto('solar-metodo')) renderMetodo(dVista);
-      if (estaAbierto('solar-ficha')) renderFicha(dVista);
       renderElegidos(dVista, d);
       renderTecho(dVista);
       despachar(dVista);
@@ -663,94 +632,13 @@
       });
     }
 
-    // ---- Editor de la ficha del panel (6 dic 2026, bug del usuario: al
-    // apretar el panel no se desplegaba nada ni se podía poner medidas ni
-    // wattaje). El editor escribe en los campos canónicos, que siguen siendo
-    // la única fuente de verdad: cada cambio dispara input/change en el campo
-    // canónico y la calculadora recalcula por el camino normal. El editor
-    // vive fuera de #solar-ficha-contenido para que renderFicha no lo borre
-    // al reescribir su innerHTML en cada cálculo.
-    const fichaDet = $('solar-ficha');
-    const edPotencia = $('ficha-potencia');
-    const edPotenciaManualWrap = $('ficha-potencia-manual-wrap');
-    const edPotenciaManual = $('ficha-potencia-manual');
-    const edArea = $('ficha-area');
-    const edOrientacion = $('ficha-orientacion');
-    const edVoltaje = $('ficha-voltaje-sistema');
-    const editorPresente = () => !!(fichaDet && edPotencia && edArea && edOrientacion && edVoltaje);
-    function escribirCanonico(id, valor, tipo) {
-      const el = $(id);
-      if (!el) return;
-      if (el.value === String(valor)) return;
-      el.value = String(valor);
-      el.dispatchEvent(new Event(tipo, { bubbles: true }));
-    }
-    function syncEditor() {
-      if (!editorPresente()) return;
-      const activo = document.activeElement;
-      const poner = (el, valor) => {
-        if (!el || activo === el) return; // no pisar mientras se escribe
-        const v = valor === undefined || valor === null ? '' : String(valor);
-        if (el.value !== v) el.value = v;
-      };
-      const pot = $('solar-potencia');
-      const potManual = $('solar-potencia-manual');
-      poner(edPotencia, pot ? pot.value : '');
-      if (edPotenciaManualWrap) edPotenciaManualWrap.hidden = !(edPotencia && edPotencia.value === 'otro');
-      poner(edPotenciaManual, potManual ? potManual.value : '');
-      const area = $('solar-area');
-      poner(edArea, area ? area.value : '');
-      const ori = $('solar-orientacion');
-      poner(edOrientacion, ori ? ori.value : '');
-      const vs = $('solar-voltaje-sistema');
-      poner(edVoltaje, vs ? vs.value : '');
-    }
-    if (editorPresente()) {
-      edPotencia.addEventListener('change', () => {
-        escribirCanonico('solar-potencia', edPotencia.value, 'change');
-        if (edPotenciaManualWrap) edPotenciaManualWrap.hidden = edPotencia.value !== 'otro';
-      });
-      if (edPotenciaManual) {
-        edPotenciaManual.addEventListener('input', () => {
-          escribirCanonico('solar-potencia-manual', edPotenciaManual.value, 'input');
-        });
-      }
-      edArea.addEventListener('input', () => {
-        escribirCanonico('solar-area', edArea.value, 'input');
-      });
-      edOrientacion.addEventListener('change', () => {
-        escribirCanonico('solar-orientacion', edOrientacion.value, 'change');
-      });
-      edVoltaje.addEventListener('change', () => {
-        escribirCanonico('solar-voltaje-sistema', edVoltaje.value, 'change');
-      });
-      // Al cambiar un campo canónico fuera del editor, el editor se
-      // sincroniza (sin pisar el campo que se está editando). Los eventos
-      // que NACEN en el editor no disparan la sincronización: el editor ya
-      // escribe en el canónico por su propio camino, y sincronizar aquí
-      // pisaría el valor que se está eligiendo (el 'input' del select llega
-      // antes que su 'change').
-      const fueraDelEditor = (ev) => !(ev.target && ev.target.closest && ev.target.closest('#solar-ficha-editor'));
-      form.addEventListener('input', (ev) => { if (fueraDelEditor(ev)) syncEditor(); });
-      form.addEventListener('change', (ev) => { if (fueraDelEditor(ev)) syncEditor(); });
-      syncEditor();
-    }
-
-    // Selección de panel (llega desde la casa isométrica): actualiza el
-    // resumen y el contenido de la ficha, sin abrirla ni desplazar la
-    // página (ronda v4, B2, 6 dic 2026). Antes abría la ficha y hacía
-    // scroll hasta el editor, que vive debajo del dibujo: el usuario
-    // perdía la casa de vista. El editor al clicar un panel vive ahora
-    // en el popover anclado al panel (solar-diagrama.js); la ficha queda
-    // como editor completo accesible y solo se abre si el usuario la abre
-    // a mano, nunca por seleccionar. Tampoco se reabre sola tras un
-    // recálculo: el estado 'open' lo decide solo el usuario.
-    document.addEventListener('solar:panel-seleccionado', (ev) => {
-      if (!ev.detail) return;
-      panelSeleccionado = ev.detail.panel || 1;
-      renderFicha(ultimoResultado);
-      syncEditor();
-    });
+    // Editor de la ficha + escucha de 'solar:panel-seleccionado'
+    // ELIMINADOS (corrección auditoría continua 6 dic 2026, punto 13):
+    // la ficha y su editor vivían en el <details id="solar-ficha">, que
+    // se quitó del HTML. El único editor de paneles es ahora el popover
+    // de la casa (solar-diagrama.js), que escribe en los mismos campos
+    // canónicos por su propio camino y dibuja la ficha dentro del
+    // popover con el último 'solar:actualizado'.
 
     // ---- Botones ----
     const btnVer = $('solar-ver-resultado');
@@ -868,7 +756,18 @@
       });
     }
     alAbrir('solar-metodo', (d) => renderMetodo(d));
-    alAbrir('solar-ficha', (d) => renderFicha(d));
+    // La casa carga diferida y se pierde el primer 'solar:actualizado'
+    // (corrección auditoría continua 6 dic 2026, punto 13): al pedirlo,
+    // se re-despacha el último resultado vigente. Si aún no hay cálculo,
+    // despachar(null) es inofensivo: el calcular() posterior despacha el
+    // resultado real.
+    document.addEventListener('solar:pedir-actualizado', () => despachar(ultimoResultado));
     calcular();
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();

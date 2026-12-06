@@ -101,31 +101,39 @@
   <line x1="207" y1="337" x2="177" y2="368" class="reflejo" />
   <!-- Batería con terminales +/−, símbolo y etiqueta, con línea al
        inversor (6 dic 2026, ronda v3, punto 2 de Gemini web: el rectángulo
-       blanco sin bornes ni etiqueta no se entendía como batería). El
-       inversor va adosado al mismo muro, entre la puerta y la batería;
-       la línea une ambos a media altura. Todo el grupo aparece junto
-       cuando se activa «Mostrar baterías en el esquema». -->
+       blanco sin bornes ni etiqueta no se entendía como batería).
+       Corrección auditoría continua 6 dic 2026, punto 5: el inversor y
+       la batería YA NO van en el muro frontal entre la puerta y la
+       esquina (ahí quedaban pegados a la puerta y el rótulo «Inversor»
+       se montaba sobre los bornes + −). Ahora tienen su propio espacio
+       en el MURO LATERAL (x 400–460), apilados en vertical con aire
+       entre ellos: inversor arriba, batería abajo apoyada en el suelo,
+       unidos por una línea vertical; cada rótulo va a la derecha de su
+       aparato, en el espacio libre junto a la casa, con su guía. La
+       puerta y la ventana quedan solas en el muro frontal. Todo el grupo
+       aparece junto cuando se activa «Mostrar baterías en el esquema».
+       Corrección 6 dic 2026 (verificación con captura): el grupo vive
+       dentro del <g> con escala 1,2 sobre (280,320), así que las
+       coordenadas locales se estiran ×1,2: con los rótulos en x=454/458
+       el «Inversor» terminaba en 565,8 del viewBox (560) y se cortaba.
+       Todo el grupo se mueve 8 px a la izquierda (inversor x=406,
+       rótulos x=444/450): «Inversor» termina en ~553,8 y «Batería» en
+       ~550,5, con aire hasta el borde. -->
   <g id="casa-bateria" hidden>
-  <text x="364" y="336" text-anchor="middle" class="borne-simbolo">+</text>
-  <text x="378" y="336" text-anchor="middle" class="borne-simbolo">−</text>
-  <rect x="360" y="340" width="8" height="8" class="borne" />
-  <rect x="374" y="340" width="8" height="8" class="borne" />
-  <rect x="352" y="348" width="38" height="62" rx="4" class="bateria" />
-  <line x1="366" y1="368" x2="366" y2="392" class="bateria-simbolo-largo" />
-  <line x1="376" y1="374" x2="376" y2="386" class="bateria-simbolo-corto" />
-  <!-- Rótulos con llamada externa (ronda v4-opt, D5, 6 dic 2026): fuera de
-       encima de los iconos, con línea guía fina al componente. «Inversor»
-       va sobre el inversor (muro libre entre alero y bornes); «Batería»
-       va en el muro lateral, con guía horizontal desde el banco. A 16 px
-       y con la casa escalada 1,2 se leen a 390 px; las bboxes no se
-       solapan entre sí ni con la puerta (ver verificación). -->
-  <rect x="314" y="352" width="30" height="40" rx="3" class="inversor" />
-  <text x="329" y="379" text-anchor="middle" class="inversor-simbolo">~</text>
-  <line x1="344" y1="372" x2="352" y2="372" class="cable-bateria" />
-  <line x1="329" y1="347" x2="329" y2="352" class="etiqueta-guia" />
-  <text x="329" y="344" text-anchor="middle" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor</text>
-  <line x1="390" y1="380" x2="403" y2="381" class="etiqueta-guia" />
-  <text x="404" y="384" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería</text>
+  <rect x="406" y="330" width="30" height="40" rx="3" class="inversor" />
+  <text x="421" y="357" text-anchor="middle" class="inversor-simbolo">~</text>
+  <line x1="421" y1="370" x2="421" y2="382" class="cable-bateria" />
+  <line x1="436" y1="350" x2="442" y2="350" class="etiqueta-guia" />
+  <text x="444" y="354" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor</text>
+  <text x="416" y="382" text-anchor="middle" class="borne-simbolo">+</text>
+  <text x="430" y="382" text-anchor="middle" class="borne-simbolo">−</text>
+  <rect x="412" y="386" width="8" height="8" class="borne" />
+  <rect x="426" y="386" width="8" height="8" class="borne" />
+  <rect x="406" y="394" width="36" height="36" rx="4" class="bateria" />
+  <line x1="420" y1="404" x2="420" y2="420" class="bateria-simbolo-largo" />
+  <line x1="430" y1="409" x2="430" y2="415" class="bateria-simbolo-corto" />
+  <line x1="442" y1="412" x2="448" y2="412" class="etiqueta-guia" />
+  <text x="450" y="416" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería</text>
   </g>
 
   <!-- Paneles -->

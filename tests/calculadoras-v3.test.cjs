@@ -27,8 +27,14 @@ test('V3-10: dibujo abierto por defecto en ambas calculadoras (causa raíz: el p
   const solar = leer(SOLAR);
   assert.match(solar, /<details class="diagrama-detalle" id="explorar-casa" open>/);
   assert.ok(solar.indexOf('id="explorar-casa"') < solar.indexOf('id="solar-form"'), 'la casa va antes del formulario');
-  // La ficha del panel sigue plegada (se abre solo al seleccionar un panel).
-  assert.doesNotMatch(solar, /<details[^>]*id="solar-ficha"[^>]*open/);
+  // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 13):
+  // la ficha del panel ya NO es un <details> aparte: vive DENTRO del
+  // popover de la casa (#casa-popover-ficha, construida por
+  // solar-diagrama.js). No existe ninguna #solar-ficha en el HTML.
+  assert.doesNotMatch(solar, /id="solar-ficha"/);
+  const diagSolar = leerSrc('public/js/solar-diagrama.js');
+  assert.match(diagSolar, /casa-popover-ficha/);
+  assert.match(diagSolar, /renderFichaPopover/);
 });
 
 test('V3-11: home — una sola acción principal + imagen real del diagrama v3; calculadoras antes que artículos', () => {
@@ -75,28 +81,44 @@ test('V3-13: frase llana bajo el resultado (ítem 6) y resumen de presupuesto (�
   assert.match(solar, /Presupuesto estimado: partidas por definir\./);
 });
 
-test('V3-14: botón «Calcular y ver resultado» + etiqueta «Acercar / alejar» (ítem 8)', () => {
+// ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 12):
+// «Calcular y ver resultado» prometía lo que ya pasó; ahora es
+// «Ver resultado ↓» en ambas calculadoras.
+test('V3-14: botón «Ver resultado ↓» + etiqueta «Acercar / alejar» (ítem 8)', () => {
   for (const rel of [CALC, SOLAR]) {
     const html = leer(rel);
-    assert.match(html, /Calcular y ver resultado<\/button>/, rel);
-    assert.doesNotMatch(html, />Ver resultado<\/button>/, rel);
+    assert.match(html, /Ver resultado ↓<\/button>/, rel);
+    assert.doesNotMatch(html, /Calcular y ver resultado<\/button>/, rel);
     assert.match(html, /class="diagrama-zoom-etiqueta"[^>]*>Acercar \/ alejar<\/span>/, rel);
   }
   const css = leerSrc('src/styles/global.css');
   assert.match(css, /\.diagrama-zoom-etiqueta \{/);
 });
 
+// ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 7):
+// la línea de estado duplicada #diagrama-estado (con sus clases
+// dentro-limite/supera-limite y el estadoEl del JS) se ELIMINÓ: el
+// veredicto vive en UNA sola banda, #diagrama-veredicto-barra, con las
+// clases barra-veredicto cumple/no-cumple. CORRECCIÓN DE CONDICIONES
+// DEL SEGUNDO AGENTE (6 dic 2026): el badge del SVG
+// (.diagrama-estado-svg) también se ELIMINÓ — segunda frase de
+// veredicto en la misma vista.
 test('V3-15: acento cálido para estados (ítem 10) — tokens y clases, barra de veredicto sigue verde', () => {
   const css = leerSrc('src/styles/global.css');
   assert.match(css, /--acento-calido: #b45309;/);
   assert.match(css, /--acento-calido-claro: #fbbf24;/);
   assert.match(css, /\.resultado \.veredicto\.cumple \{ color: var\(--acento-calido-claro\); \}/);
-  assert.match(css, /\.diagrama-estado\.dentro-limite \{[^}]*color: var\(--acento-calido\);/);
-  assert.match(css, /\.diagrama-estado\.supera-limite \{[^}]*color: var\(--danger\);/);
+  assert.doesNotMatch(css, /\.diagrama-estado\.dentro-limite/);
+  assert.doesNotMatch(css, /\.diagrama-estado\.supera-limite/);
   assert.match(css, /\.barra-veredicto\.cumple \{ background: var\(--success\); \}/);
+  // Sin regla del badge eliminado (el nombre solo queda en el comentario
+  // que documenta la eliminación).
+  assert.doesNotMatch(css, /\.diagrama-estado-svg\s*\{/);
   const js = leerSrc('public/js/caida-diagrama.js');
-  assert.match(js, /estadoEl\.classList\.toggle\('dentro-limite'/);
-  assert.match(js, /estadoEl\.classList\.toggle\('supera-limite'/);
+  assert.doesNotMatch(js, /estadoEl/);
+  assert.doesNotMatch(js, /querySelector\('\.diagrama-estado-svg'\)/);
+  assert.match(js, /barraVisor\.className = 'barra-veredicto cumple'/);
+  assert.match(js, /barraVisor\.className = 'barra-veredicto no-cumple'/);
 });
 
 test('V3-16: stepper solar — control en el resultado, sin data-estado, con reset y cobertura', () => {
@@ -143,9 +165,15 @@ test('V3-17: medidas del techo — dos modos, ejemplo 6×4, esquema con cotas y 
   assert.match(diag, /Paneles necesarios: ' \+ necesarios/);
 });
 
-test('V3-18: densidad — norma dentro de ajustes (caída); parámetros adicionales plegados (solar)', () => {
+// ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 11):
+// el bloque de norma (con el selector de país) salió de #calc-ajustes y
+// vive en los datos principales, tras la tensión y antes de la
+// clasificación del tramo: el país ya no queda escondido en un plegado.
+test('V3-18: densidad — norma en los datos principales (caída); parámetros adicionales plegados (solar)', () => {
   const caida = leer(CALC);
-  assert.ok(caida.indexOf('id="calc-ajustes"') < caida.indexOf('class="bloque-norma"') && caida.indexOf('class="bloque-norma"') < caida.indexOf('id="calc-reset-limites"'), 'el bloque de norma vive dentro de #calc-ajustes');
+  assert.ok(caida.indexOf('class="bloque-norma"') < caida.indexOf('id="calc-ajustes"'), 'el bloque de norma va ANTES de #calc-ajustes (datos principales)');
+  assert.ok(caida.indexOf('id="calc-U"') < caida.indexOf('class="bloque-norma"'), 'el bloque de norma va tras la tensión');
+  assert.ok(caida.indexOf('class="bloque-norma"') < caida.indexOf('id="calc-tramo"'), 'el bloque de norma va antes de la clasificación del tramo');
   const solar = leer(SOLAR);
   assert.match(solar, /<details class="parametros-detalle" id="solar-parametros-adicionales">/);
   assert.ok(solar.indexOf('id="solar-parametros-adicionales"') < solar.indexOf('id="solar-area"'));
@@ -227,12 +255,18 @@ test('V3-25: condiciones C1–C3 del equipo (6 dic 2026) — Norte centrado, Inv
   // quedaba 5 px fuera del SVG a 1280). Con ~60 px de ancho termina ~535 < 560.
   assert.match(casa, /<text x="505" y="100" text-anchor="middle" class="etiqueta-dibujo">Norte<\/text>/);
   // C2: «Inversor» y «Batería» como llamadas externas (ronda v4-opt, D5):
-  // fuera de encima de los iconos, con línea guía. «Inversor» sobre el
-  // inversor (x=329, y=344); «Batería» en el muro lateral (x=404, y=384).
-  // Antes iban bajo los iconos (355,406 / 371,428) con 2,7 px de hueco
-  // entre bboxes e ilegibles a 390 px.
-  assert.match(casa, /<text x="329" y="344" text-anchor="middle" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor<\/text>/);
-  assert.match(casa, /<text x="404" y="384" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería<\/text>/);
+  // fuera de encima de los iconos, con línea guía.
+  // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 5):
+  // inversor y batería se mudaron al MURO LATERAL (x 400–460), apilados
+  // en vertical con aire: «Inversor» a la derecha del inversor (454,354);
+  // «Batería» a la derecha del banco (458,416). Antes iban en el muro
+  // frontal, pegados a la puerta (329,344 / 404,384), con el rótulo
+  // «Inversor» montado sobre los bornes + −.
+  // Corrección 6 dic 2026 (verificación con captura): el grupo con
+  // escala 1,2 cortaba el «Inversor» (terminaba en 565,8 del viewBox de
+  // 560); todo el grupo se movió 8 px a la izquierda (444/450).
+  assert.match(casa, /<text x="444" y="354" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor<\/text>/);
+  assert.match(casa, /<text x="450" y="416" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería<\/text>/);
   // C3: plural condicional en el déficit (techo 6×4, 5 elegidos → déficit 1).
   const ui = leerSrc('public/js/calculadora-solar-ui.js');
   assert.match(ui, /Quedaría 1 panel sin espacio estimado/);

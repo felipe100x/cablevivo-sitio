@@ -12,8 +12,11 @@ interface Props {
   image?: string;
   noindex?: boolean;
   jsonLd?: string;
+  // Punto 10 (auditoría continua 6 dic 2026): las palabras clave viven
+  // como <meta name="keywords"> en el <head>, no como línea visible.
+  keywords?: string[];
 }
-const { title, description, canonical, image, noindex = false, jsonLd } = Astro.props;
+const { title, description, canonical, image, noindex = false, jsonLd, keywords } = Astro.props;
 const ogImage = image ?? new URL('/og/og-cablevivo.png', Astro.site).href;
 ---
 <meta charset="utf-8" />
@@ -26,6 +29,7 @@ const ogImage = image ?? new URL('/og/og-cablevivo.png', Astro.site).href;
   subirlos por la web de GitHub; el SVG cubre los navegadores modernos. -->
 <title>{title}</title>
 <meta name="description" content={description} />
+{keywords && keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
 <link rel="canonical" href={canonical} />
 <!-- Feed RSS (6 dic 2026, bug del usuario: el enlace visible llevaba al XML
   crudo; la consulta GPT+Gemini asumió que este autodiscovery existía, pero

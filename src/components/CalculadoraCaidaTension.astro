@@ -4,9 +4,13 @@
 // respuesta corta) y en la página dedicada. Lógica: /js/calculadora-caida-tension.js v9 (motor) +
 // /js/calculadora-ui.js (UI, estado único) + /js/caida-diagrama.js
 // (diagrama interactivo) + /js/datos/medidas-caida.js (medidas estándar).
-// Cálculo instantáneo on-input, sin botón «Calcular»: «Calcular y ver
-// resultado»
+// Cálculo instantáneo on-input, sin botón «Calcular»: «Ver resultado ↓»
 // solo valida, desplaza y enfoca.
+// Carga diferida (corrección auditoría continua 6 dic 2026, punto 6):
+// en el artículo el JS de la calculadora (166 KB) solo se carga al
+// acercarse a ella (IntersectionObserver, 600 px); en la página dedicada
+// sigue con defer al cargar. Sin JS, el ejemplo trabajado queda en texto
+// (<noscript>).
 // Estructura (decisión 10 del plan, revisada 6 dic 2026, ronda v3):
 // el DIBUJO va primero y abierto por defecto (el visitante lo ve sin
 // clicar); «Datos para calcular» y «Resultado» visibles; lo demás plegado
@@ -21,8 +25,10 @@ interface Props {
   // Ancla de «Ver cómo se calcula» (opcional): en el artículo apunta a la
   // fórmula; en la página de la calculadora, al método.
   comoHref?: string;
+  // Carga diferida (punto 6): true solo en el artículo incrustado.
+  cargaDiferida?: boolean;
 }
-const { comoHref } = Astro.props;
+const { comoHref, cargaDiferida = false } = Astro.props;
 ---
 
 <section class="calculadora" id="calculadora" aria-labelledby="titulo-calculadora">
@@ -96,6 +102,48 @@ const { comoHref } = Astro.props;
               <option value="monofasico" selected>Monofásico</option>
               <option value="trifasico">Trifásico</option>
             </select>
+          </div>
+        </div>
+
+        <!-- Normativa y ubicación (corrección auditoría continua 6 dic
+             2026, punto 11): el selector de país vivía dentro de
+             «Límites y ajustes avanzados» (plegado) y no se veía. Ahora va
+             en los datos principales, junto a la tensión y el tramo: el
+             país solo sugiere la tensión habitual, pero hay que verlo
+             para cambiarlo. Los ids no cambian; el JS no se toca. -->
+        <div class="bloque-norma">
+          <h3>Normativa y ubicación</h3>
+          <div>
+            <label for="calc-pais">País o norma de referencia</label>
+            <select id="calc-pais" name="pais" data-estado="perfil">
+              <option value="chile" selected>Chile — RIC / SEC</option>
+              <option value="espana">España — REBT (solo tensión sugerida)</option>
+              <option value="eeuu">EE. UU. — NEC (solo tensión sugerida)</option>
+              <option value="mexico">México — NOM-001 (solo tensión sugerida)</option>
+              <option value="argentina">Argentina — AEA (solo tensión sugerida)</option>
+              <option value="peru">Perú — CNE (solo tensión sugerida)</option>
+              <option value="otro">Otro país — límites editables</option>
+            </select>
+            <p class="campo-ayuda">La referencia solo compara los criterios indicados; no verifica toda la instalación. Para los demás países, la calculadora solo sugiere la tensión habitual; su criterio normativo no está verificado.</p>
+          </div>
+          <p class="disclaimer-norma">
+            Esta calculadora estima la caída de tensión con los datos
+            ingresados. La referencia seleccionada solo compara los
+            criterios indicados y no verifica toda la instalación.
+            Comprueba la normativa vigente y las condiciones reales con un
+            profesional competente.
+          </p>
+          <div id="calc-sugerencia-tension" hidden>
+            <p>
+              <span id="calc-sugerencia-texto">La tensión habitual en Chile es 220 V (monofásico) / 380 V (trifásico).</span>
+              <button type="button" class="btn-secundario" id="calc-aplicar-tension">Aplicar 220 V</button>
+            </p>
+          </div>
+          <div id="calc-aviso-limite" hidden>
+            <p>
+              Límite ajustado según la norma seleccionada.
+              <button type="button" class="btn-secundario" id="calc-restaurar-limite">Restaurar mi valor personalizado</button>
+            </p>
           </div>
         </div>
 
@@ -177,16 +225,19 @@ const { comoHref } = Astro.props;
           <p class="campo-ayuda">Grosor del conductor (la sección), en mm². «Otro valor» usa el grosor manual de «Límites y ajustes avanzados».</p>
         </div>
 
-        <!-- Botón «Calcular y ver resultado» (F1.2): navegación, NO cálculo. El
-             cálculo sigue siendo instantáneo al cambiar un valor. -->
+        <!-- Botón «Ver resultado ↓» (F1.2, renombrado en la corrección de
+             la auditoría continua 6 dic 2026, punto 12): navegación, NO
+             cálculo. El cálculo sigue siendo instantáneo al cambiar un
+             valor; el botón solo lleva hasta el resultado. -->
         <p>
-          <button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Calcular y ver resultado</button>
+          <button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Ver resultado ↓</button>
         </p>
-        <p class="campo-ayuda">Valida los datos y muestra el resultado del cálculo. El resultado también se actualiza automáticamente al cambiar los valores.</p>
+        <p class="campo-ayuda">El resultado se actualiza solo al cambiar un valor; este botón solo te lleva hasta él.</p>
 
         <!-- Un solo <details> plegado (F1.1): límites, conductor y otro
              tramo. El límite activo se ve junto al veredicto aunque el
-             panel esté plegado. -->
+             panel esté plegado. El bloque «Normativa y ubicación» (país)
+             ya no vive aquí: está en los datos principales (punto 11). -->
         <details class="avanzado" id="calc-ajustes">
           <summary>
             <span class="summary-cuerpo">
@@ -198,47 +249,6 @@ const { comoHref } = Astro.props;
               <span class="summary-desc">Revisa los límites, el conductor y la opción de otro tramo.</span>
             </span>
           </summary>
-          <!-- Normativa y ubicación (F1.5, fase 1: Chile + resto de países
-               solo para sugerir tensión; los perfiles normativos de los
-               demás países siguen inactivos hasta leer el texto oficial).
-               Dentro de ajustes avanzados (ronda v3, aire visual §9): en
-               móvil se ven como máximo 4 campos esenciales; el país no es
-               un dato del cálculo. -->
-        <div class="bloque-norma">
-          <h3>Normativa y ubicación</h3>
-          <div>
-            <label for="calc-pais">País o norma de referencia</label>
-            <select id="calc-pais" name="pais" data-estado="perfil">
-              <option value="chile" selected>Chile — RIC / SEC</option>
-              <option value="espana">España — REBT (solo tensión sugerida)</option>
-              <option value="eeuu">EE. UU. — NEC (solo tensión sugerida)</option>
-              <option value="mexico">México — NOM-001 (solo tensión sugerida)</option>
-              <option value="argentina">Argentina — AEA (solo tensión sugerida)</option>
-              <option value="peru">Perú — CNE (solo tensión sugerida)</option>
-              <option value="otro">Otro país — límites editables</option>
-            </select>
-            <p class="campo-ayuda">La referencia solo compara los criterios indicados; no verifica toda la instalación. Para los demás países, la calculadora solo sugiere la tensión habitual; su criterio normativo no está verificado.</p>
-          </div>
-          <p class="disclaimer-norma">
-            Esta calculadora estima la caída de tensión con los datos
-            ingresados. La referencia seleccionada solo compara los
-            criterios indicados y no verifica toda la instalación.
-            Comprueba la normativa vigente y las condiciones reales con un
-            profesional competente.
-          </p>
-          <div id="calc-sugerencia-tension" hidden>
-            <p>
-              <span id="calc-sugerencia-texto">La tensión habitual en Chile es 220 V (monofásico) / 380 V (trifásico).</span>
-              <button type="button" class="btn-secundario" id="calc-aplicar-tension">Aplicar 220 V</button>
-            </p>
-          </div>
-          <div id="calc-aviso-limite" hidden>
-            <p>
-              Límite ajustado según la norma seleccionada.
-              <button type="button" class="btn-secundario" id="calc-restaurar-limite">Restaurar mi valor personalizado</button>
-            </p>
-          </div>
-        </div>
 
           <h4>Límites</h4>
           <div class="campo-grupo dos">
@@ -317,7 +327,10 @@ const { comoHref } = Astro.props;
         </details>
 
         <p>
-          <button type="button" class="btn-secundario" id="calc-preset">Cargar ejemplo CIDES</button>
+          <!-- Punto 10 (auditoría continua 6 dic 2026): «CIDES» es jerga
+               interna; el botón dice lo que carga. El caso precargado
+               sigue siendo el mismo (bomba a 80 m); solo cambia el rótulo. -->
+          <button type="button" class="btn-secundario" id="calc-preset">Cargar un ejemplo: bomba a 80 m</button>
         </p>
       </section>
 
@@ -357,11 +370,18 @@ const { comoHref } = Astro.props;
         </p>
 
         <!-- Tarjeta de norma (F1.5): criterio y estado en breve; fuente y
-             explicación detallada en «Ver criterio y fuente». -->
+             explicación detallada en «Ver criterio y fuente».
+             Corrección auditoría continua 6 dic 2026, punto 2: cada campo
+             tiene su propio id y renderNorma los actualiza por textContent
+             (nunca reescribe el innerHTML de #calc-norma), así el
+             <details id="calc-norma-detalle"> sobrevive a cada cálculo.
+             La fuente, el alcance y la verificación viven DENTRO del
+             desplegable; arriba quedan título, país, criterio y estado. -->
         <div id="calc-norma" class="norma-card">
-          <p><strong>Norma: Chile — Pliego Técnico Normativo RIC N°03</strong> (Res. Exenta N° 33.877 (2020), DS N°8/2019)</p>
-          <p>Criterio aplicado: 3 % en el tramo (ramal), por criterio de diseño; es una recomendación, no una exigencia. Origen: NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A). El RIC N° 03 no se aplica a un ramal (punto 4.1).</p>
-          <p>Estado: <strong>Supera el límite</strong>. Criterio aplicado: 3% en el tramo (ramal). El 3% de una norma no es el mismo criterio que el 3% de otra (tramo vs. total, obligatorio vs. recomendación).</p>
+          <p><strong id="calc-norma-titulo">Norma: Chile — Pliego Técnico Normativo RIC N°03</strong> <span id="calc-norma-edicion">(Res. Exenta N° 33.877 (2020), DS N°8/2019)</span></p>
+          <p id="calc-norma-pais" hidden></p>
+          <p id="calc-norma-criterio">Criterio aplicado: 3 % en el tramo (ramal), por criterio de diseño; es una recomendación, no una exigencia. Origen: NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A). El RIC N° 03 no se aplica a un ramal (punto 4.1).</p>
+          <p id="calc-norma-estado">Estado: <strong id="calc-norma-estado-valor">Supera el límite</strong>. <span id="calc-norma-estado-nota">Criterio aplicado: 3% en el tramo (ramal). El 3% de una norma no es el mismo criterio que el 3% de otra (tramo vs. total, obligatorio vs. recomendación).</span></p>
           <details class="norma-detalle" id="calc-norma-detalle">
             <summary>
               <span class="summary-cuerpo">
@@ -369,9 +389,9 @@ const { comoHref } = Astro.props;
                 <span class="summary-desc">Consulta la fuente y el estado de verificación del criterio aplicado.</span>
               </span>
             </summary>
-            <p>Fuente: <a href="https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70" target="_blank" rel="noopener noreferrer">NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A) <span class="sr-only">(abre en pestaña nueva)</span></a></p>
-            <p class="meta">Alcance: 3% por tramo en alimentadores, subalimentadores y conductores; 5% de caída total en el punto más desfavorable. Vigencia: vigente; confirmar en sec.cl.</p>
-            <p class="meta">Verificado: 5 dic 2026. Verificado vía fuentes secundarias; texto oficial pendiente de lectura.</p>
+            <p>Fuente: <a href="https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70" id="calc-norma-fuente" target="_blank" rel="noopener noreferrer">NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A) <span class="sr-only">(abre en pestaña nueva)</span></a><span id="calc-norma-fuente-texto" hidden>Sin fuente normativa.</span></p>
+            <p class="meta" id="calc-norma-alcance">Alcance: 3% por tramo en alimentadores, subalimentadores y conductores; 5% de caída total en el punto más desfavorable. Vigencia: vigente; confirmar en sec.cl.</p>
+            <p class="meta" id="calc-norma-verificado">Verificado: 5 dic 2026. Verificado vía fuentes secundarias; texto oficial pendiente de lectura.</p>
           </details>
         </div>
 
@@ -580,16 +600,20 @@ const { comoHref } = Astro.props;
     <details class="presupuesto-detalle" id="calc-presupuesto-detalle">
       <summary>
         <span class="summary-cuerpo">
-          <span class="summary-titulo">Presupuesto estimado (educativo)</span>
+          <!-- Punto 9 (auditoría continua 6 dic 2026): el título se
+               repetía dos veces seguidas (summary + h3 interior). El h3
+               se quita; el aria-labelledby apunta al título del summary. -->
+          <span class="summary-titulo" id="titulo-presupuesto">Presupuesto estimado (educativo)</span>
           <span class="summary-desc">Revisa las partidas y completa precios para estimar un total.</span>
         </span>
       </summary>
       <section class="presupuesto" id="calc-presupuesto" aria-labelledby="titulo-presupuesto">
-        <h3 id="titulo-presupuesto">Presupuesto estimado (educativo)</h3>
         <p class="presupuesto-disclaimer">Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica. No incluye necesariamente mano de obra, despacho ni otros costos.</p>
         <div>
           <label for="pres-hipotesis">Hipótesis del presupuesto</label>
-          <input id="pres-hipotesis" type="text" value="" placeholder="Vacío = hipótesis según el sistema (1 fase + 1 neutro + 1 tierra)" />
+          <!-- Punto 10: «Vacío = hipótesis según el sistema…» no se
+               entiende; si se deja vacío, se supone el sistema. -->
+          <input id="pres-hipotesis" type="text" value="" placeholder="Si se deja vacío, se supone 1 fase + 1 neutro + 1 tierra" />
           <p class="campo-ayuda">Edita la hipótesis utilizada para presentar las partidas.</p>
         </div>
         <div class="campo-grupo dos">
@@ -645,22 +669,60 @@ const { comoHref } = Astro.props;
   <p id="calc-anuncio" class="sr-only" aria-live="polite"></p>
 </section>
 
-<script src="/js/datos/medidas-caida.js" defer></script>
-<script src="/js/calculadora-caida-tension.js" defer></script>
-<script src="/js/calculadora-ui.js" defer></script>
-<!-- Diagrama diferido (ronda v4-opt, D8): el SVG estático ya se ve al
-     cargar; el JS interactivo (33 KB) se carga cuando el hilo principal
-     queda libre (requestIdleCallback, tope 1.200 ms), para no sumarse al
-     estallido de la carga. El formulario esencial (motor + UI) sigue con
-     defer y listo al cargar. -->
-<script>
-(function () {
-  function cargar() {
-    var s = document.createElement('script');
-    s.src = '/js/caida-diagrama.js';
-    document.head.appendChild(s);
-  }
-  if ('requestIdleCallback' in window) requestIdleCallback(cargar, { timeout: 1200 });
-  else setTimeout(cargar, 50);
-})();
-</script>
+{cargaDiferida ? (
+  <!-- Punto 6: en el artículo, el JS de la calculadora solo se carga al
+       acercarse a ella (600 px antes). Medidas → motor → UI en orden
+       (async=false, cada uno tras el anterior); el diagrama, tras la UI.
+       Sin IntersectionObserver, carga de inmediato. -->
+  <script is:inline>
+    (function () {
+      function cargar() {
+        var fuentes = ['/js/datos/medidas-caida.js', '/js/calculadora-caida-tension.js', '/js/calculadora-ui.js'];
+        var i = 0;
+        function siguiente() {
+          if (i >= fuentes.length) {
+            var d = document.createElement('script');
+            d.src = "/js/caida-diagrama.js";
+            document.head.appendChild(d);
+            return;
+          }
+          var s = document.createElement('script');
+          s.src = fuentes[i++];
+          s.async = false;
+          s.onload = siguiente;
+          s.onerror = siguiente;
+          document.head.appendChild(s);
+        }
+        siguiente();
+      }
+      var sec = document.getElementById('calculadora');
+      if (!sec || !('IntersectionObserver' in window)) { cargar(); return; }
+      var ob = new IntersectionObserver(function (entradas) {
+        if (entradas.some(function (e) { return e.isIntersecting; })) { ob.disconnect(); cargar(); }
+      }, { rootMargin: '600px' });
+      ob.observe(sec);
+    })();
+  </script>
+) : (
+  <>
+    <script src="/js/datos/medidas-caida.js" defer></script>
+    <script src="/js/calculadora-caida-tension.js" defer></script>
+    <script src="/js/calculadora-ui.js" defer></script>
+    <!-- Diagrama diferido (ronda v4-opt, D8): el SVG estático ya se ve al
+         cargar; el JS interactivo (33 KB) se carga cuando el hilo principal
+         queda libre (requestIdleCallback, tope 1.200 ms), para no sumarse al
+         estallido de la carga. El formulario esencial (motor + UI) sigue con
+         defer y listo al cargar. -->
+    <script>
+    (function () {
+      function cargar() {
+        var s = document.createElement('script');
+        s.src = '/js/caida-diagrama.js';
+        document.head.appendChild(s);
+      }
+      if ('requestIdleCallback' in window) requestIdleCallback(cargar, { timeout: 1200 });
+      else setTimeout(cargar, 50);
+    })();
+    </script>
+  </>
+)}
