@@ -4,7 +4,7 @@
 # (o en el dashboard de Cloudflare, Variables del proyecto Pages).
 # Sin el secreto, el proxy hace fail-closed (mensaje de caída, 0 llamadas).
 
-name = "cablevivo-sitio"
+name = "cablevivo"
 compatibility_date = "2026-12-07"
 pages_build_output_dir = "dist"
 
