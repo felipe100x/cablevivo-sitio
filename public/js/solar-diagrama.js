@@ -358,16 +358,18 @@
         p.textContent = txt;
         return p;
       };
-      // Un campo del popover: su <div class="popover-campo"> lo agrupa
-      // (corrección auditoría continua 6 dic 2026, punto 3: en escritorio
-      // los campos van en dos columnas por CSS; en móvil, una columna).
-      var campo = function (lab, control, ayudaEl) {
+      // Un campo del popover: su <div class="popover-campo"> lo agrupa.
+      // Corrección auditoría continua r2 (6 dic 2026), punto 3: UNA sola
+      // columna (el grid de dos columnas partía etiquetas y ayudas en
+      // muchas líneas y el contenido medía 1.994 px en una caja de 619).
+      // Los campos avanzados van en un <details> plegado (ver abajo).
+      var campo = function (lab, control, ayudaEl, padre) {
         var div = document.createElement('div');
         div.className = 'popover-campo';
         div.appendChild(lab);
         div.appendChild(control);
         if (ayudaEl) div.appendChild(ayudaEl);
-        popoverCuerpo.appendChild(div);
+        (padre || popoverCuerpo).appendChild(div);
         return div;
       };
       // Aviso prominente (ronda v4-opt, D6): el cambio afecta a TODOS los
@@ -378,8 +380,22 @@
       var avisoFuerte = document.createElement('strong');
       avisoFuerte.textContent = 'Se aplica a todos los paneles iguales.';
       avisoTodos.appendChild(avisoFuerte);
-      avisoTodos.appendChild(document.createTextNode(' La selección identifica este panel; los cambios se aplican a todos.'));
+      avisoTodos.appendChild(document.createTextNode(' La selección solo lo identifica.'));
       popoverCuerpo.appendChild(avisoTodos);
+      // Ficha del panel (punto 3, r2, 7 dic 2026, corrección del NO PASA
+      // del 2.º agente): la ficha va INMEDIATAMENTE después del aviso,
+      // antes de los campos. Antes iba después de los campos y de los
+      // ajustes avanzados: en móvil 390×844 solo se veían 18,3 px de
+      // ella sobre la barra sticky al abrir. Ahora se ve entera (192 px)
+      // al abrir, sin depender del scroll.
+      // El contenido se dibuja en renderFichaPopover con el último
+      // resultado; aquí solo se crea el contenedor, que ocupa el ancho
+      // completo del popover.
+      var ficha = document.createElement('section');
+      ficha.id = 'casa-popover-ficha';
+      ficha.className = 'popover-ancho';
+      popoverCuerpo.appendChild(ficha);
+      renderFichaPopover();
       // Potencia (select clonado del canónico + manual con «Otro»).
       var labPot = document.createElement('label');
       labPot.setAttribute('for', 'casa-popover-potencia');
@@ -418,7 +434,7 @@
       // qué es el valor por defecto y el placeholder es un ejemplo.
       var labArea = document.createElement('label');
       labArea.setAttribute('for', 'casa-popover-area');
-      labArea.textContent = 'Área del panel (m²) — valor por defecto: 2,58 m²';
+      labArea.textContent = 'Área del panel (m²)';
       var inpArea = document.createElement('input');
       inpArea.id = 'casa-popover-area';
       inpArea.type = 'number';
@@ -430,7 +446,19 @@
       inpArea.addEventListener('input', function () {
         escribirCanonico('solar-area', inpArea.value, 'input');
       });
-      campo(labArea, inpArea, ayuda('Si la dejas vacía se usa 2,58 m² (panel de referencia de 550 W).'));
+      campo(labArea, inpArea, ayuda('Vacía = 2,58 m² (panel de referencia).'));
+      // Ajustes avanzados (punto 3, r2): orientación y tensión de
+      // baterías van en un <details> plegado por defecto, para que al
+      // abrir el editor se vean los esenciales (potencia, área) y la
+      // ficha sin desplazar. Los valores por defecto (norte, 48 V) ya
+      // están puestos; quien los quiera cambiar abre el detalle.
+      var detAvanzados = document.createElement('details');
+      detAvanzados.className = 'popover-avanzados popover-ancho';
+      var sumAvanzados = document.createElement('summary');
+      sumAvanzados.textContent = 'Ajustes avanzados (orientación y baterías)';
+      detAvanzados.appendChild(sumAvanzados);
+      detAvanzados.addEventListener('toggle', actualizarHintScroll);
+      popoverCuerpo.appendChild(detAvanzados);
       // Orientación.
       var labOri = document.createElement('label');
       labOri.setAttribute('for', 'casa-popover-orientacion');
@@ -442,7 +470,7 @@
         escribirCanonico('solar-orientacion', selOri.value, 'change');
       });
       // Por qué Norte (D6): en Chile el sol recorre el norte.
-      campo(labOri, selOri, ayuda('Norte: en Chile el sol recorre el norte, así el techo recibe más sol durante el día.'));
+      campo(labOri, selOri, ayuda('Norte: en Chile el sol recorre el norte, así el techo recibe más sol durante el día.'), detAvanzados);
       // Tensión del sistema para baterías.
       var labVol = document.createElement('label');
       labVol.setAttribute('for', 'casa-popover-voltaje');
@@ -454,18 +482,10 @@
         escribirCanonico('solar-voltaje-sistema', selVol.value, 'change');
       });
       // Por qué 48 V (D6): tensión habitual de los bancos de litio.
-      campo(labVol, selVol, ayuda('48 V es la tensión habitual de los bancos con baterías de litio como la Pylontech US5000.'));
-      // Ficha del panel (punto 13): el contenido se dibuja en
-      // renderFichaPopover con el último resultado; aquí solo se crea el
-      // contenedor, que ocupa el ancho completo del popover.
-      var ficha = document.createElement('section');
-      ficha.id = 'casa-popover-ficha';
-      ficha.className = 'popover-ancho';
-      popoverCuerpo.appendChild(ficha);
-      renderFichaPopover();
-      // Punto 12: «Aceptar» no confirma nada — el valor ya se aplica al
-      // teclear —, cierra el editor (misma frase que en caída).
-      popoverCuerpo.appendChild(ayuda('Edita el valor; el resultado se actualiza al instante. Pulsa Enter o «Aceptar» para cerrar el editor.'));
+      campo(labVol, selVol, ayuda('48 V es la tensión habitual de los bancos con baterías de litio como la Pylontech US5000.'), detAvanzados);
+      // Punto 8 (r2): «Cerrar» no revierte — los cambios se aplican al
+      // instante — y nada lo decía. La ayuda lo aclara ahora.
+      popoverCuerpo.appendChild(ayuda('Edita el valor; el resultado se actualiza al instante. Cerrar mantiene los cambios; Enter o «Aceptar» cierran el editor.'));
     }
     // Ficha del panel dentro del popover (corrección auditoría continua
     // 6 dic 2026, punto 13): un solo mecanismo por clic — el popover
@@ -520,25 +540,35 @@
       // «no a tu panel de 550 W» se contradice sola: se omite.
       var areaTxt = d.areaEstimada
         ? (d.potenciaW === 550
-          ? ' (área supuesta del panel de referencia de 550 W)'
+          ? ' (área supuesta)'
           : ' (área supuesta: corresponde al panel de referencia de 550 W, no a tu panel de ' + fmt(d.potenciaW, 0) + ' W)')
         : ' (de la ficha de tu modelo)';
       p1.textContent = 'Panel ' + sel + ' de ' + total + ', seleccionado. Potencia: ' + fmt(d.potenciaW, 0) + ' W. Área: ' + fmt(d.areaPanel, 2) + ' m²' + areaTxt + '.';
       ficha.appendChild(p1);
       if (parte !== null) {
         var p2 = document.createElement('p');
-        p2.textContent = 'Parte estimada del total por panel: ' + fmt(parte, 1) + ' kWh/mes. Se calcula dividiendo la generación total estimada entre ' + total + ' paneles iguales (' + fmt(d.generacionMensual, 1) + ' ÷ ' + total + '). Es un reparto aritmético del total, no una medición por panel.';
+        // Punto 3 (r2): la ficha medía 655 px y quedaba entera bajo el
+        // pliegue del popover. Texto corto: la explicación larga del
+        // reparto sale solo si se abre el detalle de voltajes.
+        p2.textContent = 'Parte por panel: ' + fmt(parte, 1) + ' kWh/mes (total ÷ ' + total + ' paneles; reparto aritmético).';
         ficha.appendChild(p2);
       }
-      var h5 = document.createElement('h4');
-      h5.textContent = 'Voltajes de referencia del panel';
-      ficha.appendChild(h5);
+      // Voltajes de referencia (punto 3, r2): en un <details> plegado
+      // por defecto; la ficha visible queda en título + potencia/área +
+      // parte por panel.
+      var detVol = document.createElement('details');
+      detVol.className = 'popover-voltajes';
+      var sumVol = document.createElement('summary');
+      sumVol.textContent = 'Voltajes de referencia del panel';
+      detVol.appendChild(sumVol);
+      detVol.addEventListener('toggle', actualizarHintScroll);
       var p3 = document.createElement('p');
       p3.textContent = 'Consulta valores de referencia por modelo; no modifican el voltaje de tu instalación ni este cálculo.';
-      ficha.appendChild(p3);
+      detVol.appendChild(p3);
       var p4 = document.createElement('p');
       p4.textContent = textoVoltajes(d.potenciaW);
-      ficha.appendChild(p4);
+      detVol.appendChild(p4);
+      ficha.appendChild(detVol);
     }
     // El recálculo reescribe los paneles (renderizar) y puede cambiar los
     // canónicos: el popover abierto se sincroniza sin pisar el campo que
@@ -582,8 +612,22 @@
       // La ficha del popover también se actualiza con el recálculo
       // (punto 13): potencia, área y parte por panel siguen al resultado.
       renderFichaPopover();
+      actualizarHintScroll();
     }
     var focoAlCerrar = false;
+    // Pista de scroll (punto 3, r2): si el contenido del popover no cabe
+    // en su caja, el indicador «↓ Hay más abajo» aparece en la barra de
+    // acciones (sticky al pie) y se esconde al llegar al final. Sin ella,
+    // los botones parecían el final del formulario y nada indicaba que
+    // hubiera más contenido (orientación, tensión, ficha).
+    var hintScroll = document.getElementById('casa-popover-scroll-hint');
+    function actualizarHintScroll() {
+      if (!hintScroll || !popover) return;
+      var hayMas = popover.scrollHeight > popover.clientHeight + 4;
+      var alFinal = popover.scrollTop + popover.clientHeight >= popover.scrollHeight - 4;
+      hintScroll.hidden = !(popoverAbierto && hayMas && !alFinal);
+    }
+    if (popover) popover.addEventListener('scroll', actualizarHintScroll);
     function sincronizarEstadoCerrado() {
       // El foco vuelve al panel del popover (no al seleccionado actual:
       // un recálculo mientras se editaba reinicia la selección al panel 1).
@@ -591,6 +635,9 @@
       popoverAbierto = false;
       popoverPanel = null;
       paneles().forEach(function (p) { p.setAttribute('aria-expanded', 'false'); });
+      // Punto 3 (r2, 7 dic 2026): se quita el panel lateral (el SVG
+      // vuelve a ancho completo).
+      if (root) root.classList.remove('con-editor');
       window.removeEventListener('resize', reponerPopoverAPI);
       window.removeEventListener('scroll', reponerPopoverAPI, true);
       if (visor) visor.removeEventListener('scroll', reponerPopoverAPI);
@@ -613,6 +660,9 @@
     }
     function posicionarPopover(panelEl) {
       if (!popover || !visor) return;
+      // Punto 3 (r2, 7 dic 2026): mismo guardar/restaurar scrollTop que
+      // en la vía API — cambiar maxHeight recrea el contenedor de scroll.
+      var stGuardado = popover.scrollTop;
       var rect = panelEl.getBoundingClientRect();
       var vrect = visor.getBoundingClientRect();
       popover.style.maxHeight = '';
@@ -623,13 +673,22 @@
         popover.style.overflowY = 'auto';
       }
       var pw = popover.offsetWidth;
-      var x = rect.left - vrect.left + rect.width / 2 - pw / 2;
+      // Punto 3 (r2, 7 dic 2026): en escritorio el popover va a la
+      // derecha, en el espacio propio que deja el SVG angostado
+      // (.casa-solar.con-editor); en móvil sigue centrado en el panel.
+      var x;
+      if (!esMovil()) {
+        x = vrect.width - pw - 8;
+      } else {
+        x = rect.left - vrect.left + rect.width / 2 - pw / 2;
+      }
       x = Math.max(8, Math.min(x, vrect.width - pw - 8));
       var y = rect.top - vrect.top - ph - 8;
       if (y < 8) y = rect.bottom - vrect.top + 8;
       y = Math.max(8, Math.min(y, vrect.height - ph - 8));
       popover.style.left = x + 'px';
       popover.style.top = y + 'px';
+      popover.scrollTop = stGuardado;
     }
     // Ronda v4-opt, D2: en móvil (<640 px) es HOJA INFERIOR no modal
     // (max. 60 % de la altura, con scroll interno); en escritorio va A UN
@@ -639,6 +698,11 @@
     function esMovil() { return window.innerWidth < 640; }
     function posicionarPopoverAPI(panelEl) {
       if (!popover) return;
+      // Punto 3 (r2, 7 dic 2026, corrección del NO PASA del 2.º agente):
+      // cambiar maxHeight recrea el contenedor de scroll y el scrollTop
+      // vuelve a 0 (la ficha y los ajustes eran inalcanzables al
+      // desplazar en escritorio). Se guarda y se restaura al final.
+      var stGuardado = popover.scrollTop;
       var rect = panelEl.getBoundingClientRect();
       if (esMovil()) {
         // Hoja inferior: el CSS manda (left/top inline se limpian para
@@ -650,6 +714,7 @@
         popover.style.top = '';
         popover.style.maxHeight = '';
         popover.style.overflowY = '';
+        popover.scrollTop = stGuardado;
         return;
       }
       popover.classList.remove('hoja-inferior');
@@ -668,19 +733,14 @@
         popover.style.overflowY = 'auto';
       }
       var pw = popover.offsetWidth;
-      // A un lado: si el panel está a la izquierda del centro del visor,
-      // el popover va pegado al borde derecho (y viceversa); el panel
-      // clicado sigue visible y la flecha lo señala.
-      var centroPanel = rect.left + rect.width / 2;
-      var centroVisor = vrect.left + vrect.width / 2;
-      var x, flechaClase;
-      if (centroPanel < centroVisor) {
-        x = Math.min(vrect.right - pw - 8, window.innerWidth - pw - 8);
-        flechaClase = 'ancla-izquierda';
-      } else {
-        x = Math.max(vrect.left + 8, 8);
-        flechaClase = 'ancla-derecha';
-      }
+      // Punto 3 (r2, 7 dic 2026, corrección del NO PASA del 2.º agente):
+      // panel lateral con espacio propio (mismo mecanismo que #4 en
+      // caída): el popover va SIEMPRE a la derecha, en el espacio que
+      // deja el SVG angostado (.casa-solar.con-editor, reserva 23 rem).
+      // Antes iba a un lado según el centro del panel y tapaba el
+      // inversor y la batería al 100 % (medido por el 2.º agente).
+      var x = Math.min(vrect.right - pw - 8, window.innerWidth - pw - 8);
+      var flechaClase = 'ancla-izquierda';
       x = Math.max(8, Math.min(x, window.innerWidth - pw - 8));
       var y = Math.max(yMinCasa, Math.min(rect.top, window.innerHeight - ph - 8));
       popover.style.left = x + 'px';
@@ -690,9 +750,27 @@
       var flechaTop = rect.top + rect.height / 2 - y;
       flechaTop = Math.max(14, Math.min(flechaTop, ph - 14));
       popover.style.setProperty('--flecha-top', Math.round(flechaTop) + 'px');
+      popover.scrollTop = stGuardado;
     }
-    function reponerPopoverAPI() {
+    function reponerPopoverAPI(ev) {
       if (!popoverAbierto || !usaPopoverAPI || popoverPanel === null) return;
+      // Los desplazamientos DENTRO del popover no lo reposicionan: el
+      // reposicionamiento limpia el maxHeight y el scrollTop vuelve a 0,
+      // así que el popover no se podía desplazar en escritorio (punto 3,
+      // r2: la ficha y los ajustes avanzados eran inalcanzables al
+      // desplazar; en móvil no pasaba porque la hoja inferior retorna
+      // antes de tocar el maxHeight). El evento de scroll llega en fase
+      // de captura a window aunque no burbujee, con target el elemento
+      // que desplaza.
+      // Robustez (observación del 2.º agente, 7 dic 2026): el target
+      // puede no ser un nodo (p. ej. window en un evento sintético) y
+      // contains() lanza TypeError; se guarda con instanceof Node.
+      // Los scrolls de PÁGINA no se ignoran: el popover es fixed y debe
+      // seguir a la parte cuando la página se desplaza (bug 5 dic 2026);
+      // lo que evita el reseteo es overscroll-behavior: contain en el CSS
+      // (la rueda sobre el popover ya no encadena al scroll de página)
+      // más el guardar/restaurar scrollTop de posicionarPopoverAPI.
+      if (ev && ev.target instanceof Node && popover.contains(ev.target)) return;
       var g = panelActual(popoverPanel);
       if (g) posicionarPopoverAPI(g);
     }
@@ -707,10 +785,30 @@
       construirPopover();
       var yaAbierto = popoverAbierto;
       popoverAbierto = true;
+      // Punto 3 (r2, 7 dic 2026, corrección del NO PASA del 2.º agente):
+      // panel lateral con espacio propio (mismo mecanismo que #4 en
+      // caída): el SVG se angosta y deja 23 rem libres a la derecha para
+      // el popover. El CSS solo lo aplica a ≥640 px; en móvil la clase
+      // no tiene efecto (hoja inferior). Se quita al cerrar.
+      if (root) root.classList.add('con-editor');
       paneles().forEach(function (p) {
         p.setAttribute('aria-expanded', Number(p.getAttribute('data-panel')) === n ? 'true' : 'false');
       });
       if (usaPopoverAPI) {
+        // Escritorio (punto 3, r2): la altura del popover es
+        // viewport − barra − 8 px; si la barra está a mitad de pantalla
+        // el cuadro queda en ~320 px y la ficha no se ve al abrir. Solo
+        // cuando la barra está baja (más del 35 % del viewport) se la
+        // lleva al inicio ANTES de posicionar: la casa queda visible
+        // justo debajo y el popover gana altura. Si ya hay sitio, no se
+        // desplaza nada (B2). Los listeners de scroll aún no están
+        // puestos, así que este desplazamiento no reposiciona nada.
+        if (!yaAbierto && !esMovil()) {
+          var barraCasa = document.querySelector('#casa-solar .diagrama-barra');
+          if (barraCasa && barraCasa.getBoundingClientRect().bottom > window.innerHeight * 0.35) {
+            barraCasa.scrollIntoView({ block: 'start' });
+          }
+        }
         if (!yaAbierto) {
           try {
             popover.showPopover();
@@ -723,6 +821,10 @@
         }
         if (usaPopoverAPI) {
           posicionarPopoverAPI(g);
+          // Al abrir de nuevo, el popover conserva el scrollTop de la
+          // apertura anterior (el elemento persiste): se vuelve arriba
+          // para que la ficha, que ahora va primera, se vea al abrir.
+          if (!yaAbierto) popover.scrollTop = 0;
           window.addEventListener('resize', reponerPopoverAPI);
           window.addEventListener('scroll', reponerPopoverAPI, true);
           if (visor) visor.addEventListener('scroll', reponerPopoverAPI);
@@ -734,12 +836,15 @@
       // Hoja inferior móvil (D2): la hoja tapa el 60 % inferior; sin
       // desplazar, el panel quedaría debajo de ella. Se lleva el visor al
       // inicio del viewport para que el panel resaltado quede visible en
-      // la parte superior. En escritorio no se desplaza nada (B2, v4).
+      // la parte superior. En escritorio solo se desplaza cuando la barra
+      // está baja, antes de posicionar (ver arriba, punto 3 r2); si ya
+      // hay sitio no se desplaza nada (B2, v4).
       if (usaPopoverAPI && esMovil() && visor && visor.scrollIntoView) {
         visor.scrollIntoView({ block: 'start' });
       }
       var primer = popoverCuerpo ? popoverCuerpo.querySelector('[data-primer-campo="true"]') : null;
       if (primer) primer.focus({ preventScroll: true });
+      actualizarHintScroll();
     }
     function cerrarPopover(devolverFoco) {
       if (!popoverAbierto || !popover) return;

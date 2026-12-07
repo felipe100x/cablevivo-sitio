@@ -354,6 +354,16 @@
 
     function renderResultado(d) {
       let html = '<p><strong>' + d.frase + '</strong></p>';
+      // Punto 5 (auditoría continua r2, 6 dic 2026): el resultado principal
+      // dice visiblemente con qué supuesto se calculó (margen activado o
+      // no) y cuántos paneles serían con el otro supuesto. La frase del
+      // motor no se toca (tests S1–S10 la fijan exacta); esta línea es
+      // solo presentación en la UI.
+      const sinMargen = Math.ceil(d.consumo / d.kwhPorPanelSinMargen);
+      const conMargen = Math.ceil(d.consumo / d.kwhPorPanelConMargen);
+      html += d.margen
+        ? '<p class="campo-ayuda">Supuesto aplicado: margen de seguridad activado (HSP × 0,92: ' + fmt1(d.hsp) + ' → ' + fmt1(d.hspEfectiva) + '). Con este supuesto se necesitan ' + conMargen + ' paneles; sin margen serían ' + sinMargen + '.</p>'
+        : '<p class="campo-ayuda">Supuesto aplicado: sin margen de seguridad (HSP ' + fmt1(d.hsp) + '). Con margen serían ' + conMargen + ' paneles.</p>';
       html += '<p>Para un consumo de ' + enlaceValor('#solar-consumo', fmtEntero(num(estado.consumo)) + ' kWh al mes', 'cambiar el consumo mensual') + ' en ' + enlaceValor('#solar-comuna', nombreComuna(estado.comuna), 'cambiar la comuna') + ', la estimación es:</p>';
       html += '<ul class="resultado-lista">';
       // Punto 10 (auditoría continua 6 dic 2026): «kWp» y «on-grid» se

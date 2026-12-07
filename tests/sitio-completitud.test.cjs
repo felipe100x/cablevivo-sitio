@@ -20,7 +20,16 @@ const existe = (rel) => fs.existsSync(path.join(DIST, rel));
 // md5 del texto visible del §2 v7, medido 5 dic 2026 antes de tocar el
 // diseño (extracción: sin frontmatter, sin imports, sin componentes
 // incrustados, sin tags HTML). Si cambia una palabra, este test cae.
-const MD5_V7 = 'f870d8c12990fe45ec8f89f2d7e44f2d';
+// md5 del texto visible del §2 v7. CAMBIO 7 dic 2026 (corrección
+// auditoría continua r2, punto 6, extendido por el 2.º agente al artículo
+// de caída): la CTA «Calcular mi caída de tensión ↓» → «Ir a la
+// calculadora de caída de tensión» (la flecha ↓ se quita por coherencia
+// con la solar; CORRECCIÓN 7 dic 2026, revisión GPT: en caída el enlace
+// apunta a #calculadora EN LA MISMA PÁGINA, así que la flecha sí indicaba
+// un desplazamiento interno y no engañaba. El texto nuevo sigue válido).
+// Diff visible verificado: SOLO esa línea cambió; el resto del
+// §2 sigue intacto. Precedente r1: el md5 cambia con motivo escrito.
+const MD5_V7 = 'c2682a7be2ff9124c81ac2b2ee45930e';
 const textoVisibleV7 = () => {
   let src = fs.readFileSync(
     path.join(RAIZ, 'src/content/articulos/fallas/caida-de-tension-cable-largo.mdx'),
@@ -46,7 +55,15 @@ test('D1: el §2 v7 del artículo no cambió ni una palabra (md5)', () => {
 // hallazgo GPT, que rechazó atribuirlo al pliego de diciembre sin haberlo
 // leído directamente), «Siguiente paso» y 5 recortes sin cambio de
 // sentido: 1.997 palabras. Si cambia una palabra, este test cae.
-const MD5_SOLAR = '18a4544de720417a234ce045a3c8df70';
+// md5 del texto visible del §2 solar. CAMBIO 7 dic 2026 (corrección
+// auditoría continua r2): punto 1 (se quita la sección «Video» con
+// contenido interno y la etiqueta «APORTE APROBADO»; la frase queda como
+// consejo), punto 2 (pista «Desliza →» antes de las 2 tablas), punto 5
+// (HSP expandido en el encabezado de la tabla por comuna + frase «las
+// cifras de paneles son sin margen») y punto 6 (CTA → «Ir a la
+// calculadora solar»). Diff visible verificado: SOLO esas líneas
+// cambiaron; tarifas ($203,49 neto / 54,3 %) y resto intactos.
+const MD5_SOLAR = 'fa17301d7e52a33e298104601684e983';
 const textoVisibleSolar = () => {
   let src = fs.readFileSync(
     path.join(RAIZ, 'src/content/articulos/energia-solar/cuantos-paneles-solares-necesito-para-una-casa.mdx'),
@@ -229,4 +246,96 @@ test('D10b: página solar lleva la CTA vanilla (videos 7–12, pista 7); 0 JS nu
   assert.match(html, /id="cta-21st-secundario"/);
   assert.match(html, /href="\/calculadoras\/"/);
   assert.match(html, /¿Ya sabes cuántos paneles necesitas\?/);
+});
+
+// ===== D11 — Correcciones auditoría continua r2 (7 dic 2026) =====
+// Cada test fija un hallazgo del §4 de la r2 (GPT + Gemini + 2.º agente
+// 3–0). El punto 10 (rapidez) se verifica con el script de rendimiento,
+// no aquí; el punto 11 es una decisión documentada (D11j), no un cambio.
+const ART_SOLAR = 'guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/index.html';
+const ART_CAIDA = 'guias/fallas/caida-de-tension-cable-largo/index.html';
+const leerSrc2 = (rel) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
+
+test('D11a (r2 #1): artículo solar sin contenido interno — no hay sección «Video» ni etiqueta «APORTE APROBADO»; la frase queda como consejo', () => {
+  const html = leer(ART_SOLAR);
+  assert.doesNotMatch(html, /Sin video en la publicación inicial/);
+  assert.doesNotMatch(html, /APORTE APROBADO/);
+  assert.doesNotMatch(html, /excepción al PLAN §3/);
+  assert.match(html, /Consejo: lo primero que miro en una boleta es el consumo en kWh, no el monto en pesos\./);
+});
+
+test('D11b (r2 #2): tablas del artículo solar con pista «Desliza →» visible solo en móvil', () => {
+  const html = leer(ART_SOLAR);
+  const pistas = html.match(/Desliza → para ver todas las columnas/g) || [];
+  assert.equal(pistas.length, 2);
+  assert.match(html, /class="pista-tabla solo-movil"/);
+  const css = leerSrc2('src/styles/global.css');
+  assert.match(css, /\.solo-movil \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 640px\) \{\s*\.solo-movil \{ display: block; \}/);
+});
+
+test('D11c (r2 #3): editor solar en una sola columna, más ancho, avanzados y voltajes plegados, con pista de scroll', () => {
+  const css = leerSrc2('src/styles/global.css');
+  assert.doesNotMatch(css, /#casa-popover-cuerpo \{ display: grid;/);
+  assert.match(css, /#casa-popover\.popover-api \{ width: min\(22rem, calc\(100vw - 16px\)\); \}/);
+  assert.match(css, /\.popover-avanzados summary/);
+  assert.match(css, /\.popover-scroll-hint/);
+  const js = leerSrc2('public/js/solar-diagrama.js');
+  assert.match(js, /Ajustes avanzados \(orientación y baterías\)/);
+  assert.match(js, /Voltajes de referencia del panel/);
+  assert.match(js, /actualizarHintScroll/);
+  assert.doesNotMatch(js, /Parte estimada del total por panel: /);
+});
+
+test('D11d (r2 #4): editor de caída con panel lateral propio — SVG se angosta ≥640 px y el popover va siempre a la derecha', () => {
+  const css = leerSrc2('src/styles/global.css');
+  assert.match(css, /\.diagrama-caida\.con-editor \.diagrama-visor svg \{ width: calc\(100% - 21rem\);/);
+  const js = leerSrc2('public/js/caida-diagrama.js');
+  assert.match(js, /root\.classList\.add\('con-editor'\)/);
+  assert.match(js, /root\.classList\.remove\('con-editor'\)/);
+  // ACTUALIZACIÓN JUSTIFICADA (7 dic 2026, r2 #4, revisión GPT): el
+  // umbral bajó de 1024 a 640 px; en tableta (640–1023) el cable quedaba
+  // cubierto al 60 % y el tablero al 100 % al editar cable/bomba.
+  assert.match(js, /window\.innerWidth >= 640 \|\| parte === 'tablero'/);
+});
+
+test('D11e (r2 #5): margen explícito — artículo define HSP junto a la tabla y dice que las filas son sin margen; la calculadora muestra el supuesto aplicado', () => {
+  const html = leer(ART_SOLAR);
+  assert.match(html, /HSP — horas sol pico \(promedio anual\)/);
+  assert.match(html, /Las cifras de paneles de esta tabla son sin margen; con margen, Santiago necesita 5 paneles/);
+  const js = leerSrc2('public/js/calculadora-solar-ui.js');
+  assert.match(js, /Supuesto aplicado: margen de seguridad activado/);
+  assert.match(js, /Supuesto aplicado: sin margen de seguridad/);
+});
+
+test('D11f (r2 #6): CTAs sin flecha engañosa — «Ir a la calculadora…» en ambos artículos', () => {
+  assert.match(leer(ART_SOLAR), /Ir a la calculadora solar/);
+  assert.doesNotMatch(leer(ART_SOLAR), /Calcular mis paneles solares ↓/);
+  assert.match(leer(ART_CAIDA), /Ir a la calculadora de caída de tensión/);
+  assert.doesNotMatch(leer(ART_CAIDA), /Calcular mi caída de tensión ↓/);
+});
+
+test('D11g (r2 #7): vista números de caída sin hablar del dibujo', () => {
+  const js = leerSrc2('public/js/caida-diagrama.js');
+  assert.match(js, /AYUDA_NUMEROS = 'Datos del circuito en texto, sin dibujo\. Para editar un valor, usa el formulario de la calculadora\.';/);
+  assert.match(js, /fichaCuerpo\.textContent = 'Los datos del circuito están en la tabla de arriba\. Para editar un valor, usa el formulario de la calculadora\.';/);
+  const astro = leerSrc2('src/components/DiagramaCaida.astro');
+  assert.match(astro, /id="diagrama-ayuda"/);
+});
+
+test('D11h (r2 #8): «Cerrar mantiene los cambios» en la ayuda de ambos editores', () => {
+  assert.match(leerSrc2('public/js/caida-diagrama.js'), /Cerrar mantiene los cambios/);
+  assert.match(leerSrc2('public/js/solar-diagrama.js'), /Cerrar mantiene los cambios/);
+});
+
+test('D11i (r2 #9): mapa del sitio con títulos de artículo sin sufijo « | CABLE VIVO »', () => {
+  const html = leer('mapa-del-sitio/index.html');
+  assert.match(html, /<a href="\/guias\/fallas\/caida-de-tension-cable-largo\/">Caída de tensión: el cable es el culpable<\/a>/);
+  assert.match(html, /<a href="\/guias\/energia-solar\/cuantos-paneles-solares-necesito-para-una-casa\/">¿Cuántos paneles solares necesito para una casa en Chile\?<\/a>/);
+  assert.doesNotMatch(html, /Caída de tensión: el cable es el culpable \| CABLE VIVO/);
+});
+
+test('D11j (r2 #11, decisión): «Sin registro» solar sin «30 segundos» es deliberado — el artículo solar no incrusta calculadora; el de caída sí', () => {
+  assert.match(leer(ART_SOLAR), /<span class="meta">Sin registro<\/span>/);
+  assert.match(leer(ART_CAIDA), /<span class="meta">Sin registro · 30 segundos<\/span>/);
 });

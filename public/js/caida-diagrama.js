@@ -299,6 +299,14 @@
         fichaCuerpo.textContent = t.cuerpo;
         if (popoverAbierto) sincronizarPopover(est);
       }
+      // Punto 7 (r2): en Vista números no hay dibujo visible; la ficha
+      // no puede decir «activa la bomba para editar junto al dibujo».
+      // Se pisa aquí (no solo en setModo) porque refrescar() se corre en
+      // cada cambio del formulario y reescribiría la ficha.
+      if (modoNumeros) {
+        fichaTitulo.textContent = 'Datos del circuito';
+        fichaCuerpo.textContent = 'Los datos del circuito están en la tabla de arriba. Para editar un valor, usa el formulario de la calculadora.';
+      }
       return est;
     }
 
@@ -418,11 +426,9 @@
       var ayuda = document.createElement('p');
       ayuda.className = 'campo-ayuda';
       ayuda.id = 'diagrama-popover-ayuda';
-      // Punto 12 (auditoría continua 6 dic 2026): el valor ya se aplica
-      // al escribirlo; «Aceptar» solo cierra el editor, no confirma un
-      // cálculo. La frase vieja («se actualiza al instante» + «Aceptar
-      // para confirmar») se contradecía.
-      ayuda.textContent = 'Edita el valor; el resultado se actualiza al instante. Pulsa Enter o «Aceptar» para cerrar el editor.';
+      // Punto 8 (r2): «Cerrar» no revierte — los cambios se aplican al
+      // instante — y nada lo decía. La ayuda lo aclara ahora.
+      ayuda.textContent = 'Edita el valor; el resultado se actualiza al instante. Cerrar mantiene los cambios. Pulsa Enter o «Aceptar» para cerrar el editor.';
       popoverCuerpo.appendChild(ayuda);
       actualizarAyudaTablero(parte);
     }
@@ -434,7 +440,7 @@
     function actualizarAyudaTablero(parte) {
       var ayuda = document.getElementById('diagrama-popover-ayuda');
       if (!ayuda) return;
-      var base = 'Edita el valor; el resultado se actualiza al instante. Pulsa Enter o «Aceptar» para cerrar el editor.';
+      var base = 'Edita el valor; el resultado se actualiza al instante. Cerrar mantiene los cambios. Pulsa Enter o «Aceptar» para cerrar el editor.';
       if (parte !== 'tablero') { ayuda.textContent = base; return; }
       var input = document.getElementById('diagrama-popover-campo-U');
       var selU = document.getElementById('calc-U');
@@ -478,8 +484,23 @@
       popover.removeAttribute('hidden');
     }
     var focoAlCerrar = false;
+    // Pista de scroll (punto 3, r2, mismo mecanismo que en solar): si el
+    // contenido del popover no cabe en su caja, el indicador «↓ Hay más
+    // abajo» aparece en la barra de acciones y se esconde al llegar al
+    // final. El popover de caída es corto (1–2 campos) y casi nunca lo
+    // muestra; queda por simetría y por si un campo crece.
+    var hintScroll = document.getElementById('diagrama-popover-scroll-hint');
+    function actualizarHintScroll() {
+      if (!hintScroll || !popover) return;
+      var hayMas = popover.scrollHeight > popover.clientHeight + 4;
+      var alFinal = popover.scrollTop + popover.clientHeight >= popover.scrollHeight - 4;
+      hintScroll.hidden = !(popoverAbierto && hayMas && !alFinal);
+    }
+    if (popover) popover.addEventListener('scroll', actualizarHintScroll);
     function sincronizarEstadoCerrado() {
       popoverAbierto = false;
+      // Punto 4 (r2): al cerrar, el dibujo vuelve a su ancho completo.
+      root.classList.remove('con-editor');
       partes.forEach(function (p) { p.setAttribute('aria-expanded', 'false'); });
       window.removeEventListener('resize', reponerPopoverAPI);
       window.removeEventListener('scroll', reponerPopoverAPI, true);
@@ -522,8 +543,15 @@
       // el cable y la bomba, a la izquierda: la bomba y su «U final»
       // quedan a la derecha, despejadas. Antes se centraba sobre la
       // parte y tapaba la voluta, el rótulo «Bomba» y «U final».
+      // Punto 4 (r2): con panel lateral (≥640 px, el SVG se angosta y
+      // deja 21 rem libres a la derecha del visor), el popover va SIEMPRE
+      // a la derecha, en el espacio propio; antes el del cable/bomba iba
+      // a la izquierda y tapaba el tablero (medido: 100 %). Bajo 640 px
+      // (móvil) es hoja inferior. CORRECCIÓN 7 dic 2026: el umbral bajó
+      // de 1024 a 640 px (revisión GPT); en tableta el cable quedaba
+      // cubierto al 60 % y el tablero al 100 %.
       var parte = parteEl.getAttribute('data-parte');
-      var x = parte === 'tablero' ? vrect.width - pw - 8 : 8;
+      var x = (window.innerWidth >= 640 || parte === 'tablero') ? vrect.width - pw - 8 : 8;
       x = Math.max(8, Math.min(x, vrect.width - pw - 8));
       var y = rect.top - vrect.top + rect.height / 2 - ph / 2;
       y = Math.max(8, Math.min(y, vrect.height - ph - 8));
@@ -572,14 +600,16 @@
         popover.style.overflowY = 'auto';
       }
       var pw = popover.offsetWidth;
-      // Punto 4 (auditoría continua 6 dic 2026): a un lado por PARTE, no
-      // por centro del visor. El tablero va a la derecha; el cable y la
-      // bomba, a la izquierda: la bomba y su «U final» quedan despejadas.
-      // La regla vieja (por centro) mandaba el popover del cable a la
-      // derecha y tapaba la voluta, el rótulo «Bomba» y «U final».
+      // Punto 4 (r2): a un lado por PARTE, no por centro del visor. El
+      // tablero va a la derecha; el cable y la bomba, a la izquierda:
+      // la bomba y su «U final» quedan despejadas. EXCEPCIÓN ≥640 px:
+      // con el panel lateral el popover va SIEMPRE a la derecha, en el
+      // espacio propio que deja el SVG angostado (el del cable/bomba a
+      // la izquierda tapaba el tablero al 100 %; en tableta, al cable
+      // al 60 %). Umbral bajado de 1024 a 640 px el 7 dic 2026.
       var parte = parteEl.getAttribute('data-parte');
       var x, flechaClase;
-      if (parte === 'tablero') {
+      if (window.innerWidth >= 640 || parte === 'tablero') {
         x = Math.min(vrect.right - pw - 8, window.innerWidth - pw - 8);
         flechaClase = 'ancla-izquierda';
       } else {
@@ -598,8 +628,13 @@
       flechaTop = Math.max(14, Math.min(flechaTop, ph - 14));
       popover.style.setProperty('--flecha-top', Math.round(flechaTop) + 'px');
     }
-    function reponerPopoverAPI() {
+    function reponerPopoverAPI(ev) {
       if (!popoverAbierto || !usaPopoverAPI || !seleccionada) return;
+      // Los desplazamientos DENTRO del popover no lo reposicionan: el
+      // reposicionamiento limpia el maxHeight y el scrollTop vuelve a 0
+      // (mismo defecto que en solar, punto 3 r2; el popover de caída es
+      // corto y casi nunca desplaza, pero el mecanismo es el mismo).
+      if (ev && ev.target && popover.contains(ev.target)) return;
       var g = root.querySelector('.diagrama-parte[data-parte="' + seleccionada + '"]');
       if (g) posicionarPopoverAPI(g);
     }
@@ -611,6 +646,10 @@
         : parte === 'cable' ? 'Editar cable' : 'Editar bomba';
       construirPopover(parte, est);
       popoverAbierto = true;
+      // Punto 4 (r2): el dibujo se angosta y deja el espacio propio del
+      // panel lateral (CSS, ≥1024 px); al cerrar se quita (ver
+      // sincronizarEstadoCerrado).
+      root.classList.add('con-editor');
       partes.forEach(function (p) {
         p.setAttribute('aria-expanded', p.getAttribute('data-parte') === parte ? 'true' : 'false');
       });
@@ -647,6 +686,7 @@
         var primer = popoverCuerpo.querySelector('[data-primer-campo="true"]');
         if (primer) primer.focus({ preventScroll: true });
       }
+      actualizarHintScroll();
     }
 
     function cerrarPopover(devolverFoco) {
@@ -758,6 +798,11 @@
     /* --- Modos vista dibujo / números --- */
     var btnDibujo = document.getElementById('diagrama-vista-dibujo');
     var btnNumeros = document.getElementById('diagrama-vista-numeros');
+    var ayudaDiagrama = document.getElementById('diagrama-ayuda');
+    // Textos de la ayuda según el modo (punto 7, r2): en Vista números
+    // no hay dibujo que tocar; en Vista dibujo vuelve el texto original.
+    var AYUDA_DIBUJO = 'Esquema no a escala. Toca o haz clic en una parte para resaltarla; actívala para editar su dato junto al dibujo. El acercamiento va de 0,5× a 3×.';
+    var AYUDA_NUMEROS = 'Datos del circuito en texto, sin dibujo. Para editar un valor, usa el formulario de la calculadora.';
     function setModo(numeros) {
       modoNumeros = numeros;
       root.classList.toggle('modo-numeros', numeros);
@@ -767,9 +812,18 @@
       svg.hidden = numeros;
       svg.setAttribute('aria-hidden', numeros ? 'true' : 'false');
       if (numerosPanel) numerosPanel.hidden = !numeros;
+      if (ayudaDiagrama) ayudaDiagrama.textContent = numeros ? AYUDA_NUMEROS : AYUDA_DIBUJO;
       if (numeros) {
         cerrarPopover(false);
         cerrarZoom(false);
+        refrescar();
+      } else if (!seleccionada) {
+        // Sin parte seleccionada, la ficha vuelve a su texto inicial (en
+        // números se pisó con el texto estático; con parte seleccionada
+        // refrescar() ya la reescribe con sus datos).
+        fichaTitulo.textContent = 'Selecciona una parte del dibujo';
+        fichaCuerpo.textContent = 'Selecciona el tablero, el cable o la bomba para ver sus datos. Al activarla, el campo aparece junto al dibujo, sin desplazar la página.';
+      } else {
         refrescar();
       }
     }

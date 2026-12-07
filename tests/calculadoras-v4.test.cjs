@@ -151,7 +151,11 @@ test('V4-6 (D6): el popover solar se titula «Editar paneles» y avisa en promin
   assert.match(js, /popoverTitulo\.textContent = 'Editar paneles'/);
   assert.doesNotMatch(js, /Editar panel ' \+ n \+ ' de '/);
   assert.match(js, /avisoFuerte\.textContent = 'Se aplica a todos los paneles iguales\.'/);
-  assert.match(js, /Área del panel \(m²\) — valor por defecto: 2,58 m²/);
+  // ACTUALIZACIÓN JUSTIFICADA (7 dic 2026, r2 #3, revisión GPT): la
+  // etiqueta del área se acortó a «Área del panel (m²)»; el valor por
+  // defecto (2,58 m²) sigue en la ayuda del campo.
+  assert.match(js, /Área del panel \(m²\)'/);
+  assert.match(js, /Vacía = 2,58 m² \(panel de referencia\)\./);
 });
 
 test('V4-7 (D7/CLS): main y .footer-grid usan ancho en rem, no en ch (el ch depende de la fuente y el feed marcaba CLS 0,2244 al cargar Inter)', () => {

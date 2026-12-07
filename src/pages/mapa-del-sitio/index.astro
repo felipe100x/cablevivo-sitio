@@ -36,7 +36,10 @@ const articulos = await getCollection('articulos', ({ data }) => data.draft === 
   <ul>
     {articulos.map((a) => (
       <li>
-        <a href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}>{a.data.title}</a>
+        {/* Punto 9 (r2): el título de caída trae el sufijo « | CABLE VIVO »
+            y el solar no; en el mapa se muestran sin sufijo (el <title>
+            de cada artículo no se toca). */}
+        <a href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}>{a.data.title.replace(' | CABLE VIVO', '')}</a>
       </li>
     ))}
   </ul>

@@ -423,7 +423,19 @@ test('T98 — Casa: seleccionar un panel abre el POPOVER anclado, con la ficha d
   assert.match(diagramaOrigen, /origen: origen \|\| 'sistema'/);
   assert.match(diagramaOrigen, /casa-popover-ficha/);
   assert.match(diagramaOrigen, /function renderFichaPopover\(\)/);
-  assert.match(diagramaOrigen, /La selección identifica este panel; los cambios se aplican a todos/);
+  // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua r2,
+  // punto 3): el aviso se acortó («La selección solo identifica este
+  // panel.») para que la ficha quepa al abrir; el sentido no cambia
+  // (la selección identifica; el cambio se aplica a todos). Y en
+  // escritorio el popover ahora puede desplazar la página SOLO cuando
+  // la barra está baja (más del 35 % del viewport): la lleva al inicio
+  // para que el cuadro gane altura y la ficha se vea al abrir. La casa
+  // sigue visible justo debajo (no se pierde de vista, que era la razón
+  // de B2); si ya hay sitio no se desplaza nada.
+  // 2.ª actualización (7 dic 2026, r2 #3, revisión GPT): el aviso se
+  // acortó más («La selección solo lo identifica.») para que la ficha
+  // quepa entera sobre la barra fija de acciones.
+  assert.match(diagramaOrigen, /La selección solo lo identifica/);
   // El popover se abre con clic o Enter/Espacio (abrir: true); las flechas
   // mueven la selección sin abrirlo. El foco entra al primer campo del
   // popover (con preventScroll: sin desplazar la página) y al cerrar
@@ -659,7 +671,14 @@ test('T105 — Ficha solar: la parte por panel es el TOTAL entre los paneles, no
   const ui = leerSrc('public/js/solar-diagrama.js');
   assert.match(ui, /d\.generacionMensual \/ d\.paneles/);
   assert.doesNotMatch(ui, /d\.kwhPorPanel \/ d\.paneles/);
-  assert.match(ui, /Parte estimada del total por panel: /);
+  // ACTUALIZACIÓN JUSTIFICADA (7 dic 2026, auditoría continua r2, punto
+  // 3): la ficha se condensó porque medía 655 px y quedaba entera bajo el
+  // pliegue del popover. El texto pasó de «Parte estimada del total por
+  // panel: X kWh/mes. Se calcula dividiendo…» a «Parte por panel: X
+  // kWh/mes (total ÷ N paneles iguales; reparto aritmético, no medición
+  // por panel)». La aritmética no cambia: sigue siendo el TOTAL entre
+  // los paneles.
+  assert.match(ui, /Parte por panel: ' \+ fmt\(parte, 1\) \+ ' kWh\/mes \(total ÷ ' \+ total/);
   assert.match(ui, /÷/);
   const html = leer(SOLAR);
   assert.match(html, /347,9 kWh\/mes/);
@@ -717,7 +736,12 @@ test('B8 — Ficha del panel: editor con wattaje, tamaño, orientación y tensi�
   assert.match(diag, /id = 'casa-popover-potencia'/);
   assert.match(diag, /Potencia nominal del panel \(W\)/);
   assert.match(diag, /id = 'casa-popover-potencia-manual-wrap'/);
-  assert.match(diag, /Área del panel \(m²\) — valor por defecto: 2,58 m²/);
+  // ACTUALIZACIÓN JUSTIFICADA (7 dic 2026, r2 #3, revisión GPT): la
+  // etiqueta del área se acortó a «Área del panel (m²)» para que la
+  // ficha quepa entera sobre la barra fija; el valor por defecto
+  // (2,58 m²) sigue en la ayuda del campo, no se perdió.
+  assert.match(diag, /Área del panel \(m²\)'/);
+  assert.match(diag, /Vacía = 2,58 m² \(panel de referencia\)\./);
   assert.match(diag, /Orientación del techo/);
   assert.match(diag, /Tensión del sistema para baterías/);
   // La tensión es del banco, no del panel (consenso GPT+Gemini 6 dic 2026).

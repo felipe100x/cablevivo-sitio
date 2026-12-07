@@ -25,7 +25,7 @@ import Toc from '../../../components/Toc.astro';
 
 <p class="respuesta-corta"><strong>Respuesta corta:</strong> para una casa de 300 kWh al mes en Santiago, el dato oficial da 4 paneles de 550 W (5,73 horas sol pico, 75,6 kWh al mes por panel) y 5 con margen de seguridad. Para las comunas de la tabla, la misma casa necesita entre 3 y 8 paneles. Necesitas tres datos: tu consumo en kWh, la potencia del panel y las horas sol pico de tu comuna.</p>
 
-<p><a class="btn-primario" href="/calculadoras/cuantos-paneles-solares/">Calcular mis paneles solares ↓</a><br /><span class="meta">Sin registro</span></p>
+<p><a class="btn-primario" href="/calculadoras/cuantos-paneles-solares/">Ir a la calculadora solar</a><br /><span class="meta">Sin registro</span></p>
 
 <Toc items={[{ href: '#paso-1-mira-tu-consumo-en-la-boleta', texto: 'Paso 1: mira tu consumo en la boleta' }, { href: '#paso-2-calcula-cuánto-genera-un-panel', texto: 'Paso 2: calcula cuánto genera un panel' }, { href: '#paso-3-divide-y-redondea-hacia-arriba', texto: 'Paso 3: divide y redondea hacia arriba' }, { href: '#cuántos-paneles-según-tu-comuna-300-kwh-al-mes-panel-de-550-w', texto: 'Cuántos paneles según tu comuna' }, { href: '#tabla-rápida-según-tu-consumo-santiago-panel-de-550-w', texto: 'Tabla rápida según tu consumo' }, { href: '#kwh-no-es-kw', texto: 'kWh no es kW' }, { href: '#estacionalidad-el-invierno-no-genera-lo-mismo', texto: 'Estacionalidad' }, { href: '#el-techo-espacio-orientación-y-peso', texto: 'El techo' }, { href: '#baterías-para-la-boleta-no-para-el-respaldo-sí', texto: 'Baterías' }, { href: '#lo-que-exige-la-norma-en-chile', texto: 'Lo que exige la norma' }, { href: '#errores-que-dejan-el-sistema-corto', texto: 'Errores que dejan el sistema corto' }, { href: '#preguntas-frecuentes', texto: 'Preguntas frecuentes' }]} />
 
@@ -55,7 +55,9 @@ En Santiago, junio tiene 3,45 horas sol pico y enero 7,68; el mismo panel genera
 
 ## Cuántos paneles según tu comuna (300 kWh al mes, panel de 550 W)
 
-| Comuna | HSP (promedio anual) | kWh/mes por panel | Paneles |
+<p class="pista-tabla solo-movil">Desliza → para ver todas las columnas</p>
+
+| Comuna | HSP — horas sol pico (promedio anual) | kWh/mes por panel | Paneles |
 |---|---:|---:|---:|
 | Calama | 7,91 | 104,4 | 3 |
 | Arica | 6,52 | 86,1 | 4 |
@@ -64,9 +66,11 @@ En Santiago, junio tiene 3,45 horas sol pico y enero 7,68; el mismo panel genera
 | Concepción | 4,0–4,4 | 52,8–58,1 | 6 |
 | Puerto Montt | 3,2–3,8 | 42,2–50,2 | 6–8 |
 
-Horas: Calama, Arica y Santiago, Explorador Solar vía calculador.cl (10 sep 2026); Antofagasta, Explorador Solar 2004–2016 vía solarvolt.cl; Concepción y Puerto Montt, rango referencial (ferreteriaukra.cl, nov 2026). Consulta tu comuna en el Explorador Solar. En las comunas de la tabla el rango es de 3 a 8 paneles.
+Horas: Calama, Arica y Santiago, Explorador Solar vía calculador.cl (10 sep 2026); Antofagasta, Explorador Solar 2004–2016 vía solarvolt.cl; Concepción y Puerto Montt, rango referencial (ferreteriaukra.cl, nov 2026). Consulta tu comuna en el Explorador Solar. En las comunas de la tabla el rango es de 3 a 8 paneles. Las cifras de paneles de esta tabla son sin margen; con margen, Santiago necesita 5 paneles (ver Paso 3).
 
 ## Tabla rápida según tu consumo (Santiago, panel de 550 W)
+
+<p class="pista-tabla solo-movil">Desliza → para ver todas las columnas</p>
 
 | Consumo | Sin margen (5,73 HSP) | Con margen (5,27 HSP) | Potencia (con margen) | Techo (con margen) |
 |---|---:|---:|---:|---:|
@@ -104,7 +108,7 @@ La instalación se declara con el formulario TE4 ante la SEC, firmado por un ins
 
 Casa Solar hoy no tiene llamados abiertos (revisado nov 2026). El último llamado (2024–2025) fue en Antofagasta y O'Higgins; las inscripciones quedan registradas para un próximo llamado en casasolar.cl. En ese llamado, el cofinanciamiento fue del 40% hasta 1.000 UF de avalúo fiscal y del 20% entre 1.000 y 2.000 UF; cada llamado fija sus propios porcentajes. Pide 3 cotizaciones con los mismos supuestos y compara.
 
-**APORTE APROBADO por Felipe, 5 dic 2026 00:05.** «Lo primero que miro en una boleta es el consumo en kWh, no el monto en pesos.»
+Consejo: lo primero que miro en una boleta es el consumo en kWh, no el monto en pesos.
 
 ## Errores que dejan el sistema corto
 
@@ -114,10 +118,6 @@ Casa Solar hoy no tiene llamados abiertos (revisado nov 2026). El último llamad
 - **No mirar la orientación del techo.** Un techo al sur es la peor orientación; cuánto menos genera se calcula para tu comuna.
 - **Confundir kWh con kW.** 2,75 kWp no es 2,75 kWh: uno es potencia instantánea y el otro es energía en un mes.
 - **Creer que generar 378 kWh al mes cubre el monto de la boleta.** La generación estimada no garantiza cubrir el monto: importan el horario, la inyección, los cargos fijos y el diseño.
-
-## Video
-
-Sin video en la publicación inicial (excepción al PLAN §3). Cuando el Short exista, se incrusta con fachada, sin autoplay.
 
 ## Preguntas frecuentes
 

@@ -16,7 +16,16 @@ const RAIZ = path.join(__dirname, '..');
 const DIST = path.join(RAIZ, 'dist');
 const leer = (rel) => fs.readFileSync(path.join(DIST, rel), 'utf8');
 const leerSrc = (rel) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
-const MD5_V7 = 'f870d8c12990fe45ec8f89f2d7e44f2d';
+// md5 del texto visible del §2 v7. CAMBIO 7 dic 2026 (corrección
+// auditoría continua r2, punto 6, extendido por el 2.º agente al artículo
+// de caída): la CTA «Calcular mi caída de tensión ↓» → «Ir a la
+// calculadora de caída de tensión» (la flecha ↓ se quita por coherencia
+// con la solar; CORRECCIÓN 7 dic 2026, revisión GPT: en caída el enlace
+// apunta a #calculadora EN LA MISMA PÁGINA, así que la flecha sí indicaba
+// un desplazamiento interno y no engañaba. El texto nuevo sigue válido).
+// Diff visible verificado: SOLO esa línea cambió; el resto del
+// §2 sigue intacto. Precedente r1: el md5 cambia con motivo escrito.
+const MD5_V7 = 'c2682a7be2ff9124c81ac2b2ee45930e';
 
 const textoVisibleV7 = () => {
   let src = leerSrc('src/content/articulos/fallas/caida-de-tension-cable-largo.mdx');

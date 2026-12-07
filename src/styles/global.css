@@ -205,6 +205,16 @@
   .site-header a, .skip-link { text-decoration: none; }
 
   table { border-collapse: collapse; width: 100%; margin: 1rem 0; display: block; overflow-x: auto; font-variant-numeric: tabular-nums; }
+  /* Pista de deslizamiento de tablas (auditoría continua r2, 6 dic 2026,
+     punto 2): a 390 px la última columna queda fuera de la primera vista
+     sin ninguna indicación. El párrafo .pista-tabla va justo antes de la
+     tabla y solo se muestra en móvil (.solo-movil). */
+  .pista-tabla { font-size: 0.875rem; color: #334155; margin: 0.5rem 0 0.25rem; }
+  .pista-tabla + table { margin-top: 0.25rem; }
+  .solo-movil { display: none; }
+  @media (max-width: 640px) {
+    .solo-movil { display: block; }
+  }
   th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
   /* Encabezados de tabla grafito con texto blanco (rediseño v2, punto 9). */
   th { background: var(--marca-grafito); color: #ffffff; }
@@ -630,6 +640,29 @@
   }
   .diagrama-visor { position: relative; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.5rem; }
   .diagrama-visor svg { display: block; width: 100%; height: auto; max-width: 640px; margin: 0 auto; }
+  /* Punto 4 (r2, 6 dic 2026): panel lateral con espacio propio. Con el
+     editor abierto (≥640 px, no móvil), el SVG se angosta y se pega a
+     la izquierda, liberando 21 rem a la derecha del visor para el
+     popover: el dibujo entero (tablero, cable, bomba) sigue visible,
+     más chico, y el editor ya no tapa el tablero (medido: lo cubría al
+     100 %). CORRECCIÓN 7 dic 2026 (revisión GPT, intervalo 640–1023):
+     el panel bajó de 1024 a 640 px; sin él, en tableta el cable quedaba
+     cubierto al 60 % y el tablero al 100 % al editar cable/bomba. El
+     dibujo se achica (a 640 px queda en ~300 px) pero sigue entero y
+     legible; en móvil (<640 px) sigue siendo hoja inferior. La clase
+     la pone/quita el JS. */
+  @media (min-width: 640px) {
+    .diagrama-caida.con-editor .diagrama-visor svg { width: calc(100% - 21rem); margin-left: 0; margin-right: auto; }
+    /* Punto 3 (r2, 7 dic 2026, corrección del NO PASA del 2.º agente):
+       mismo mecanismo que #4. Con el editor abierto (≥640 px), el SVG
+       de la casa se angosta y se pega a la izquierda, liberando 23 rem
+       a la derecha del visor para el popover solar (22 rem de ancho):
+       el inversor y la batería, que van en el muro lateral derecho del
+       dibujo, quedan fuera del popover (medido: los cubría al 100 %).
+       En móvil (<640 px) sigue siendo hoja inferior. La clase la
+       pone/quita el JS. */
+    .casa-solar.con-editor .diagrama-visor svg { width: calc(100% - 23rem); margin-left: 0; margin-right: auto; }
+  }
   .diagrama-suelo { stroke: var(--text-muted); stroke-width: 2; }
   .diagrama-sombra { fill: #0f172a; opacity: 0.12; }
   /* Paleta dibujos v3 (consenso 2–0, 5 dic 2026): tablero frontal
@@ -711,7 +744,11 @@
   .diagrama-numeros dd { margin: 0; }
   /* Popover NO modal anclado a la parte (dibujos v2): aparece junto al
      dibujo, sin desplazar la página. */
-  .diagrama-popover { position: absolute; z-index: 5; width: min(19rem, calc(100% - 1rem)); background: var(--bg); border: 2px solid #1d4ed8; border-radius: 8px; padding: 0.75rem 1rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25); }
+  /* Punto 3 (r2, 7 dic 2026, corrección del NO PASA del 2.º agente):
+     overscroll-behavior: contain — la rueda sobre el popover no encadena
+     al scroll de página (sin esto, el listener de ventana reposicionaba
+     el popover y el scrollTop volvía a 0). */
+  .diagrama-popover { position: absolute; z-index: 5; width: min(19rem, calc(100% - 1rem)); background: var(--bg); border: 2px solid #1d4ed8; border-radius: 8px; padding: 0.5rem 1rem 0.75rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25); overscroll-behavior: contain; }
   /* Popover API (sondeo §4.1): capa superior (no la recorta el visor),
      light-dismiss y Escape nativos; anclado a la parte con
      position-area (arriba, centrado; voltea abajo si no cabe). */
@@ -721,6 +758,9 @@
      (--flecha-top la pone el JS a la altura de la parte). */
   @media (min-width: 640px) {
     .diagrama-popover.popover-api { width: min(16rem, calc(100vw - 16px)); }
+    /* Punto 3 (r2): el popover solar es más ancho (22 rem) porque va en
+       una sola columna; a 16 rem las etiquetas se partían en 5 líneas. */
+    #casa-popover.popover-api { width: min(22rem, calc(100vw - 16px)); }
     .diagrama-popover.popover-api.ancla-izquierda::before,
     .diagrama-popover.popover-api.ancla-derecha::before {
       content: ""; position: absolute; top: var(--flecha-top, 24px);
@@ -760,14 +800,31 @@
      visibles. Rige para el popover de escritorio y para la hoja
      inferior móvil (que ya tiene scroll interno). */
   .diagrama-popover-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; position: sticky; bottom: 0; background: var(--bg); padding: 0.5rem 0 0.25rem; }
-  /* Punto 3, 2.ª parte: el popover solar en escritorio va en dos
-     columnas (los campos se agrupan de dos en dos; aviso, ayudas y ficha
-     ocupan el ancho completo), para que no tape el título ni el zoom. */
-  @media (min-width: 640px) {
-    #casa-popover-cuerpo { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.75rem; align-items: start; }
-    #casa-popover-cuerpo .popover-campo { min-width: 0; }
-    #casa-popover-cuerpo .popover-ancho { grid-column: 1 / -1; }
-  }
+  /* Punto 3 (r2), 2.ª parte, DEROGADO 7 dic 2026: el popover solar en
+     escritorio iba en dos columnas y partía etiquetas y ayudas en muchas
+     líneas (contenido 1.994 px en caja de 619 px, medido por el 2.º
+     agente). Ahora va en UNA sola columna, más ancho (22 rem, ver
+     abajo), con los ajustes avanzados en un <details> plegado. */
+  #casa-popover-cuerpo { display: block; }
+  #casa-popover-cuerpo .popover-campo { min-width: 0; }
+  #casa-popover-cuerpo .popover-ancho { display: block; }
+  /* Ajustes avanzados del popover solar (punto 3, r2): <details> plegado
+     por defecto; el summary tiene objetivo táctil de 44 px. */
+  .popover-avanzados { border-top: 1px solid var(--border); margin-top: 0.5rem; padding-top: 0.25rem; }
+  .popover-avanzados summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  /* Voltajes de referencia dentro de la ficha (punto 3, r2): mismo
+     patrón plegado; la ficha visible queda corta. */
+  #casa-popover-ficha .popover-voltajes { margin-top: 0.25rem; }
+  #casa-popover-ficha .popover-voltajes summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 0.875rem; }
+  /* Indicador de scroll del popover (punto 3, r2): vive en la barra de
+     acciones (sticky al pie); solo se muestra cuando el contenido no
+     cabe y aún no se llegó al final (lo pone el JS). */
+  /* Punto 3 (r2), 2.ª parte: la pista NO comparte fila con los botones
+     (probado 7 dic 2026: con flex 0 1 auto los botones se parten en dos
+     filas y la barra pasa de 100 a 127 px, tapando más ficha). La pista
+     ocupa su propia fila; la barra fija mide ~100 px y el contenido
+     debe caber sobre ella. */
+  .popover-scroll-hint { flex: 1 1 100%; font-size: 0.875rem; font-weight: 700; text-align: center; color: #334155; }
   .diagrama-popover-acciones .btn-primario, .diagrama-popover-acciones .btn-secundario { flex: 1 1 auto; }
   /* Valores del resultado cliqueables (aclaración 5 dic 2026): negrita +
      subrayado, nunca solo color; foco visible al llegar al campo. */
