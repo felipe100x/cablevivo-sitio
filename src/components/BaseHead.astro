@@ -17,7 +17,7 @@ interface Props {
   keywords?: string[];
 }
 const { title, description, canonical, image, noindex = false, jsonLd, keywords } = Astro.props;
-const ogImage = image ?? new URL('/og/og-cablevivo.png', Astro.site).href;
+const ogImage = image ?? new URL('/og/og-cablevivo.webp', Astro.site).href;
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
