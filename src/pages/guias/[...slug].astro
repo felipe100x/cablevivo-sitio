@@ -13,6 +13,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import TarjetaContenido from '../../components/TarjetaContenido.astro';
+import ChatSol from '../../components/ChatSol.astro';
 
 export async function getStaticPaths() {
   const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
@@ -172,4 +173,6 @@ const jsonLd = JSON.stringify({
       )}
     </div>
   </section>
+
+  {esSolar && <ChatSol />}
 </Layout>

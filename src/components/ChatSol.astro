@@ -1,0 +1,284 @@
+---
+// ChatSol.astro — widget de chat del chatbot «Sol», 7 dic 2026.
+// Solo en el artículo solar (/guias/energia-solar/...): se monta desde
+// src/pages/guias/[...slug].astro cuando esSolar.
+// Apertura/cierre con <details>/<summary>, sin JS (mismo patrón que el
+// menú móvil). El JS solo envía la pregunta a POST /api/sol y pinta la
+// respuesta. Sin librerías, sin historial: cada pregunta es independiente.
+// Límites visibles en el propio panel (15/min, 500/día en total, se apaga
+// al llegar al tope, nunca se paga): los textos de tope y de caída los
+// devuelve el proxy; el widget solo los muestra.
+---
+<details class="sol-chat" id="sol-chat">
+  <summary class="sol-boton" aria-label="Abrir el chat con Sol, asistente solar">
+    <span class="sol-sol" aria-hidden="true">☀</span>
+    <span class="sol-boton-texto">Pregúntale a Sol</span>
+  </summary>
+  <div class="sol-panel">
+    <div class="sol-cabecera">
+      <p class="sol-titulo"><strong>Sol</strong> · asistente solar</p>
+      <button type="button" class="sol-cerrar-panel" id="sol-cerrar" aria-label="Cerrar el chat con Sol">✕ Cerrar</button>
+    </div>
+    <p class="sol-limites">
+      Sol responde solo sobre energía solar en Chile, con los datos de esta
+      guía. Es gratis: entre todos los visitantes pueden hacer hasta 15
+      preguntas por minuto y 450 al día. Si se alcanza el límite por minuto,
+      inténtalo de nuevo después de un minuto; si se alcanza el límite
+      diario, vuelve mañana. Nunca se paga nada.
+    </p>
+    <div class="sol-mensajes" id="sol-mensajes" aria-live="polite">
+      <p class="sol-msg sol-sol-msg">
+        Hola, soy Sol. Pregúntame sobre paneles solares, Net Billing o la
+        norma chilena, con los datos de esta guía.
+      </p>
+    </div>
+    <form class="sol-form" id="sol-form">
+      <label class="sol-label" for="sol-input">Tu pregunta</label>
+      <input
+        id="sol-input"
+        name="mensaje"
+        type="text"
+        maxlength="500"
+        autocomplete="off"
+        placeholder="Ej.: ¿cuánto genera un panel?"
+        required
+      />
+      <button class="sol-enviar" type="submit">Enviar</button>
+    </form>
+    <p class="sol-aviso">
+      Sol no dimensiona tu casa: para eso habla con un instalador
+      certificado SEC.
+    </p>
+  </div>
+</details>
+
+<script>
+  (() => {
+    const chat = document.getElementById('sol-chat');
+    const form = document.getElementById('sol-form');
+    const input = document.getElementById('sol-input');
+    const lista = document.getElementById('sol-mensajes');
+    const cerrar = document.getElementById('sol-cerrar');
+    if (cerrar && chat) cerrar.addEventListener('click', () => { chat.open = false; });
+    if (!form || !input || !lista) return;
+    const CAIDA =
+      'Sol no puede responder ahora mismo. Prueba con la calculadora solar o vuelve a intentarlo en unos minutos.';
+    let sesion = '';
+    try {
+      sesion = sessionStorage.getItem('sol-sesion') || '';
+      if (!sesion) {
+        sesion = 's-' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+        sessionStorage.setItem('sol-sesion', sesion);
+      }
+    } catch {
+      sesion = 's-' + Math.random().toString(36).slice(2, 12);
+    }
+    const agregar = (texto, clase) => {
+      const p = document.createElement('p');
+      p.className = 'sol-msg ' + clase;
+      p.textContent = texto;
+      lista.appendChild(p);
+      lista.scrollTop = lista.scrollHeight;
+      return p;
+    };
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const texto = input.value.trim();
+      if (!texto) return;
+      input.value = '';
+      input.disabled = true;
+      agregar(texto, 'sol-user-msg');
+      const esperando = agregar('Sol está escribiendo…', 'sol-sol-msg sol-escribiendo');
+      try {
+        const r = await fetch('/api/sol', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mensaje: texto, sesion }),
+        });
+        const data = await r.json().catch(() => ({}));
+        esperando.textContent =
+          typeof data.respuesta === 'string' && data.respuesta ? data.respuesta : CAIDA;
+      } catch {
+        esperando.textContent = CAIDA;
+      } finally {
+        esperando.classList.remove('sol-escribiendo');
+        input.disabled = false;
+        input.focus();
+      }
+    });
+  })();
+</script>
+
+<style>
+  .sol-chat {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 50;
+    font-size: 0.95rem;
+  }
+  .sol-boton {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    list-style: none;
+    background: #1d4ed8;
+    color: #fff;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.7rem 1.1rem;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3);
+  }
+  .sol-boton::-webkit-details-marker {
+    display: none;
+  }
+  .sol-boton:hover,
+  .sol-boton:focus-visible {
+    background: #1e40af;
+  }
+  .sol-sol {
+    color: #ffd400;
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  .sol-chat[open] .sol-boton {
+    border-radius: 999px 999px 0 0;
+  }
+  .sol-panel {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.5rem);
+    width: min(22rem, calc(100vw - 2rem));
+    max-height: min(28rem, calc(100vh - 6rem));
+    overflow-y: auto;
+    background: #fff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    padding: 0.9rem 1rem 1rem;
+  }
+  .sol-titulo {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .sol-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+  .sol-cerrar-panel {
+    border: 1px solid #94a3b8;
+    border-radius: 999px;
+    background: #fff;
+    color: #0f172a;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 0.3rem 0.7rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sol-cerrar-panel:hover,
+  .sol-cerrar-panel:focus-visible {
+    background: #f1f5f9;
+  }
+  .sol-limites {
+    margin: 0 0 0.7rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: #334155;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 0.55rem 0.7rem;
+  }
+  .sol-mensajes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 12rem;
+    overflow-y: auto;
+    margin-bottom: 0.7rem;
+  }
+  .sol-msg {
+    margin: 0;
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .sol-sol-msg {
+    background: #eff6ff;
+    align-self: flex-start;
+  }
+  .sol-user-msg {
+    background: #1d4ed8;
+    color: #fff;
+    align-self: flex-end;
+  }
+  .sol-escribiendo {
+    color: #475569;
+    font-style: italic;
+  }
+  .sol-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .sol-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .sol-form input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    padding: 0.55rem 0.7rem;
+    font: inherit;
+  }
+  .sol-form input:disabled {
+    background: #f1f5f9;
+  }
+  .sol-enviar {
+    border: 0;
+    border-radius: 8px;
+    background: #1d4ed8;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    padding: 0.55rem 1rem;
+    cursor: pointer;
+  }
+  .sol-enviar:hover,
+  .sol-enviar:focus-visible {
+    background: #1e40af;
+  }
+  .sol-aviso {
+    margin: 0.6rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: #334155;
+  }
+  /* Móvil: lámina inferior a todo el ancho, con su propio botón Cerrar
+     dentro del panel (la lámina tapa el botón flotante al abrirse). */
+  @media (max-width: 720px) {
+    .sol-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-height: 75vh;
+      border-radius: 16px 16px 0 0;
+    }
+  }
+</style>

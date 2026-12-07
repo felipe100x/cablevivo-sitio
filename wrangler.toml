@@ -1,0 +1,13 @@
+# wrangler.toml — CABLE VIVO (Cloudflare Pages, $0)
+# Creado 7 dic 2026 para el chatbot «Sol»: binding KV del proxy.
+# El secreto GEMINI_API_KEY NO va aquí: se pone con `wrangler secret put`
+# (o en el dashboard de Cloudflare, Variables del proyecto Pages).
+# Sin el secreto, el proxy hace fail-closed (mensaje de caída, 0 llamadas).
+
+name = "cablevivo-sitio"
+compatibility_date = "2026-12-07"
+pages_build_output_dir = "dist"
+
+[[kv_namespaces]]
+binding = "SOL_KV"
+id = "3a77a97578d748aea9397338750df504"
