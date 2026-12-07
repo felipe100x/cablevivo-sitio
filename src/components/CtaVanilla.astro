@@ -1,0 +1,151 @@
+---
+// CtaVanilla.astro — ADOPTADO 6 dic 2026 (videos 7–12, pista 7).
+// MISMO CTA que el cta-1 de hexui (21st.dev), rehecho en Astro puro,
+// sin React ni JS. La variante React quedó RECHAZADA (+223 KB de JS
+// por lo mismo visible); la vanilla gana.
+// Origen: https://github.com/hexui-sh/ui — registry/blocks/cta/cta-1.
+// Licencia MIT completa del componente original (verificada en el repo
+// hexui-sh/ui el 6 dic 2026 y re-verificada el 7 dic 2026; copia local en
+// adopcion-7-12/pista7-src/LICENSE.md):
+//
+// MIT License
+//
+// Copyright (c) 2026 Rion
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+// Uso: SOLO en la página solar (/calculadoras/cuantos-paneles-solares/),
+// como banda de cierre antes de «Sigue leyendo». No copiar el patrón a
+// otras páginas sin medir cada una.
+---
+<section aria-labelledby="cta-21st-heading" class="cta21st">
+  <div class="cta21st-inner">
+    <div class="cta21st-body">
+      <h2 id="cta-21st-heading" class="cta21st-title">
+        ¿Ya sabes cuántos paneles necesitas?
+      </h2>
+      <p class="cta21st-text">
+        La guía completa explica el cálculo paso a paso, con la norma
+        chilena y un ejemplo real de una casa en Santiago.
+      </p>
+      <div class="cta21st-actions">
+        <a
+          id="cta-21st-primario"
+          class="cta21st-btn cta21st-btn-primary"
+          href="/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/"
+        >
+          Leer la guía solar
+          <svg class="cta21st-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+        </a>
+        <a
+          id="cta-21st-secundario"
+          class="cta21st-btn cta21st-btn-outline"
+          href="/calculadoras/"
+        >
+          Ver todas las calculadoras
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta21st {
+    position: relative;
+    width: 100%;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 2.5rem 0;
+  }
+  .cta21st-inner {
+    margin: 0 auto;
+    max-width: 64rem;
+    padding: 4.5rem 1.5rem;
+  }
+  .cta21st-body {
+    margin: 0 auto;
+    max-width: 36rem;
+    text-align: center;
+  }
+  .cta21st-title {
+    text-wrap: balance;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    color: var(--text);
+  }
+  .cta21st-text {
+    text-wrap: pretty;
+    margin: 1rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+  .cta21st-actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .cta21st-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 1.5rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cta21st-btn-primary {
+    background: var(--cta);
+    color: var(--cta-text);
+  }
+  .cta21st-btn-primary:hover {
+    filter: brightness(1.08);
+  }
+  .cta21st-btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .cta21st-btn-outline:hover {
+    background: var(--surface-2);
+  }
+  .cta21st-icon {
+    width: 1rem;
+    height: 1rem;
+    margin-left: 0.5rem;
+  }
+  @media (min-width: 768px) {
+    .cta21st-title { font-size: 1.875rem; }
+    .cta21st-text { font-size: 1rem; }
+    .cta21st-btn { font-size: 1rem; }
+    .cta21st-actions { align-items: center; }
+  }
+  @media (min-width: 1280px) {
+    .cta21st-title { font-size: 2.25rem; }
+    .cta21st-text { font-size: 1.125rem; }
+  }
+</style>

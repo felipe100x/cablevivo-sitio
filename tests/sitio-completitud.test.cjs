@@ -212,3 +212,21 @@ test('D9: sin enlaces a páginas futuras ni a videos inventados', () => {
     assert.doesNotMatch(html, /youtube\.com\/watch|youtu\.be\//, rel);
   }
 });
+
+test('D10a: artículo solar lleva la meta M9 adoptada (videos 7–12, pista 2); título T1 sin cambio', () => {
+  const html = leer('guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/index.html');
+  assert.match(
+    html,
+    /Cuántos paneles solares necesito para una casa en Chile: la cuenta con tu boleta en 3 pasos, qué es una hora sol pico y cuántos paneles caben en tu techo\./,
+  );
+  assert.match(html, /<title>¿Cuántos paneles solares necesito para una casa en Chile\?<\/title>/);
+});
+
+test('D10b: página solar lleva la CTA vanilla (videos 7–12, pista 7); 0 JS nuevo, enlaces existentes', () => {
+  const html = leer('calculadoras/cuantos-paneles-solares/index.html');
+  assert.match(html, /id="cta-21st-primario"/);
+  assert.match(html, /href="\/guias\/energia-solar\/cuantos-paneles-solares-necesito-para-una-casa\/"/);
+  assert.match(html, /id="cta-21st-secundario"/);
+  assert.match(html, /href="\/calculadoras\/"/);
+  assert.match(html, /¿Ya sabes cuántos paneles necesitas\?/);
+});

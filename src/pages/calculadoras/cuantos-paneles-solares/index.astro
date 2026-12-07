@@ -11,6 +11,7 @@
 // bajar (justo tras el H1, con solo la cabecera y el título encima).
 import Layout from '../../../layouts/Layout.astro';
 import CalculadoraSolar from '../../../components/CalculadoraSolar.astro';
+import CtaVanilla from '../../../components/CtaVanilla.astro';
 import TarjetaContenido from '../../../components/TarjetaContenido.astro';
 
 const url = new URL('/calculadoras/cuantos-paneles-solares/', Astro.site).href;
@@ -87,6 +88,8 @@ const jsonLd = JSON.stringify({
     <li>El resultado es energía promedio mensual; no incluye baterías, inversor, estructura, trámite ni ahorro en pesos; la inyección se paga menos que el consumo.</li>
     <li>Tope Net Billing: 300 kW por inmueble o instalación (Ley 21.118). Si la potencia instalada lo supera, la calculadora lo advierte.</li>
   </ul>
+
+  <CtaVanilla />
 
   <section aria-labelledby="relacionados-titulo">
     <h2 id="relacionados-titulo">Sigue leyendo</h2>
