@@ -86,6 +86,17 @@ test('W5: apertura sin JS (details/summary) y aviso genérico de no dimensionar'
   assert.ok(html.includes('id="sol-cerrar"'), 'falta el botón Cerrar dentro del panel');
   assert.ok(html.includes('Sol no dimensiona tu instalación'), 'falta el aviso genérico de instalador');
   assert.ok(!html.includes('Sol no dimensiona tu casa'), 'sigue el aviso viejo «tu casa»');
+  // 7 dic 2026: el widget ya no menciona certificación SEC en ningún lado
+  // (la licencia aún no está tramitada; no se puede afirmar). Se verifica
+  // sobre el markup del widget en el HTML construido, no sobre toda la
+  // página (los artículos sí hablan de la SEC/RIC).
+  const inicio = html.indexOf('<details class="sol-chat"');
+  const fin = html.indexOf('</details>', inicio);
+  const widget = html.slice(inicio, fin);
+  assert.ok(widget.length > 0, 'no se pudo aislar el widget en el HTML');
+  assert.ok(!widget.includes('SEC'), 'el widget menciona SEC');
+  assert.ok(!widget.includes('certificado'), 'el widget menciona certificación');
+  assert.ok(!widget.includes('certificada'), 'el widget menciona certificación');
 });
 
 test('W7: en móvil el panel es lámina inferior con su propio botón Cerrar', () => {
@@ -131,6 +142,40 @@ test('W10: el fetch envía la página actual en el campo pagina', () => {
   assert.ok(/JSON\.stringify\(\{\s*mensaje: texto, sesion, pagina\s*\}\)/.test(comp), 'el POST no incluye pagina');
   assert.ok(leer(HOME).includes('data-pagina="/"'), 'home sin data-pagina="/"');
   assert.ok(leer(CALC_SOLAR).includes('data-pagina="/calculadoras/cuantos-paneles-solares/"'), 'calc solar sin su data-pagina');
+});
+
+test('W12: botón de contacto al pie del panel (7 dic 2026)', () => {
+  const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
+  const WA = 'https://wa.me/56940338277?text=Hola%2C%20vengo%20del%20sitio%20CABLE%20VIVO';
+  const MAIL = 'mailto:contacto@cablevivo.cl';
+  // El componente trae los dos enlaces exactos y el texto del botón.
+  assert.ok(comp.includes(WA), 'falta el enlace de WhatsApp con mensaje prellenado');
+  assert.ok(comp.includes(MAIL), 'falta el mailto de contacto');
+  assert.ok(comp.includes('Hablar con un ingeniero eléctrico'), 'falta el texto del botón');
+  assert.ok(comp.includes('target="_blank"'), 'WhatsApp no abre en pestaña nueva');
+  assert.ok(comp.includes('rel="noopener"'), 'falta rel=noopener en el enlace externo');
+  // El bloque de contacto va en flujo normal dentro del panel (sin
+  // position fixed/absolute que pueda tapar el campo o el botón Enviar),
+  // después del formulario y del aviso.
+  const regla = comp.match(/\.sol-contacto \{[^}]*\}/);
+  assert.ok(regla, 'falta la regla CSS .sol-contacto');
+  assert.ok(!/position\s*:/.test(regla[0]), 'el bloque de contacto usa position y podría tapar el campo');
+  assert.ok(comp.indexOf('sol-form') < comp.indexOf('sol-contacto'), 'el contacto no va después del formulario');
+  assert.ok(comp.indexOf('sol-aviso') < comp.indexOf('sol-contacto'), 'el contacto no va después del aviso');
+  // En el HTML construido: el botón y los dos enlaces están en las 12
+  // páginas con widget, y el botón NO dice «Felipe» ni «certificado».
+  for (const rel of CON_WIDGET) {
+    const html = leer(rel);
+    assert.ok(html.includes('Hablar con un ingeniero eléctrico'), `falta el botón de contacto en ${rel}`);
+    assert.ok(html.includes(WA), `falta el enlace de WhatsApp en ${rel}`);
+    assert.ok(html.includes(MAIL), `falta el mailto en ${rel}`);
+    const inicio = html.indexOf('<details class="sol-chat"');
+    const widget = html.slice(inicio, html.indexOf('</details>', inicio));
+    assert.ok(!widget.includes('Hablar con Felipe'), `el botón dice Felipe en ${rel}`);
+    assert.ok(!widget.includes('certificado'), `el widget menciona certificación en ${rel}`);
+  }
+  // La 404 no lleva widget y por tanto tampoco contacto.
+  assert.ok(!leer('404.html').includes('Hablar con un ingeniero eléctrico'), 'el contacto se coló en la 404');
 });
 
 test('W11: el botón es grande y visible, con pulso que respeta reduced-motion', () => {

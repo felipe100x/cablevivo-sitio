@@ -15,6 +15,12 @@
 // el mensaje genérico de caída. El saludo se adapta a la página (solar,
 // caída, su calculadora o genérico del sitio); el aviso de no dimensionar
 // es genérico («tu instalación»).
+// Contacto (7 dic 2026, orden del usuario): al pie del panel, botón
+// «Hablar con un ingeniero eléctrico» (WhatsApp prepago +56940338277 con
+// mensaje prellenado) + enlace mailto a contacto@cablevivo.cl. NO se
+// menciona certificación SEC en el widget: la licencia aún no está
+// tramitada; cuando la SEC la otorgue, el texto pasa a «Hablar con un
+// instalador certificado clase A».
 interface Props {
   pagina?: string;
 }
@@ -96,9 +102,18 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
       <button class="sol-enviar" type="submit">Enviar</button>
     </form>
     <p class="sol-aviso">
-      Sol no dimensiona tu instalación: para eso habla con un instalador
-      certificado SEC.
+      Sol no dimensiona tu instalación: para eso habla con un instalador.
     </p>
+    <div class="sol-contacto">
+      <a
+        class="sol-contacto-boton sol-whatsapp"
+        href="https://wa.me/56940338277?text=Hola%2C%20vengo%20del%20sitio%20CABLE%20VIVO"
+        target="_blank"
+        rel="noopener"
+      ><span aria-hidden="true">💬</span> Hablar con un ingeniero eléctrico</a>
+      <a class="sol-contacto-boton sol-correo" href="mailto:contacto@cablevivo.cl"
+        ><span aria-hidden="true">✉</span> contacto@cablevivo.cl</a>
+    </div>
   </div>
 </details>
 
@@ -344,6 +359,50 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
     font-size: 0.82rem;
     line-height: 1.4;
     color: #334155;
+  }
+  /* Contacto (7 dic 2026, orden del usuario): dos enlaces en flujo normal
+     dentro del panel, debajo del aviso. El botón principal dice «Hablar
+     con un ingeniero eléctrico» (verdadero: Felipe es titulado; la
+     licencia SEC aún no está tramitada, así que NO se afirma certificación
+     SEC en ningún lado del widget — el día que la SEC otorgue la licencia
+     el texto cambia a «Hablar con un instalador certificado clase A»).
+     WhatsApp abre en pestaña nueva con mensaje prellenado; el correo es
+     mailto. Al ir en flujo normal dentro del panel no pueden tapar el
+     campo de pregunta ni el botón Enviar, y el panel sigue con scroll
+     propio si el contenido crece. */
+  .sol-contacto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid #e2e8f0;
+  }
+  .sol-contacto-boton {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 700;
+    padding: 0.6rem 0.8rem;
+  }
+  .sol-whatsapp {
+    background: #15803d;
+    color: #fff;
+  }
+  .sol-whatsapp:hover,
+  .sol-whatsapp:focus-visible {
+    background: #166534;
+  }
+  .sol-correo {
+    background: #fff;
+    color: #0f172a;
+    border: 1px solid #94a3b8;
+  }
+  .sol-correo:hover,
+  .sol-correo:focus-visible {
+    background: #f1f5f9;
   }
   /* Móvil: lámina inferior a todo el ancho, con su propio botón Cerrar
      dentro del panel (la lámina tapa el botón flotante al abrirse). */
