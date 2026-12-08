@@ -21,6 +21,7 @@
 // Footer en 3 bloques: navegación, canal y recursos, disclaimer.
 import '../styles/global.css';
 import BaseHead from '../components/BaseHead.astro';
+import ChatSol from '../components/ChatSol.astro';
 
 interface Props {
   title: string;
@@ -30,8 +31,11 @@ interface Props {
   noindex?: boolean;
   jsonLd?: string;
   keywords?: string[];
+  // La 404 no lleva el widget (sinSol): el resto de páginas que usan
+  // Layout sí, con la ruta actual como prop para la respuesta por página.
+  sinSol?: boolean;
 }
-const { title, description, canonical, image, noindex, jsonLd, keywords } = Astro.props;
+const { title, description, canonical, image, noindex, jsonLd, keywords, sinSol = false } = Astro.props;
 const ruta = Astro.url.pathname;
 const enGuias = ruta.startsWith('/guias/');
 const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as const } : {});
@@ -122,5 +126,6 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         </div>
       </div>
     </footer>
+    {!sinSol && <ChatSol pagina={ruta} />}
   </body>
 </html>

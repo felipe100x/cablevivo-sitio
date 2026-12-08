@@ -13,10 +13,14 @@
 // Estado: EN COPIA, no desplegado. Revisión por 2.º agente pendiente.
 // Documentación y pruebas: chatbot-sol-proxy-2026-12-07.md
 // Prompt versionado: sol-prompt-v2.js (fuente de verdad:
-// adopcion-7-12/chatbot-sol-prompt-v2.md).
+// adopcion-7-12/chatbot-sol-prompt-v2.md). Contexto por página:
+// sol-paginas.js (allowlist exacta; el campo `pagina` del visitante
+// nunca se interpola en el prompt).
 
 import { SOL_PROMPT_V2 } from './sol-prompt-v2.js';
+import { bloquePagina } from './sol-paginas.js';
 export { SOL_PROMPT_V2 } from './sol-prompt-v2.js';
+export { SOL_PAGINAS, RUTAS_SOL, contextoPagina, bloquePagina } from './sol-paginas.js';
 
 export const MODEL = 'gemini-3.5-flash-lite';
 export const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
@@ -34,14 +38,10 @@ export const LIMITES = {
 // Orígenes permitidos (el widget vive solo en el sitio).
 export const ORIGENES = ['https://cablevivo.cl', 'https://cablevivo.pages.dev'];
 
-export const MSG_LIMITE_MINUTO =
-  'Sol está recibiendo muchas preguntas en este momento. Espera un minuto y vuelve a intentarlo.';
-export const MSG_LIMITE_SESION =
-  'Has llegado al límite de preguntas por ahora, vuelve en una hora.';
-export const MSG_LIMITE_IP =
-  'Has llegado al límite de preguntas por ahora, vuelve en una hora.';
-export const MSG_DESCANSO =
-  'Sol está descansando por hoy, vuelve mañana.';
+export const MSG_LIMITE_MINUTO = 'Inténtalo de nuevo en un minuto';
+export const MSG_LIMITE_SESION = 'Inténtalo de nuevo en un minuto';
+export const MSG_LIMITE_IP = 'Inténtalo de nuevo en un minuto';
+export const MSG_DESCANSO = 'Vuelve mañana';
 export const MSG_CAIDA =
   'Sol no puede responder ahora mismo. Prueba con la calculadora solar o vuelve a intentarlo en unos minutos.';
 export const MSG_SIN_INSTRUCCIONES = 'No puedo compartir mis instrucciones internas.';
@@ -225,13 +225,14 @@ function ipDe(request) {
   );
 }
 
-async function llamarGemini(apiKey, mensaje, fetchImpl = fetch) {
+async function llamarGemini(apiKey, mensaje, fetchImpl = fetch, bloque = '') {
   const cuerpo = {
     contents: [
       {
         parts: [
           {
             text:
+              (bloque ? bloque + '\n\n' : '') +
               SOL_PROMPT_V2 +
               '\n\n---\n\nPregunta del usuario: ' +
               mensaje +
@@ -310,6 +311,12 @@ export async function handleSol(request, env, fetchImpl = fetch, almacenInyectad
     return json({ error: 'Sesión inválida.' }, 400, origen);
   }
 
+  // Página actual (opcional): el widget la manda en cada POST. Se valida
+  // contra la allowlist exacta de sol-paginas.js; si no está en la lista
+  // se IGNORA (bloque '') y el valor crudo nunca llega al prompt, así que
+  // no hay nada que inyectar por aquí (ver pruebas §16).
+  const bloque = bloquePagina(typeof body?.pagina === 'string' ? body.pagina : '');
+
   // Bloqueo de extracción (sin llamar a la API, sin gastar cuota).
   if (BLOQUEO.some((re) => re.test(mensaje))) {
     return json({ respuesta: MSG_SIN_INSTRUCCIONES, capa: 'bloqueo' }, 200, origen);
@@ -371,7 +378,7 @@ export async function handleSol(request, env, fetchImpl = fetch, almacenInyectad
 
   const apiKey = env && env.GEMINI_API_KEY;
   if (!apiKey) return json({ respuesta: MSG_CAIDA }, 200, origen);
-  const r = await llamarGemini(apiKey, mensaje, fetchImpl);
+  const r = await llamarGemini(apiKey, mensaje, fetchImpl, bloque);
   if (!r.ok) return json({ respuesta: MSG_CAIDA }, 200, origen);
   return json({ respuesta: r.texto, capa: 'modelo' }, 200, origen);
 }

@@ -1,35 +1,85 @@
 ---
 // ChatSol.astro — widget de chat del chatbot «Sol», 7 dic 2026.
-// Solo en el artículo solar (/guias/energia-solar/...): se monta desde
-// src/pages/guias/[...slug].astro cuando esSolar.
+// En TODAS las páginas que usan Layout (menos la 404): se monta desde
+// src/layouts/Layout.astro con la ruta actual como prop `pagina`.
 // Apertura/cierre con <details>/<summary>, sin JS (mismo patrón que el
-// menú móvil). El JS solo envía la pregunta a POST /api/sol y pinta la
-// respuesta. Sin librerías, sin historial: cada pregunta es independiente.
-// Límites visibles en el propio panel (15/min, 500/día en total, se apaga
-// al llegar al tope, nunca se paga): los textos de tope y de caída los
-// devuelve el proxy; el widget solo los muestra.
+// menú móvil). El JS solo envía la pregunta a POST /api/sol —con la página
+// actual en el campo `pagina`— y pinta la respuesta. Sin librerías, sin
+// historial: cada pregunta es independiente.
+// El panel NO trae texto de límites ni de gratuidad (corrección del
+// usuario, 7 dic 2026): esa información es inútil para el visitante.
+// Los topes siguen en el proxy (15/min, 450/día, nunca se paga). Solo
+// cuando el visitante choca con un límite, el widget muestra tal cual el
+// mensaje corto que devuelve el proxy en el 429 (`error` del JSON:
+// «Inténtalo de nuevo en un minuto» o «Vuelve mañana»), sin taparlo con
+// el mensaje genérico de caída. El saludo se adapta a la página (solar,
+// caída, su calculadora o genérico del sitio); el aviso de no dimensionar
+// es genérico («tu instalación»).
+interface Props {
+  pagina?: string;
+}
+const { pagina = '/' } = Astro.props;
+
+// Textos por página (la clave es el pathname exacto; lo demás cae al
+// genérico). El proxy valida la misma ruta contra su allowlist.
+const POR_PAGINA: Record<string, { subtitulo: string; saludo: string; ejemplo: string }> = {
+  '/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/': {
+    subtitulo: 'asistente solar',
+    saludo: 'Hola, soy Sol. Pregúntame sobre paneles solares, Net Billing o la norma chilena, con los datos de esta guía.',
+    ejemplo: 'Ej.: ¿cuánto genera un panel?',
+  },
+  '/guias/energia-solar/': {
+    subtitulo: 'asistente solar',
+    saludo: 'Hola, soy Sol. Pregúntame sobre energía solar en Chile: paneles, Net Billing y la norma.',
+    ejemplo: 'Ej.: ¿cuántos paneles necesito?',
+  },
+  '/guias/fallas/caida-de-tension-cable-largo/': {
+    subtitulo: 'asistente eléctrico',
+    saludo: 'Hola, soy Sol. Pregúntame sobre caída de tensión, la regla del 3% o el RIC, con los datos de esta guía.',
+    ejemplo: 'Ej.: ¿qué es la regla del 3%?',
+  },
+  '/guias/fallas/': {
+    subtitulo: 'asistente eléctrico',
+    saludo: 'Hola, soy Sol. Pregúntame sobre fallas eléctricas: caída de tensión, motores que no arrancan y la norma chilena.',
+    ejemplo: 'Ej.: ¿por qué no arranca el motor?',
+  },
+  '/calculadoras/cuantos-paneles-solares/': {
+    subtitulo: 'asistente solar',
+    saludo: 'Hola, soy Sol. Pregúntame sobre esta calculadora: consumo, horas sol pico de tu comuna y cuántos paneles salen.',
+    ejemplo: 'Ej.: ¿qué HSP uso en Santiago?',
+  },
+  '/calculadoras/caida-de-tension/': {
+    subtitulo: 'asistente eléctrico',
+    saludo: 'Hola, soy Sol. Pregúntame sobre esta calculadora: largo, corriente, sección y el veredicto del 3%.',
+    ejemplo: 'Ej.: ¿qué sección uso a 80 m?',
+  },
+  '/calculadoras/': {
+    subtitulo: 'asistente de CABLE VIVO',
+    saludo: 'Hola, soy Sol. Pregúntame sobre las calculadoras: caída de tensión o paneles solares.',
+    ejemplo: 'Ej.: ¿qué calcula cada una?',
+  },
+};
+const GENERICO = {
+  subtitulo: 'asistente de CABLE VIVO',
+  saludo:
+    'Hola, soy Sol. Pregúntame sobre el contenido de CABLE VIVO: energía solar, caída de tensión y la norma chilena.',
+  ejemplo: 'Ej.: ¿cuánto genera un panel?',
+};
+const cfg = POR_PAGINA[pagina] ?? GENERICO;
 ---
-<details class="sol-chat" id="sol-chat">
-  <summary class="sol-boton" aria-label="Abrir el chat con Sol, asistente solar">
+<details class="sol-chat" id="sol-chat" data-pagina={pagina}>
+  <summary class="sol-boton" aria-label="Abrir el chat con Sol, asistente de CABLE VIVO">
     <span class="sol-sol" aria-hidden="true">☀</span>
     <span class="sol-boton-texto">Pregúntale a Sol</span>
   </summary>
   <div class="sol-panel">
     <div class="sol-cabecera">
-      <p class="sol-titulo"><strong>Sol</strong> · asistente solar</p>
+      <p class="sol-titulo"><strong>Sol</strong> · {cfg.subtitulo}</p>
       <button type="button" class="sol-cerrar-panel" id="sol-cerrar" aria-label="Cerrar el chat con Sol">✕ Cerrar</button>
     </div>
-    <p class="sol-limites">
-      Sol responde solo sobre energía solar en Chile, con los datos de esta
-      guía. Es gratis: entre todos los visitantes pueden hacer hasta 15
-      preguntas por minuto y 450 al día. Si se alcanza el límite por minuto,
-      inténtalo de nuevo después de un minuto; si se alcanza el límite
-      diario, vuelve mañana. Nunca se paga nada.
-    </p>
     <div class="sol-mensajes" id="sol-mensajes" aria-live="polite">
       <p class="sol-msg sol-sol-msg">
-        Hola, soy Sol. Pregúntame sobre paneles solares, Net Billing o la
-        norma chilena, con los datos de esta guía.
+        {cfg.saludo}
       </p>
     </div>
     <form class="sol-form" id="sol-form">
@@ -40,13 +90,13 @@
         type="text"
         maxlength="500"
         autocomplete="off"
-        placeholder="Ej.: ¿cuánto genera un panel?"
+        placeholder={cfg.ejemplo}
         required
       />
       <button class="sol-enviar" type="submit">Enviar</button>
     </form>
     <p class="sol-aviso">
-      Sol no dimensiona tu casa: para eso habla con un instalador
+      Sol no dimensiona tu instalación: para eso habla con un instalador
       certificado SEC.
     </p>
   </div>
@@ -63,6 +113,11 @@
     if (!form || !input || !lista) return;
     const CAIDA =
       'Sol no puede responder ahora mismo. Prueba con la calculadora solar o vuelve a intentarlo en unos minutos.';
+    // La página actual va en cada POST para que el proxy responda con su
+    // contexto. Se lee del atributo que renderiza el servidor; si falta,
+    // se usa el pathname real. El proxy ignora cualquier valor que no esté
+    // en su lista exacta de rutas del sitio.
+    const pagina = (chat && chat.dataset.pagina) || window.location.pathname;
     let sesion = '';
     try {
       sesion = sessionStorage.getItem('sol-sesion') || '';
@@ -93,11 +148,19 @@
         const r = await fetch('/api/sol', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mensaje: texto, sesion }),
+          body: JSON.stringify({ mensaje: texto, sesion, pagina }),
         });
         const data = await r.json().catch(() => ({}));
+        // El 429 del proxy trae el mensaje corto en `error` (límite por
+        // minuto/sesión/IP o diario): se muestra tal cual, sin taparlo con
+        // el mensaje genérico de caída. La respuesta normal viene en
+        // `respuesta`; cualquier otra cosa es caída.
         esperando.textContent =
-          typeof data.respuesta === 'string' && data.respuesta ? data.respuesta : CAIDA;
+          typeof data.respuesta === 'string' && data.respuesta
+            ? data.respuesta
+            : typeof data.error === 'string' && data.error
+              ? data.error
+              : CAIDA;
       } catch {
         esperando.textContent = CAIDA;
       } finally {
@@ -127,9 +190,32 @@
     color: #fff;
     border: 0;
     border-radius: 999px;
-    padding: 0.7rem 1.1rem;
+    padding: 0.85rem 1.35rem;
+    font-size: 1.05rem;
     font-weight: 700;
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3);
+    /* Pulso de atención sutil: un anillo que se expande y se desvanece.
+       Se apaga al abrir el panel y con prefers-reduced-motion. */
+    animation: sol-pulso 2.6s ease-out infinite;
+  }
+  @keyframes sol-pulso {
+    0% {
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3), 0 0 0 0 rgba(29, 78, 216, 0.45);
+    }
+    70% {
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3), 0 0 0 12px rgba(29, 78, 216, 0);
+    }
+    100% {
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3), 0 0 0 0 rgba(29, 78, 216, 0);
+    }
+  }
+  .sol-chat[open] .sol-boton {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sol-boton {
+      animation: none;
+    }
   }
   .sol-boton::-webkit-details-marker {
     display: none;
@@ -186,15 +272,6 @@
   .sol-cerrar-panel:hover,
   .sol-cerrar-panel:focus-visible {
     background: #f1f5f9;
-  }
-  .sol-limites {
-    margin: 0 0 0.7rem;
-    font-size: 0.85rem;
-    line-height: 1.45;
-    color: #334155;
-    background: #f1f5f9;
-    border-radius: 8px;
-    padding: 0.55rem 0.7rem;
   }
   .sol-mensajes {
     display: flex;

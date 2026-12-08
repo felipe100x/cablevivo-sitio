@@ -173,7 +173,7 @@
      estrecho) y el feed marcaba CLS 0,2244 (ronda v4-opt, D7: la v4 no lo
      mostraba porque el primer pintado caía tras la fuente; frágil). */
   main { max-width: 41.5rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
-  .site-footer { border-top: 1px solid var(--border); padding: 1.5rem 1rem; color: var(--text-muted); font-size: 0.875rem; }
+  .site-footer { border-top: 1px solid var(--border); padding: 1.5rem 1rem 6rem; color: var(--text-muted); font-size: 0.875rem; }
   .footer-grid { max-width: 41.5rem; margin: 0 auto; display: grid; gap: 1.5rem; }
   @media (min-width: 600px) { .footer-grid { grid-template-columns: repeat(3, 1fr); } }
   .footer-grid p { margin: 0.5rem 0; }
