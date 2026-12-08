@@ -190,13 +190,17 @@
        le afecta. -->
   <p class="campo-ayuda" id="casa-contador">Paneles para explorar: 5</p>
   <p class="campo-ayuda" id="casa-necesarios">Paneles necesarios: 5</p>
-  <p class="campo-ayuda" id="casa-limite" hidden>Se muestran 50 de 5 paneles</p>
+  <p class="campo-ayuda" id="casa-limite" hidden>Se muestran 5 paneles</p>
   <p class="campo-ayuda" id="casa-faltan" hidden>Faltan 0 paneles por ubicar</p>
   <!-- Pie del banco (ronda v4, B3): el texto largo del banco dimensionado
        («Banco: 3 × Pylontech US5000 (48 V)») NO cabe en el SVG (desbordaba
        234 px del viewBox); vive aquí, en HTML bajo el dibujo, y el rótulo
        del SVG vuelve a ser siempre el corto «Batería». -->
-  <p class="campo-ayuda" id="casa-bateria-pie" hidden>Banco: 3 × Pylontech US5000 (48 V)</p>
+  <!-- Ronda 2, ítem 11d: el pie del banco NO trae texto concreto
+       antes de que el visitante indique que quiere baterías: el JS
+       (actualizarBateria) lo llena solo cuando la UI dimensiona un
+       banco; sin JS queda vacío y oculto. -->
+  <p class="campo-ayuda" id="casa-bateria-pie" hidden></p>
 
   <!-- Vista números: todos los datos en texto, sin SVG (decisión 8). -->
   <div class="diagrama-numeros" id="casa-numeros" hidden>

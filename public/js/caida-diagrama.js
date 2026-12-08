@@ -53,6 +53,17 @@
       minimumFractionDigits: dec, maximumFractionDigits: dec
     });
   }
+  // B2 (cacería de bugs 8 dic 2026): la tensión que llega no puede ser
+  // negativa. En los textos se usa la explicación del motor; en los
+  // rótulos con solo el número se muestra 0 V (el motor da el número
+  // crudo, el diagrama no lo inventa: si no hay motor, el ejemplo
+  // precargado es positivo y el respaldo no se alcanza).
+  function textoUfinal(u) {
+    var M = (typeof window !== 'undefined') ? window.CalculadoraCaidaTension : null;
+    if (M && M.textoTensionQueLlega) return M.textoTensionQueLlega(u);
+    if (typeof u !== 'number' || !isFinite(u) || u <= 0) return '0 V (la caída supera la tensión de alimentación: con estos datos el equipo no arranca)';
+    return fmt(u, 1) + ' V';
+  }
   function fmtLimite(n) {
     if (typeof n !== 'number' || !isFinite(n)) return '—';
     return Number.isInteger(n) ? String(n) : fmt(n, 1);
@@ -144,7 +155,7 @@
     return {
       titulo: 'Bomba — carga',
       cuerpo: carga + '. Tensión que llega: ' +
-        fmt(est.Ufinal, 1) + ' V. Caída: ' + fmt(est.dU, 1) + ' V (' +
+        textoUfinal(est.Ufinal) + '. Caída: ' + fmt(est.dU, 1) + ' V (' +
         fmt(est.dU_pct, 1) + ' %). Activa la bomba para editar la carga junto al dibujo.'
     };
   }
@@ -208,7 +219,7 @@
         porGrupo.cable[1].textContent =
           'ΔU = ' + fmt(est.dU, 1) + ' V · ρ = ' + fmt(est.rho, 4);
       if (porGrupo.bomba && porGrupo.bomba[0])
-        porGrupo.bomba[0].textContent = 'U final = ' + fmt(est.Ufinal, 1) + ' V';
+        porGrupo.bomba[0].textContent = 'U final = ' + fmt(Math.max(0, est.Ufinal), 1) + ' V';
       var superior = svg.querySelector(':scope > text.etiqueta-numero');
       if (superior) superior.textContent = 'U = ' + fmt(est.U, 0) + ' V';
       // Vista dibujo: las mismas cifras, en el formato corto del dibujo.
@@ -230,12 +241,12 @@
       // 6 dic 2026). [0] es «Bomba» (no cambia); [1] es el valor.
       if (porGrupoDibujo.bomba && porGrupoDibujo.bomba[1])
         porGrupoDibujo.bomba[1].textContent =
-          'U final = ' + fmt(est.Ufinal, 1) + ' V';
+          'U final = ' + fmt(Math.max(0, est.Ufinal), 1) + ' V';
       var desc = svg.querySelector('desc');
       if (desc) desc.textContent = 'El tablero alimenta con ' + fmt(est.U, 0) +
         ' V; el cable de ' + fmt(est.L, 0) + ' metros y ' + fmt(est.S, 1) +
         ' mm² pierde ' + fmt(est.dU, 1) + ' V; a la bomba llegan ' +
-        fmt(est.Ufinal, 1) + ' V. Esquema no a escala.';
+        textoUfinal(est.Ufinal) + '. Esquema no a escala.';
       var set = function (id, txt) {
         var el = document.getElementById(id);
         if (el) el.textContent = txt;
@@ -247,7 +258,7 @@
       set('num-material', (est.material === 'aluminio' ? 'Aluminio' : 'Cobre') + ', ' + fmt(est.tempC, 0) + ' °C');
       set('num-I', fmt(est.I, 1) + ' A');
       set('num-dU', fmt(est.dU, 1) + ' V (' + fmt(est.dU_pct, 1) + ' %)');
-      set('num-Ufinal', fmt(est.Ufinal, 1) + ' V');
+      set('num-Ufinal', fmt(Math.max(0, est.Ufinal), 1) + ' V');
       set('num-veredicto', !est.valido
         ? 'Resultado pendiente: revisa los datos indicados'
         : (est.cumple ? 'Cumple el ' + fmtLimite(est.limiteTramo) + ' % en el tramo'

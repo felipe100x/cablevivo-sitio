@@ -6,7 +6,8 @@
 // F1.3 (fórmula con valores sustituidos), F1.4 (impresión, sin PNG/JPG),
 // F1.5/F2.1 (selector país: solo Chile + Otro país; resto inactivo),
 // F1.6 (aria-live con debounce), F1.7 (sin enlaces ficticios),
-// F2.2 (presupuesto: precios vacíos, protecciones por definir),
+// F2.2 (presupuesto v2: precios de referencia verificados dic 2026,
+// protecciones por definir en calibre),
 // F2.3 (simulación guiada reducida). El §2 v7 NO se toca (B1).
 'use strict';
 const test = require('node:test');
@@ -29,7 +30,21 @@ const leerSrc = (rel) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
 // un desplazamiento interno y no engañaba. El texto nuevo sigue válido).
 // Diff visible verificado: SOLO esa línea cambió; el resto del
 // §2 sigue intacto. Precedente r1: el md5 cambia con motivo escrito.
-const MD5_V7 = 'c2682a7be2ff9124c81ac2b2ee45930e';
+// CAMBIO 7 dic 2026 (corrección total auditoría Espectador Aburrido):
+// mismo cambio que en sitio-completitud (D1) y rediseno-v2 (V1):
+// respuesta corta en llano, fuera «APORTE APROBADO» y la sección
+// «Video», agregados lista de visita y otras causas. Conteo canónico
+// 1.999 → 2.129. Nuevo md5 medido con el mismo método.
+// CAMBIO 8 dic 2026 (cacería de bugs, B1): ancla #aviso-orientativo
+// rota en la guía: se agrega el aviso tras la calculadora. Conteo
+// canónico 2.129 → 2.176; nuevo md5 medido con el mismo método.
+// CAMBIO 8 dic 2026 (ronda 2 de correcciones, 2.ª auditoría): ítem 13
+// (aclaración cos φ 0,85 junto al ejemplo), se quita la referencia
+// interna «PLAN §5» del cuerpo y la mínima pasa a decir «solo en
+// marcha» con los 197,1 V al arrancar. Conteo canónico 2.176 → 2.231
+// (sobre el techo de 2.000 del PLAN §4; se anota, no se recorta
+// contenido aprobado). Nuevo md5 medido con el mismo método.
+const MD5_V7 = '1391ae652915bd6a85a3a6c84a2447fa';
 const ARTICULO = 'guias/fallas/caida-de-tension-cable-largo/index.html';
 const CALC = 'calculadoras/caida-de-tension/index.html';
 const TOL = 1e-9;
@@ -241,33 +256,112 @@ test('F1.5 condición 2: criterio de ramal en lenguaje llano primero + origen NE
   }
 });
 
-// ===== F2.2 — presupuesto =====
-test('F2.2: presupuesto por defecto (mono 80 m) — 264 m de conductor, 30 tiras, 7 precios faltantes', () => {
-  const p = calc.calcularPresupuesto({ version: 1, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre' });
+// ===== F2.2 — presupuesto v2 (precios de referencia, auditoría 7 dic 2026) =====
+// ACTUALIZACIÓN JUSTIFICADA (8 dic 2026, auditoría de precios): el
+// presupuesto ya no viene con precios vacíos: trae precios de referencia
+// verificados en páginas abiertas el 7 dic 2026 (Sodimac, Construfer,
+// AguaClima, Galinea) y VERSION_PRESUPUESTO sube de 1 a 2. El caso base
+// (mono, 80 m, 2,5 mm²) totaliza $179.588 por metro y $195.092 por
+// rollos. Borrar un precio lo deja «sin precio»; editarlo lo marca
+// 'usuario'. Las protecciones siguen «por definir» en calibre: el precio
+// es de un modelo común de referencia, no una recomendación de calibre.
+test('F2.2: presupuesto por defecto v2 (mono 80 m) — 264 m de conductor, 30 tiras, 7 precios de referencia, total $179.588', () => {
+  const p = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre' });
   assert.equal(p.estimate.partidas.length, 7);
   const fase = p.estimate.partidas.find((x) => x.id === 'fase');
   assert.equal(fase.cantidad, 1);
   assert.equal(fase.metrosPorConductor, 88);
   assert.equal(fase.metrosTotales, 88);
-  assert.equal(fase.precioUnitario, null);
-  assert.equal(fase.estado, 'sin-precio');
+  assert.equal(fase.precioUnitario, 432);
+  assert.equal(fase.precioOrigen, 'referencia');
+  assert.equal(fase.fuenteTienda, 'Sodimac');
+  assert.equal(fase.fechaPrecio, '2026-12-07');
+  assert.equal(fase.textoReferencia, 'Precio de referencia, Sodimac, dic 2026; verifícalo al cotizar');
+  assert.equal(fase.estado, 'con-precio');
   const totalM = p.estimate.partidas.filter((x) => x.tipo === 'conductor').reduce((a, x) => a + x.metrosTotales, 0);
   assert.equal(totalM, 264);
   const conduit = p.estimate.partidas.find((x) => x.id === 'conduit');
   assert.equal(conduit.cantidad, 30);
-  assert.equal(p.estimate.total, null);
-  assert.equal(p.estimate.totalTexto, 'Total incompleto: faltan 7 precios');
-  assert.equal(p.estimate.subtotalConPrecio, 0);
+  assert.equal(conduit.precioUnitario, 990);
+  assert.equal(conduit.precioOrigen, 'referencia');
+  assert.equal(conduit.fuenteTienda, 'Construfer');
+  const kit = p.estimate.partidas.find((x) => x.id === 'accesorios');
+  assert.equal(kit.precioUnitario, 12060);
+  assert.equal(kit.fuenteTienda, 'AguaClima y Construfer');
+  assert.ok(kit.notaReferencia.includes('29 coplas'));
   const tm = p.estimate.partidas.find((x) => x.id === 'termomagnetico');
+  assert.equal(tm.precioUnitario, 4390);
+  assert.equal(tm.fuenteTienda, 'Galinea');
   assert.ok(tm.material.includes('por definir'));
-  assert.ok(!tm.especificacion.includes('16 A'), 'ningún calibre sugerido');
+  assert.ok(!tm.especificacion.includes('16 A'), 'ningún calibre sugerido en la especificación');
+  assert.ok(tm.notaReferencia.includes('2x16 A'), 'la nota de referencia sí nombra el modelo común');
   const dif = p.estimate.partidas.find((x) => x.id === 'diferencial');
+  assert.equal(dif.precioUnitario, 19390);
+  assert.equal(dif.fuenteTienda, 'Sodimac');
   assert.ok(dif.material.includes('por definir'));
+  assert.equal(p.estimate.total, 179588);
+  assert.equal(p.estimate.totalTexto, 'Total estimado: $179.588');
+  assert.equal(p.estimate.subtotalConPrecio, 179588);
+  assert.equal(p.estimate.faltanPrecios, 0);
+  // priceCatalog con fuente y fecha reales (antes: null).
+  const cat = p.priceCatalog.partidas.find((x) => x.id === 'fase');
+  assert.equal(cat.origen, 'referencia');
+  assert.equal(cat.fuente, 'Sodimac');
+  assert.equal(cat.fecha, '2026-12-07');
+  assert.ok(cat.url.includes('sodimac.cl'));
+  assert.equal(p.priceCatalog.fecha, '2026-12-07');
   assert.ok(p.estimate.disclaimer.includes('Estimación educativa, no cotización real'));
+  // Compra real por rollos: 3 rollos × $43.184 = $129.552 (en vez de
+  // $114.048 por metro); total por rollos $195.092.
+  assert.equal(p.estimate.rollos.rollosTotales, 3);
+  assert.equal(p.estimate.rollos.costoCablePorMetro, 114048);
+  assert.equal(p.estimate.rollos.costoCablePorRollos, 129552);
+  assert.equal(p.estimate.rollos.totalPorRollos, 195092);
+  assert.equal(p.estimate.rollos.totalPorRollosTexto, 'Total con compra por rollos: $195.092');
+});
+
+test('F2.2 v2: precio borrado = sin precio (no vuelve a la referencia); precio editado = usuario', () => {
+  const borrado = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', precios: { fase: '' } });
+  const fase = borrado.estimate.partidas.find((x) => x.id === 'fase');
+  assert.equal(fase.precioUnitario, null);
+  assert.equal(fase.precioOrigen, null);
+  assert.equal(fase.estado, 'sin-precio');
+  assert.equal(borrado.estimate.total, null);
+  assert.equal(borrado.estimate.faltanPrecios, 1);
+  assert.equal(borrado.estimate.totalTexto, 'Total incompleto: faltan 1 precio');
+  const editado = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', precios: { fase: 500 } });
+  const faseEd = editado.estimate.partidas.find((x) => x.id === 'fase');
+  assert.equal(faseEd.precioUnitario, 500);
+  assert.equal(faseEd.precioOrigen, 'usuario');
+  assert.equal(faseEd.fuenteTienda, null);
+  assert.equal(faseEd.textoReferencia, null);
+  assert.equal(faseEd.notaReferencia, null);
+  // 88×500 + 88×432×2 + 30×990 + 12.060 + 4.390 + 19.390 = 185.572
+  assert.equal(editado.estimate.total, 185572);
+});
+
+test('F2.2 v2: precio de referencia del cable por sección (4 mm² $694/m; 6 mm² $1.012/m); sin referencia en 1,5 mm²', () => {
+  const cuatro = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 4, material: 'cobre' });
+  const fase4 = cuatro.estimate.partidas.find((x) => x.id === 'fase');
+  assert.equal(fase4.precioUnitario, 694);
+  assert.equal(fase4.precioOrigen, 'referencia');
+  assert.equal(fase4.subtotal, 61072);
+  assert.equal(cuatro.estimate.rollos.costoCablePorRollos, 208092);
+  // Total por metro 248.756; por rollos 248.756 − 183.216 + 208.092 = 273.632.
+  assert.equal(cuatro.estimate.rollos.totalPorRollos, 273632);
+  const seis = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 6, material: 'cobre' });
+  assert.equal(seis.estimate.partidas.find((x) => x.id === 'fase').precioUnitario, 1012);
+  assert.equal(seis.estimate.partidas.find((x) => x.id === 'fase').fuenteTienda, 'Falabella');
+  const unoCinco = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 1.5, material: 'cobre' });
+  const fase15 = unoCinco.estimate.partidas.find((x) => x.id === 'fase');
+  assert.equal(fase15.precioUnitario, null);
+  assert.equal(fase15.estado, 'sin-precio');
+  assert.equal(unoCinco.estimate.rollos, null);
+  assert.equal(unoCinco.estimate.total, null);
 });
 
 test('F2.2: presupuesto con todos los precios — suma y redondeo en CLP', () => {
-  const p = calc.calcularPresupuesto({ version: 1, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', precios: { fase: 480, neutro: 480, tierra: 480, conduit: 771, accesorios: 5000, termomagnetico: 1979, diferencial: 14389 } });
+  const p = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', precios: { fase: 480, neutro: 480, tierra: 480, conduit: 771, accesorios: 5000, termomagnetico: 1979, diferencial: 14389 } });
   // 88×480×3 = 126.720; 30×771 = 23.130; +5.000 +1.979 +14.389 = 171.218
   assert.equal(p.estimate.total, 171218);
   assert.equal(p.estimate.totalTexto, 'Total estimado: $171.218');
@@ -277,50 +371,56 @@ test('F2.2: presupuesto con todos los precios — suma y redondeo en CLP', () =>
 });
 
 test('F2.2: trifásico con y sin neutro; secciones distintas; reserva editable', () => {
-  const tri = calc.calcularPresupuesto({ version: 1, sistema: 'trifasico', L: 80, S: 2.5, material: 'cobre' });
+  const tri = calc.calcularPresupuesto({ version: 2, sistema: 'trifasico', L: 80, S: 2.5, material: 'cobre' });
   assert.equal(tri.estimate.partidas.find((x) => x.id === 'fase').cantidad, 3);
   assert.equal(tri.estimate.partidas.find((x) => x.id === 'fase').metrosTotales, 264);
   assert.equal(tri.estimate.partidas.find((x) => x.id === 'neutro').cantidad, 1);
-  const sinNeutro = calc.calcularPresupuesto({ version: 1, sistema: 'trifasico', neutro: false, L: 80, S: 2.5, material: 'cobre', precios: { fase: 480, tierra: 480, conduit: 771, accesorios: 5000, termomagnetico: 1979, diferencial: 14389 } });
+  const sinNeutro = calc.calcularPresupuesto({ version: 2, sistema: 'trifasico', neutro: false, L: 80, S: 2.5, material: 'cobre', precios: { fase: 480, tierra: 480, conduit: 771, accesorios: 5000, termomagnetico: 1979, diferencial: 14389 } });
   const n = sinNeutro.estimate.partidas.find((x) => x.id === 'neutro');
   assert.equal(n.cantidad, 0);
   assert.equal(n.estado, 'cantidad-cero');
   assert.equal(n.subtotal, 0);
   assert.ok(sinNeutro.estimate.total !== null, 'el neutro en 0 no bloquea el total');
-  const sec = calc.calcularPresupuesto({ version: 1, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', secciones: { fase: 4, neutro: 2.5, tierra: 1.5 } });
+  const sec = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', secciones: { fase: 4, neutro: 2.5, tierra: 1.5 } });
   assert.ok(sec.estimate.partidas.find((x) => x.id === 'fase').material.includes('4 mm²'));
   assert.ok(sec.estimate.partidas.find((x) => x.id === 'tierra').material.includes('1,5 mm²'));
-  const sinReserva = calc.calcularPresupuesto({ version: 1, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', reservaPct: 0 });
+  const sinReserva = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', reservaPct: 0 });
   assert.equal(sinReserva.estimate.partidas.find((x) => x.id === 'fase').metrosTotales, 80);
   assert.equal(sinReserva.estimate.partidas.find((x) => x.id === 'conduit').cantidad, 27);
-  const redondeo = calc.calcularPresupuesto({ version: 1, sistema: 'monofasico', L: 81, S: 2.5, material: 'cobre', reservaPct: 10, precios: { fase: 100 } });
+  const redondeo = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 81, S: 2.5, material: 'cobre', reservaPct: 10, precios: { fase: 100 } });
   assert.equal(redondeo.estimate.partidas.find((x) => x.id === 'fase').metrosTotales, 89.1);
   assert.equal(redondeo.estimate.partidas.find((x) => x.id === 'fase').subtotal, 8910);
 });
 
 test('F2.2: cantidad borrada = pendiente (no cero); cantidad 0 = $0; precio $0 explícito; precio inválido', () => {
-  const pendiente = calc.calcularPresupuesto({ version: 1, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', cantidades: { fase: '' } });
+  const pendiente = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', cantidades: { fase: '' } });
   const fase = pendiente.estimate.partidas.find((x) => x.id === 'fase');
   assert.equal(fase.cantidad, null);
   assert.equal(fase.estado, 'pendiente');
   assert.equal(pendiente.estimate.pendientes, 1);
   assert.ok(pendiente.estimate.totalTexto.includes('con cantidad pendiente'));
-  const cero = calc.calcularPresupuesto({ version: 1, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', cantidades: { accesorios: 0 }, precios: { fase: 480, neutro: 480, tierra: 480, conduit: 771, termomagnetico: 1979, diferencial: 14389 } });
+  const cero = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', cantidades: { accesorios: 0 }, precios: { fase: 480, neutro: 480, tierra: 480, conduit: 771, termomagnetico: 1979, diferencial: 14389 } });
   assert.equal(cero.estimate.partidas.find((x) => x.id === 'accesorios').subtotal, 0);
   assert.ok(cero.estimate.total !== null, 'cantidad 0 no bloquea el total');
-  const precioCero = calc.calcularPresupuesto({ version: 1, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', precios: { fase: 0, neutro: 0, tierra: 0, conduit: 0, accesorios: 0, termomagnetico: 0, diferencial: 0 } });
+  const precioCero = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', precios: { fase: 0, neutro: 0, tierra: 0, conduit: 0, accesorios: 0, termomagnetico: 0, diferencial: 0 } });
   assert.equal(precioCero.estimate.total, 0);
   assert.equal(precioCero.estimate.totalTexto, 'Total estimado: $0');
-  const invalido = calc.calcularPresupuesto({ version: 1, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', precios: { fase: -5 } });
+  const invalido = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', precios: { fase: -5 } });
   assert.equal(invalido.estimate.partidas.find((x) => x.id === 'fase').estado, 'precio-invalido');
   assert.equal(invalido.estimate.total, null);
-  assert.throws(() => calc.calcularPresupuesto({ version: 99, sistema: 'monofasico', L: 80, S: 2.5 }), /version 1/);
+  assert.throws(() => calc.calcularPresupuesto({ version: 99, sistema: 'monofasico', L: 80, S: 2.5 }), /version 2/);
 });
 
 // ===== F2.3 — simulación guiada reducida =====
-test('F2.3: simulación por defecto — 2 errores, 1 cumple, 1 advertencia, 2 por verificar; nunca «tablero correcto»', () => {
+// ACTUALIZACIÓN JUSTIFICADA (7 dic 2026, auditoría, ítem 5): el check de
+// ampacidad ya no es siempre «advertencia»: con la tabla verificada (RIC
+// N° 04, Tabla 4.4, método B1) el caso por defecto (10 A en 2,5 mm² de
+// cobre, admisible 21 A) CUMPLE, así que el resumen pasa de
+// { errores: 2, cumple: 1, advertencias: 1, porVerificar: 2 } a
+// { errores: 2, cumple: 2, advertencias: 0, porVerificar: 2 }.
+test('F2.3: simulación por defecto — 2 errores, 2 cumplen, 0 advertencias, 2 por verificar; nunca «tablero correcto»', () => {
   const s = calc.revisarSimulacion({ U: 220, sistema: 'monofasico', modo: 'corriente', I: 10, L: 80, S: 2.5, material: 'cobre', tempC: 20, cosPhi: 0.85, limiteTramo: 3, limiteTotal: 5 });
-  assert.deepEqual(s.resumen, { errores: 2, cumple: 1, advertencias: 1, porVerificar: 2 });
+  assert.deepEqual(s.resumen, { errores: 2, cumple: 2, advertencias: 0, porVerificar: 2 });
   const porId = {};
   for (const c of s.checks) porId[c.id] = c;
   assert.equal(porId['entradas'].estado, 'cumple');
@@ -330,8 +430,9 @@ test('F2.3: simulación por defecto — 2 errores, 1 cumple, 1 advertencia, 2 po
   assert.equal(porId['seccion'].estado, 'error');
   assert.ok(porId['seccion'].detalle.includes('la mínima por caída de tensión es 6 mm²'));
   assert.equal(porId['caida-total'].estado, 'por verificar');
-  assert.equal(porId['ampacidad'].estado, 'advertencia');
+  assert.equal(porId['ampacidad'].estado, 'cumple');
   assert.ok(porId['ampacidad'].detalle.includes('método de instalación'));
+  assert.ok(porId['ampacidad'].detalle.includes('21 A'));
   assert.equal(porId['cortocircuito'].estado, 'por verificar');
   assert.ok(!JSON.stringify(s).includes('tablero correcto'), 'nunca «tablero correcto»');
   assert.ok(!JSON.stringify(s).includes('Tablero'), 'ninguna mención a tableros');
@@ -355,6 +456,16 @@ test('F2.3: simulación con 6 mm² cumple; con otro tramo evalúa el total; entr
   assert.equal(invalida.checks.length, 1);
   assert.equal(invalida.checks[0].estado, 'error');
   assert.equal(invalida.checks[0].campo, 'L');
+  // Ampacidad (auditoría 7 dic 2026, ítem 5): 30 A en 2,5 mm² de cobre
+  // supera la admisible de referencia (21 A, RIC N° 04 Tabla 4.4 B1) →
+  // error; en aluminio no hay tabla verificada → advertencia.
+  const amp = calc.revisarSimulacion({ U: 220, sistema: 'monofasico', modo: 'corriente', I: 30, L: 80, S: 2.5, material: 'cobre', tempC: 20, cosPhi: 0.85, limiteTramo: 3, limiteTotal: 5 });
+  const ampCheck = amp.checks.find((c) => c.id === 'ampacidad');
+  assert.equal(ampCheck.estado, 'error');
+  assert.ok(ampCheck.detalle.includes('21 A'));
+  assert.ok(ampCheck.detalle.includes('RIC N° 04'));
+  const alu = calc.revisarSimulacion({ U: 220, sistema: 'monofasico', modo: 'corriente', I: 10, L: 80, S: 2.5, material: 'aluminio', tempC: 20, cosPhi: 0.85, limiteTramo: 3, limiteTotal: 5 });
+  assert.equal(alu.checks.find((c) => c.id === 'ampacidad').estado, 'advertencia');
 });
 
 // ===== F1.1 / F1.2 / F1.3 / F1.4 / F1.6 / F1.7 — HTML compilado =====
@@ -463,10 +574,14 @@ test('F1.7: 0 enlaces ficticios en el build; sin javascript:void(0); sin cifras 
   }
   for (const rel of [ARTICULO, CALC]) {
     const html = leer(rel);
-    // Precios vacíos por defecto (los inputs los renderiza el JS desde el
-    // motor, con precio null; se verifica en Playwright): en el HTML
-    // estático no hay ninguna cifra de precio.
-    assert.match(html, /Total incompleto: faltan 7 precios/, rel);
+    // ACTUALIZACIÓN JUSTIFICADA (8 dic 2026, auditoría de precios): el
+    // presupuesto trae precios de referencia verificados (dic 2026) y el
+    // HTML estático muestra el total del caso base ($179.588 por metro,
+    // $195.092 por rollos). Los inputs de precio los renderiza el JS
+    // desde el motor: en el HTML estático no hay inputs con cifra.
+    assert.match(html, /Total estimado: \$179\.588/, rel);
+    assert.match(html, /Total con compra por rollos: \$195\.092/, rel);
+    assert.match(html, /precios de referencia verificados en dic 2026/, rel);
     assert.doesNotMatch(html, /data-pres-precio="[^"]*" value="[0-9]/, rel);
   }
 });
@@ -542,4 +657,129 @@ test('P1 construido: diagrama isométrico interactivo con zoom y modos Vista dib
   assert.match(calc, /s\.src = '\/js\/caida-diagrama\.js'/);
   assert.match(calc, /requestIdleCallback\(cargar, \{ timeout: 1200 \}\)/);
   assert.match(calc, /setTimeout\(cargar, 50\)/);
+});
+
+// ===== Auditoría 7 dic 2026 — corrección de calculadoras (caída) =====
+// Marcha vs. arranque, «No la conozco», veredicto matizado, alerta de
+// ampacidad, orden (normativa tras el resultado), frase normativa y
+// botón de correo. HTML compilado (dist/) + fuente de la UI.
+test('Auditoría 7 dic (caída 1): marcha vs. arranque — dos escenarios juntos, corrientes por separado, valores desconocidos identificados', () => {
+  for (const rel of [ARTICULO, CALC]) {
+    const html = leer(rel);
+    // Campo de arranque con valor precargado 50 A (valor supuesto).
+    assert.match(html, /<label for="calc-Iarranque">Corriente de arranque \(A, opcional\)<\/label>/, rel);
+    assert.match(html, /id="calc-Iarranque"[^>]*value="50"/, rel);
+    assert.match(html, /data-estado="Iarranque"/, rel);
+    assert.match(html, /El ejemplo usa 50 A, un valor supuesto, no medido/, rel);
+    // Resultado estático: marcha 10 A → 209 V; arranque 50 A → 165 V.
+    assert.match(html, /Al arrancar, con 50 A \(valor supuesto\), la caída es de/, rel);
+    assert.match(html, /<strong>55,0 V \(25,0%\)<\/strong> y llegan/, rel);
+    assert.match(html, /<strong>165,0 V<\/strong> a la carga/, rel);
+    // Ayuda de la corriente: placa, nominal vs. arranque, derivación.
+    assert.match(html, /Está en la placa del equipo, junto a la tensión y la potencia: busca «A» o «corriente nominal»/, rel);
+    assert.match(html, /Si la placa no indica la corriente de arranque, consúltala en la documentación del equipo o con un profesional/, rel);
+    // Fórmula estática: el arranque usa la misma fórmula.
+    assert.match(html, /<strong>Al arrancar:<\/strong> con 50 A \(valor supuesto\), la caída es de 55,0 V \(25,0 %\) y llegan 165,0 V/, rel);
+  }
+  const ui = leerSrc('public/js/calculadora-ui.js');
+  assert.match(ui, /compararMarchaArranque/, ui);
+  assert.match(ui, /Al arrancar, con ' \+ fmtNum\(d\.arranque\.I\)/, ui);
+  const motor = leerSrc('public/js/calculadora-caida-tension.js');
+  assert.match(motor, /function compararMarchaArranque/, motor);
+});
+
+test('Auditoría 7 dic (caída 2): «No la conozco» en los dos selectores de sección; ayuda con «por confirmar»', () => {
+  for (const rel of [ARTICULO, CALC]) {
+    const html = leer(rel);
+    assert.match(html, /<option value="desconocida">No la conozco<\/option>/, rel);
+    assert.match(html, /«No la conozco» usa la sección mínima que cumple como referencia orientativa, por confirmar/, rel);
+  }
+  // En el selector principal y en el de la simulación guiada.
+  const comp = leerSrc('src/components/CalculadoraCaidaTension.astro');
+  const ocurrencias = (comp.match(/<option value="desconocida">No la conozco<\/option>/g) || []).length;
+  assert.equal(ocurrencias, 2, 'la opción debe estar en #calc-S y en #sim-S');
+  const ui = leerSrc('public/js/calculadora-ui.js');
+  assert.match(ui, /Pendiente de confirmar/, ui);
+  // Ronda 2, ítem 1: la mínima orientativa es SOLO en marcha.
+  assert.match(ui, /Sección mínima orientativa \(por confirmar, solo en marcha\)/, ui);
+});
+
+test('Auditoría 7 dic (caída 3): veredicto matizado — sin «hay que aumentar la sección» ni «hay que agrandar el cable»', () => {
+  for (const rel of [ARTICULO, CALC]) {
+    const html = leer(rel);
+    assert.match(html, /Supera el criterio de diseño elegido; revisa la solución con un profesional/, rel);
+    assert.doesNotMatch(html, /Hay que aumentar la sección/, rel);
+    assert.doesNotMatch(html, /hay que agrandar el cable/, rel);
+    assert.match(html, /Sobre el 3 %: supera el criterio de diseño elegido; revisa la solución con un profesional/, rel);
+  }
+  const ui = leerSrc('public/js/calculadora-ui.js');
+  assert.doesNotMatch(ui, /Hay que aumentar la sección/, ui);
+  assert.doesNotMatch(ui, /hay que agrandar el cable/, ui);
+  assert.match(ui, /Supera el criterio de diseño elegido; revisa la solución con un profesional/, ui);
+});
+
+test('Auditoría 7 dic (caída 4): alerta de ampacidad visible en el resultado (UI) con la tabla RIC N° 04 B1 (motor)', () => {
+  const ui = leerSrc('public/js/calculadora-ui.js');
+  assert.match(ui, /role="alert"/, ui);
+  assert.match(ui, /supera la corriente admisible de este cable/, ui);
+  assert.match(ui, /alertaAmpacidad/, ui);
+  const motor = leerSrc('public/js/calculadora-caida-tension.js');
+  assert.match(motor, /RIC N° 04, Tabla 4\.4/, motor);
+  assert.match(motor, /function alertaAmpacidad/, motor);
+  // Tabla B1 completa (1,5→16 · 2,5→21 · 4→28 · 6→36 · 10→50 · 16→68 · 25→89 · 35→110).
+  assert.match(motor, /1\.5: 16, 2\.5: 21, 4: 28, 6: 36, 10: 50, 16: 68, 25: 89, 35: 110/, motor);
+});
+
+test('Auditoría 7 dic (caída 5): normativa tras el resultado — bloque-norma y aviso de distancia larga fuera del camino', () => {
+  for (const rel of [ARTICULO, CALC]) {
+    const html = leer(rel);
+    const iResultado = html.indexOf('<section id="resultado"');
+    const iNorma = html.indexOf('class="bloque-norma"');
+    const iAvisoLarga = html.indexOf('id="aviso-calc-L-larga"');
+    const iFormula = html.indexOf('<details class="formula-detalle" id="calc-formula">');
+    const iTramo = html.indexOf('id="calc-tramo"');
+    const iAjustes = html.indexOf('id="calc-ajustes"');
+    assert.ok(iResultado > 0 && iNorma > 0 && iAvisoLarga > 0 && iFormula > 0, 'faltan las secciones en ' + rel);
+    assert.ok(iNorma > iResultado, 'el bloque-norma va después del resultado en ' + rel);
+    assert.ok(iAvisoLarga > iResultado, 'el aviso de distancia larga va después del resultado en ' + rel);
+    assert.ok(iNorma < iFormula, 'el bloque-norma va antes del método en ' + rel);
+    assert.ok(iNorma > iTramo, 'el bloque-norma ya no está entre la tensión y el tramo en ' + rel);
+    assert.ok(iNorma > iAjustes, 'el bloque-norma ya no está antes de los ajustes en ' + rel);
+    // Presencia (F1.5): el disclaimer y los botones de tensión siguen.
+    assert.match(html, /Comprueba la normativa vigente/, rel);
+    assert.match(html, /Restaurar mi valor personalizado/, rel);
+    assert.match(html, /Aplicar 220 V/, rel);
+  }
+});
+
+test('Auditoría 7 dic (caída 6): frase normativa armonizada — NEC 2023 210.19 en texto primario; sin «fuentes secundarias»', () => {
+  for (const rel of [ARTICULO, CALC]) {
+    const html = leer(rel);
+    assert.match(html, /NEC 2023, 210\.19 verificado en el texto primario \(NFPA LiNK, 5 dic 2026\)\. El RIC N° 03 §4\.1 excluye los conductores de circuito/, rel);
+    assert.doesNotMatch(html, /fuentes secundarias/, rel);
+    assert.doesNotMatch(html, /texto oficial pendiente de lectura/, rel);
+  }
+  const motor = leerSrc('public/js/calculadora-caida-tension.js');
+  assert.match(motor, /NEC 2023, 210\.19 verificado en el texto primario \(NFPA LiNK, 5 dic 2026\)\. El RIC N° 03 §4\.1 excluye los conductores de circuito/, motor);
+  // El perfil de España conserva su propia nota («fuentes secundarias»):
+  // su criterio no está verificado en texto primario. Solo el perfil
+  // Chile cambia (su notaEstado se comprueba por valor en
+  // calculadora-caida-tension.test.cjs).
+});
+
+test('Auditoría 7 dic (caída 7): botón de correo junto a «Copiar resultado» (mailto a contacto@cablevivo.cl)', () => {
+  for (const rel of [ARTICULO, CALC]) {
+    const html = leer(rel);
+    assert.match(html, /<button type="button" class="btn-secundario" id="calc-correo">Enviar por correo a contacto@cablevivo\.cl<\/button>/, rel);
+    const iCopiar = html.indexOf('id="calc-copiar"');
+    const iCorreo = html.indexOf('id="calc-correo"');
+    const iImprimir = html.indexOf('id="calc-imprimir"');
+    assert.ok(iCopiar > 0 && iCorreo > 0 && iImprimir > 0, 'faltan los botones en ' + rel);
+    assert.ok(iCorreo > iCopiar && iCorreo < iImprimir, 'el botón de correo va junto a Copiar, antes de Imprimir, en ' + rel);
+  }
+  const ui = leerSrc('public/js/calculadora-ui.js');
+  assert.match(ui, /mailto:contacto@cablevivo\.cl\?subject=/, ui);
+  assert.match(ui, /Datos pendientes:/, ui);
+  assert.match(ui, /Síntoma: \[escribe aquí qué le pasa a tu equipo/, ui);
+  assert.match(ui, /Nada que enviar: revisa los valores/, ui);
 });

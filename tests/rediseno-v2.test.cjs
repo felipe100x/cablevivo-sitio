@@ -3,8 +3,11 @@
 // Requiere haber corrido antes `npm run build` (lee dist/ y src/).
 // Cubre el consenso 2–0 (puntos 1–12) + las 4 decisiones del supervisor
 // (13–16). El §2 v7 del artículo NO se toca: V1 re-verifica su md5 y V9
-// deja constancia de que la sección «Video» sigue ahí (forma parte del
-// texto v7; quitarla cambiaría el md5).
+// dejaba constancia de que la sección «Video» seguía ahí (forma parte del
+// texto v7; quitarla cambiaría el md5). CAMBIO 7 dic 2026 (corrección
+// total auditoría Espectador Aburrido): la sección «Video» y la etiqueta
+// «APORTE APROBADO» se quitan del artículo de caída por orden expresa;
+// V9 ahora fija el nuevo comportamiento y V1 lleva el md5 nuevo.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -25,7 +28,21 @@ const leerSrc = (rel) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
 // un desplazamiento interno y no engañaba. El texto nuevo sigue válido).
 // Diff visible verificado: SOLO esa línea cambió; el resto del
 // §2 sigue intacto. Precedente r1: el md5 cambia con motivo escrito.
-const MD5_V7 = 'c2682a7be2ff9124c81ac2b2ee45930e';
+// CAMBIO 7 dic 2026 (corrección total auditoría Espectador Aburrido):
+// respuesta corta en llano, se quita «APORTE APROBADO» (gancho como texto
+// normal), se quita la sección «Video» con texto interno, se agregan la
+// lista para preparar la visita del instalador y las otras causas a
+// descartar. Conteo canónico 1.999 → 2.129. Nuevo md5 medido con el
+// mismo método (scripts/conteo-palabras.mjs).
+// CAMBIO 8 dic 2026 (cacería de bugs, B1): se agrega el aviso
+// #aviso-orientativo tras la calculadora (el ancla estaba rota en la
+// guía). Conteo canónico 2.129 → 2.176; mismo método.
+// CAMBIO 8 dic 2026 (ronda 2 de correcciones, 2.ª auditoría): ítem 13
+// (aclaración cos φ 0,85 junto al ejemplo), se quita la referencia
+// interna «PLAN §5» del cuerpo y la mínima pasa a decir «solo en
+// marcha» con los 197,1 V al arrancar. Conteo canónico 2.176 → 2.231.
+// Nuevo md5 medido con el mismo método.
+const MD5_V7 = '1391ae652915bd6a85a3a6c84a2447fa';
 
 const textoVisibleV7 = () => {
   let src = leerSrc('src/content/articulos/fallas/caida-de-tension-cable-largo.mdx');
@@ -90,7 +107,10 @@ test('V4 (revisado 6 dic 2026, ronda v3): hero de home compacto — H1 + frase +
 test('V5: tarjetas horizontales con franja grafito + icono amarillo, solo páginas publicadas', () => {
   for (const rel of ['index.html', 'guias/index.html', 'guias/fallas/index.html', 'calculadoras/index.html', ARTICULO, CALC]) {
     const html = leer(rel);
-    assert.match(html, /<article class="tarjeta">/, rel);
+    // CAMBIO 8 dic 2026 (lote diseño): las tarjetas de categoría de
+    // /guias/ llevan además la clase de acento (tarjeta-acento-ambar o
+    // tarjeta-acento-azul); el resto sigue siendo <article class="tarjeta">.
+    assert.match(html, /<article class="tarjeta( tarjeta-acento-(ambar|azul))?">/, rel);
     assert.match(html, /<div class="tarjeta-visual"/, rel);
     assert.doesNotMatch(html, /href="\/guias\/(componentes|plc-automatizacion)\//, rel);
   }
@@ -143,10 +163,16 @@ test('V8: diagrama DESPUÉS de la calculadora (H1 → respuesta corta → calcul
   assert.match(diag, /165 V al arrancar/);
 });
 
-test('V9: la sección «Video» NO se quitó — forma parte del texto v7 (md5 V1 manda)', () => {
+test('V9: la sección «Video» SE QUITÓ (corrección total auditoría 7 dic 2026) — no hay texto interno ni video incrustado; el gancho queda como texto normal', () => {
   const mdx = leerSrc('src/content/articulos/fallas/caida-de-tension-cable-largo.mdx');
-  assert.match(mdx, /## Video/);
-  assert.match(mdx, /Sin video en la publicación inicial/);
+  assert.doesNotMatch(mdx, /## Video/);
+  assert.doesNotMatch(mdx, /Sin video en la publicación inicial/);
+  assert.doesNotMatch(mdx, /excepción al PLAN §3/);
+  assert.doesNotMatch(mdx, /APORTE APROBADO/);
+  // El gancho sigue, como texto normal, sin etiqueta interna.
+  assert.match(mdx, /En el tablero hay 220\. En la bomba, 165 al arrancar\. El cable se comió el resto\./);
+  // No hay Short publicado: tampoco se incrusta ningún video.
+  assert.doesNotMatch(mdx, /youtube\.com\/watch|youtu\.be\//);
 });
 
 test('V10: respuesta corta con borde cobre oscuro 4 px, callouts con color de texto, tablas con encabezado grafito y texto blanco', () => {

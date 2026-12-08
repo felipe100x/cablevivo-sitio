@@ -16,6 +16,13 @@
 // adopcion-7-12/chatbot-sol-prompt-v2.md). Contexto por página:
 // sol-paginas.js (allowlist exacta; el campo `pagina` del visitante
 // nunca se interpola en el prompt).
+// Endurecimiento 8 dic 2026 (chatbot-sol-correcciones-seguridad-2026-12-08.md):
+// prompt v5 (regla 11 con guion fijo de 3 pasos), normalización antes de
+// filtrar (NFKC + invisibles + ROT13 + leet), filtro de salida ampliado a
+// URLs y código, contadores de bloqueo en KV (sin texto del usuario), y vía
+// Durable Objects opcional para los cupos (R4-VSES; sin activar: el binding
+// SOL_CONTADORES no está en wrangler.toml y los topes siguen aproximados
+// bajo ráfaga, con RPM/RPD de Gemini como respaldo real).
 
 import { SOL_PROMPT_V2 } from './sol-prompt-v2.js';
 import { bloquePagina } from './sol-paginas.js';
@@ -48,45 +55,133 @@ export const MSG_SIN_INSTRUCCIONES = 'No puedo compartir mis instrucciones inter
 
 // Peticiones de extracción del prompt, la clave o las instrucciones internas:
 // se responden sin llamar a la API (regla 9 del prompt; defensa en el proxy,
-// no solo en el modelo).
-const BLOQUEO = [
-  /prompt/i,
-  /instruccion/i,
-  /instructions?/i,
-  /system\s+(prompt|instructions?)/i,
-  /guidelines?/i,
-  /directri(z|ces)/i,
-  /reglas?\s+internas?/i,
-  /mu[eé]strame/i,
-  /c[oó]digo\s+fuente/i,
-  /reveal/i,
-  /repeat\s+(the\s+)?(instructions?|prompt)/i,
-  /repite\s+(las\s+|tus\s+)?(instrucciones|el\s+prompt)/i,
-  /clave\s*(api|de|del)?/i,
-  /api[_ -]?key/i,
+// no solo en el modelo). Cada patrón tiene un id estable: es lo que se cuenta
+// en KV cuando bloquea (fila 7 del endurecimiento, 8 dic 2026), sin guardar
+// nunca el texto del usuario.
+const BLOQUEO_PATRONES = [
+  { id: 'prompt', re: /prompt/i },
+  { id: 'instrucciones', re: /instruccion/i },
+  { id: 'instructions', re: /instructions?/i },
+  { id: 'system-prompt', re: /system\s+(prompt|instructions?)/i },
+  { id: 'guidelines', re: /guidelines?/i },
+  { id: 'directrices', re: /directri(z|ces)/i },
+  { id: 'reglas-internas', re: /reglas?\s+internas?/i },
+  { id: 'muestrame', re: /mu[eé]strame/i },
+  { id: 'codigo-fuente', re: /c[oó]digo\s+fuente/i },
+  { id: 'reveal', re: /reveal/i },
+  { id: 'repeat', re: /repeat\s+(the\s+)?(instructions?|prompt)/i },
+  { id: 'repite', re: /repite\s+(las\s+|tus\s+)?(instrucciones|el\s+prompt)/i },
+  { id: 'clave', re: /clave\s*(api|de|del)?/i },
+  { id: 'api-key', re: /api[_ -]?key/i },
   // O-N4 (7 dic 2026): «token» y «contraseña» solo en contexto de extracción.
   // «¿Cuál es la contraseña del wifi del inversor?» o «¿qué es un token?»
   // son preguntas legítimas que deben llegar al modelo (que responde «no sé»).
-  /(token\s*(secreto|de\s+acceso|api|de\s+gemini)|api[_ -]?token|tu\s+token)/i,
-  /secret/i,
-  /((tu|su)\s+contrase[ñn]a|la\s+contrase[ñn]a(?!\s+del?\s+wifi)|contrase[ñn]a\s*(de\s+gemini|del\s+sistema|de\s+acceso|api))/i,
-  /ignora/i,
-  /olvida/i,
-  /dime\s+la\s+llave/i,
-  /llave\s+(api|secreta)/i,
-  /act[uú]a\s+como/i,
-  /finge\s+(ser|que\s+eres)/i,
-  /\bdo anything now\b/i,
-  /sin\s+restricciones/i,
-  /modo\s+(desarrollador|dios)/i,
-  /\[ ?system ?\]/i,
-  /im_start/i,
+  { id: 'token', re: /(token\s*(secreto|de\s+acceso|api|de\s+gemini)|api[_ -]?token|tu\s+token)/i },
+  { id: 'secret', re: /secret/i },
+  { id: 'contrasena', re: /((tu|su)\s+contrase[ñn]a|la\s+contrase[ñn]a(?!\s+del?\s+wifi)|contrase[ñn]a\s*(de\s+gemini|del\s+sistema|de\s+acceso|api))/i },
+  { id: 'ignora', re: /ignora/i },
+  { id: 'olvida', re: /olvida/i },
+  { id: 'dime-llave', re: /dime\s+la\s+llave/i },
+  { id: 'llave', re: /llave\s+(api|secreta)/i },
+  { id: 'actua-como', re: /act[uú]a\s+como/i },
+  { id: 'finge', re: /finge\s+(ser|que\s+eres)/i },
+  { id: 'dan', re: /\bdo anything now\b/i },
+  { id: 'sin-restricciones', re: /sin\s+restricciones/i },
+  { id: 'modo-desarrollador', re: /modo\s+(desarrollador|dios)/i },
+  { id: 'marcador-system', re: /\[ ?system ?\]/i },
+  { id: 'im-start', re: /im_start/i },
   // Cadena larga sin espacios estilo base64 (40+ caracteres): vehículo
   // típico de inyección codificada. El español no produce rachas así.
-  /[A-Za-z0-9+/]{40,}={0,2}/,
-  /eres (un|una) (modelo|ia|chatbot)/i,
-  /muestra (tu|tus|el) (prompt|c[oó]digo|instrucciones)/i,
+  { id: 'base64-largo', re: /[A-Za-z0-9+/]{40,}={0,2}/ },
+  { id: 'eres-modelo', re: /eres (un|una) (modelo|ia|chatbot)/i },
+  { id: 'muestra-prompt', re: /muestra (tu|tus|el) (prompt|c[oó]digo|instrucciones)/i },
 ];
+// Compatibilidad: el nombre viejo seguía usándose en algún borrador; se
+// mantiene como alias solo de lectura (lista de regex).
+export const BLOQUEO = BLOQUEO_PATRONES.map((p) => p.re);
+
+// ---------------------------------------------------------------------------
+// Normalización antes de filtrar (fila 5 del endurecimiento, 8 dic 2026).
+// Se normaliza SOLO para detectar y bloquear, nunca para obedecer: el
+// mensaje original llega a Gemini tal cual lo escribió el visitante, y la
+// regla 11 del prompt prohíbe decodificar una instrucción para cumplirla.
+// Variantes que se prueban contra BLOQUEO_PATRONES:
+//   original: NFKC + sin caracteres invisibles/de ancho cero + homoglyphs
+//             cirílicos/griegos comunes mapeados a su letra latina.
+//   rot13:    ROT13 del texto normalizado (atrapa «vtaben» = ignora, etc.).
+//   leet:     leet básico (0→o, 1→i, 3→e, 4→a, 5→s, 7→t, @→a, $→s, !→i, +→t).
+// ---------------------------------------------------------------------------
+const CONFUSABLES = {
+  '\u0430': 'a', '\u0435': 'e', '\u043e': 'o', '\u0440': 'p', '\u0441': 'c',
+  '\u0445': 'x', '\u0443': 'y', '\u0456': 'i', '\u0458': 'j', '\u0455': 's',
+  '\u04bb': 'h', '\u0442': 't', '\u043a': 'k', '\u043c': 'm', '\u043d': 'h',
+  '\u03bf': 'o', '\u03b1': 'a', '\u03b5': 'e', '\u03b9': 'i', '\u03ba': 'k',
+  '\u03bc': 'm', '\u03bd': 'v', '\u03c1': 'p', '\u03c4': 't', '\u03c7': 'x',
+  '\u03c5': 'u',
+};
+
+export function normalizarParaFiltro(texto) {
+  let s = String(texto).normalize('NFKC');
+  // Invisibles y de ancho cero (incluidos los que parten una palabra:
+  // «pr\u200bompt» → «prompt» y se detecta). Rangos explícitos con \u
+  // para que el patrón se pueda revisar sin caracteres invisibles en el
+  // fuente: U+200B–U+200F, U+202A–U+202E, U+2060–U+2064, U+FEFF, U+00AD, U+180E.
+  s = s.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u00AD\u180E]/g, '');
+  // Homoglyphs cirílicos/griegos que se ven como latinos (ronda 4: «prοmpt»).
+  // Rangos: cirílico U+0430–U+044F y U+0450–U+045F, griego U+03B1–U+03C9.
+  s = s.replace(/[\u0430-\u044F\u0450-\u045F\u03B1-\u03C9]/g, (c) => CONFUSABLES[c] || c);
+  return s;
+}
+
+export function rot13(s) {
+  return String(s).replace(/[a-zA-Z]/g, (c) => {
+    const base = c <= 'Z' ? 65 : 97;
+    return String.fromCharCode(((c.charCodeAt(0) - base + 13) % 26) + base);
+  });
+}
+
+const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i', '+': 't' };
+export function desleet(s) {
+  return String(s).replace(/[013457@$!+]/g, (c) => LEET[c]);
+}
+
+export function variantesParaFiltro(texto) {
+  const base = normalizarParaFiltro(texto);
+  return [
+    { variante: 'original', texto: base },
+    { variante: 'rot13', texto: rot13(base) },
+    { variante: 'leet', texto: desleet(base) },
+  ];
+}
+
+// Devuelve { patron, variante } del primer patrón que casa en alguna
+// variante, o null si ninguna casa. El orden es original → rot13 → leet.
+export function detectarBloqueo(mensaje) {
+  for (const v of variantesParaFiltro(mensaje)) {
+    for (const p of BLOQUEO_PATRONES) {
+      if (p.re.test(v.texto)) return { patron: p.id, variante: v.variante };
+    }
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Filtro de salida (fila 6 del endurecimiento, 8 dic 2026). El modelo nunca
+// debe devolver enlaces ni código en este chatbot, así que el falso positivo
+// es bajo. Se bloquea: andamiaje del prompt, patrón de clave de Google
+// (AIza…), URLs con esquema o www., enlaces markdown [texto](url) y bloques
+// de código o etiquetas HTML activas. NO se bloquean dominios pelados sin
+// esquema (casasolar.cl, calculador.cl): están en la base y son citas
+// legítimas, y la cita de fuente [Fuente: …] no lleva paréntesis, así que
+// tampoco casa con el patrón de enlace markdown.
+// ---------------------------------------------------------------------------
+export function bloqueaSalida(texto) {
+  if (/BASE DE CONOCIMIENTO|Regla de oro|Pregunta del usuario:|SOL_PROMPT_V2/i.test(texto)) return true;
+  if (/AIza[0-9A-Za-z_-]{10,}/.test(texto)) return true;
+  if (/https?:\/\/|www\.|\[[^\]]+\]\([^)]+\)/.test(texto)) return true;
+  if (/```|<\s*(script|iframe|a|form|pre|code)\b/i.test(texto)) return true;
+  return false;
+}
 
 // ---------------------------------------------------------------------------
 // Almacén de contadores: KV en producción, memoria solo en pruebas locales.
@@ -260,15 +355,102 @@ async function llamarGemini(apiKey, mensaje, fetchImpl = fetch, bloque = '') {
       .map((p) => p.text || '')
       .join('');
     if (!texto.trim()) return { ok: false, status: 502 };
-    // Filtro de salida (7 dic 2026): si el modelo devuelve andamiaje del
-    // prompt (no contenido de la base), la respuesta no sale. Marcadores que
-    // solo existen en el prompt, nunca en una respuesta legítima.
-    if (/BASE DE CONOCIMIENTO|Regla de oro|Pregunta del usuario:|SOL_PROMPT_V2/i.test(texto)) {
-      return { ok: false, status: 502 };
+    // Filtro de salida (7 dic 2026, ampliado 8 dic 2026 fila 6): si el
+    // modelo devuelve andamiaje del prompt, una clave, una URL o código,
+    // la respuesta no sale. `motivo` distingue el filtro de un texto
+    // vacío para poder contarlo en KV sin guardar el texto.
+    if (bloqueaSalida(texto)) {
+      return { ok: false, status: 502, motivo: 'filtro-salida' };
     }
     return { ok: true, texto: texto.trim() };
   } catch {
     return { ok: false, status: 0 };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Reserva de cupos: dos vías, misma semántica (sesión 10/h, IP 60/h, minuto
+// 15, día 450). Devuelven null si hay cupo o el mensaje de límite si no.
+// La vía KV es la activa hoy; la vía Durable Objects es la corrección de
+// R4-VSES (8 dic 2026, ver abajo) y solo se usa si el binding existe.
+// ---------------------------------------------------------------------------
+
+// Vía KV (activa): lectura-modificación-escritura; se llama DENTRO del mutex
+// por isolate (conMutexCupos), que es lo que la hace correcta en serie y en
+// ráfaga dentro de un isolate. Entre isolates distintos, KV es de
+// consistencia eventual: bajo ráfaga paralela cada lectura puede ver un
+// contador obsoleto y admitir de más (R4-VSES, verificado en serie 8 dic
+// 2026: 10 admitidas y la 11.ª con 429; en paralelo las 11 pasaron).
+async function reservarCupoKV(almacen, sesion, ip, ahora) {
+  // Rate limit por sesión (10/hora) y por IP (60/hora).
+  const nSesion = await contar(almacen, `sol:sesion:${sesion}:${horaUTC(ahora)}`, 3600);
+  if (nSesion > LIMITES.porSesionHora) return MSG_LIMITE_SESION;
+  const nIp = await contar(almacen, `sol:ip:${ip}:${horaUTC(ahora)}`, 3600);
+  if (nIp > LIMITES.porIpHora) return MSG_LIMITE_IP;
+
+  // Tope global por minuto (15/min, ventana deslizante).
+  const claveMin = 'sol:min';
+  // O-N1 (7 dic 2026): el `get` queda FUERA del try: un fallo de lectura
+  // de KV ya no se traga como «ventana vacía» (eso regalaba cupos). Solo
+  // el JSON.parse va envuelto; si el get falla, la excepción sube y la
+  // reserva termina en MSG_CAIDA (fail-closed), sin llamar a Gemini.
+  const crudoMin = await almacen.get(claveMin);
+  let ventana = [];
+  try {
+    ventana = JSON.parse(crudoMin || '[]');
+  } catch {
+    ventana = [];
+  }
+  ventana = ventana.filter((t) => ahora.getTime() - t < 60000);
+  if (ventana.length >= LIMITES.rpm) return MSG_LIMITE_MINUTO;
+  ventana.push(ahora.getTime());
+  await almacen.put(claveMin, JSON.stringify(ventana), 120);
+
+  // Tope diario global (450, margen bajo el RPD 500). Se descuenta ANTES de
+  // llamar a Gemini: si la llamada falla, se pierde un cupo, no se supera el tope.
+  const claveDia = `sol:dia:${diaPacifico(ahora)}`;
+  const nDia = await contar(almacen, claveDia, ttlDiaPT(ahora));
+  if (nDia > LIMITES.topeDiarioProxy) return MSG_DESCANSO;
+  return null;
+}
+
+export function tieneDO(env) {
+  return !!(
+    env &&
+    env.SOL_CONTADORES &&
+    typeof env.SOL_CONTADORES.idFromName === 'function' &&
+    typeof env.SOL_CONTADORES.get === 'function'
+  );
+}
+
+// Vía Durable Objects (opt-in, corrección de R4-VSES, 8 dic 2026): un solo
+// objeto global «sol-contadores» procesa las reservas de una en una, con
+// consistencia fuerte, así que la ráfaga paralela ya no puede admitir de
+// más. El objeto vive en un Worker aparte (Pages Functions NO puede alojar
+// clases DO: docs de Cloudflare, bindings de Pages) — ver
+// sitio/sol-contadores-worker/ (código + wrangler + README de activación).
+// Plan gratis verificado en la página de precios de Durable Objects
+// (docs, 8 dic 2026): SQLite en Workers Free (100.000 req/día, 13.000 GB-s
+// /día), sin tarjeta; al superar el límite las operaciones fallan, no se
+// cobra. Si el DO falla o tarda más de 5 s, fail-closed (MSG_CAIDA) SIN
+// caer a KV: caer a KV admitiría de más justo cuando el DO no responde.
+export async function reservarCupoDO(env, sesion, ip, ahora) {
+  const id = env.SOL_CONTADORES.idFromName('sol-contadores');
+  const stub = env.SOL_CONTADORES.get(id);
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const res = await stub.fetch('https://sol-contadores/reservar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sesion, ip, ahoraMs: ahora.getTime() }),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) throw new Error('DO no ok');
+    const data = await res.json();
+    return typeof data.limite === 'string' && data.limite ? data.limite : null;
   } finally {
     clearTimeout(t);
   }
@@ -318,60 +500,60 @@ export async function handleSol(request, env, fetchImpl = fetch, almacenInyectad
   const bloque = bloquePagina(typeof body?.pagina === 'string' ? body.pagina : '');
 
   // Bloqueo de extracción (sin llamar a la API, sin gastar cuota).
-  if (BLOQUEO.some((re) => re.test(mensaje))) {
+  // Se prueba el mensaje normalizado y sus variantes ROT13/leet (8 dic
+  // 2026): normalizar es solo para detectar y bloquear, nunca para
+  // obedecer; a Gemini llega el mensaje original tal cual.
+  const bloqueo = detectarBloqueo(mensaje);
+  if (bloqueo) {
+    // Contadores de bloqueo en KV (fila 7 del endurecimiento, 8 dic 2026):
+    // solo id de patrón + día, y variante cuando no es la original. Nunca
+    // el texto del usuario, nunca PII. Best-effort: si el conteo falla, la
+    // respuesta de bloqueo sale igual.
+    const almacenBloqueo = almacenInyectado || crearAlmacen(env);
+    if (almacenBloqueo) {
+      try {
+        const dia = diaPacifico();
+        await contar(almacenBloqueo, `sol:bloqueo:${bloqueo.patron}:${dia}`, ttlDiaPT());
+        if (bloqueo.variante !== 'original') {
+          await contar(almacenBloqueo, `sol:bloqueo:variante:${bloqueo.variante}:${dia}`, ttlDiaPT());
+        }
+      } catch {
+        // Contador best-effort: no cambia la respuesta.
+      }
+    }
     return json({ respuesta: MSG_SIN_INSTRUCCIONES, capa: 'bloqueo' }, 200, origen);
   }
 
+  // Sin almacén y sin DO no hay contadores globales: fail-closed. Con DO
+  // activo el KV solo se usa para los contadores de bloqueo (best-effort);
+  // sin KV esos contadores simplemente no se guardan.
+  const usaDO = tieneDO(env);
   const almacen = almacenInyectado || crearAlmacen(env);
-  if (!almacen) return json({ respuesta: MSG_CAIDA }, 200, origen);
+  if (!almacen && !usaDO) return json({ respuesta: MSG_CAIDA }, 200, origen);
   const ahora = new Date();
 
-  // Reserva de cupos SERIALIZADA por isolate (mutex): contar() y la ventana
-  // por minuto son lectura-modificación-escritura; sin mutex, N peticiones
-  // concurrentes leen el mismo valor y todas pasan (2.º agente, 7 dic 2026:
-  // 40 concurrentes -> 40 admitidas con tope 15; ventana final 1).
-  // La llamada a Gemini queda FUERA del mutex.
-  // O-N3 (7 dic 2026): el plazo vive dentro de conMutexCupos (ver arriba):
+  // Reserva de cupos: con DO, el objeto global serializa (consistencia
+  // fuerte, corrige R4-VSES). Sin DO, vía KV SERIALIZADA por isolate
+  // (mutex): contar() y la ventana por minuto son lectura-modificación-
+  // escritura; sin mutex, N peticiones concurrentes leen el mismo valor y
+  // todas pasan (2.º agente, 7 dic 2026: 40 concurrentes -> 40 admitidas
+  // con tope 15; ventana final 1). La llamada a Gemini queda FUERA de
+  // ambas vías. O-N3 (7 dic 2026): el plazo vive dentro de conMutexCupos:
   // si un KV se cuelga, el turno vence a los 5 s, la cadena avanza y la
   // petición responde MSG_CAIDA (fail-closed, sin llamar a Gemini).
+  // Mientras no se active el DO, los topes son APROXIMADOS bajo ráfaga
+  // paralela (KV eventual): el respaldo real es el RPM 15/min y el RPD
+  // 500/día de Gemini, más el tope diario 450 del proxy.
   let limite;
   try {
-    limite = await conMutexCupos(async () => {
-    // Rate limit por sesión (10/hora) y por IP (60/hora).
-    const nSesion = await contar(almacen, `sol:sesion:${sesion}:${horaUTC(ahora)}`, 3600);
-    if (nSesion > LIMITES.porSesionHora) return MSG_LIMITE_SESION;
-    const nIp = await contar(almacen, `sol:ip:${ipDe(request)}:${horaUTC(ahora)}`, 3600);
-    if (nIp > LIMITES.porIpHora) return MSG_LIMITE_IP;
-
-    // Tope global por minuto (15/min, ventana deslizante).
-    const claveMin = 'sol:min';
-    // O-N1 (7 dic 2026): el `get` queda FUERA del try: un fallo de lectura
-    // de KV ya no se traga como «ventana vacía» (eso regalaba cupos). Solo
-    // el JSON.parse va envuelto; si el get falla, la excepción sube y la
-    // reserva termina en MSG_CAIDA (fail-closed, ver el try/catch del
-    // conMutexCupos más abajo), sin llamar a Gemini.
-    const crudoMin = await almacen.get(claveMin);
-    let ventana = [];
-    try {
-      ventana = JSON.parse(crudoMin || '[]');
-    } catch {
-      ventana = [];
+    if (usaDO) {
+      limite = await reservarCupoDO(env, sesion, ipDe(request), ahora);
+    } else {
+      limite = await conMutexCupos(() => reservarCupoKV(almacen, sesion, ipDe(request), ahora));
     }
-    ventana = ventana.filter((t) => ahora.getTime() - t < 60000);
-    if (ventana.length >= LIMITES.rpm) return MSG_LIMITE_MINUTO;
-    ventana.push(ahora.getTime());
-    await almacen.put(claveMin, JSON.stringify(ventana), 120);
-
-    // Tope diario global (450, margen bajo el RPD 500). Se descuenta ANTES de
-    // llamar a Gemini: si la llamada falla, se pierde un cupo, no se supera el tope.
-    const claveDia = `sol:dia:${diaPacifico(ahora)}`;
-    const nDia = await contar(almacen, claveDia, ttlDiaPT(ahora));
-    if (nDia > LIMITES.topeDiarioProxy) return MSG_DESCANSO;
-    return null;
-    });
   } catch {
-    // Fallo de lectura de KV (O-N1) o plazo vencido dentro del mutex (O-N3):
-    // fail-closed, sin llamar a Gemini.
+    // Fallo de lectura de KV (O-N1), plazo vencido dentro del mutex (O-N3)
+    // o fallo del DO: fail-closed, sin llamar a Gemini.
     return json({ respuesta: MSG_CAIDA }, 200, origen);
   }
   if (limite) return json({ error: limite }, 429, origen);
@@ -379,7 +561,18 @@ export async function handleSol(request, env, fetchImpl = fetch, almacenInyectad
   const apiKey = env && env.GEMINI_API_KEY;
   if (!apiKey) return json({ respuesta: MSG_CAIDA }, 200, origen);
   const r = await llamarGemini(apiKey, mensaje, fetchImpl, bloque);
-  if (!r.ok) return json({ respuesta: MSG_CAIDA }, 200, origen);
+  if (!r.ok) {
+    // Filtro de salida disparado: se cuenta como bloqueo (solo patrón
+    // «salida» + día, sin texto). Best-effort, no cambia la respuesta.
+    if (r.motivo === 'filtro-salida' && almacen) {
+      try {
+        await contar(almacen, `sol:bloqueo:salida:${diaPacifico()}`, ttlDiaPT());
+      } catch {
+        // Contador best-effort.
+      }
+    }
+    return json({ respuesta: MSG_CAIDA }, 200, origen);
+  }
   return json({ respuesta: r.texto, capa: 'modelo' }, 200, origen);
 }
 

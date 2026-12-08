@@ -107,9 +107,13 @@ test('V4-3 (B3): el rótulo del SVG es siempre el corto «Batería»; el texto l
   // 8 px a la izquierda porque la escala 1,2 cortaba el «Inversor».)
   assert.match(casa, /<text x="450" y="416" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería<\/text>/);
   assert.match(casa, /<line x1="442" y1="412" x2="448" y2="412" class="etiqueta-guia" \/>/);
-  // El pie HTML bajo el visor, junto a los contadores, con el texto largo.
-  const pie = casa.match(/<p class="campo-ayuda" id="casa-bateria-pie" hidden>Banco: 3 × Pylontech US5000 \(48 V\)<\/p>/);
-  assert.ok(pie, 'existe el pie del banco bajo el visor');
+  // Ronda 2, ítem 11d: el pie HTML bajo el visor ya NO trae texto
+  // concreto antes de que el visitante indique que quiere baterías: el
+  // JS (actualizarBateria) lo llena solo cuando la UI dimensiona un
+  // banco; sin JS queda vacío y oculto.
+  const pie = casa.match(/<p class="campo-ayuda" id="casa-bateria-pie" hidden><\/p>/);
+  assert.ok(pie, 'el pie del banco existe, vacío y oculto, bajo el visor');
+  assert.doesNotMatch(casa, /id="casa-bateria-pie" hidden>Banco: /);
   assert.ok(casa.indexOf('id="casa-bateria-pie"') > casa.indexOf('id="casa-faltan"'), 'el pie va junto a los contadores, bajo el visor');
   assert.ok(casa.indexOf('id="casa-bateria-pie"') < casa.indexOf('id="casa-numeros"'), 'el pie va antes de la vista números');
   const diag = leerSrc('public/js/solar-diagrama.js');

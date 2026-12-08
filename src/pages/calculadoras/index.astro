@@ -8,19 +8,35 @@ const url = new URL('/calculadoras/', Astro.site).href;
   <Migas items={[{ name: 'Calculadoras' }]} />
   <h1>Calculadoras</h1>
   <div class="tarjetas">
-    <TarjetaContenido
-      href="/calculadoras/caida-de-tension/"
-      titulo="Calculadora de caída de tensión"
-      descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
-      icono="calculadora"
-      imagen="/img/diagrama-caida.svg"
-    />
-    <TarjetaContenido
-      href="/calculadoras/cuantos-paneles-solares/"
-      titulo="Calculadora solar: ¿cuántos paneles necesito?"
-      descripcion="Cuántos paneles solares necesita una casa según su consumo mensual, la potencia del panel y las horas sol pico de su comuna."
-      icono="calculadora"
-      imagen="/img/casa-solar.svg"
-    />
+    <div>
+      <TarjetaContenido
+        href="/calculadoras/caida-de-tension/"
+        titulo="Calculadora de caída de tensión"
+        descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
+        icono="calculadora"
+        imagen="/img/diagrama-caida.svg"
+        meta="Ejemplo: bomba a 80 m"
+      />
+      <p>
+        <strong>Te conviene tener a mano:</strong> la placa de la bomba
+        (la corriente de marcha y, si aparece, la de arranque), el largo del
+        cable y su sección, si la conoces.
+      </p>
+    </div>
+    <div>
+      <TarjetaContenido
+        href="/calculadoras/cuantos-paneles-solares/"
+        titulo="Calculadora solar: ¿cuántos paneles necesito?"
+        descripcion="Cuántos paneles solares necesita una casa según su consumo mensual, la potencia del panel y las horas sol pico de su comuna."
+        icono="calculadora"
+        imagen="/img/casa-solar.svg"
+        meta="Ejemplo: casa de 300 kWh/mes"
+      />
+      <p>
+        <strong>Te conviene tener a mano:</strong> tus boletas de luz (el
+        consumo en kWh de varios meses), tu comuna y las medidas aproximadas
+        del techo.
+      </p>
+    </div>
   </div>
 </Layout>

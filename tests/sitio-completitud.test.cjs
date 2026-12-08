@@ -29,7 +29,24 @@ const existe = (rel) => fs.existsSync(path.join(DIST, rel));
 // un desplazamiento interno y no engañaba. El texto nuevo sigue válido).
 // Diff visible verificado: SOLO esa línea cambió; el resto del
 // §2 sigue intacto. Precedente r1: el md5 cambia con motivo escrito.
-const MD5_V7 = 'c2682a7be2ff9124c81ac2b2ee45930e';
+// CAMBIO 7 dic 2026 (corrección total auditoría Espectador Aburrido):
+// respuesta corta en llano (cos φ = 1 y supuestos explicados, arranque
+// 50 A/165 V distinguido de marcha 10 A/209 V), se quita la etiqueta
+// interna «APORTE APROBADO» (el gancho queda como texto normal), se quita
+// la sección «Video» con texto interno, se agregan la lista para preparar
+// la visita del instalador y las otras causas a descartar. Conteo
+// canónico 1.999 → 2.129 (sobre el techo de 2.000 del PLAN §4 por los
+// agregados ordenados; se anota, no se recorta contenido aprobado).
+// CAMBIO 8 dic 2026 (cacería de bugs, B1): el ancla #aviso-orientativo
+// estaba rota en la guía (la calculadora la enlaza pero la página no
+// tenía el div): se agrega el mismo aviso de las páginas de
+// calculadora, tras el componente. Conteo canónico 2.129 → 2.176.
+// CAMBIO 8 dic 2026 (ronda 2 de correcciones, 2.ª auditoría): ítem 13
+// (aclaración cos φ 0,85 junto al ejemplo), se quita la referencia
+// interna «PLAN §5» del cuerpo y la mínima pasa a decir «solo en
+// marcha» con los 197,1 V al arrancar. Conteo canónico 2.176 → 2.231.
+// Nuevo md5 medido con el mismo método (scripts/conteo-palabras.mjs).
+const MD5_V7 = '1391ae652915bd6a85a3a6c84a2447fa';
 const textoVisibleV7 = () => {
   let src = fs.readFileSync(
     path.join(RAIZ, 'src/content/articulos/fallas/caida-de-tension-cable-largo.mdx'),
@@ -63,7 +80,31 @@ test('D1: el §2 v7 del artículo no cambió ni una palabra (md5)', () => {
 // cifras de paneles son sin margen») y punto 6 (CTA → «Ir a la
 // calculadora solar»). Diff visible verificado: SOLO esas líneas
 // cambiaron; tarifas ($203,49 neto / 54,3 %) y resto intactos.
-const MD5_SOLAR = 'fa17301d7e52a33e298104601684e983';
+// CAMBIO 7 dic 2026 (corrección total auditoría Espectador Aburrido):
+// «hora sol pico» explicada en llano en la respuesta corta, ejemplo de
+// promedio con varias boletas + período no mensual en Paso 1, cómo
+// consultar Maipú/cualquier comuna en el Explorador Solar, segunda cadena
+// del Paso 2 en <details> «Ver la cuenta completa» (mismas cifras),
+// lista de preguntas para comparar 3 cotizaciones y enlaces verificados
+// SEC (TE4 y plataformas GDA) en «Lo que exige la norma». Conteo
+// canónico 1.996 → 2.230 (sobre el techo de 2.000 del PLAN §4 por los
+// agregados ordenados; se anota, no se recorta contenido aprobado).
+// CAMBIO 8 dic 2026 (ronda 2 de correcciones, 2.ª auditoría): ítem 4
+// (la fórmula del Paso 2 pasa al <details> «Ver la cuenta completa»
+// junto a la segunda cadena; fuera queda la frase en llano «cada panel
+// genera unos 69,6 kWh al mes» con sus supuestos; y «5 dejan margen
+// para el invierno» se matiza: el margen es anual, en junio 5 paneles
+// generan 227,7 kWh frente a 300 kWh de consumo). Conteo canónico
+// 2.230 → 2.262 (sobre el techo de 2.000 del PLAN §4; se anota, no se
+// recorta contenido aprobado). Nuevo md5 medido con el mismo método.
+// CAMBIO 8 dic 2026 (lote diseño, corrección total): gráfico sencillo
+// junio vs. enero tras la frase de 45,5 / 101,4 kWh (SVG por código,
+// solo esas cifras + la línea de 300 kWh de consumo, ya verificadas en
+// el artículo). Conteo canónico 2.262 → 2.304 (sobre el techo de 2.000
+// del PLAN §4; se anota, no se recorta contenido aprobado). El tiempo de
+// lectura no cambia: sigue en 11 min. Nuevo md5 medido con el mismo
+// método (scripts/conteo-palabras.mjs).
+const MD5_SOLAR = 'e5ce0b61b34bddcb2dc913c72784d68b';
 const textoVisibleSolar = () => {
   let src = fs.readFileSync(
     path.join(RAIZ, 'src/content/articulos/energia-solar/cuantos-paneles-solares-necesito-para-una-casa.mdx'),
@@ -232,7 +273,12 @@ test('D9: sin enlaces a páginas futuras ni a videos inventados', () => {
 
 test('D10a: artículo solar lleva la meta M9 adoptada (videos 7–12, pista 2); título T1 sin cambio', () => {
   const html = leer('guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/index.html');
+  // Ronda 2, ítem 7: la descripción ya no repite casi íntegro el título.
   assert.match(
+    html,
+    /La cuenta con tu boleta en 3 pasos: qué es una hora sol pico, cuántos paneles caben en tu techo y qué exige la norma chilena\./,
+  );
+  assert.doesNotMatch(
     html,
     /Cuántos paneles solares necesito para una casa en Chile: la cuenta con tu boleta en 3 pasos, qué es una hora sol pico y cuántos paneles caben en tu techo\./,
   );

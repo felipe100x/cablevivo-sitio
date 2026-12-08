@@ -1,8 +1,10 @@
 /* Casa solar v3 (dibujos-v3, 5 dic 2026; techo de dos vertientes, decisiones 6–8, D3/D7;
    dibujos v2, consenso 2–0, 5 dic 2026).
-   - Retícula de paneles (máx. 5 columnas por fila; límite visual 50 +
-     «Se muestran 50 de N paneles»); techo insuficiente: dibuja como máximo
-     los que caben por área + «Faltan N paneles por ubicar», conservando
+   - Retícula de paneles (máx. 5 columnas por fila; límite visual 50:
+     «Se muestran M de N paneles» solo cuando se dibujan menos que el
+     total; si no, «Se muestran N paneles» — corrección auditoría
+     7 dic 2026); techo insuficiente: dibuja como máximo los que caben
+     por área + «Faltan N paneles por ubicar», conservando
      «Paneles necesarios: N». Celdas: líneas interpoladas en cada
      paralelogramo (perspectiva 2D), nunca <pattern>.
    - Techo (bug 5 dic 2026, usuario): UNA pendiente frontal apoyada en la
@@ -40,6 +42,21 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
   var MAX_MOSTRAR = 50;
   var MAX_COLUMNAS = 5;
+
+  // Texto de la línea «Se muestran…» (auditoría 7 dic 2026): el texto
+  // viejo decía siempre «Se muestran 50 de N paneles», incluso con 5
+  // paneles («Se muestran 50 de 5 paneles»). Solo cuando se dibujan
+  // menos que el total (tope visual de 50 o techo insuficiente) se dice
+  // «M de N»; si no, se muestran todos los que hay.
+  // Función pura para poder probarla: total = paneles del resultado,
+  // mostrar = paneles dibujados.
+  // B3b (cacería de bugs 8 dic 2026): «Se muestran 1 paneles» →
+  // «Se muestra 1 panel» (mismo patrón singular que «Falta 1 panel»).
+  function textoLimitePaneles(total, mostrar) {
+    if (mostrar === 1) return total === 1 ? 'Se muestra 1 panel' : 'Se muestra 1 de ' + total + ' paneles';
+    if (mostrar < total) return 'Se muestran ' + mostrar + ' de ' + total + ' paneles';
+    return 'Se muestran ' + mostrar + ' paneles';
+  }
 
   // Plano del techo v3 (pendiente frontal norte, dos vertientes):
   // A(130,310) B(190,200) C(480,200) D(400,310).
@@ -198,7 +215,7 @@
       if (necesariosEl) necesariosEl.textContent = 'Paneles necesarios: ' + necesarios;
       if (limiteEl) {
         limiteEl.hidden = total <= MAX_MOSTRAR;
-        limiteEl.textContent = 'Se muestran ' + MAX_MOSTRAR + ' de ' + total + ' paneles';
+        limiteEl.textContent = textoLimitePaneles(total, mostrar);
       }
       if (faltanEl) {
         var faltan = caben !== null ? total - caben : 0;

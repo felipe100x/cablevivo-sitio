@@ -40,6 +40,12 @@
       if (estado[el.dataset.estado] === undefined) estado[el.dataset.estado] = v;
     }
 
+    // Procedencia del consumo (auditoría 7 dic 2026): de dónde sale el
+    // consumo que se usó, cuando no se escribió a mano: null (manual) o
+    // { tipo: 'boletas', meses } | { tipo: 'estacional' } |
+    // { tipo: 'artefactos' }. Se muestra en el resultado.
+    let consumoProcedencia = null;
+
     // ---- Comunas y HSP (spec v7 §1; medidas-solar.js cuando existe) ----
     const COMUNAS_FALLBACK = {
       santiago: { nombre: 'Santiago', hsp: 5.73 },
@@ -67,8 +73,8 @@
     function ayudaHsp(id) {
       const d = datosComuna(id);
       if (d.hsp !== undefined) return 'Promedio anual, plano inclinado 28° al norte (Explorador Solar, Ministerio de Energía / Universidad de Chile).';
-      if (d.rango) return d.nombre + ': rango referencial ' + d.rango + ' HSP (sin preset); ingresa el valor manual. Consulta tu comuna en el Explorador Solar (exploradorsolar.minenergia.cl).';
-      return 'Ingresa las horas sol pico de tu comuna. Consulta tu comuna en el Explorador Solar (exploradorsolar.minenergia.cl).';
+      if (d.rango) return d.nombre + ': rango referencial ' + d.rango + ' HSP (sin preset); ingresa el valor manual. Consulta tu comuna en el Explorador Solar (solar.minenergia.cl).';
+      return 'Ingresa las horas sol pico de tu comuna. Consulta tu comuna en el Explorador Solar (solar.minenergia.cl)';
     }
     function aplicarComuna(id) {
       const d = datosComuna(id);
@@ -90,7 +96,7 @@
       { key: 'consumo', inputId: 'solar-consumo', etiqueta: 'Consumo mensual', validar: (e) => !(num(e.consumo) > 0) ? 'ingresa tu consumo mensual en kWh' : null },
       { key: 'potenciaManual', inputId: 'solar-potencia-manual', etiqueta: 'Potencia manual', validar: (e) => (String(e.potencia).trim() === 'otro' && !(num(e.potenciaManual) > 0)) ? 'La potencia manual debe ser mayor que 0 W.' : null },
       { key: 'area', inputId: 'solar-area', etiqueta: 'Área del panel', validar: (e) => (String(e.area).trim() !== '' && !(num(e.area) > 0)) ? 'El área del panel debe ser mayor que 0 m².' : null },
-      { key: 'hsp', inputId: 'solar-hsp', etiqueta: 'Horas sol pico', validar: (e) => !(num(e.hsp) > 0) ? 'ingresa las horas sol pico de tu comuna (Explorador Solar)' : null },
+      { key: 'hsp', inputId: 'solar-hsp', etiqueta: 'Horas sol pico', validar: (e) => !(num(e.hsp) > 0) ? 'ingresa las horas sol pico de tu comuna (Explorador Solar)' : num(e.hsp) > 12 ? 'Las horas sol pico no pueden pasar de 12 al día: revisa el valor (en Chile el máximo ronda 8)' : null },
       { key: 'pr', inputId: 'solar-pr', etiqueta: 'Factor de rendimiento', validar: (e) => { const p = num(e.pr); return (!Number.isFinite(p) || p < 0.7 || p > 0.9) ? 'El factor de rendimiento debe estar entre 0,70 y 0,90.' : null; } },
       { key: 'techoDisponible', inputId: 'solar-techo', etiqueta: 'Techo disponible', validar: (e) => (String(e.techoDisponible).trim() !== '' && (!Number.isFinite(num(e.techoDisponible)) || num(e.techoDisponible) < 0)) ? 'El techo disponible debe ser 0 o mayor.' : null },
       // Baterías: solo se validan con «Quiero agregar baterías» marcado.
@@ -270,7 +276,7 @@
       if (!wrap || !dVista) return;
       wrap.hidden = false;
       const nec = $('solar-elegidos-necesarios');
-      if (nec) nec.innerHTML = 'Según tu consumo, necesitas <strong>' + d.paneles + ' paneles</strong>.';
+      if (nec) nec.innerHTML = 'Según tu consumo, necesitas <strong>' + api.textoPaneles(d.paneles) + '</strong>.';
       const campo = $('solar-elegidos-campo');
       if (campo && document.activeElement !== campo) campo.value = String(dVista.paneles);
       const reset = $('solar-elegidos-reset');
@@ -283,7 +289,7 @@
           ultimoRecorte = null;
         } else if (elegidosManual !== null && elegidosManual !== d.paneles) {
           aviso.hidden = false;
-          aviso.textContent = 'Elegiste ' + elegidosManual + ' paneles, pero con este consumo se necesitan ' + d.paneles + '. El resultado y el dibujo usan los ' + elegidosManual + ' que elegiste.';
+          aviso.textContent = 'Elegiste ' + api.textoPaneles(elegidosManual) + ', pero con este consumo se necesitan ' + d.paneles + '. El resultado y el dibujo usan los ' + elegidosManual + ' que elegiste.';
         } else {
           aviso.hidden = true;
           aviso.textContent = '';
@@ -295,10 +301,10 @@
         // cobertura en tono neutro (nunca rojo).
         if (dVista.deficit > 0) {
           cob.hidden = false;
-          cob.textContent = 'Con ' + dVista.paneles + ' paneles, generarías aproximadamente ' + fmt1(dVista.generacionMensual) + ' kWh al mes. Son ' + fmt1(dVista.deficit) + ' kWh menos que tu consumo mensual.';
+          cob.textContent = 'Con ' + api.textoPaneles(dVista.paneles) + ', generarías aproximadamente ' + fmt1(dVista.generacionMensual) + ' kWh al mes. Son ' + fmt1(dVista.deficit) + ' kWh menos que tu consumo mensual.';
         } else if (elegidosManual !== null && elegidosManual > d.paneles) {
           cob.hidden = false;
-          cob.textContent = 'Con ' + dVista.paneles + ' paneles, generarías aproximadamente ' + fmt1(dVista.generacionMensual) + ' kWh al mes, ' + fmt1(dVista.generacionMensual - d.consumo) + ' kWh más que tu consumo mensual.';
+          cob.textContent = 'Con ' + api.textoPaneles(dVista.paneles) + ', generarías aproximadamente ' + fmt1(dVista.generacionMensual) + ' kWh al mes, ' + fmt1(dVista.generacionMensual - d.consumo) + ' kWh más que tu consumo mensual.';
         } else {
           cob.hidden = true;
           cob.textContent = '';
@@ -327,19 +333,24 @@
       const geo = cabidaGeometria();
       if (geo) {
         linea.hidden = false;
+        // Ronda 2, ítem 12: indicador visual cuando la cabida por
+        // geometría es menor que los paneles elegidos (sin umbral nuevo:
+        // la comparación es caben < elegidos).
+        linea.classList.toggle('cabida-insuficiente', !!(dVista && geo.caben < dVista.paneles));
         if (dVista && geo.caben < dVista.paneles) {
           var deficit = dVista.paneles - geo.caben;
-          linea.textContent = 'Elegiste ' + dVista.paneles + ' paneles. Con estas medidas y los supuestos indicados, estimamos espacio para ' + geo.caben + '. ' + (deficit === 1 ? 'Quedaría 1 panel sin espacio estimado.' : 'Quedarían ' + deficit + ' paneles sin espacio estimado.');
+          linea.textContent = 'Elegiste ' + api.textoPaneles(dVista.paneles) + '. Con estas medidas y los supuestos indicados, estimamos espacio para ' + api.textoPaneles(geo.caben) + '. ' + (deficit === 1 ? 'Quedaría 1 panel sin espacio estimado.' : 'Quedarían ' + deficit + ' paneles sin espacio estimado.');
         } else if (dVista) {
-          linea.textContent = 'Con estas medidas estimamos espacio para ' + geo.caben + ' paneles; los ' + dVista.paneles + ' que elegiste caben.';
+          linea.textContent = 'Con estas medidas estimamos espacio para ' + api.textoPaneles(geo.caben) + '; ' + (dVista.paneles === 1 ? 'el panel que elegiste cabe.' : 'los ' + dVista.paneles + ' que elegiste caben.');
         } else {
-          linea.textContent = 'Con estas medidas estimamos espacio para ' + geo.caben + ' paneles.';
+          linea.textContent = 'Con estas medidas estimamos espacio para ' + api.textoPaneles(geo.caben) + '.';
         }
         return;
       }
       // Modo área: la cabida por área vive en el motor (d.panelesQueCaben)
       // y su advertencia sale en las advertencias del resultado.
       linea.hidden = true;
+      linea.classList.remove('cabida-insuficiente');
       linea.textContent = '';
     }
 
@@ -362,13 +373,13 @@
       const sinMargen = Math.ceil(d.consumo / d.kwhPorPanelSinMargen);
       const conMargen = Math.ceil(d.consumo / d.kwhPorPanelConMargen);
       html += d.margen
-        ? '<p class="campo-ayuda">Supuesto aplicado: margen de seguridad activado (HSP × 0,92: ' + fmt1(d.hsp) + ' → ' + fmt1(d.hspEfectiva) + '). Con este supuesto se necesitan ' + conMargen + ' paneles; sin margen serían ' + sinMargen + '.</p>'
-        : '<p class="campo-ayuda">Supuesto aplicado: sin margen de seguridad (HSP ' + fmt1(d.hsp) + '). Con margen serían ' + conMargen + ' paneles.</p>';
+        ? '<p class="campo-ayuda">Supuesto aplicado: margen de seguridad activado (HSP × 0,92: ' + fmt1(d.hsp) + ' → ' + fmt1(d.hspEfectiva) + '). Con este supuesto se necesitan ' + api.textoPaneles(conMargen) + '; sin margen serían ' + sinMargen + '.</p>'
+        : '<p class="campo-ayuda">Supuesto aplicado: sin margen de seguridad (HSP ' + fmt1(d.hsp) + '). Con margen serían ' + api.textoPaneles(conMargen) + '.</p>';
       html += '<p>Para un consumo de ' + enlaceValor('#solar-consumo', fmtEntero(num(estado.consumo)) + ' kWh al mes', 'cambiar el consumo mensual') + ' en ' + enlaceValor('#solar-comuna', nombreComuna(estado.comuna), 'cambiar la comuna') + ', la estimación es:</p>';
       html += '<ul class="resultado-lista">';
       // Punto 10 (auditoría continua 6 dic 2026): «kWp» y «on-grid» se
       // explican en su primera aparición (la lista del resultado).
-      html += '<li><strong>Paneles:</strong> ' + enlaceValor('#solar-formula-titulo', d.paneles + ' paneles', 'ver el cálculo de paneles') + ' de ' + enlaceValor('#solar-potencia', fmtV(d.potenciaW) + ' W', 'cambiar la potencia del panel') + ', con ' + enlaceValor('#solar-formula-titulo', fmt2(d.potenciaKWp) + ' kWp', 'ver el cálculo de la potencia instalada') + ' (kilovatios pico: la potencia máxima del conjunto) de potencia instalada.</li>';
+      html += '<li><strong>Paneles:</strong> ' + enlaceValor('#solar-formula-titulo', api.textoPaneles(d.paneles), 'ver el cálculo de paneles') + ' de ' + enlaceValor('#solar-potencia', fmtV(d.potenciaW) + ' W', 'cambiar la potencia del panel') + ', con ' + enlaceValor('#solar-formula-titulo', fmt2(d.potenciaKWp) + ' kWp', 'ver el cálculo de la potencia instalada') + ' (kilovatios pico: la potencia máxima del conjunto) de potencia instalada.</li>';
       html += '<li><strong>Techo:</strong> ' + enlaceValor('#solar-formula-titulo', d.techoNecesario + ' m²', 'ver el cálculo del techo') + ' aproximadamente.</li>';
       const inv = d.inversor;
       const invTxt = inv.escalonKw !== null ? 'unos ' + fmtV(inv.escalonKw) + ' kW' : 'unos ' + fmt1(inv.referenciaKw) + ' kW';
@@ -389,17 +400,53 @@
       }
       html += '<p>Potencia instalada: ' + enlaceValor('#solar-formula-titulo', fmt2(d.potenciaKWp) + ' kWp', 'ver el cálculo de la potencia instalada') + '. Techo necesario: ' + enlaceValor('#solar-formula-titulo', d.techoNecesario + ' m²', 'ver el cálculo del techo') + '.</p>';
       const aclaracion = d.aclaracionGeneracion.charAt(0).toUpperCase() + d.aclaracionGeneracion.slice(1);
-      html += '<p>Generación mensual estimada del sistema: ' + enlaceValor('#solar-formula-titulo', fmt1(d.generacionMensual) + ' kWh/mes', 'ver el cálculo de la generación') + '. ' + aclaracion + '.</p>';
+      // Ronda 2, ítem 11b: la advertencia de orientación acompaña al
+      // número (347,9 kWh/mes): si el techo no es norte o no se sabe, el
+      // valor no se corrige solo. Se filtra de la lista de advertencias
+      // para no decirlo dos veces.
+      let notaOrientacion = '';
+      if (d.orientacion === 'no lo sé') {
+        notaOrientacion = ' No indicaste la orientación del techo: si no mira al norte, la generación real será menor que este número; el valor no se corrige solo.';
+      } else if (d.orientacion !== 'norte') {
+        notaOrientacion = ' Tu techo mira al ' + d.orientacion + ': la generación real será menor que este número; el valor no se corrige solo.';
+      }
+      html += '<p>Generación mensual estimada del sistema: ' + enlaceValor('#solar-formula-titulo', fmt1(d.generacionMensual) + ' kWh/mes', 'ver el cálculo de la generación') + '. ' + aclaracion + '.' + notaOrientacion + '</p>';
       if (d.estacional) {
         html += '<p>Rango estacional (Santiago): junio <strong>' + fmt1(d.estacional.junio) + ' kWh</strong>; enero <strong>' + fmt1(d.estacional.enero) + ' kWh</strong>; promedio anual <strong>' + fmt1(d.estacional.promedioAnual) + ' kWh/mes</strong>.</p>';
       } else {
         html += '<p>Para las horas de cada mes, consulta el Explorador Solar.</p>';
       }
+      // Procedencia del consumo (auditoría 7 dic 2026): de dónde sale
+      // el consumo que se usó, cuando no se escribió a mano.
+      if (consumoProcedencia && consumoProcedencia.tipo === 'boletas') {
+        html += '<p class="campo-ayuda">Consumo usado: promedio de ' + consumoProcedencia.meses + ' boleta' + (consumoProcedencia.meses === 1 ? '' : 's') + '.</p>';
+      } else if (consumoProcedencia && consumoProcedencia.tipo === 'estacional') {
+        html += '<p class="campo-ayuda">Consumo usado: promedio estacional (verano e invierno).</p>';
+      } else if (consumoProcedencia && consumoProcedencia.tipo === 'artefactos') {
+        html += '<p class="campo-ayuda">Consumo usado: estimado por artefactos.</p>';
+      }
+      // 347,9 vs 378,2 (auditoría 7 dic 2026): las dos cifras juntas, con
+      // el supuesto de cada una. Con margen, la generación mensual es
+      // menor (HSP × 0,92, supuesto prudente para dimensionar); el
+      // promedio anual estacional no lleva ese margen (HSP oficial
+      // completa). Sin margen, las dos cifras usan la misma HSP.
+      if (d.estacional) {
+        if (d.margen) {
+          html += '<p>Dos cifras juntas, para no confundirlas: la generación mensual estimada de <strong>' + fmt1(d.generacionMensual) + ' kWh/mes</strong> lleva el margen (HSP × 0,92, un supuesto prudente para dimensionar: con menos sol del esperado, los paneles alcanzan igual); el promedio anual de <strong>' + fmt1(d.estacional.promedioAnual) + ' kWh/mes</strong> no lleva margen (HSP oficial completa, mes a mes). Por eso el promedio anual es mayor.</p>';
+        } else {
+          html += '<p>La generación mensual estimada de <strong>' + fmt1(d.generacionMensual) + ' kWh/mes</strong> y el promedio anual de <strong>' + fmt1(d.estacional.promedioAnual) + ' kWh/mes</strong> usan la misma HSP sin margen: la primera es el mes promedio, la segunda promedia enero y junio.</p>';
+        }
+      }
       out.innerHTML = html;
       if (advEl) {
-        if (d.advertencias.length > 0) {
+        // La advertencia de orientación ya se muestra junto al número de
+        // generación (arriba): se filtra de esta lista para no repetirla.
+        // La de techo insuficiente lleva clase propia (ítem 12: indicador
+        // visual, sin umbral nuevo: es la misma advertencia del motor).
+        const visibles = d.advertencias.filter((a) => a !== api.TEXTO_ORIENTACION || notaOrientacion === '');
+        if (visibles.length > 0) {
           advEl.hidden = false;
-          advEl.innerHTML = d.advertencias.map((a) => '<li>' + a.charAt(0).toUpperCase() + a.slice(1) + '.</li>').join('');
+          advEl.innerHTML = visibles.map((a) => '<li' + (a.indexOf(api.TEXTO_TECHO_INSUFICIENTE) === 0 ? ' class="advertencia-alerta"' : '') + '>' + a.charAt(0).toUpperCase() + a.slice(1) + '.</li>').join('');
         } else {
           advEl.innerHTML = '';
           advEl.hidden = true;
@@ -411,7 +458,10 @@
         const b = d.bateria;
         texto += ' Baterías: ' + b.total + ' ' + b.modelo + ' (' + b.voltajeSistema + ' V, ' + b.ahUnidad + ' Ah), en ' + b.enSerie + ' serie × ' + b.ramas + ' en paralelo; aproximadamente ' + fmt2(b.autonomiaRealDias) + ' días de autonomía.';
       }
-      texto += ' Generación mensual estimada: ' + fmt1(d.generacionMensual) + ' kWh/mes.';
+      if (consumoProcedencia && consumoProcedencia.tipo === 'boletas') texto += ' Consumo usado: promedio de ' + consumoProcedencia.meses + ' boletas.';
+      else if (consumoProcedencia && consumoProcedencia.tipo === 'estacional') texto += ' Consumo usado: promedio estacional (verano e invierno).';
+      else if (consumoProcedencia && consumoProcedencia.tipo === 'artefactos') texto += ' Consumo usado: estimado por artefactos.';
+      texto += ' Generación mensual estimada: ' + fmt1(d.generacionMensual) + ' kWh/mes.' + notaOrientacion;
       ultimoTexto = texto;
       ultimoValido = true;
     }
@@ -447,9 +497,151 @@
       if (presBat) presBat.hidden = !(d.bateria && !d.bateria.error);
     }
 
+    // ---- Presupuesto solar (auditoría de precios 7 dic 2026) ----
+    // Misma forma que el presupuesto de caída: cantidades y precios
+    // editables, precios de referencia con su origen, total de materiales.
+    // Mano de obra, despacho y tramitación TE4/SEC quedan fuera del total.
+    const presSolar = { cantidades: {}, precios: {} };
+    function entradasPresupuestoSolar(dVista) {
+      const cantidades = {};
+      for (const id of ['cable-solar', 'conectores-mc4', 'baterias']) {
+        if (presSolar.cantidades[id] !== undefined) cantidades[id] = presSolar.cantidades[id];
+      }
+      const precios = {};
+      for (const id of ['paneles', 'inversor', 'estructura', 'termomagnetico-ac', 'diferencial-ac', 'dps-dc', 'cable-solar', 'conectores-mc4', 'baterias', 'mano-obra', 'despacho', 'tramitacion-te4']) {
+        if (presSolar.precios[id] !== undefined) precios[id] = presSolar.precios[id];
+      }
+      return {
+        version: api.VERSION_PRESUPUESTO_SOLAR,
+        paneles: dVista.paneles, potenciaKWp: dVista.potenciaKWp, potenciaW: dVista.potenciaW,
+        precios: precios, cantidades: cantidades,
+      };
+    }
+    function celdaSubtotalSolar(p) {
+      if (p.estado === 'pendiente') return 'Pendiente';
+      if (p.estado === 'cantidad-cero') return '$0';
+      if (p.estado === 'precio-invalido') return 'Precio no válido';
+      if (p.estado === 'sin-precio') return 'Sin precio';
+      return '$' + p.subtotal.toLocaleString('es-CL');
+    }
+    function renderPresupuestoSolar(dVista, completo) {
+      const cuerpo = $('solar-pres-cuerpo');
+      const totalEl = $('solar-pres-total');
+      const subEl = $('solar-pres-subtotal');
+      const avisosEl = $('solar-pres-avisos');
+      const resumenEl = $('solar-presupuesto-resumen');
+      if (!cuerpo || !totalEl || !subEl) return;
+      let est;
+      try {
+        est = api.calcularPresupuestoSolar(entradasPresupuestoSolar(dVista));
+      } catch (e) {
+        totalEl.textContent = 'Presupuesto no disponible: ' + e.message;
+        subEl.textContent = '';
+        const avisoCeroEl = $('solar-pres-aviso-cero');
+        if (avisoCeroEl) { avisoCeroEl.hidden = true; avisoCeroEl.textContent = ''; }
+        return;
+      }
+      if (completo) {
+        let html = '';
+        for (const p of est.estimate.partidas) {
+          const editable = p.id === 'cable-solar' || p.id === 'conectores-mc4' || p.id === 'baterias';
+          const cantInput = editable
+            ? '<input type="number" min="0" step="1" inputmode="numeric" data-pres-cantidad="' + p.id + '" value="' + (p.cantidad === null ? '' : p.cantidad) + '" aria-label="Cantidad de ' + p.material + '" />'
+            : (p.cantidad === null ? 'Pendiente' : fmtEntero(p.cantidad) + ' ' + p.unidad);
+          const precioInput = '<input type="number" min="0" step="1" inputmode="numeric" data-pres-precio="' + p.id + '" value="' + (p.precioUnitario === null ? '' : p.precioUnitario) + '" aria-label="Precio unitario de ' + p.material + ' en pesos chilenos" />';
+          const motivo = p.motivoSinPrecio ? '<br /><span class="meta">' + p.motivoSinPrecio + '</span>' : '';
+          const notaRef = p.notaReferencia ? '<br /><span class="meta pres-nota-ref">' + p.notaReferencia + '</span>' : '';
+          const fuera = !p.incluyeEnTotal ? '<br /><span class="meta">Fuera del total de materiales: se cotiza aparte.</span>' : '';
+          const etiquetaPrecio = p.precioOrigen === 'referencia' && p.textoReferencia
+            ? ' <span class="pres-referencia">' + p.textoReferencia + '</span>'
+            : (p.precioOrigen === 'usuario' ? ' <span class="pres-editado">Editado por el usuario</span>' : '');
+          html += '<tr data-partida="' + p.id + '"><td>' + p.material + '</td><td>' + p.especificacion + motivo + notaRef + fuera + '</td><td>' + cantInput + '</td><td>' + precioInput + etiquetaPrecio + '</td><td data-pres-subtotal="' + p.id + '">' + celdaSubtotalSolar(p) + '</td></tr>';
+        }
+        cuerpo.innerHTML = html;
+      } else {
+        for (const p of est.estimate.partidas) {
+          const celda = cuerpo.querySelector('[data-pres-subtotal="' + p.id + '"]');
+          if (celda) celda.textContent = celdaSubtotalSolar(p);
+          const fila = cuerpo.querySelector('tr[data-partida="' + p.id + '"]');
+          if (fila) {
+            const precioCelda = fila.querySelector('[data-pres-precio]');
+            const tagRef = fila.querySelector('.pres-referencia');
+            const tagEd = fila.querySelector('.pres-editado');
+            const ponerTag = (clase, texto) => {
+              if (!precioCelda || !precioCelda.parentElement) return;
+              const span = document.createElement('span');
+              span.className = clase;
+              span.textContent = texto;
+              precioCelda.parentElement.appendChild(document.createTextNode(' '));
+              precioCelda.parentElement.appendChild(span);
+            };
+            if (p.precioOrigen === 'referencia' && p.textoReferencia) {
+              if (tagEd) tagEd.remove();
+              if (tagRef) { if (tagRef.textContent !== p.textoReferencia) tagRef.textContent = p.textoReferencia; }
+              else ponerTag('pres-referencia', p.textoReferencia);
+            } else if (p.precioOrigen === 'usuario') {
+              if (tagRef) tagRef.remove();
+              if (!tagEd) ponerTag('pres-editado', 'Editado por el usuario');
+            } else {
+              if (tagRef) tagRef.remove();
+              if (tagEd) tagEd.remove();
+            }
+            const notaEl = fila.querySelector('.pres-nota-ref');
+            if (p.notaReferencia) {
+              if (notaEl) { if (notaEl.textContent !== p.notaReferencia) notaEl.textContent = p.notaReferencia; }
+              else {
+                const celdas = fila.querySelectorAll('td');
+                if (celdas.length > 1) {
+                  celdas[1].appendChild(document.createElement('br'));
+                  const span = document.createElement('span');
+                  span.className = 'meta pres-nota-ref';
+                  span.textContent = p.notaReferencia;
+                  celdas[1].appendChild(span);
+                }
+              }
+            } else if (notaEl) notaEl.remove();
+          }
+        }
+      }
+      totalEl.textContent = est.estimate.totalTexto;
+      subEl.textContent = 'Subtotal de partidas con precio: $' + est.estimate.subtotalConPrecio.toLocaleString('es-CL') + '. No incluye mano de obra, despacho ni tramitación TE4/SEC.';
+      // Ronda 2, ítem 12: aviso de precio $0 editado por el usuario (el
+      // total NO cambia; solo se advierte junto al total).
+      const avisoCeroEl = $('solar-pres-aviso-cero');
+      if (avisoCeroEl) {
+        const ceros = est.estimate.preciosEnCero || [];
+        if (ceros.length > 0) {
+          avisoCeroEl.hidden = false;
+          avisoCeroEl.textContent = '$0 en ' + ceros.map((c) => c.material).join(', ') + ': si ya tienes el material, déjalo; si no, pon su precio.';
+        } else {
+          avisoCeroEl.hidden = true;
+          avisoCeroEl.textContent = '';
+        }
+      }
+      if (avisosEl) avisosEl.innerHTML = est.estimate.avisos.map((a) => '<p>' + a + '</p>').join('');
+      if (resumenEl) {
+        resumenEl.innerHTML = 'Presupuesto estimado: <strong>' + est.estimate.totalTexto + '</strong>. <a href="#solar-presupuesto">Ver el detalle de las partidas</a>.';
+      }
+    }
+    function renderPresupuestoSolarError(mensaje) {
+      const cuerpo = $('solar-pres-cuerpo');
+      const totalEl = $('solar-pres-total');
+      const subEl = $('solar-pres-subtotal');
+      const resumenEl = $('solar-presupuesto-resumen');
+      if (cuerpo) cuerpo.innerHTML = '';
+      if (totalEl) totalEl.textContent = mensaje;
+      if (subEl) subEl.textContent = '';
+      const avisoCeroEl = $('solar-pres-aviso-cero');
+      if (avisoCeroEl) { avisoCeroEl.hidden = true; avisoCeroEl.textContent = ''; }
+      if (resumenEl) resumenEl.innerHTML = 'Presupuesto estimado: <strong>no disponible</strong>. <a href="#solar-presupuesto">Ver el detalle de las partidas</a>.';
+    }
+
     function renderError(errores) {
       const primero = errores[0];
-      out.innerHTML = '<p><strong>No se pudo calcular:</strong> ' + primero.etiqueta + ': ' + primero.mensaje + '.</p>';
+      // B3c (cacería de bugs, 8 dic 2026): varios mensajes ya terminan en
+      // punto («…entre 0,70 y 0,90.») y el «.» de acá lo duplicaba
+      // («0,90..»). Se quita el punto del mensaje antes de poner el final.
+      out.innerHTML = '<p><strong>No se pudo calcular:</strong> ' + primero.etiqueta + ': ' + primero.mensaje.replace(/\.$/, '') + '.</p>';
       if (advEl) { advEl.innerHTML = ''; advEl.hidden = true; }
       ultimoTexto = '';
       ultimoValido = false;
@@ -481,6 +673,7 @@
         const wrapElegidos = $('solar-elegidos');
         if (wrapElegidos) wrapElegidos.hidden = true;
         renderTecho(null);
+        renderPresupuestoSolarError('Presupuesto no disponible: revisa los valores.');
         despachar(null);
         anunciar('Revisa los valores: ' + errores[0].etiqueta + ': ' + errores[0].mensaje, false);
         return;
@@ -504,6 +697,7 @@
         const wrapElegidos2 = $('solar-elegidos');
         if (wrapElegidos2) wrapElegidos2.hidden = true;
         renderTecho(null);
+        renderPresupuestoSolarError('Presupuesto no disponible: revisa los valores.');
         despachar(null);
         anunciar('Revisa los valores: ' + e.message, false);
         return;
@@ -517,7 +711,7 @@
         try {
           const der = api.derivarElegidos(d, elegidosManual);
           dVista = Object.assign({}, d, der, {
-            frase: 'Elegiste ' + elegidosManual + ' paneles de ' + d.potenciaW + ' W.',
+            frase: 'Elegiste ' + api.textoPaneles(elegidosManual) + ' de ' + d.potenciaW + ' W.',
           });
         } catch (e) { /* elegidos inválidos: se sigue lo calculado */ }
       } else {
@@ -550,6 +744,7 @@
       if (estaAbierto('solar-metodo')) renderMetodo(dVista);
       renderElegidos(dVista, d);
       renderTecho(dVista);
+      renderPresupuestoSolar(dVista, estaAbierto('solar-presupuesto'));
       despachar(dVista);
       anunciar(dVista.frase + ' Potencia instalada: ' + fmt2(dVista.potenciaKWp) + ' kWp. Techo necesario: ' + dVista.techoNecesario + ' m².', false);
     }
@@ -562,6 +757,13 @@
       const key = el.dataset.estado;
       estado[key] = el.type === 'checkbox' ? el.checked : el.value;
       if (key === 'dod') dodEditado = true;
+      // Editar el consumo a mano limpia las boletas y lo estacional
+      // (auditoría 7 dic 2026): el consumo manual ya no viene de ahí.
+      if (key === 'consumo') {
+        limpiarBoletas();
+        limpiarEstacional();
+        consumoProcedencia = null;
+      }
       calcular();
     });
     form.addEventListener('change', (ev) => {
@@ -637,10 +839,106 @@
         if (!consumoEl) return;
         consumoEl.value = String(Math.round(total * 10) / 10);
         estado.consumo = consumoEl.value;
-        consumoEl.dispatchEvent(new Event('input', { bubbles: true }));
+        // El consumo ya no viene de boletas ni de lo estacional.
+        limpiarBoletas();
+        limpiarEstacional();
+        consumoProcedencia = { tipo: 'artefactos' };
+        calcular();
         consumoEl.focus();
       });
     }
+
+    // Promedio de boletas y consumo estacional (auditoría 7 dic 2026).
+    // Los dos campos NO llevan data-estado: alimentan el consumo, no el
+    // motor. Al aplicar uno se limpia el otro, para que el consumo tenga
+    // una sola procedencia visible en el resultado.
+    function limpiarBoletas() {
+      const b = $('solar-boletas'); if (b) b.value = '';
+      const n = $('solar-boletas-promedio'); if (n) n.textContent = '';
+    }
+    function limpiarEstacional() {
+      const v = $('solar-consumo-verano'); if (v) v.value = '';
+      const i = $('solar-consumo-invierno'); if (i) i.value = '';
+      const n = $('solar-estacional-promedio'); if (n) n.textContent = '';
+    }
+    // Promedio de boletas: varios consumos mensuales separados por punto
+    // y coma o salto de línea; la coma es SOLO decimal (312,5 = 312,5).
+    // Ronda 2, ítem 11a: «300, 280» ya NO se lee como dos boletas
+    // (antes la coma separaba y 300,280 se leía como 300,28).
+    // El promedio alimenta el consumo y la nota dice cuántos meses se
+    // usaron. Un valor no válido solo se informa en la nota, sin tocar
+    // el consumo.
+    const boletasEl = $('solar-boletas');
+    const boletasNota = $('solar-boletas-promedio');
+    function aplicarBoletas() {
+      if (!boletasEl) return;
+      const texto = boletasEl.value;
+      if (String(texto).trim() === '') {
+        if (boletasNota) boletasNota.textContent = '';
+        if (consumoProcedencia && consumoProcedencia.tipo === 'boletas') consumoProcedencia = null;
+        return;
+      }
+      let prom = null;
+      try {
+        prom = api.promedioBoletas(texto);
+      } catch (e) {
+        if (boletasNota) boletasNota.textContent = e.message;
+        return;
+      }
+      if (!prom) {
+        if (boletasNota) boletasNota.textContent = '';
+        if (consumoProcedencia && consumoProcedencia.tipo === 'boletas') consumoProcedencia = null;
+        return;
+      }
+      const consumoEl = $('solar-consumo');
+      const valor = String(prom.promedio);
+      if (consumoEl) consumoEl.value = valor;
+      estado.consumo = valor;
+      consumoProcedencia = { tipo: 'boletas', meses: prom.meses };
+      if (boletasNota) boletasNota.textContent = 'Promedio de ' + prom.meses + ' boleta' + (prom.meses === 1 ? '' : 's') + ': ' + fmt1(prom.promedio) + ' kWh/mes.';
+      limpiarEstacional();
+      calcular();
+    }
+    if (boletasEl) boletasEl.addEventListener('input', aplicarBoletas);
+    // Consumo estacional opcional: un mes de verano y uno de invierno
+    // que promedian en el consumo mensual. Con uno solo no hay promedio:
+    // la nota lo dice y no se aplica nada.
+    function aplicarEstacional() {
+      const vEl = $('solar-consumo-verano');
+      const iEl = $('solar-consumo-invierno');
+      const nota = $('solar-estacional-promedio');
+      if (!vEl || !iEl) return;
+      const v = vEl.value;
+      const i = iEl.value;
+      if (String(v).trim() === '' && String(i).trim() === '') {
+        if (nota) nota.textContent = '';
+        if (consumoProcedencia && consumoProcedencia.tipo === 'estacional') consumoProcedencia = null;
+        return;
+      }
+      if (String(v).trim() === '' || String(i).trim() === '') {
+        if (nota) nota.textContent = 'Escribe los dos valores (verano e invierno) para promediarlos.';
+        return;
+      }
+      let prom = null;
+      try {
+        prom = api.promedioEstacional(v, i);
+      } catch (e) {
+        if (nota) nota.textContent = e.message;
+        return;
+      }
+      const consumoEl = $('solar-consumo');
+      const valor = String(prom.promedio);
+      if (consumoEl) consumoEl.value = valor;
+      estado.consumo = valor;
+      consumoProcedencia = { tipo: 'estacional' };
+      if (nota) nota.textContent = 'Promedio estacional: (' + fmt1(prom.verano) + ' + ' + fmt1(prom.invierno) + ') ÷ 2 = ' + fmt1(prom.promedio) + ' kWh/mes.';
+      limpiarBoletas();
+      calcular();
+    }
+    const veranoEl = $('solar-consumo-verano');
+    if (veranoEl) veranoEl.addEventListener('input', aplicarEstacional);
+    const inviernoEl = $('solar-consumo-invierno');
+    if (inviernoEl) inviernoEl.addEventListener('input', aplicarEstacional);
 
     // Editor de la ficha + escucha de 'solar:panel-seleccionado'
     // ELIMINADOS (corrección auditoría continua 6 dic 2026, punto 13):
@@ -698,6 +996,55 @@
         }
         btnCopiar.textContent = ok ? 'Copiado ✓' : 'No se pudo copiar: selecciona el resultado y cópialo a mano';
         setTimeout(() => { btnCopiar.textContent = 'Copiar resultado'; }, ok ? 2000 : 4000);
+      });
+    }
+
+    // Mensaje para enviar el resultado al instalador (ronda 2, ítem
+    // 11e): el texto plano del resultado, los datos ingresados y el
+    // espacio para el síntoma. El correo va a contacto@cablevivo.cl y
+    // el WhatsApp al +56 9 4033 8277 (wa.me/56940338277), espejo del
+    // botón de correo de la calculadora de caída.
+    function lineasMensajeSolar(d) {
+      const lineas = [
+        'Consulta desde CABLE VIVO — Calculadora solar',
+        '',
+        ultimoTexto,
+        '',
+        'Datos ingresados:',
+        '- Consumo: ' + fmtEntero(num(estado.consumo)) + ' kWh/mes' + (consumoProcedencia && consumoProcedencia.tipo === 'boletas' ? ' (promedio de ' + consumoProcedencia.meses + ' boletas)' : ''),
+        '- Comuna: ' + nombreComuna(estado.comuna),
+        '- Orientación del techo: ' + (d.orientacion || estado.orientacion),
+        '- Paneles: ' + d.paneles + ' de ' + fmtV(d.potenciaW) + ' W (' + fmt2(d.potenciaKWp) + ' kWp)',
+        '',
+        'Síntoma: [escribe aquí qué quieres lograr: por ejemplo, bajar la boleta, tener respaldo ante cortes, o qué te pasa con tu instalación actual]',
+      ];
+      return lineas;
+    }
+
+    const btnCorreoSolar = $('solar-correo');
+    if (btnCorreoSolar) {
+      btnCorreoSolar.addEventListener('click', () => {
+        if (!ultimoValido || !ultimoTexto || !ultimoResultado) {
+          btnCorreoSolar.textContent = 'Nada que enviar: revisa los valores';
+          setTimeout(() => { btnCorreoSolar.textContent = 'Enviar por correo a contacto@cablevivo.cl'; }, 3000);
+          return;
+        }
+        const lineas = lineasMensajeSolar(ultimoResultado);
+        const asunto = 'Consulta por energía solar — CABLE VIVO';
+        window.location.href = 'mailto:contacto@cablevivo.cl?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(lineas.join('\n'));
+      });
+    }
+
+    const btnWhatsappSolar = $('solar-whatsapp');
+    if (btnWhatsappSolar) {
+      btnWhatsappSolar.addEventListener('click', () => {
+        if (!ultimoValido || !ultimoTexto || !ultimoResultado) {
+          btnWhatsappSolar.textContent = 'Nada que enviar: revisa los valores';
+          setTimeout(() => { btnWhatsappSolar.textContent = 'Enviar por WhatsApp'; }, 3000);
+          return;
+        }
+        const texto = lineasMensajeSolar(ultimoResultado).join('\n');
+        window.open('https://wa.me/56940338277?text=' + encodeURIComponent(texto), '_blank', 'noopener');
       });
     }
 
@@ -766,6 +1113,22 @@
       });
     }
     alAbrir('solar-metodo', (d) => renderMetodo(d));
+    alAbrir('solar-presupuesto', (d) => renderPresupuestoSolar(d, true));
+
+    // Edición de cantidades y precios del presupuesto (delegación): no
+    // recalcula lo solar, solo el presupuesto; sin saltos (las filas
+    // mantienen su lugar, solo cambian el texto y el total).
+    const presCuerpoSolar = $('solar-pres-cuerpo');
+    if (presCuerpoSolar) {
+      presCuerpoSolar.addEventListener('input', (ev) => {
+        const el = ev.target;
+        const idCant = el.getAttribute ? el.getAttribute('data-pres-cantidad') : null;
+        const idPrecio = el.getAttribute ? el.getAttribute('data-pres-precio') : null;
+        if (idCant) presSolar.cantidades[idCant] = el.value;
+        if (idPrecio) presSolar.precios[idPrecio] = el.value;
+        if ((idCant || idPrecio) && ultimoResultado) renderPresupuestoSolar(ultimoResultado, false);
+      });
+    }
     // La casa carga diferida y se pierde el primer 'solar:actualizado'
     // (corrección auditoría continua 6 dic 2026, punto 13): al pedirlo,
     // se re-despacha el último resultado vigente. Si aún no hay cálculo,

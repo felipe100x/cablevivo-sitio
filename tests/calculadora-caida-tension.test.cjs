@@ -383,3 +383,64 @@ test('W8 sección personalizada 3 mm²: 9,2 V (4,2 %), llegan 210,8 V', () => {
   assert.equal(calc.round1(r.pct), 4.2);
   assert.equal(calc.round1(r.uFinal), 210.8);
 });
+
+// Auditoría 7 dic 2026 — marcha vs. arranque, ampacidad y frase normativa.
+// C2s (arranque CIDES, I = 50 A supuesta y explícita): 55,0 V (25,0 %),
+// llegan 165,0 V. La marcha es C1: 11,008 V (5,0 %), llegan 209,0 V.
+test('Auditoría 7 dic — compararMarchaArranque: marcha 10 A → 209 V; arranque 50 A → 165 V; sin arranque, solo marcha', () => {
+  const base = { U: 220, sistema: 'monofasico', I: 10, L: 80, S: 2.5, material: 'cobre', tempC: 20 };
+  const ambos = calc.compararMarchaArranque({ ...base, Iarranque: 50 });
+  assert.ok(cerca(ambos.marcha.dU, 11.008), 'marcha dU ' + ambos.marcha.dU);
+  assert.ok(cerca(ambos.marcha.uFinal, 208.992), 'marcha uFinal ' + ambos.marcha.uFinal);
+  assert.equal(ambos.arranque.I, 50);
+  assert.ok(cerca(ambos.arranque.dU, 55.04), 'arranque dU ' + ambos.arranque.dU);
+  assert.equal(calc.round1(ambos.arranque.dU), 55.0);
+  assert.equal(calc.round1(ambos.arranque.pct), 25.0);
+  assert.equal(calc.round1(ambos.arranque.uFinal), 165.0);
+  const soloMarcha = calc.compararMarchaArranque({ ...base, Iarranque: '' });
+  assert.equal(soloMarcha.arranque, null);
+  assert.ok(cerca(soloMarcha.marcha.dU, 11.008));
+  const sinCampo = calc.compararMarchaArranque(base);
+  assert.equal(sinCampo.arranque, null);
+  assert.throws(() => calc.compararMarchaArranque({ ...base, Iarranque: 0 }), /Corriente de arranque no válida/);
+  assert.throws(() => calc.compararMarchaArranque({ ...base, Iarranque: -5 }), /Corriente de arranque no válida/);
+});
+
+// Auditoría 7 dic 2026, ítem 5 — ampacidad: tabla RIC N° 04, Tabla 4.4,
+// cobre aislado, 70 °C, método B1, ambiente 30 °C (valores en A).
+test('Auditoría 7 dic — alertaAmpacidad: tabla RIC N° 04 B1; supera solo sobre la admisible; sin dato no hay alerta', () => {
+  // Tabla completa verificada (1,5→16 · 2,5→21 · 4→28 · 6→36 · 10→50 ·
+  // 16→68 · 25→89 · 35→110).
+  assert.deepEqual(calc.AMPACIDAD_RIC04_B1_COBRE, { 1.5: 16, 2.5: 21, 4: 28, 6: 36, 10: 50, 16: 68, 25: 89, 35: 110 });
+  assert.equal(calc.AMPACIDAD_FUENTE, 'RIC N° 04, Tabla 4.4 (cobre aislado, 70 °C, método B1, 30 °C)');
+  // Caso por defecto: 10 A en 2,5 mm² de cobre (admisible 21 A) no supera.
+  const ok = calc.alertaAmpacidad({ I: 10, S: 2.5, material: 'cobre' });
+  assert.equal(ok.admisible, 21);
+  assert.equal(ok.supera, false);
+  assert.equal(ok.fuente, calc.AMPACIDAD_FUENTE);
+  // 30 A en 2,5 mm² supera la admisible de referencia (21 A).
+  const supera = calc.alertaAmpacidad({ I: 30, S: 2.5, material: 'cobre' });
+  assert.equal(supera.admisible, 21);
+  assert.equal(supera.supera, true);
+  // En el límite exacto (21 A) no supera: la admisible es el máximo.
+  assert.equal(calc.alertaAmpacidad({ I: 21, S: 2.5, material: 'cobre' }).supera, false);
+  // Aluminio: sin tabla verificada → null (sin alerta, nunca inventada).
+  assert.equal(calc.alertaAmpacidad({ I: 30, S: 2.5, material: 'aluminio' }), null);
+  // Sección fuera del selector (sin fila exacta) → null, no se interpola.
+  assert.equal(calc.alertaAmpacidad({ I: 30, S: 3, material: 'cobre' }), null);
+  // Corriente no válida → null.
+  assert.equal(calc.alertaAmpacidad({ I: 0, S: 2.5, material: 'cobre' }), null);
+  assert.equal(calc.alertaAmpacidad({ I: NaN, S: 2.5, material: 'cobre' }), null);
+});
+
+// Auditoría 7 dic 2026, ítem 7 — frase normativa armonizada: NEC 2023
+// 210.19 verificado en el texto primario (NFPA LiNK, 5 dic 2026) y RIC
+// N° 03 §4.1 excluye los conductores de circuito. El estado del perfil
+// Chile sigue «pendiente» (§5.1.3 no está verificado en texto primario).
+test('Auditoría 7 dic — perfil Chile: notaEstado con la verificación en texto primario; sin «fuentes secundarias»', () => {
+  const chile = calc.perfilNorma('chile');
+  assert.equal(chile.estado, 'pendiente');
+  assert.equal(chile.notaEstado, 'NEC 2023, 210.19 verificado en el texto primario (NFPA LiNK, 5 dic 2026). El RIC N° 03 §4.1 excluye los conductores de circuito.');
+  assert.equal(chile.fechaVerificacion, '2026-12-05');
+  assert.ok(!chile.notaEstado.includes('fuentes secundarias'));
+});

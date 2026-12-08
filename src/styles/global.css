@@ -238,7 +238,19 @@
      Advertencia #991B1B sobre #FEF2F2 (7,60:1); nota #166534 sobre
      #F0FDF4 (6,81:1). */
   .aviso { border: 1px solid #fca5a5; border-radius: 8px; padding: 1rem 1.25rem; background: #fef2f2; color: #991b1b; }
+  /* Alerta fuerte (8 dic 2026, lote diseño): la alerta de ampacidad de
+     la calculadora de caída usa este refuerzo visual — borde de 2 px en
+     rojo y título en negrita — sin cambiar su lógica ni su umbral. */
+  .aviso-fuerte { border: 2px solid var(--danger); font-weight: 600; }
   .nota { border: 1px solid #86efac; border-radius: 8px; padding: 1rem 1.25rem; background: #f0fdf4; color: #166534; }
+  /* Nota de estacionalidad (8 dic 2026, lote diseño): llamada visual
+     sobria en la cabecera de /guias/energia-solar/, en flujo (no
+     flotante): fondo de superficie y borde izquierdo naranja de acento,
+     misma paleta; las cifras van en negrita en el texto. */
+  .nota-estacional {
+    border: 1px solid var(--border); border-left: 4px solid var(--accent-amber);
+    border-radius: 8px; background: var(--surface); padding: 1rem 1.25rem;
+  }
 
   /* Botón primario: azul #1D4ED8, texto blanco, 48 px de alto. */
   .btn-primario, button[type="submit"], .btn {
@@ -331,6 +343,12 @@
   .stepper button { min-height: 48px; min-width: 48px; padding: 0.5rem 0.75rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
   .stepper input[type="number"] { width: 3.5rem; min-height: 48px; text-align: center; margin-top: 0; }
   .cobertura, .cabida { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; }
+  /* Ronda 2, ítem 12: indicador visual cuando la cabida por geometría
+     es menor que los paneles elegidos (reusa los colores de .aviso). */
+  .cabida-insuficiente { border-color: #fca5a5; background: #fef2f2; color: #991b1b; font-weight: 700; }
+  /* Ronda 2, ítem 12: la advertencia de techo insuficiente en la lista
+     de advertencias del resultado solar, en el mismo tono de alerta. */
+  #solar-advertencias li.advertencia-alerta { color: #991b1b; font-weight: 700; }
 
   /* Medidas del techo (metodo §8): radios en línea y esquema con cotas. */
   #solar-techo-medidas [role="radiogroup"] { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.5rem 0 1rem; }
@@ -347,6 +365,9 @@
   .resultado-orientativo { font-size: 1rem; line-height: 1.5; color: var(--text-muted); margin: 0.5rem 0; }
   /* Resumen del presupuesto en el resultado principal (ítem 9). */
   .presupuesto-resumen { margin-top: 1rem; }
+  /* Ronda 2, ítem 11f: lo que queda fuera del total, junto al total,
+     en negrita. */
+  .pres-fuera { font-weight: 700; margin-top: 0.25rem; }
   /* Etiqueta visible del zoom (ítem 8): texto pequeño, sin competir con
      los botones; el grupo ya tiene aria-label, por eso aria-hidden. */
   .diagrama-zoom-etiqueta { font-size: 0.875rem; color: var(--text-muted); margin-right: 0.25rem; }
@@ -355,7 +376,11 @@
   /* Micro-leyenda del hero (ronda v4-opt, 6 dic 2026): visible sin bajar. */
   .hero-leyenda { margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-muted); font-weight: 600; }
   .resultado a { color: #93c5fd; }
-  .resultado p { margin: 0.5rem 0; }
+  /* Aire en el resumen del resultado (8 dic 2026, lote diseño): los
+     párrafos del resultado pasan de 0,5 a 0,75 rem de margen y los ítems
+     de la lista a 0,5 rem; la zona densa se respira sin cambiar nada más. */
+  .resultado p { margin: 0.75rem 0; }
+  .resultado-lista li { margin: 0.5rem 0; }
   /* La ayuda dentro de la tarjeta oscura usa gris claro: el gris
      apagado (#475569) no pasa contraste AA sobre el fondo marino
      (Lighthouse a11y 97 → 100, 5 dic 2026). */
@@ -408,6 +433,17 @@
   .tarjeta-cuerpo { padding: 1rem 1.25rem; min-width: 0; }
   .tarjeta-cuerpo h3 { margin-top: 0; font-size: 1.125rem; }
   .tarjeta-cuerpo p { margin: 0.5rem 0 0; color: var(--text-muted); }
+  /* Línea secundaria de la tarjeta (8 dic 2026, lote diseño): tiempo de
+     lectura o frase de ejemplo; mismo gris de ayuda, un punto más chica. */
+  .tarjeta-cuerpo p.tarjeta-meta { font-size: 0.875rem; margin-top: 0.25rem; }
+  /* Acento de color en tarjetas de categoría (8 dic 2026, lote diseño):
+     misma paleta (naranja de acento / azul de enlace), solo el borde
+     izquierdo; la franja visual sigue siendo grafito con icono amarillo. */
+  .tarjeta-acento-ambar { border-left: 4px solid var(--accent-amber); }
+  .tarjeta-acento-azul { border-left: 4px solid var(--link); }
+  /* Zona táctil del título (8 dic 2026, lote diseño): el enlace del
+     título mide al menos 44 px de alto en móvil y escritorio. */
+  .tarjeta-cuerpo h3 a { display: inline-flex; align-items: center; min-height: 44px; }
   .ideas-clave { background: var(--surface-2); border-radius: 8px; padding: 1rem 1.25rem; margin: 2rem 0 1rem; }
   .prev-next { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
   .diagrama { margin: 1.5rem 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
@@ -482,7 +518,7 @@
   /* Estructura orden+3D (5 dic 2026): «Datos para calcular» y «Resultado»
      visibles; lo demás son <details> plegados con título + descripción
      visible. Sin pestañas: la simulación guiada es un <details> más. */
-  .seccion-desc { color: var(--text-muted); font-size: 1rem; margin: 0.25rem 0 1rem; }
+  .seccion-desc { color: var(--text-muted); font-size: 1rem; margin: 0.25rem 0 1.25rem; }
   #datos-calculo > h3, #resultado > h3 { margin-top: 0; }
   .calculadora summary .summary-cuerpo { display: flex; flex-direction: column; gap: 0.125rem; flex: 1; min-width: 0; }
   .calculadora summary .summary-linea { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem; }
@@ -904,6 +940,7 @@
   .pres-totales { min-height: 8rem; }
   .pres-total { font-weight: 800; font-size: 1.125rem; }
   .pres-editado { display: block; margin-top: 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--link-text); }
+  .pres-referencia { display: block; margin-top: 0.25rem; font-size: 0.875rem; color: var(--text-muted); }
   .presupuesto-disclaimer { font-size: 0.875rem; color: var(--text-muted); }
 
   /* Simulación guiada (F2.3): icono + texto + color, nunca solo color. */

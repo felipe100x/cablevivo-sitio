@@ -55,7 +55,9 @@ const { comoHref, cargaDiferida = false } = Astro.props;
   <p>
     Cambia un valor y el resultado se actualiza al instante. Los datos
     precargados son el ejemplo de la bomba a 80 m: 220 V, monofásico, cobre,
-    80 m, 10 A, 2,5 mm², 20 °C, circuito hasta la carga (ramal).
+    80 m, 10 A en marcha y 50 A al arrancar (valor supuesto, no medido),
+    2,5 mm², 20 °C, circuito hasta la carga (ramal). El resultado muestra
+    los dos momentos: la marcha y el arranque.
   </p>
 
   <noscript>
@@ -63,7 +65,8 @@ const { comoHref, cargaDiferida = false } = Astro.props;
       Esta calculadora necesita JavaScript para calcular con otros valores. Sin
       JavaScript, el ejemplo trabajado es este: 220 V, monofásico, cobre,
       80 m, 10 A, 2,5 mm², 20 °C → caída de 11,0 V (5,0%); al final del cable
-      llegan 209,0 V. Con 6 mm², la caída es 4,6 V (2,1%) y llegan 215,4 V.
+      llegan 209,0 V. Al arrancar, con 50 A (valor supuesto), la caída es de
+      55,0 V (25,0%) y llegan 165,0 V. Con 6 mm², la caída es 4,6 V (2,1%) y llegan 215,4 V.
     </p>
   </noscript>
 
@@ -105,48 +108,9 @@ const { comoHref, cargaDiferida = false } = Astro.props;
           </div>
         </div>
 
-        <!-- Normativa y ubicación (corrección auditoría continua 6 dic
-             2026, punto 11): el selector de país vivía dentro de
-             «Límites y ajustes avanzados» (plegado) y no se veía. Ahora va
-             en los datos principales, junto a la tensión y el tramo: el
-             país solo sugiere la tensión habitual, pero hay que verlo
-             para cambiarlo. Los ids no cambian; el JS no se toca. -->
-        <div class="bloque-norma">
-          <h3>Normativa y ubicación</h3>
-          <div>
-            <label for="calc-pais">País o norma de referencia</label>
-            <select id="calc-pais" name="pais" data-estado="perfil">
-              <option value="chile" selected>Chile — RIC / SEC</option>
-              <option value="espana">España — REBT (solo tensión sugerida)</option>
-              <option value="eeuu">EE. UU. — NEC (solo tensión sugerida)</option>
-              <option value="mexico">México — NOM-001 (solo tensión sugerida)</option>
-              <option value="argentina">Argentina — AEA (solo tensión sugerida)</option>
-              <option value="peru">Perú — CNE (solo tensión sugerida)</option>
-              <option value="otro">Otro país — límites editables</option>
-            </select>
-            <p class="campo-ayuda">La referencia solo compara los criterios indicados; no verifica toda la instalación. Para los demás países, la calculadora solo sugiere la tensión habitual; su criterio normativo no está verificado.</p>
-          </div>
-          <p class="disclaimer-norma">
-            Esta calculadora estima la caída de tensión con los datos
-            ingresados. La referencia seleccionada solo compara los
-            criterios indicados y no verifica toda la instalación.
-            Comprueba la normativa vigente y las condiciones reales con un
-            profesional competente.
-          </p>
-          <div id="calc-sugerencia-tension" hidden>
-            <p>
-              <span id="calc-sugerencia-texto">La tensión habitual en Chile es 220 V (monofásico) / 380 V (trifásico).</span>
-              <button type="button" class="btn-secundario" id="calc-aplicar-tension">Aplicar 220 V</button>
-            </p>
-          </div>
-          <div id="calc-aviso-limite" hidden>
-            <p>
-              Límite ajustado según la norma seleccionada.
-              <button type="button" class="btn-secundario" id="calc-restaurar-limite">Restaurar mi valor personalizado</button>
-            </p>
-          </div>
-        </div>
-
+        <!-- Normativa y ubicación: MOVIDA tras el resultado (auditoría
+             7 dic 2026, ítem 6). Vivía aquí, entre la tensión y el tramo,
+             y bloqueaba el camino entre el primer dato y el resultado. -->
         <div>
           <label for="calc-tramo">Clasificación del tramo</label>
           <select id="calc-tramo" name="tramo" data-estado="tramo">
@@ -186,8 +150,14 @@ const { comoHref, cargaDiferida = false } = Astro.props;
               <input id="calc-I" name="I" type="number" step="0.1" min="0" value="10" inputmode="decimal" data-estado="I" aria-describedby="ayuda-calc-I" />
               <input id="calc-I-slider" type="range" min="1" max="50" step="0.5" value="10" data-estado="I" aria-label="Corriente en amperios (deslizador)" />
             </div>
-            <p class="campo-ayuda" id="ayuda-calc-I">Corriente de la carga, en A.</p>
+            <p class="campo-ayuda" id="ayuda-calc-I">Corriente de la carga en marcha, en A. Está en la placa del equipo, junto a la tensión y la potencia: busca «A» o «corriente nominal». No es lo mismo que la corriente de arranque: al arrancar, un motor o una bomba consume varias veces más por unos segundos. Si la placa no indica la corriente de arranque, consúltala en la documentación del equipo o con un profesional.</p>
             <p class="error-campo" id="err-calc-I" hidden></p>
+          </div>
+          <div>
+            <label for="calc-Iarranque">Corriente de arranque (A, opcional)</label>
+            <input id="calc-Iarranque" name="Iarranque" type="number" step="0.1" min="0" value="50" inputmode="decimal" data-estado="Iarranque" aria-describedby="ayuda-calc-Iarranque" />
+            <p class="campo-ayuda" id="ayuda-calc-Iarranque">La corriente que consume el equipo al arrancar, en A. El ejemplo usa 50 A, un valor supuesto, no medido: si no la conoces, deja el campo vacío y el resultado muestra solo la marcha.</p>
+            <p class="error-campo" id="err-calc-Iarranque" hidden></p>
           </div>
           <div>
             <label for="calc-P">Potencia de la carga (W)</label>
@@ -205,7 +175,9 @@ const { comoHref, cargaDiferida = false } = Astro.props;
             <input id="calc-L-slider" type="range" min="1" max="500" step="1" value="80" data-estado="L" aria-label="Longitud en metros (deslizador)" />
           </div>
           <p class="campo-ayuda" id="ayuda-calc-L">Distancia del tablero a la carga, en metros. Es solo ida (sin contar el regreso): el cálculo duplica en monofásico.</p>
-          <p class="aviso-largo" id="aviso-calc-L-larga" hidden>Distancia mayor a 500 m: este cálculo solo considera la resistencia del cable; en tendidos tan largos, revisa la instalación con un profesional.</p>
+          <!-- Aviso de distancia larga: MOVIDO tras el resultado
+               (auditoría 7 dic 2026, ítem 6), junto a «Normativa y
+               ubicación». -->
           <p class="error-campo" id="err-calc-L" hidden></p>
         </div>
 
@@ -220,9 +192,10 @@ const { comoHref, cargaDiferida = false } = Astro.props;
             <option value="16">16</option>
             <option value="25">25</option>
             <option value="35">35</option>
+            <option value="desconocida">No la conozco</option>
             <option value="otro">Otro valor…</option>
           </select>
-          <p class="campo-ayuda">Grosor del conductor (la sección), en mm². «Otro valor» usa el grosor manual de «Límites y ajustes avanzados».</p>
+          <p class="campo-ayuda">Grosor del conductor (la sección), en mm². «Otro valor» usa el grosor manual de «Límites y ajustes avanzados». «No la conozco» usa la sección mínima que cumple como referencia orientativa, por confirmar: el resultado queda marcado como pendiente de confirmar.</p>
         </div>
 
         <!-- Botón «Ver resultado ↓» (F1.2, renombrado en la corrección de
@@ -347,27 +320,34 @@ const { comoHref, cargaDiferida = false } = Astro.props;
           <div id="calc-resultado-contenido">
             <p>
               <strong>El cable de 2,5 mm² no alcanza para el límite elegido
-              de 3 %. Hay que aumentar la sección.</strong>
+              de 3 %. Supera el criterio de diseño elegido; revisa la
+              solución con un profesional.</strong>
             </p>
             <p>
               Para 80 m desde el tablero hasta la carga, con 220 V y 10 A,
               la caída es de <strong>11,0 V (5,0%)</strong> y llegan
               <strong>209,0 V</strong> a la carga.
             </p>
-            <p class="frase-llana">Pierdes 11,0 V de 220 V en el camino, un 5,0 %. Sobre 3 % hay que agrandar el cable.</p>
-            <p>
-              Sección mínima que cumple: <strong>6 mm²</strong>. Solo por
-              caída de tensión; no verifica la corriente admisible
-              (ampacidad).
+            <p class="aviso">
+              ⚠ Al arrancar, con 50 A (valor supuesto), la caída es de
+              <strong>55,0 V (25,0%)</strong> y llegan
+              <strong>165,0 V</strong> a la carga.
             </p>
-            <p>Límite aplicado: 3% en el tramo; 5% total.</p>
+            <p class="frase-llana">Pierdes 11,0 V de 220 V en el camino, un 5,0 %. Sobre el 3 %: supera el criterio de diseño elegido; revisa la solución con un profesional.</p>
+            <!-- Ronda 2, ítem 1: la sección mínima es SOLO en marcha; junto
+                 a ella va el arranque con esa misma sección (197,1 V). -->
+            <p>
+              Sección mínima que cumple (solo en marcha): <strong>6 mm²</strong>. Solo por
+              caída de tensión; no verifica la corriente admisible
+              (ampacidad). Al arrancar, con 6 mm² llegan <strong>197,1 V</strong>
+              (caída 22,9 V, 10,4%): revisa el arranque con un profesional.
+            </p>
+            <!-- Ronda 2, ítem 10: el 5% total solo está evaluado si se
+                 ingresó la caída del otro tramo. -->
+            <p>Límite aplicado: 3% en el tramo; 5% total (sin evaluar: falta la caída del otro tramo).</p>
           </div>
         </div>
         <div id="calc-veredicto-barra" class="barra-veredicto no-cumple" role="status">✕ No cumple el 3% en el tramo</div>
-        <p id="calc-presupuesto-resumen" class="presupuesto-resumen">
-          Presupuesto estimado: <strong>Total incompleto: faltan 7 precios</strong>.
-          <a href="#calc-presupuesto-detalle">Ver el detalle de las partidas</a>.
-        </p>
 
         <!-- Tarjeta de norma (F1.5): criterio y estado en breve; fuente y
              explicación detallada en «Ver criterio y fuente».
@@ -380,7 +360,7 @@ const { comoHref, cargaDiferida = false } = Astro.props;
         <div id="calc-norma" class="norma-card">
           <p><strong id="calc-norma-titulo">Norma: Chile — Pliego Técnico Normativo RIC N°03</strong> <span id="calc-norma-edicion">(Res. Exenta N° 33.877 (2020), DS N°8/2019)</span></p>
           <p id="calc-norma-pais" hidden></p>
-          <p id="calc-norma-criterio">Criterio aplicado: 3 % en el tramo (ramal), por criterio de diseño; es una recomendación, no una exigencia. Origen: NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A). El RIC N° 03 no se aplica a un ramal (punto 4.1).</p>
+          <p id="calc-norma-criterio">Criterio aplicado: 3 % en el tramo (ramal), por criterio de diseño; es una recomendación, no una exigencia. Origen: NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A).</p>
           <p id="calc-norma-estado">Estado: <strong id="calc-norma-estado-valor">Supera el límite</strong>. <span id="calc-norma-estado-nota">Criterio aplicado: 3% en el tramo (ramal). El 3% de una norma no es el mismo criterio que el 3% de otra (tramo vs. total, obligatorio vs. recomendación).</span></p>
           <details class="norma-detalle" id="calc-norma-detalle">
             <summary>
@@ -389,14 +369,24 @@ const { comoHref, cargaDiferida = false } = Astro.props;
                 <span class="summary-desc">Consulta la fuente y el estado de verificación del criterio aplicado.</span>
               </span>
             </summary>
+            <!-- Ronda 2, ítem 10: el bloque se ordena (alcance,
+                 excepción, fuente, verificado), cada cosa en su línea. -->
+            <p class="meta" id="calc-norma-alcance">Alcance: 3% por tramo en alimentadores y subalimentadores; 5% de caída total en el punto más desfavorable. Vigencia: vigente; confirmar en sec.cl.</p>
+            <p class="meta" id="calc-norma-excepcion">Excepción: el RIC N° 03 no se aplica a un ramal (punto 4.1); el circuito se rige por el RIC N° 10.</p>
             <p>Fuente: <a href="https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70" id="calc-norma-fuente" target="_blank" rel="noopener noreferrer">NEC 2023, 210.19, Nota Informativa sin número antes de 210.19(A) <span class="sr-only">(abre en pestaña nueva)</span></a><span id="calc-norma-fuente-texto" hidden>Sin fuente normativa.</span></p>
-            <p class="meta" id="calc-norma-alcance">Alcance: 3% por tramo en alimentadores, subalimentadores y conductores; 5% de caída total en el punto más desfavorable. Vigencia: vigente; confirmar en sec.cl.</p>
-            <p class="meta" id="calc-norma-verificado">Verificado: 5 dic 2026. Verificado vía fuentes secundarias; texto oficial pendiente de lectura.</p>
+            <p class="meta" id="calc-norma-verificado">Verificado: 5 dic 2026. NEC 2023, 210.19 verificado en el texto primario (NFPA LiNK, 5 dic 2026). El RIC N° 03 §4.1 excluye los conductores de circuito.</p>
           </details>
         </div>
 
+        <!-- Jerarquía de acciones (8 dic 2026, lote diseño): «Copiar
+             resultado» es la acción principal del resultado (btn-primario
+             azul); contactar (correo, WhatsApp) e imprimir quedan como
+             secundarias. «Ver resultado ↓» sigue siendo grafito/amarillo:
+             es navegación, no cálculo. -->
         <p class="calc-acciones">
-          <button type="button" class="btn-secundario" id="calc-copiar">Copiar resultado</button>
+          <button type="button" class="btn-primario" id="calc-copiar">Copiar resultado</button>
+          <button type="button" class="btn-secundario" id="calc-correo">Enviar por correo a contacto@cablevivo.cl</button>
+          <button type="button" class="btn-secundario" id="calc-whatsapp">Enviar por WhatsApp</button>
           <button type="button" class="btn-secundario" id="calc-imprimir">Imprimir o guardar como PDF</button>
           {comoHref && <a class="btn-secundario" href={comoHref}>Ver cómo se calcula ↓</a>}
         </p>
@@ -408,8 +398,9 @@ const { comoHref, cargaDiferida = false } = Astro.props;
           <p>Fecha de generación: <span id="calc-impresion-fecha">—</span> (fecha de generación, no validación técnica).</p>
           <p>Fuente: CABLE VIVO — https://cablevivo.cl/guias/fallas/caida-de-tension-cable-largo/</p>
           <div id="calc-impresion-cuerpo">
-            <p><strong>Resultado:</strong> Caída 11,0 V (5,0%); llegan 209,0 V. No cumple el 3% en el tramo. Límite aplicado: 3% en el tramo; 5% total.</p>
-            <p><strong>Entradas:</strong> 220 V, monofásico, ramal, 10 A, 80 m, cobre 2,5 mm², 20 °C, cos φ 0,85. ρ efectiva 0,0172 Ω·mm²/m (de tabla, con corrección térmica).</p>
+            <p><strong>Resultado:</strong> Caída 11,0 V (5,0%); llegan 209,0 V. No cumple el 3% en el tramo. Supera el criterio de diseño elegido; revisa la solución con un profesional. Límite aplicado: 3% en el tramo; 5% total (sin evaluar: falta la caída del otro tramo).</p>
+            <p><strong>Al arrancar:</strong> con 50 A (valor supuesto), caída 55,0 V (25,0%); llegan 165,0 V.</p>
+            <p><strong>Entradas:</strong> 220 V, monofásico, ramal, 10 A, arranque 50 A (valor supuesto), 80 m, cobre 2,5 mm², 20 °C, cos φ 0,85. ρ efectiva 0,0172 Ω·mm²/m (de tabla, con corrección térmica).</p>
             <p><strong>Norma:</strong> Chile — Pliego Técnico Normativo RIC N°03 (Res. Exenta N° 33.877 (2020), DS N°8/2019).</p>
             <p><strong>Fórmula:</strong> ΔU = 2 × 80 m × 0,0172 Ω·mm²/m × 10 A ÷ 2,5 mm² = 11,008 V ≈ 11,0 V. Caída % = 11,008 ÷ 220 × 100 ≈ 5,0 %. Tensión final = 220 − 11,008 ≈ 209,0 V.</p>
             <p>Resultado educativo. La selección final de conductores y protecciones requiere verificar las condiciones de instalación y la normativa aplicable.</p>
@@ -417,6 +408,54 @@ const { comoHref, cargaDiferida = false } = Astro.props;
         </div>
       </section>
     </div>
+
+    <!-- Ronda 2, ítem 12: la línea del presupuesto ya NO vive dentro
+         del resultado: va después de él como «¿Cuánto costaría? Ver
+         presupuesto», sin el total (el total vive en el detalle). -->
+    <p id="calc-presupuesto-resumen" class="presupuesto-resumen">
+      ¿Cuánto costaría? <a href="#calc-presupuesto-detalle">Ver presupuesto</a>.
+    </p>
+
+    <!-- Normativa y ubicación (auditoría 7 dic 2026, ítem 6): antes vivía
+         entre la tensión y el tramo y bloqueaba el camino entre el primer
+         dato y el resultado. Ahora va después del resultado: siempre
+         visible, sin bloquear. Los ids no cambian; el JS no se toca. -->
+    <div class="bloque-norma">
+      <h3>Normativa y ubicación</h3>
+      <div>
+        <label for="calc-pais">País o norma de referencia</label>
+        <select id="calc-pais" name="pais" data-estado="perfil">
+          <option value="chile" selected>Chile — RIC / SEC</option>
+          <option value="espana">España — REBT (solo tensión sugerida)</option>
+          <option value="eeuu">EE. UU. — NEC (solo tensión sugerida)</option>
+          <option value="mexico">México — NOM-001 (solo tensión sugerida)</option>
+          <option value="argentina">Argentina — AEA (solo tensión sugerida)</option>
+          <option value="peru">Perú — CNE (solo tensión sugerida)</option>
+          <option value="otro">Otro país — límites editables</option>
+        </select>
+        <p class="campo-ayuda">La referencia solo compara los criterios indicados; no verifica toda la instalación. Para los demás países, la calculadora solo sugiere la tensión habitual; su criterio normativo no está verificado.</p>
+      </div>
+      <p class="disclaimer-norma">
+        Esta calculadora estima la caída de tensión con los datos
+        ingresados. La referencia seleccionada solo compara los
+        criterios indicados y no verifica toda la instalación.
+        Comprueba la normativa vigente y las condiciones reales con un
+        profesional competente.
+      </p>
+      <div id="calc-sugerencia-tension" hidden>
+        <p>
+          <span id="calc-sugerencia-texto">La tensión habitual en Chile es 220 V (monofásico) / 380 V (trifásico).</span>
+          <button type="button" class="btn-secundario" id="calc-aplicar-tension">Aplicar 220 V</button>
+        </p>
+      </div>
+      <div id="calc-aviso-limite" hidden>
+        <p>
+          Límite ajustado según la norma seleccionada.
+          <button type="button" class="btn-secundario" id="calc-restaurar-limite">Restaurar mi valor personalizado</button>
+        </p>
+      </div>
+    </div>
+    <p class="aviso-largo" id="aviso-calc-L-larga" hidden>Distancia mayor a 500 m: este cálculo solo considera la resistencia del cable; en tendidos tan largos, revisa la instalación con un profesional.</p>
 
     <!-- Método, fórmula y supuestos (plegado): el detalle a un clic. -->
     <details class="formula-detalle" id="calc-formula">
@@ -432,6 +471,7 @@ const { comoHref, cargaDiferida = false } = Astro.props;
         <p class="formula-sust"><code>ΔU = 2 × 80 m × 0,0172 Ω·mm²/m × 10 A ÷ 2,5 mm² = 11,008 V ≈ 11,0 V</code></p>
         <p><strong>Numerador:</strong> 2 × 80 × 0,0172 × 10 = 27,52 V·mm²</p>
         <p>Caída % = 11,008 ÷ 220 × 100 ≈ 5,0 %<br />Tensión final = 220 − 11,008 ≈ 209,0 V</p>
+        <p><strong>Al arrancar:</strong> con 50 A (valor supuesto), la caída es de 55,0 V (25,0 %) y llegan 165,0 V. Misma fórmula, con la corriente de arranque en vez de la de marcha.</p>
         <ul class="formula-terminos">
           <li><var>U</var> — tensión de alimentación (220 V)</li>
           <li><var>L</var> — longitud de ida (80 m); en monofásico el 2 cuenta ida y vuelta</li>
@@ -576,9 +616,10 @@ const { comoHref, cargaDiferida = false } = Astro.props;
             <option value="16">16</option>
             <option value="25">25</option>
             <option value="35">35</option>
+            <option value="desconocida">No la conozco</option>
             <option value="otro">Otro valor…</option>
           </select>
-          <p class="campo-ayuda">«Otro valor» usa la sección manual de «Límites y ajustes avanzados».</p>
+          <p class="campo-ayuda">«Otro valor» usa la sección manual de «Límites y ajustes avanzados». «No la conozco» usa la sección mínima que cumple como referencia orientativa, por confirmar.</p>
         </div>
         <div>
           <label for="sim-limite">Límite elegido para el tramo (%)</label>
@@ -596,7 +637,8 @@ const { comoHref, cargaDiferida = false } = Astro.props;
     </details>
 
     <!-- Presupuesto estimado (F2.2): sección propia al final, plegada por
-         defecto (decisión 14). Educativo, precios vacíos. -->
+         defecto (decisión 14). Educativo, precios de referencia
+         verificados en dic 2026 (auditoría de precios 7 dic 2026). -->
     <details class="presupuesto-detalle" id="calc-presupuesto-detalle">
       <summary>
         <span class="summary-cuerpo">
@@ -604,7 +646,7 @@ const { comoHref, cargaDiferida = false } = Astro.props;
                repetía dos veces seguidas (summary + h3 interior). El h3
                se quita; el aria-labelledby apunta al título del summary. -->
           <span class="summary-titulo" id="titulo-presupuesto">Presupuesto estimado (educativo)</span>
-          <span class="summary-desc">Revisa las partidas y completa precios para estimar un total.</span>
+          <span class="summary-desc">Revisa las partidas con precios de referencia y edítalos para estimar un total.</span>
         </span>
       </summary>
       <section class="presupuesto" id="calc-presupuesto" aria-labelledby="titulo-presupuesto">
@@ -635,7 +677,7 @@ const { comoHref, cargaDiferida = false } = Astro.props;
             <option value="sin">Sin neutro (3 fases + 1 tierra)</option>
           </select>
         </div>
-        <p class="campo-ayuda">Cantidades de conductores: hipótesis — edítala según tu instalación. Borrar una cantidad la deja «pendiente», no en cero. Vacío en precio = sin precio, no $0.</p>
+        <p class="campo-ayuda">Cantidades de conductores: hipótesis — edítala según tu instalación. Borrar una cantidad la deja «pendiente», no en cero. Los precios vienen prellenados con precios de referencia verificados en dic 2026; edítalos según tu cotización. Borrar un precio lo deja sin precio, no en $0.</p>
         <p class="campo-ayuda">Sin saltos al editar precios dentro del presupuesto abierto: las 7 partidas mantienen su lugar; solo cambian el texto y el total.</p>
         <table>
           <thead>
@@ -653,14 +695,17 @@ const { comoHref, cargaDiferida = false } = Astro.props;
           <p class="aviso">El presupuesto necesita JavaScript para calcular las cantidades y los totales.</p>
         </noscript>
         <div class="pres-totales">
-          <p id="pres-total" class="pres-total">Total incompleto: faltan 7 precios</p>
-          <p id="pres-subtotal" class="meta">Subtotal de partidas con precio: $0</p>
+          <p id="pres-total" class="pres-total">Total estimado: $179.588</p>
+          <p id="pres-subtotal" class="meta">Subtotal de partidas con precio: $179.588</p>
+          <p id="pres-rollos" class="meta">El cable se vende en rollos de 100 m: se compran 3 rollos ($129.552) en vez de $114.048 por metro. Total con compra por rollos: $195.092.</p>
+          <!-- Ronda 2, ítem 12: aviso de precio $0 editado por el
+               usuario (la UI lo llena; sin JS queda oculto). -->
+          <p id="pres-aviso-cero" class="aviso" hidden></p>
         </div>
         <p>
           <button type="button" class="btn-secundario" id="pres-imprimir">Imprimir o guardar PDF</button>
         </p>
         <p class="campo-ayuda">Abre la impresión del presupuesto para imprimirlo o guardarlo como PDF.</p>
-        <p class="presupuesto-disclaimer">Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica. No incluye necesariamente mano de obra, despacho ni otros costos.</p>
       </section>
     </details>
   </form>

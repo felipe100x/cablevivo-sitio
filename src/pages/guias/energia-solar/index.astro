@@ -5,6 +5,8 @@ import Migas from '../../../components/Migas.astro';
 import TarjetaContenido from '../../../components/TarjetaContenido.astro';
 const articulos = await getCollection('articulos', ({ data }) => data.draft === false && data.category === 'energia-solar');
 const url = new URL('/guias/energia-solar/', Astro.site).href;
+// Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo.
+const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
 ---
 <Layout
   title="Energía solar | CABLE VIVO"
@@ -13,7 +15,33 @@ const url = new URL('/guias/energia-solar/', Astro.site).href;
 >
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Energía solar' }]} />
   <h1>Energía solar</h1>
-  <p>Dimensionamiento y Net Billing en Chile: cuántos paneles necesita tu casa, qué exige la norma y cómo se descuentan los excedentes.</p>
+  <p>
+    Cuántos paneles necesita tu casa, qué exige la norma y cómo se descuentan
+    de tu boleta los excedentes que inyectas a la red. Una hora sol pico es
+    una hora de sol a máxima fuerza: la medida de cuánta energía solar
+    recibe tu comuna en un día, en promedio. No es una hora de reloj.
+  </p>
+  <p>
+    Eso último es el Net Billing: la energía que te sobra se inyecta a la
+    red y se valoriza a un precio menor que el kWh que consumes; ese monto
+    se descuenta de tus boletas siguientes.
+  </p>
+  <p>
+    La <a href="/calculadoras/cuantos-paneles-solares/">calculadora solar</a>
+    te dice cuántos paneles necesitas, no cuánto vas a ahorrar en pesos: el
+    ahorro depende de tu tarifa y de cuánta energía inyectas, y eso se cotiza
+    aparte.
+  </p>
+  <!-- 8 dic 2026, lote diseño (Entusiasta Gemini, 2.ª pasada): la nota de
+       estacionalidad como llamada visual sobria, en flujo (no flotante):
+       junio vs. enero con la cifra en claro. La hora sol pico ya quedó
+       definida en el párrafo anterior, así que la cifra no llega sin
+       explicar (abandono nuevo de la 2.ª auditoría, §b.2). -->
+  <p class="nota-estacional">
+    <strong>Ojo con la estación:</strong> en invierno un panel genera mucho
+    menos que en verano. En Santiago, junio da <strong>3,45 horas sol pico</strong>
+    y enero <strong>7,68</strong>; la cuenta de la guía usa el promedio del año.
+  </p>
   <div class="tarjetas">
     {
       articulos.map((a) => (
@@ -22,6 +50,7 @@ const url = new URL('/guias/energia-solar/', Astro.site).href;
           titulo={a.data.title.replace(' | CABLE VIVO', '')}
           descripcion={a.data.description}
           icono="sol"
+          meta={`${minutos(a)} min de lectura`}
         />
       ))
     }

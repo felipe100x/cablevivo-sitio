@@ -9,6 +9,9 @@ import Migas from '../../components/Migas.astro';
 import { getCollection } from 'astro:content';
 const url = new URL('/mapa-del-sitio/', Astro.site).href;
 const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
+// Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo.
+const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
+const categoriaNombre = (c) => (c === 'energia-solar' ? 'Energía solar' : 'Fallas');
 ---
 <Layout
   title="Mapa del sitio | CABLE VIVO"
@@ -40,6 +43,7 @@ const articulos = await getCollection('articulos', ({ data }) => data.draft === 
             y el solar no; en el mapa se muestran sin sufijo (el <title>
             de cada artículo no se toca). */}
         <a href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}>{a.data.title.replace(' | CABLE VIVO', '')}</a>
+        {' '}— {categoriaNombre(a.data.category)} · {minutos(a)} min de lectura
       </li>
     ))}
   </ul>
@@ -47,15 +51,17 @@ const articulos = await getCollection('articulos', ({ data }) => data.draft === 
   <h2>Calculadoras</h2>
   <ul>
     <li><a href="/calculadoras/">Calculadoras</a> — todas las calculadoras del sitio.</li>
-    <li><a href="/calculadoras/caida-de-tension/">Calculadora de caída de tensión</a> — qué sección de cable necesitas y cuánta tensión llega.</li>
+    <li><a href="/calculadoras/caida-de-tension/">Calculadora de caída de tensión</a> — sección orientativa según caída de tensión y cuánta tensión llega.</li>
     <li><a href="/calculadoras/cuantos-paneles-solares/">¿Cuántos paneles solares necesito?</a> — paneles, inversor y baterías.</li>
   </ul>
 
-  <h2>Para buscadores</h2>
-  <p>
-    El mapa del sitio para buscadores (XML) está en
-    <a href="/sitemap-index.xml">sitemap-index.xml</a>, y el feed de
-    artículos en la <a href="/feed/">página del feed</a>
-    (archivo XML: <a href="/rss.xml">rss.xml</a>).
-  </p>
+  <details>
+    <summary>Para buscadores</summary>
+    <p>
+      El mapa del sitio para buscadores (XML) está en
+      <a href="/sitemap-index.xml">sitemap-index.xml</a>, y el feed de
+      artículos en la <a href="/feed/">página del feed</a>
+      (archivo XML: <a href="/rss.xml">rss.xml</a>).
+    </p>
+  </details>
 </Layout>

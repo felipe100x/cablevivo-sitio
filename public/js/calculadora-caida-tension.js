@@ -70,6 +70,67 @@ const ALPHA = { cobre: 0.00393, aluminio: 0.00403 };
 
 const LIMITES_DEFECTO = Object.freeze({ tramo: 3, total: 5 });
 
+// CORRIENTE ADMISIBLE (AMPACIDAD) — RIC N° 04, Tabla 4.4, cobre aislado,
+// temperatura de servicio 70 °C, método B1, ambiente 30 °C (cables para
+// tendido fijo: H07V, H07Z1, THWN, NYIFY y acometida). Valores en A por
+// sección (mm²): 1,5→16 · 2,5→21 · 4→28 · 6→36 · 10→50 · 16→68 · 25→89 ·
+// 35→110.
+// Verificado 7 dic 2026 contra dos reproducciones independientes de la
+// tabla del pliego (esnida.com/calculadora_ric, que reproduce las Tablas
+// 4.1/4.4/4.6/4.7 del RIC N° 04, y la presentación del RIC 04 en
+// academia.edu; bentz.cl confirma que la Tabla 4.4 es del RIC N° 04 de
+// la SEC). Las dos coinciden en la columna B1 para todas las secciones
+// del selector (la columna E difiere en 2,5 mm² entre reproducciones:
+// 24 vs 25 A; por eso se usa B1 y no E).
+// Solo cobre y solo secciones exactas del selector: para aluminio no hay
+// tabla verificada en el repo (la Tabla 4.4 es de cobre) y para secciones
+// fuera del selector no se interpola ni se inventa nada: sin dato no hay
+// alerta. La admisible real depende del método de instalación (A1/B1/E)
+// y de los factores de corrección (Tablas 4.6 y 4.7): la alerta es una
+// referencia con el método declarado, no un veredicto de cumplimiento.
+const AMPACIDAD_RIC04_B1_COBRE = Object.freeze({
+  1.5: 16, 2.5: 21, 4: 28, 6: 36, 10: 50, 16: 68, 25: 89, 35: 110,
+});
+const AMPACIDAD_FUENTE = 'RIC N° 04, Tabla 4.4 (cobre aislado, 70 °C, método B1, 30 °C)';
+
+// Alerta de ampacidad (auditoría 7 dic 2026): si la corriente de la carga
+// (marcha, continua) supera la corriente admisible de referencia del
+// conductor elegido, avisa. Devuelve null cuando no hay dato verificado
+// (aluminio, sección fuera del selector) o la corriente no es válida:
+// sin dato no hay alerta, nunca un valor inventado.
+// Devuelve { admisible, supera, fuente } o null.
+function alertaAmpacidad(args) {
+  const I = args.I;
+  const S = args.S;
+  const material = args.material;
+  if (material !== 'cobre') return null;
+  if (typeof I !== 'number' || !Number.isFinite(I) || I <= 0) return null;
+  const admisible = AMPACIDAD_RIC04_B1_COBRE[S];
+  if (admisible === undefined) return null;
+  return { admisible: admisible, supera: I > admisible, fuente: AMPACIDAD_FUENTE };
+}
+
+// Marcha vs. arranque (auditoría 7 dic 2026): el resultado muestra los DOS
+// escenarios juntos, con las corrientes ingresadas por separado. La bomba
+// falla al arrancar, no en marcha: 10 A en marcha → 209 V; 50 A al
+// arrancar → 165 V (ejemplo, 50 A supuesta y explícita, C2s). args: los
+// de caidaTension + Iarranque (opcional; vacío o ausente = solo marcha).
+// Devuelve { marcha: { dU, pct, uFinal }, arranque: { dU, pct, uFinal, I } | null }.
+function compararMarchaArranque(args) {
+  const marcha = caidaTension(args);
+  let arranque = null;
+  const iArr = args.Iarranque;
+  if (iArr !== undefined && iArr !== null && iArr !== '') {
+    const n = Number(iArr);
+    if (!Number.isFinite(n) || n <= 0) {
+      throw new Error('Corriente de arranque no válida: debe ser un número mayor que 0.');
+    }
+    const r = caidaTension(Object.assign({}, args, { I: n }));
+    arranque = { dU: r.dU, pct: r.pct, uFinal: r.uFinal, I: n };
+  }
+  return { marcha: marcha, arranque: arranque };
+}
+
 const TRAMOS = ['ramal', 'alimentador', 'subalimentador'];
 
 // Caso precargado CIDES (§3.4 del artículo, v7): el cable de 80 m hasta la
@@ -304,6 +365,18 @@ function formatearRho(x) {
   return Number(x).toFixed(4).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',');
 }
 
+// B2 (cacería de bugs 8 dic 2026): la tensión que llega no puede ser
+// negativa. Con valores extremos (corriente muy alta, largo muy grande)
+// la caída supera la tensión de alimentación y uFinal sale ≤ 0: se
+// muestra 0 V con la explicación, nunca un voltaje negativo. El motor
+// sigue devolviendo el número crudo; esto es solo presentación.
+function textoTensionQueLlega(uFinal) {
+  if (typeof uFinal !== 'number' || !Number.isFinite(uFinal) || uFinal <= 0) {
+    return '0 V (la caída supera la tensión de alimentación: con estos datos el equipo no arranca)';
+  }
+  return formatearNumero(uFinal) + ' V';
+}
+
 // Límite para mostrar: sin decimales sobrantes («3», «3,5»), igual que el
 // veredicto visible («No cumple el 3% en el tramo»).
 function formatearLimite(x) {
@@ -344,12 +417,12 @@ const PERFILES_NORMA = Object.freeze([
     documento: 'Pliego Técnico Normativo RIC N°03',
     edicion: 'Res. Exenta N° 33.877 (2020), DS N°8/2019',
     vigencia: 'Vigente; confirmar en sec.cl',
-    alcance: '3% por tramo en alimentadores, subalimentadores y conductores; 5% de caída total en el punto más desfavorable.',
+    alcance: '3% por tramo en alimentadores y subalimentadores; 5% de caída total en el punto más desfavorable.',
     caracter: 'obligatorio',
     fuente: { apartado: '§5.1.3', url: 'https://www.sec.cl' },
     fechaVerificacion: '2026-12-05',
     estado: 'pendiente',
-    notaEstado: 'Verificado vía fuentes secundarias; texto oficial pendiente de lectura.',
+    notaEstado: 'NEC 2023, 210.19 verificado en el texto primario (NFPA LiNK, 5 dic 2026). El RIC N° 03 §4.1 excluye los conductores de circuito.',
     tensionSugerida: { valor: 220, texto: 'Tensión habitual en Chile: 220 V (monofásico) / 380 V (trifásico)' },
     criterios: Object.freeze([
       Object.freeze({ uso: 'tramo', tramo: 'alimentador', limiteTramo: 3, limiteTotal: 5, fuente: 'RIC N°03 §5.1.3 (sec.cl)', fuenteCorta: 'RIC N°03 §5.1.3', fuenteUrl: 'https://www.sec.cl', caracter: 'obligatorio' }),
@@ -628,11 +701,46 @@ function formulaDetallada(args, res, veredictoTotalRes) {
 // Entradas versionadas (objeto, no argumentos sueltos: tres argumentos no
 // contienen las hipótesis necesarias). Devuelve un objeto JSON puro:
 // { calculatorResult, materialRules, priceCatalog, estimate }.
-// Precios vacíos por defecto (null = «sin precio», NO $0; $0 solo cuenta
-// si el usuario lo escribe). Protecciones «por definir», SIN calibre
-// sugerido. Cantidad borrada = «pendiente», no cero.
-const VERSION_PRESUPUESTO = 1;
+// Precios de referencia verificados (v2, auditoría 7 dic 2026): cuando el
+// usuario no escribe un precio, se usa el de referencia y la partida
+// lleva precioOrigen 'referencia' con su fuente y fecha; cuando lo edita,
+// pasa a 'usuario'. Borrar un precio lo deja «sin precio» (null), NO $0.
+// $0 solo cuenta si el usuario lo escribe. Protecciones «por definir»
+// en calibre: el precio es de un modelo común de referencia, no una
+// recomendación de calibre. Cantidad borrada = «pendiente», no cero.
+const VERSION_PRESUPUESTO = 2;
+const FECHA_PRECIOS_REFERENCIA = '2026-12-07';
 const DISCLAIMER_PRESUPUESTO = 'Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica. No incluye necesariamente mano de obra, despacho ni otros costos.';
+
+// Precios de referencia verificados el 7 dic 2026 (páginas abiertas;
+// auditoria-correccion-total-precios-2026-12-07.md §1). El cable se vende
+// en rollos de 100 m: el precio por metro sale del rollo (rollo ÷ 100).
+// Solo las secciones con precio verificado tienen referencia; el resto
+// queda sin precio (nunca inventado).
+const PRECIOS_REFERENCIA = {
+  cablePorSeccion: {
+    '2.5': { precio: 432, rollo: 43184, tienda: 'Sodimac', url: 'https://www.sodimac.cl/sodimac-cl/articulo/113214486/Cable-Libre-de-Halogenos-H07Z1-K-1x2,5-mm2-100-metro(s)-Rojo/113214489', producto: 'Cable libre de halógenos H07Z1-K 1x2,5 mm², cobre, 100 m, MADECO' },
+    '4': { precio: 694, rollo: 69364, tienda: 'Sodimac', url: 'https://sodimac.falabella.com/sodimac-cl/product/131134957/Cable-libre-de-halogenos-H07Z1-K-4mm-verde-100-mt/131134963', producto: 'Cable libre de halógenos H07Z1-K 1x4 mm², cobre, 100 m, MADECO' },
+    '6': { precio: 1012, rollo: 101213, tienda: 'Falabella', url: 'https://www.falabella.com/falabella-cl/product/129413430/cable-libre-de-halogenos-h07z1-k-1x6-mm2-verde-100-metros/129413431', producto: 'Cable libre de halógenos H07Z1-K 1x6 mm², cobre, 100 m, MADECO' },
+  },
+  conduit: { precio: 990, tienda: 'Construfer', url: 'https://www.construfer.cl/electrico/cables-y-conductores', producto: 'Tubo conduit 20 mm × 3 m, Hoffens, PVC naranjo' },
+  accesorios: { precio: 12060, tienda: 'AguaClima y Construfer', url: 'https://www.aguaclima.cl/product-category/electricidad/distribucion/?add-to-cart=16708&product_count=60', producto: 'Kit orientativo: 29 coplas, 4 curvas 90°, 60 abrazaderas, 2 salidas de caja, 1 caja chuqui y 2 terminales (hipótesis para un tendido recto de 80 m con 4 curvas)' },
+  termomagnetico: { precio: 4390, tienda: 'Galinea', url: 'https://galinea.cl/tienda/?query_type_polos=or&filter_polos=2-polos,4-polos', producto: 'Interruptor automático 2x16 A termomagnético, curva C, 6 kA, riel DIN, marca CNC' },
+  diferencial: { precio: 19390, tienda: 'Sodimac', url: 'https://www.sodimac.cl/sodimac-cl/articulo/110263408/Interruptor-diferencial-25-A-Easy9/110263417', producto: 'Interruptor diferencial Schneider Electric Easy9 2P 25 A 30 mA tipo AC, ref. EZ9R34225' },
+};
+
+// Referencia de cable por sección (mm²): null si la sección no tiene
+// precio verificado. La clave se normaliza a texto ('2.5', '4', '6').
+function precioCableReferencia(seccion) {
+  const clave = String(seccion);
+  const ref = PRECIOS_REFERENCIA.cablePorSeccion[clave];
+  return ref === undefined ? null : ref;
+}
+
+// Texto de origen que acompaña a cada precio de referencia en la fila.
+function textoPrecioReferencia(ref) {
+  return 'Precio de referencia, ' + ref.tienda + ', dic 2026; verifícalo al cotizar';
+}
 
 function calcularPresupuesto(entradas) {
   if (!entradas || entradas.version !== VERSION_PRESUPUESTO) {
@@ -670,11 +778,23 @@ function calcularPresupuesto(entradas) {
     if (!Number.isFinite(n) || n < 0 || Math.floor(n) !== n) throw new Error('Cantidad no válida: debe ser un entero mayor o igual que 0, o vacía (pendiente).');
     return { cantidad: n, estado: 'cantidad' };
   }
-  function precioEstado(valor) {
-    if (valor === undefined || valor === null || valor === '') return { precio: null, estado: 'sin-precio' };
+  // Precio: valor del usuario > referencia verificada > sin precio.
+  // valor undefined/null = no tocado: se usa la referencia si existe.
+  // valor '' = borrado por el usuario: sin precio, NO vuelve a la
+  // referencia en silencio. Número válido = precio del usuario.
+  function precioEstado(valor, ref) {
+    if (valor === undefined || valor === null) {
+      if (ref) return { precio: ref.precio, estado: 'con-precio', origen: 'referencia', fuente: ref };
+      return { precio: null, estado: 'sin-precio', origen: null, fuente: null };
+    }
+    if (valor === '') return { precio: null, estado: 'sin-precio', origen: null, fuente: null };
     const n = Number(valor);
-    if (!Number.isFinite(n) || n < 0) return { precio: null, estado: 'precio-invalido' };
-    return { precio: Math.round(n), estado: 'con-precio' };
+    if (!Number.isFinite(n) || n < 0) return { precio: null, estado: 'precio-invalido', origen: null, fuente: null };
+    return { precio: Math.round(n), estado: 'con-precio', origen: 'usuario', fuente: null };
+  }
+  function camposReferencia(pe) {
+    if (pe.origen !== 'referencia' || !pe.fuente) return { fuenteTienda: null, fuenteUrl: null, fechaPrecio: null, textoReferencia: null };
+    return { fuenteTienda: pe.fuente.tienda, fuenteUrl: pe.fuente.url, fechaPrecio: FECHA_PRECIOS_REFERENCIA, textoReferencia: textoPrecioReferencia(pe.fuente) };
   }
 
   const partidas = [];
@@ -685,9 +805,10 @@ function calcularPresupuesto(entradas) {
   ];
   for (const c of conductores) {
     const ce = cantidadEstado(cant[c.id], c.hilos);
-    const pe = precioEstado(precios[c.id]);
     const sec = secciones[c.id] === undefined ? S : secciones[c.id];
     validarPositivo(sec, 'sección de ' + c.id);
+    const refCable = precioCableReferencia(sec);
+    const pe = precioEstado(precios[c.id], refCable);
     const metrosPorConductor = ce.cantidad === null ? null : Math.round(largoConReserva * 10) / 10;
     const metrosTotales = ce.cantidad === null ? null : Math.round(largoConReserva * ce.cantidad * 10) / 10;
     // Cantidad 0: la partida no existe en la estimación (subtotal $0, no
@@ -702,14 +823,18 @@ function calcularPresupuesto(entradas) {
       cantidad: ce.cantidad, cantidadEstado: ce.estado, unidad: 'm',
       metrosPorConductor: metrosPorConductor, metrosTotales: metrosTotales,
       seccion: sec, materialConductor: material,
-      precioUnitario: pe.precio, precioEstado: pe.estado, precioOrigen: pe.estado === 'con-precio' ? 'usuario' : null,
+      precioUnitario: pe.precio, precioEstado: pe.estado, precioOrigen: pe.origen,
+      fuenteTienda: camposReferencia(pe).fuenteTienda, fuenteUrl: camposReferencia(pe).fuenteUrl,
+      fechaPrecio: camposReferencia(pe).fechaPrecio, textoReferencia: camposReferencia(pe).textoReferencia,
+      notaReferencia: null, precioRollo: refCable ? refCable.rollo : null,
       subtotal: subtotal,
       estado: ce.estado === 'pendiente' ? 'pendiente' : (ce.cantidad === 0 ? 'cantidad-cero' : (pe.estado === 'precio-invalido' ? 'precio-invalido' : (pe.estado === 'sin-precio' ? 'sin-precio' : 'con-precio'))),
     });
   }
   // Canalización: longitud con reserva convertida a unidades comerciales.
   const tiras = Math.ceil(largoConReserva / largoTiraM);
-  const peConduit = precioEstado(precios.conduit);
+  const peConduit = precioEstado(precios.conduit, PRECIOS_REFERENCIA.conduit);
+  const refConduit = camposReferencia(peConduit);
   partidas.push({
     id: 'conduit', tipo: 'canalizacion',
     material: 'Tubo conduit PVC 20 mm',
@@ -718,13 +843,17 @@ function calcularPresupuesto(entradas) {
     hipotesisTexto: 'Hipótesis — edítala según tu instalación: el largo de tira es editable.',
     cantidad: tiras, cantidadEstado: 'calculada', unidad: 'tira de ' + String(largoTiraM).replace('.', ',') + ' m',
     metrosPorConductor: null, metrosTotales: null,
-    precioUnitario: peConduit.precio, precioEstado: peConduit.estado, precioOrigen: peConduit.estado === 'con-precio' ? 'usuario' : null,
+    precioUnitario: peConduit.precio, precioEstado: peConduit.estado, precioOrigen: peConduit.origen,
+    fuenteTienda: refConduit.fuenteTienda, fuenteUrl: refConduit.fuenteUrl,
+    fechaPrecio: refConduit.fechaPrecio, textoReferencia: refConduit.textoReferencia,
+    notaReferencia: null, precioRollo: null,
     subtotal: peConduit.precio === null ? null : Math.round(tiras * peConduit.precio),
     estado: peConduit.estado === 'precio-invalido' ? 'precio-invalido' : (peConduit.estado === 'sin-precio' ? 'sin-precio' : 'con-precio'),
   });
   // Accesorios: cantidad editable, no inferida solo desde la longitud.
   const ceAcc = cantidadEstado(cant.accesorios, 1);
-  const peAcc = precioEstado(precios.accesorios);
+  const peAcc = precioEstado(precios.accesorios, PRECIOS_REFERENCIA.accesorios);
+  const refAcc = camposReferencia(peAcc);
   partidas.push({
     id: 'accesorios', tipo: 'accesorios',
     material: 'Kit de accesorios',
@@ -733,17 +862,23 @@ function calcularPresupuesto(entradas) {
     hipotesisTexto: 'Hipótesis — edítala según tu instalación.',
     cantidad: ceAcc.cantidad, cantidadEstado: ceAcc.estado, unidad: 'kit',
     metrosPorConductor: null, metrosTotales: null,
-    precioUnitario: peAcc.precio, precioEstado: peAcc.estado, precioOrigen: peAcc.estado === 'con-precio' ? 'usuario' : null,
+    precioUnitario: peAcc.precio, precioEstado: peAcc.estado, precioOrigen: peAcc.origen,
+    fuenteTienda: refAcc.fuenteTienda, fuenteUrl: refAcc.fuenteUrl,
+    fechaPrecio: refAcc.fechaPrecio, textoReferencia: refAcc.textoReferencia,
+    notaReferencia: peAcc.origen === 'referencia' ? 'Kit orientativo: 29 coplas, 4 curvas 90°, 60 abrazaderas, 2 salidas de caja, 1 caja chuqui y 2 terminales (hipótesis para un tendido recto de 80 m con 4 curvas; si el tubo trae campana, las coplas sobran y el kit baja $2.900).' : null,
+    precioRollo: null,
     subtotal: ceAcc.cantidad === null ? null : (ceAcc.cantidad === 0 ? 0 : (peAcc.precio === null ? null : Math.round(ceAcc.cantidad * peAcc.precio))),
     estado: ceAcc.estado === 'pendiente' ? 'pendiente' : (ceAcc.cantidad === 0 ? 'cantidad-cero' : (peAcc.estado === 'precio-invalido' ? 'precio-invalido' : (peAcc.estado === 'sin-precio' ? 'sin-precio' : 'con-precio'))),
   });
-  // Protecciones: partidas «por definir», SIN calibre sugerido.
+  // Protecciones: partidas «por definir» en calibre, con precio de
+  // referencia de un modelo común (no recomendación de calibre).
   for (const prot of [
-    { id: 'termomagnetico', nombre: 'Termomagnético', desc: 'Cantidad y características las define el usuario; la herramienta no sugiere el calibre.' },
-    { id: 'diferencial', nombre: 'Diferencial', desc: 'Cantidad y características las define el usuario; la herramienta no sugiere el calibre.' },
+    { id: 'termomagnetico', nombre: 'Termomagnético', desc: 'Cantidad y características las define el usuario; la herramienta no sugiere el calibre.', ref: PRECIOS_REFERENCIA.termomagnetico, nota: 'Precio de referencia para un modelo común (CNC 2x16 A); el calibre lo define el instalador.' },
+    { id: 'diferencial', nombre: 'Diferencial', desc: 'Cantidad y características las define el usuario; la herramienta no sugiere el calibre.', ref: PRECIOS_REFERENCIA.diferencial, nota: 'Precio de referencia para un modelo común (Schneider Easy9 2x25 A 30 mA); el calibre lo define el instalador.' },
   ]) {
     const ce = cantidadEstado(cant[prot.id], 1);
-    const pe = precioEstado(precios[prot.id]);
+    const pe = precioEstado(precios[prot.id], prot.ref);
+    const refProt = camposReferencia(pe);
     partidas.push({
       id: prot.id, tipo: 'proteccion',
       material: prot.nombre + ' — por definir',
@@ -751,7 +886,11 @@ function calcularPresupuesto(entradas) {
       hipotesis: false, hipotesisTexto: null,
       cantidad: ce.cantidad, cantidadEstado: ce.estado, unidad: 'unidad',
       metrosPorConductor: null, metrosTotales: null,
-      precioUnitario: pe.precio, precioEstado: pe.estado, precioOrigen: pe.estado === 'con-precio' ? 'usuario' : null,
+      precioUnitario: pe.precio, precioEstado: pe.estado, precioOrigen: pe.origen,
+      fuenteTienda: refProt.fuenteTienda, fuenteUrl: refProt.fuenteUrl,
+      fechaPrecio: refProt.fechaPrecio, textoReferencia: refProt.textoReferencia,
+      notaReferencia: pe.origen === 'referencia' ? prot.nota : null,
+      precioRollo: null,
       subtotal: ce.cantidad === null ? null : (ce.cantidad === 0 ? 0 : (pe.precio === null ? null : Math.round(ce.cantidad * pe.precio))),
       estado: ce.estado === 'pendiente' ? 'pendiente' : (ce.cantidad === 0 ? 'cantidad-cero' : (pe.estado === 'precio-invalido' ? 'precio-invalido' : (pe.estado === 'sin-precio' ? 'sin-precio' : 'con-precio'))),
     });
@@ -767,6 +906,44 @@ function calcularPresupuesto(entradas) {
     subtotalConPrecio += p.subtotal;
   }
   const total = faltan === 0 ? subtotalConPrecio : null;
+  // Compra real por rollos (auditoría 7 dic 2026 §1.4): el cable se vende
+  // en rollos de 100 m, no por metro cortado. Por conductor se compra
+  // techo(metros/100) rollos; el costo por rollos sustituye al costo por
+  // metro solo en el cable, el resto de partidas no cambia. Sin precio
+  // de rollo verificado para la sección, no hay total por rollos.
+  let rollos = null;
+  const conductoresActivos = partidas.filter((p) => p.tipo === 'conductor' && p.cantidad !== null && p.cantidad > 0);
+  if (conductoresActivos.length > 0 && conductoresActivos.every((p) => p.metrosPorConductor !== null && p.precioRollo !== null && p.subtotal !== null)) {
+    let rollosTotales = 0;
+    let costoCablePorRollos = 0;
+    let costoCablePorMetro = 0;
+    const detalle = [];
+    for (const p of conductoresActivos) {
+      const n = Math.ceil(p.metrosPorConductor / 100);
+      rollosTotales += n;
+      costoCablePorRollos += n * p.precioRollo;
+      costoCablePorMetro += p.subtotal;
+      detalle.push({ id: p.id, metrosPorConductor: p.metrosPorConductor, rollos: n, precioRollo: p.precioRollo });
+    }
+    rollos = {
+      rollosTotales: rollosTotales,
+      costoCablePorMetro: costoCablePorMetro,
+      costoCablePorRollos: costoCablePorRollos,
+      totalPorRollos: total === null ? null : total - costoCablePorMetro + costoCablePorRollos,
+      detalle: detalle,
+      nota: 'El cable se vende en rollos de 100 m: se compran ' + rollosTotales + ' rollo' + (rollosTotales === 1 ? '' : 's') + ' ($' + costoCablePorRollos.toLocaleString('es-CL') + ') en vez de $' + costoCablePorMetro.toLocaleString('es-CL') + ' por metro.',
+      totalPorRollosTexto: total === null ? null : 'Total con compra por rollos: $' + (total - costoCablePorMetro + costoCablePorRollos).toLocaleString('es-CL'),
+    };
+  }
+  // Ronda 2, 8 dic 2026 (auditoría 2.ª pasada, ítem 12): un precio
+  // editado en $0 baja el total en silencio. El total NO cambia (un $0
+  // explícito sigue siendo $0: test F2.2 lo fija); lo que cambia es que
+  // la UI advierte: las partidas con precio $0 puesto por el usuario
+  // (cantidad > 0) se listan en preciosEnCero para mostrar
+  // «$0: si ya tienes el material déjalo, si no pon su precio».
+  const preciosEnCero = partidas
+    .filter((p) => p.precioUnitario === 0 && p.precioOrigen === 'usuario' && p.cantidad !== null && p.cantidad > 0)
+    .map((p) => ({ id: p.id, material: p.material }));
   return {
     calculatorResult: { U: entradas.U, sistema: sistema, L: L, S: S, material: material, neutro: conNeutro },
     materialRules: {
@@ -774,16 +951,18 @@ function calcularPresupuesto(entradas) {
       hipotesis: hipotesis,
       hipotesisTexto: 'Conductores: monofásico 1 fase + 1 neutro + 1 tierra; trifásico con neutro 3 fases + 1 neutro + 1 tierra; trifásico sin neutro 3 fases + 1 tierra. Reserva ' + reservaPct + '% editable, nunca aplicada en silencio.',
     },
-    priceCatalog: { moneda: 'CLP', partidas: partidas.map((p) => ({ id: p.id, precio: p.precioUnitario, origen: p.precioOrigen, fuente: null, fecha: null })) },
+    priceCatalog: { moneda: 'CLP', fecha: FECHA_PRECIOS_REFERENCIA, partidas: partidas.map((p) => ({ id: p.id, precio: p.precioUnitario, origen: p.precioOrigen, fuente: p.fuenteTienda, url: p.fuenteUrl, fecha: p.fechaPrecio })) },
     estimate: {
       partidas: partidas,
       subtotalConPrecio: subtotalConPrecio,
       faltanPrecios: faltan,
       pendientes: pendientes,
+      preciosEnCero: preciosEnCero,
       total: total,
       totalTexto: total === null
         ? 'Total incompleto: faltan ' + faltan + ' precio' + (faltan === 1 ? '' : 's') + (pendientes > 0 ? ' (' + pendientes + ' con cantidad pendiente)' : '')
         : 'Total estimado: $' + total.toLocaleString('es-CL'),
+      rollos: rollos,
       disclaimer: DISCLAIMER_PRESUPUESTO,
     },
   };
@@ -930,16 +1109,41 @@ function revisarSimulacion(args) {
       });
     }
   }
-  // 5. Ampacidad: siempre advertencia (falta el método de instalación).
-  checks.push({
-    id: 'ampacidad', estado: 'advertencia',
-    titulo: 'Capacidad de corriente por verificar',
-    detalle: 'Falta conocer el método de instalación para evaluar la capacidad de corriente del conductor.',
-    causa: 'La ampacidad depende del método de instalación, la temperatura ambiente y otros factores que esta guía no recoge.',
-    riesgo: 'Una sección que cumple por caída podría no cumplir por corriente admisible.',
-    solucion: 'Verifica la ampacidad con la tabla que corresponda a tu método de instalación.',
-    campo: null,
-  });
+  // 5. Ampacidad: contra la tabla de referencia verificada (RIC N° 04,
+  // Tabla 4.4, método B1) cuando hay dato (cobre, sección del selector).
+  // Superarla es un error: el cable se puede calentar aunque la caída
+  // cumpla. Estar bajo la tabla NO es un veredicto de cumplimiento: la
+  // admisible real depende del método de instalación. Sin dato verificado
+  // (aluminio, sección fuera del selector), queda por verificar.
+  const amp = alertaAmpacidad({ I: I, S: args.S, material: args.material });
+  if (amp && amp.supera) {
+    checks.push({
+      id: 'ampacidad', estado: 'error',
+      titulo: 'La corriente supera la corriente admisible de referencia',
+      detalle: 'La corriente de marcha (' + formatearNumero(I) + ' A) supera la corriente admisible de referencia del cable (' + amp.admisible + ' A para ' + String(args.S).replace('.', ',') + ' mm² de cobre, ' + amp.fuente + ').',
+      causa: 'La corriente de la carga es mayor que la admisible de referencia para esta sección.',
+      riesgo: 'El cable se puede calentar aunque la caída cumpla el límite elegido.',
+      solucion: 'Prueba una sección mayor o revisa la solución con un profesional. La admisible real depende del método de instalación.',
+      campo: 'S',
+    });
+  } else if (amp) {
+    checks.push({
+      id: 'ampacidad', estado: 'cumple',
+      titulo: 'La corriente está bajo la admisible de referencia',
+      detalle: 'La corriente de marcha (' + formatearNumero(I) + ' A) está bajo la corriente admisible de referencia (' + amp.admisible + ' A para ' + String(args.S).replace('.', ',') + ' mm² de cobre, ' + amp.fuente + '). La admisible real depende del método de instalación: verifícala con la tabla que corresponda.',
+      causa: '', riesgo: '', solucion: '', campo: null,
+    });
+  } else {
+    checks.push({
+      id: 'ampacidad', estado: 'advertencia',
+      titulo: 'Capacidad de corriente por verificar',
+      detalle: 'Falta conocer el método de instalación para evaluar la capacidad de corriente del conductor.',
+      causa: 'La ampacidad depende del método de instalación, la temperatura ambiente y otros factores que esta guía no recoge.',
+      riesgo: 'Una sección que cumple por caída podría no cumplir por corriente admisible.',
+      solucion: 'Verifica la ampacidad con la tabla que corresponda a tu método de instalación.',
+      campo: null,
+    });
+  }
   // 6. Cortocircuito, puesta a tierra y selectividad: por verificar.
   checks.push({
     id: 'cortocircuito', estado: 'por verificar',
@@ -973,6 +1177,11 @@ const api = {
   seccionMinima: seccionMinima,
   veredictoTramo: veredictoTramo,
   veredictoTotal: veredictoTotal,
+  // v10 (auditoría 7 dic 2026): ampacidad y marcha vs. arranque.
+  AMPACIDAD_RIC04_B1_COBRE: AMPACIDAD_RIC04_B1_COBRE,
+  AMPACIDAD_FUENTE: AMPACIDAD_FUENTE,
+  alertaAmpacidad: alertaAmpacidad,
+  compararMarchaArranque: compararMarchaArranque,
   round1: round1,
   mostrar: mostrar,
   mostrarPct: mostrarPct,
@@ -980,9 +1189,14 @@ const api = {
   VERSION_PERFILES_NORMA: VERSION_PERFILES_NORMA,
   PERFILES_NORMA: PERFILES_NORMA,
   VERSION_PRESUPUESTO: VERSION_PRESUPUESTO,
+  FECHA_PRECIOS_REFERENCIA: FECHA_PRECIOS_REFERENCIA,
+  PRECIOS_REFERENCIA: PRECIOS_REFERENCIA,
+  precioCableReferencia: precioCableReferencia,
+  textoPrecioReferencia: textoPrecioReferencia,
   DISCLAIMER_PRESUPUESTO: DISCLAIMER_PRESUPUESTO,
   formatearNumero: formatearNumero,
   formatearRho: formatearRho,
+  textoTensionQueLlega: textoTensionQueLlega,
   formatearLimite: formatearLimite,
   textoParaCopiar: textoParaCopiar,
   perfilNorma: perfilNorma,

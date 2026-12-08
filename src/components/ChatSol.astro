@@ -28,7 +28,10 @@ const { pagina = '/' } = Astro.props;
 
 // Textos por página (la clave es el pathname exacto; lo demás cae al
 // genérico). El proxy valida la misma ruta contra su allowlist.
-const POR_PAGINA: Record<string, { subtitulo: string; saludo: string; ejemplo: string }> = {
+// preguntaSugerida (auditoría 7 dic 2026, ítem 16, opcional): chip
+// clicable que llena la pregunta en el chat, sin enviarla. Solo existe
+// en el artículo de caída de tensión; en las demás páginas no se muestra.
+const POR_PAGINA: Record<string, { subtitulo: string; saludo: string; ejemplo: string; preguntaSugerida?: string }> = {
   '/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/': {
     subtitulo: 'asistente solar',
     saludo: 'Hola, soy Sol. Pregúntame sobre paneles solares, Net Billing o la norma chilena, con los datos de esta guía.',
@@ -43,6 +46,7 @@ const POR_PAGINA: Record<string, { subtitulo: string; saludo: string; ejemplo: s
     subtitulo: 'asistente eléctrico',
     saludo: 'Hola, soy Sol. Pregúntame sobre caída de tensión, la regla del 3% o el RIC, con los datos de esta guía.',
     ejemplo: 'Ej.: ¿qué es la regla del 3%?',
+    preguntaSugerida: '¿Qué datos de mi bomba debo reunir antes de consultar a un instalador?',
   },
   '/guias/fallas/': {
     subtitulo: 'asistente eléctrico',
@@ -88,6 +92,11 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
         {cfg.saludo}
       </p>
     </div>
+    {cfg.preguntaSugerida && (
+      <p class="sol-sugerida">
+        <button type="button" class="sol-sugerida-chip" id="sol-sugerida">{cfg.preguntaSugerida}</button>
+      </p>
+    )}
     <form class="sol-form" id="sol-form">
       <label class="sol-label" for="sol-input">Tu pregunta</label>
       <input
@@ -125,6 +134,14 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
     const lista = document.getElementById('sol-mensajes');
     const cerrar = document.getElementById('sol-cerrar');
     if (cerrar && chat) cerrar.addEventListener('click', () => { chat.open = false; });
+    // Pregunta sugerida (auditoría 7 dic 2026, ítem 16): al pulsar el
+    // chip, la pregunta se escribe en el campo y se enfoca, sin
+    // enviarla. El visitante decide si la envía o la edita.
+    const sugerida = document.getElementById('sol-sugerida');
+    if (sugerida && input) sugerida.addEventListener('click', () => {
+      input.value = (sugerida.textContent || '').trim();
+      input.focus();
+    });
     if (!form || !input || !lista) return;
     const CAIDA =
       'Sol no puede responder ahora mismo. Prueba con la calculadora solar o vuelve a intentarlo en unos minutos.';
@@ -180,6 +197,10 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
         esperando.textContent = CAIDA;
       } finally {
         esperando.classList.remove('sol-escribiendo');
+        // B5 (cacería de bugs 8 dic 2026): al llegar la respuesta el
+        // mensaje crece y el último quedaba cortado (el scroll solo se
+        // hacía al agregar el «escribiendo…»). Volver a bajar al final.
+        lista.scrollTop = lista.scrollHeight;
         input.disabled = false;
         input.focus();
       }
@@ -315,6 +336,28 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
   .sol-escribiendo {
     color: #475569;
     font-style: italic;
+  }
+  /* Pregunta sugerida (auditoría 7 dic 2026, ítem 16): chip clicable
+     entre los mensajes y el formulario; solo existe en el artículo de
+     caída de tensión. */
+  .sol-sugerida {
+    margin: 0 0 0.7rem;
+  }
+  .sol-sugerida-chip {
+    border: 1px solid #93c5fd;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: left;
+    padding: 0.45rem 0.8rem;
+    cursor: pointer;
+  }
+  .sol-sugerida-chip:hover,
+  .sol-sugerida-chip:focus-visible {
+    background: #dbeafe;
   }
   .sol-form {
     display: flex;

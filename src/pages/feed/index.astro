@@ -11,6 +11,11 @@ import { getCollection } from 'astro:content';
 const url = new URL('/feed/', Astro.site).href;
 const feedUrl = new URL('/rss.xml', Astro.site).href;
 const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
+// Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo.
+const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
+// Fecha en palabras, sin depender del formato local del servidor.
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const fecha = (d) => `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
 ---
 <Layout
   title="Feed RSS | CABLE VIVO"
@@ -20,17 +25,28 @@ const articulos = await getCollection('articulos', ({ data }) => data.draft === 
   <Migas items={[{ name: 'Feed RSS' }]} />
   <h1>Feed RSS</h1>
   <p>
-    Este es el feed RSS del sitio: cada artículo nuevo aparece aquí. Para seguir
-    las publicaciones, copia esta dirección en tu lector de feeds:
+    Un feed es una lista que se actualiza sola: cada artículo nuevo de
+    CABLE VIVO aparece aquí sin que tengas que visitar el sitio. Si te
+    suscribes, te avisan cuando hay algo nuevo y lo lees cuando quieras.
+  </p>
+  <p>
+    Para suscribirte necesitas un lector de feeds: una aplicación que revisa
+    esta dirección y te avisa cuando hay un artículo nuevo. Copia la
+    dirección de abajo en tu lector:
   </p>
   <p>
     <code id="feed-url">{feedUrl}</code>
     <!-- Punto 14 (auditoría continua 6 dic 2026): en móvil copiar la
-         dirección a mano es incómodo; el botón la copia con un clic. -->
+         dirección a mano es incómodo; el botón la copia con un clic.
+         Corrección 7 dic 2026 (auditoría Espectador Aburrido): la
+         confirmación ahora es evidente — el botón dice «Dirección
+         copiada ✓» y aparece el aviso «Dirección copiada» junto a él. -->
     <button type="button" class="btn-copiar-feed" id="btn-copiar-feed">Copiar dirección</button>
   </p>
+  <p id="feed-copia-aviso" role="status" aria-live="polite"></p>
   <script>
     const btn = document.getElementById('btn-copiar-feed');
+    const aviso = document.getElementById('feed-copia-aviso');
     if (btn) {
       btn.addEventListener('click', async () => {
         const url = document.getElementById('feed-url')?.textContent ?? '';
@@ -48,8 +64,14 @@ const articulos = await getCollection('articulos', ({ data }) => data.draft === 
             document.body.removeChild(ta);
           } catch (e2) { ok = false; }
         }
-        btn.textContent = ok ? 'Copiada ✓' : 'No se pudo copiar: selecciona la dirección y cópiala a mano';
-        setTimeout(() => { btn.textContent = 'Copiar dirección'; }, ok ? 2000 : 4000);
+        if (ok) {
+          btn.textContent = 'Dirección copiada ✓';
+          if (aviso) aviso.textContent = 'Dirección copiada. Pégala en tu lector de feeds.';
+        } else {
+          btn.textContent = 'No se pudo copiar: selecciona la dirección y cópiala a mano';
+          if (aviso) aviso.textContent = 'No se pudo copiar: selecciona la dirección y cópiala a mano.';
+        }
+        setTimeout(() => { btn.textContent = 'Copiar dirección'; if (aviso) aviso.textContent = ''; }, ok ? 4000 : 6000);
       });
     }
   </script>
@@ -59,11 +81,39 @@ const articulos = await getCollection('articulos', ({ data }) => data.draft === 
     lo muestran sin formato) o leer los artículos abajo, en esta página.
   </p>
 
+  <!-- 8 dic 2026, lote diseño (Entusiasta Gemini): lectores recomendados
+       con enlace directo. URLs verificadas abriéndolas el 8 dic 2026:
+       feedly.com, netnewswire.com y thunderbird.net responden y son los
+       sitios oficiales de cada lector. -->
+  <h2>Lectores recomendados</h2>
+  <p>Si no tienes un lector de feeds, estos tres sirven para suscribirte:</p>
+  <ul>
+    <li>
+      <a href="https://feedly.com" target="_blank" rel="noopener noreferrer">Feedly</a>
+      — lector de feeds en la web.
+    </li>
+    <li>
+      <a href="https://netnewswire.com" target="_blank" rel="noopener noreferrer">NetNewsWire</a>
+      — lector de feeds gratuito para Mac, iPhone y iPad.
+    </li>
+    <li>
+      <a href="https://www.thunderbird.net" target="_blank" rel="noopener noreferrer">Thunderbird</a>
+      — programa gratuito de correo y feeds, para computador y celular.
+    </li>
+  </ul>
+  <p>En tu lector, busca «Añadir feed» y pega la dirección de arriba.</p>
+
   <h2>Artículos</h2>
   <ul>
     {articulos.map((a) => (
       <li>
         <a href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}>{a.data.title}</a>
+        <br />
+        <span>
+          Publicado el {fecha(a.data.pubDate)}
+          {a.data.updatedDate && a.data.updatedDate.getTime() !== a.data.pubDate.getTime() ? ` · actualizado el ${fecha(a.data.updatedDate)}` : ''}
+          {' '}· {minutos(a)} min de lectura
+        </span>
         <br />
         <span>{a.data.description}</span>
         {/* D4 (ronda v4-opt, 6 dic 2026): las dos cifras del caso de caída
@@ -80,10 +130,5 @@ const articulos = await getCollection('articulos', ({ data }) => data.draft === 
     ))}
   </ul>
 
-  <p>
-    ¿Qué es un lector de feeds? Una aplicación (como Feedly, NetNewsWire o
-    Thunderbird) que revisa esta dirección y te avisa cuando hay un artículo nuevo,
-    sin que tengas que visitar el sitio.
-  </p>
   <p><a href="/mapa-del-sitio/">Mapa del sitio</a></p>
 </Layout>

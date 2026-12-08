@@ -58,7 +58,7 @@ test('T84 — Secciones plegables de caída con títulos y descripciones exactos
     assert.match(html, /Simulación guiada/, rel);
     assert.match(html, /Practica los pasos disponibles con los datos del cálculo/, rel);
     assert.match(html, /Presupuesto estimado \(educativo\)/, rel);
-    assert.match(html, /Revisa las partidas y completa precios para estimar un total/, rel);
+    assert.match(html, /Revisa las partidas con precios de referencia y edítalos para estimar un total/, rel);
     // Abierto por defecto (6 dic 2026, ronda v3): el dibujo plegado al
     // final era la causa raíz de que el usuario no viera los cambios.
     // El resto sigue plegado por defecto.
@@ -88,7 +88,7 @@ test('T84b — Secciones de la calculadora solar con títulos y descripciones ex
   assert.match(html, /Haz clic o toca un panel para ver su ficha y editar sus datos\./);
   assert.doesNotMatch(html, /id="solar-ficha"/);
   assert.match(html, /Presupuesto estimado \(educativo\)/);
-  assert.match(html, /Revisa las partidas disponibles y completa sus precios/);
+  assert.match(html, /Revisa las partidas con precios de referencia y edítalos si hace falta/);
   // Abierta por defecto (6 dic 2026, ronda v3): la casa plegada al final
   // era la causa raíz de que el usuario no viera ningún dibujo al entrar.
   assert.match(html, /<details class="diagrama-detalle" id="explorar-casa" open>/);
@@ -277,7 +277,12 @@ test('T91 — Teclado del diagrama: Tab + Enter/Espacio en cada parte; foco visi
 
 test('T92 — Presupuesto estable: mismas 7 filas, total con espacio reservado, sin «cero reflow» prometido (decisión 15)', () => {
   const html = leer(CALC);
-  assert.match(html, /Total incompleto: faltan 7 precios/);
+  // ACTUALIZACIÓN JUSTIFICADA (8 dic 2026, auditoría de precios): el
+  // total estático ya no es «faltan 7 precios»: trae precios de
+  // referencia y el total del caso base ($179.588 por metro, $195.092
+  // por rollos).
+  assert.match(html, /Total estimado: \$179\.588/);
+  assert.match(html, /Total con compra por rollos: \$195\.092/);
   assert.match(html, /<div class="pres-totales">/);
   const css = leerSrc('src/styles/global.css');
   // 8rem (no 4.5rem): T92b midió que el subtotal «Subtotal de partidas con
@@ -497,8 +502,12 @@ test('T100 — Sin JavaScript: ejemplo trabajado + SVG estático + secciones + p
   // Contenido de las secciones en texto (sin JS, los <details> existen).
   assert.match(html, /kWh\/panel\/mes = P\(kW\) × HSP × 30 × PR/);
   assert.match(html, /30 días por mes; paneles sin sombras/);
-  // Presupuesto: partidas por definir, sin inventar.
-  assert.match(html, /Las partidas del presupuesto solar están por definir/);
+  // Presupuesto: partidas con precios de referencia verificados
+  // (auditoría 7 dic 2026), con total de materiales del caso base.
+  assert.match(html, /Total estimado de materiales: \$1\.264\.130/);
+  assert.match(html, /id="solar-pres-cuerpo"/);
+  assert.match(html, /Sin baterías: para bajar la boleta no hacen falta/);
+  assert.match(html, /su certificación SEC venció el 31 dic 2025/);
   assert.doesNotMatch(html, /Total incompleto: faltan \d+ precios/, 'la solar no promete un total sin partidas');
 });
 
@@ -627,7 +636,12 @@ test('T102 — «Otro» en sección: abre el campo manual, se usa en el cálculo
   assert.match(comp, /Para secciones fuera del selector\. Valor manual, sin verificar contra estándar/);
   const ui = leerSrc('public/js/calculadora-ui.js');
   assert.match(ui, /seccionEfectiva\(\)/);
-  assert.match(ui, /String\(estado\.S\)\.trim\(\) === 'otro' \? num\(estado\.Scustom\) : num\(estado\.S\)/);
+  // ACTUALIZACIÓN JUSTIFICADA (7 dic 2026, auditoría, ítem 3):
+  // seccionEfectiva ya no es una línea: «otro» usa el manual,
+  // «desconocida» («No la conozco») devuelve null (leerCalculo usa la
+  // mínima como referencia orientativa) y el resto usa el selector.
+  assert.match(ui, /if \(String\(estado\.S\)\.trim\(\) === 'otro'\) return num\(estado\.Scustom\);/);
+  assert.match(ui, /if \(String\(estado\.S\)\.trim\(\) === 'desconocida'\) return null;/);
   assert.match(ui, /La sección personalizada debe ser mayor que 0 mm²\./);
 });
 
@@ -708,7 +722,10 @@ test('B7 — Dibujo de caída: refrescarNumeros actualiza las etiquetas visibles
   assert.match(js, /ΔU ' \+ fmt\(est\.dU, 1\) \+ ' V \(' \+ fmt\(est\.dU_pct, 1\) \+ ' %\)'/);
   assert.match(js, /svg\.querySelector\(':scope > text\.etiqueta-dibujo'\)/);
   assert.match(js, /svg\.querySelector\('desc'\)/);
-  assert.match(js, /a la bomba llegan ' \+\n?\s*fmt\(est\.Ufinal, 1\) \+ ' V\. Esquema no a escala\.'/);
+  // B2 (cacería de bugs, 8 dic 2026): el <desc> ya no usa fmt(Ufinal)
+  // directo («llegan -880,8 V» con valores extremos): usa textoUfinal,
+  // que muestra 0 V con la explicación cuando la caída supera la tensión.
+  assert.match(js, /a la bomba llegan ' \+\n?\s*textoUfinal\(est\.Ufinal\) \+ '\. Esquema no a escala\.'/);
   // (Corrección de condiciones del segundo agente, 6 dic 2026: el badge
   // de estado del SVG se eliminó; la única frase de veredicto es la
   // banda sobre el visor.)
@@ -765,4 +782,74 @@ test('B8 — Ficha del panel: editor con wattaje, tamaño, orientación y tensi�
   assert.doesNotMatch(ui, /function renderFicha\(/);
   assert.doesNotMatch(ui, /function syncEditor\(/);
   assert.doesNotMatch(ui, /fueraDelEditor\(ev\)/);
+});
+
+// Auditoría 7 dic 2026 — corrección de la calculadora solar.
+test('Auditoría 7 dic (solar 1): bug «Se muestran 50 de 5 paneles» — texto correcto en N=5 y en N>50', () => {
+  const diag = leerSrc('public/js/solar-diagrama.js');
+  assert.match(diag, /function textoLimitePaneles\(total, mostrar\)/);
+  assert.match(diag, /if \(mostrar < total\) return 'Se muestran ' \+ mostrar \+ ' de ' \+ total \+ ' paneles';/);
+  assert.match(diag, /return 'Se muestran ' \+ mostrar \+ ' paneles';/);
+  assert.match(diag, /limiteEl\.textContent = textoLimitePaneles\(total, mostrar\);/);
+  // La asignación incondicional vieja («Se muestran 50 de N» siempre) ya no existe.
+  assert.doesNotMatch(diag, /limiteEl\.textContent = 'Se muestran ' \+ MAX_MOSTRAR/);
+  // HTML estático (caso precargado, 5 paneles): texto correcto, sin «50 de 5».
+  const html = leer(SOLAR);
+  assert.match(html, /id="casa-limite" hidden>Se muestran 5 paneles<\/p>/);
+  assert.doesNotMatch(html, /Se muestran 50 de 5 paneles/);
+});
+
+test('Auditoría 7 dic (solar 2): boletas y consumo estacional — campos, notas y procedencia en la UI', () => {
+  const html = leer(SOLAR);
+  assert.match(html, /<label for="solar-boletas">Promedio de boletas \(opcional\)<\/label>/);
+  // Ronda 2, ítem 11a: ejemplo sin coma decimal (la coma ya no separa).
+  assert.match(html, /id="solar-boletas"[^>]*placeholder="Ej\.: 312; 280; 305"/);
+  assert.match(html, /Usa punto para los decimales \(por ejemplo, 312\.5\)/);
+  assert.match(html, /id="solar-boletas-promedio"/);
+  assert.match(html, /<details class="estacional-detalle" id="solar-estacional">/);
+  assert.match(html, /<label for="solar-consumo-verano">Consumo en verano \(kWh\/mes\)<\/label>/);
+  assert.match(html, /<label for="solar-consumo-invierno">Consumo en invierno \(kWh\/mes\)<\/label>/);
+  assert.match(html, /id="solar-estacional-promedio"/);
+  const ui = leerSrc('public/js/calculadora-solar-ui.js');
+  assert.match(ui, /Escribe los dos valores \(verano e invierno\) para promediarlos/);
+  assert.match(ui, /function aplicarBoletas\(\)/);
+  assert.match(ui, /function aplicarEstacional\(\)/);
+  assert.match(ui, /Promedio de ' \+ prom\.meses \+ ' boleta/);
+  assert.match(ui, /Consumo usado: promedio de /);
+  assert.match(ui, /Consumo usado: promedio estacional/);
+  // Los campos nuevos NO llevan data-estado: alimentan el consumo, no el motor.
+  assert.doesNotMatch(html, /id="solar-boletas"[^>]*data-estado/);
+  assert.doesNotMatch(html, /id="solar-consumo-verano"[^>]*data-estado/);
+  assert.doesNotMatch(html, /id="solar-consumo-invierno"[^>]*data-estado/);
+});
+
+test('Auditoría 7 dic (solar 3): Explorador Solar (URL verificada solar.minenergia.cl), PR en llano y 347,9 vs 378,2 juntos', () => {
+  const html = leer(SOLAR);
+  // Explorador Solar junto a Comuna/HSP, con Maipú y la referencia de Santiago.
+  assert.match(html, /id="ayuda-solar-explorador"/);
+  assert.match(html, /¿Tu comuna no está en la lista, como Maipú\?/);
+  assert.match(html, /href="https:\/\/solar\.minenergia\.cl"/);
+  assert.match(html, /Santiago tiene 5,73 HSP, pero no es el valor de Maipú/);
+  assert.doesNotMatch(html, /exploradorsolar\.minenergia\.cl/);
+  // PR en llano junto al campo.
+  assert.match(html, /Cuánta de la energía del sol termina usándose: 0,80 significa que se aprovecha el 80 %/);
+  // 347,9 (con margen) y 378,2 (promedio anual sin margen) explicados juntos.
+  assert.match(html, /la generación mensual estimada de <strong>347,9 kWh\/mes<\/strong> lleva el margen \(HSP × 0,92/);
+  assert.match(html, /el promedio anual de <strong>378,2 kWh\/mes<\/strong> no lleva margen \(HSP oficial completa, mes a mes\)/);
+  const ui = leerSrc('public/js/calculadora-solar-ui.js');
+  assert.match(ui, /Dos cifras juntas, para no confundirlas/);
+  assert.doesNotMatch(ui, /exploradorsolar\.minenergia\.cl/);
+});
+
+test('Auditoría 7 dic (solar 4): pregunta sugerida de Sol solo en el artículo de caída', () => {
+  const articulo = leer(ARTICULO);
+  assert.match(articulo, /id="sol-sugerida"[^>]*>¿Qué datos de mi bomba debo reunir antes de consultar a un instalador\?<\/button>/);
+  const calc = leer(CALC);
+  assert.doesNotMatch(calc, /id="sol-sugerida"/);
+  const solar = leer(SOLAR);
+  assert.doesNotMatch(solar, /id="sol-sugerida"/);
+  const sol = leerSrc('src/components/ChatSol.astro');
+  assert.match(sol, /preguntaSugerida\?: string/);
+  assert.match(sol, /preguntaSugerida: '¿Qué datos de mi bomba debo reunir antes de consultar a un instalador\?'/);
+  assert.match(sol, /input\.value = \(sugerida\.textContent \|\| ''\)\.trim\(\);/);
 });

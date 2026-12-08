@@ -76,6 +76,9 @@
     const CAMPOS = [
       { key: 'Umanual', inputId: 'calc-U-manual', etiqueta: 'Tensión manual', enAjustes: false, validar: (e) => (String(e.U).trim() === 'otro' && !(num(e.Umanual) > 0)) ? 'La tensión manual debe ser mayor que 0 V.' : null },
       { key: 'I', inputId: 'calc-I', etiqueta: 'Corriente', enAjustes: false, validar: (e) => ((e.modo === 'corriente' || e.modo === 'ambos') && !(num(e.I) > 0)) ? 'La corriente debe ser mayor que 0 A.' : null },
+      // Corriente de arranque (auditoría 7 dic 2026): opcional; vacía =
+      // solo se calcula la marcha. Si se escribe, debe ser mayor que 0.
+      { key: 'Iarranque', inputId: 'calc-Iarranque', etiqueta: 'Corriente de arranque', enAjustes: false, validar: (e) => { const v = String(e.Iarranque === undefined ? '' : e.Iarranque).trim(); return (v !== '' && !(num(v) > 0)) ? 'La corriente de arranque debe ser mayor que 0 A.' : null; } },
       { key: 'P', inputId: 'calc-P', etiqueta: 'Potencia', enAjustes: false, validar: (e) => ((e.modo === 'potencia' || e.modo === 'ambos') && !(num(e.P) > 0)) ? 'La potencia debe ser mayor que 0 W.' : null },
       { key: 'L', inputId: 'calc-L', etiqueta: 'Longitud', enAjustes: false, validar: (e) => !(num(e.L) > 0) ? 'La longitud debe ser mayor que 0 m.' : null },
       { key: 'Scustom', inputId: 'calc-S-custom', etiqueta: 'Sección personalizada', enAjustes: true, validar: (e) => (String(e.S).trim() === 'otro' && !(num(e.Scustom) > 0)) ? 'La sección personalizada debe ser mayor que 0 mm².' : null },
@@ -178,8 +181,12 @@
       return String(estado.U).trim() === 'otro' ? num(estado.Umanual) : num(estado.U);
     }
     // Sección efectiva: el selector, o la sección manual cuando es «otro».
+    // «No la conozco» devuelve null: leerCalculo usa la sección mínima
+    // que cumple como referencia orientativa, por confirmar.
     function seccionEfectiva() {
-      return String(estado.S).trim() === 'otro' ? num(estado.Scustom) : num(estado.S);
+      if (String(estado.S).trim() === 'otro') return num(estado.Scustom);
+      if (String(estado.S).trim() === 'desconocida') return null;
+      return num(estado.S);
     }
 
     // Selector de tensión por país y sistema (decisión 20): solo las
@@ -288,7 +295,7 @@
         } catch (e) { iEstimada = null; discrepancia = null; }
       }
       const L = num(estado.L);
-      const S = seccionEfectiva();
+      let S = seccionEfectiva();
       const material = estado.material;
       const tempC = num(estado.tempC);
       const rhoRaw = String(estado.rho === undefined ? '' : estado.rho).trim();
@@ -296,9 +303,41 @@
       const rho = rhoManual ? num(rhoRaw) : undefined;
       const limiteTramo = num(estado.limiteTramo);
       const limiteTotal = num(estado.limiteTotal);
-      const r = api.caidaTension({ U: U, sistema: sistema, I: I, L: L, S: S, material: material, tempC: tempC, cosPhi: cosPhi, rho: rho });
+      // «No la conozco» (auditoría 7 dic 2026): sin sección ingresada no
+      // hay caída que calcular con un dato real. Se usa la sección mínima
+      // que cumple el límite elegido como referencia orientativa, por
+      // confirmar: el resultado lo marca como pendiente de confirmar,
+      // nunca como dato del usuario. Si ninguna sección cumple, no hay
+      // resultado.
+      const sDesc = String(estado.S).trim() === 'desconocida';
+      if (sDesc) {
+        const sMinPrevio = api.seccionMinima({ U: U, sistema: sistema, I: I, L: L, material: material, tempC: tempC, cosPhi: cosPhi, rho: rho }, limiteTramo);
+        if (sMinPrevio === null) {
+          throw new Error('Ninguna sección del selector cumple el límite elegido con estos datos; revisa la longitud y la corriente. La sección queda por confirmar.');
+        }
+        S = sMinPrevio;
+      }
+      // Marcha vs. arranque (auditoría 7 dic 2026): los dos escenarios
+      // juntos, con las corrientes ingresadas por separado.
+      const escenarios = api.compararMarchaArranque({ U: U, sistema: sistema, I: I, L: L, S: S, material: material, tempC: tempC, cosPhi: cosPhi, rho: rho, Iarranque: String(estado.Iarranque === undefined ? '' : estado.Iarranque).trim() });
+      const r = escenarios.marcha;
+      const arranque = escenarios.arranque;
+      // Alerta de ampacidad (auditoría 7 dic 2026): solo cuando la
+      // sección es un dato real del usuario. Con «No la conozco» la
+      // sección es orientativa y no se alerta sobre un cable que no es
+      // el del usuario.
+      const ampacidad = sDesc ? null : api.alertaAmpacidad({ I: I, S: S, material: material });
       const v = api.veredictoTramo(r.pct, tramo, limiteTramo);
       const sMin = api.seccionMinima({ U: U, sistema: sistema, I: I, L: L, material: material, tempC: tempC, cosPhi: cosPhi, rho: rho }, limiteTramo);
+      // Ronda 2 (auditoría 2.ª pasada, ítem 1): el arranque con la
+      // sección mínima, para mostrarlo junto a ella: la mínima cumple
+      // SOLO en marcha (con 6 mm² al arrancar llegan 197,1 V, no 215,4 V).
+      let arranqueMin = null;
+      if (sMin !== null && arranque) {
+        try {
+          arranqueMin = api.compararMarchaArranque({ U: U, sistema: sistema, I: I, L: L, S: sMin, material: material, tempC: tempC, cosPhi: cosPhi, rho: rho, Iarranque: String(estado.Iarranque === undefined ? '' : estado.Iarranque).trim() }).arranque;
+        } catch (e) { arranqueMin = null; }
+      }
       const dUOtroRaw = String(estado.dUOtro === undefined ? '' : estado.dUOtro).trim();
       let vt = null;
       if (dUOtroRaw !== '') {
@@ -319,7 +358,7 @@
         UOtro: String(estado.UOtro === undefined ? '' : estado.UOtro),
         rhoManual: rhoManual, rhoEfectiva: rhoEfectiva,
       }, r, vt);
-      return { U: U, sistema: sistema, tramo: tramo, cosPhi: cosPhi, modo: modo, modoEfectivo: modoEf, prioridad: estado.prioridad, I: I, Iingresada: num(estado.I), Pingresada: num(estado.P), iEstimada: iEstimada, discrepancia: discrepancia, L: L, S: S, material: material, tempC: tempC, rhoManual: rhoManual, rhoEfectiva: rhoEfectiva, limiteTramo: limiteTramo, limiteTotal: limiteTotal, r: r, v: v, sMin: sMin, vt: vt, norma: norma, formula: formula, perfilSeleccionado: estado.perfil, tensionManual: String(estado.U).trim() === 'otro', seccionManual: String(estado.S).trim() === 'otro' };
+      return { U: U, sistema: sistema, tramo: tramo, cosPhi: cosPhi, modo: modo, modoEfectivo: modoEf, prioridad: estado.prioridad, I: I, Iingresada: num(estado.I), Pingresada: num(estado.P), iEstimada: iEstimada, discrepancia: discrepancia, L: L, S: S, material: material, tempC: tempC, rhoManual: rhoManual, rhoEfectiva: rhoEfectiva, limiteTramo: limiteTramo, limiteTotal: limiteTotal, r: r, v: v, sMin: sMin, arranqueMin: arranqueMin, vt: vt, norma: norma, formula: formula, perfilSeleccionado: estado.perfil, tensionManual: String(estado.U).trim() === 'otro', seccionManual: String(estado.S).trim() === 'otro', arranque: arranque, ampacidad: ampacidad, seccionDesconocida: sDesc };
     }
 
     function normaTextoCopia(norma) {
@@ -343,27 +382,59 @@
       // 6 mm, caída de tensión tanto»).
       let html = '';
       const seccionTxt = fmt(d.S) + ' mm²';
+      // «No la conozco» (auditoría 7 dic 2026): la sección mínima es
+      // orientativa y el resultado queda pendiente de confirmar, nunca
+      // como dato real del usuario.
+      if (d.seccionDesconocida) {
+        html += '<p class="aviso" role="status"><strong>Pendiente de confirmar:</strong> no ingresaste la sección de tu cable («No la conozco»); la sección mínima que cumple es orientativa, no el dato de tu instalación.</p>';
+      }
       if (d.v) {
         if (d.v.cumple) {
-          html += '<p><strong>El cable de ' + enlaceValor('#calc-S', seccionTxt, 'cambiar la sección') + ' alcanza para el límite elegido de ' + enlaceValor('#calc-limite-tramo', fmt(d.v.limite) + '%', 'cambiar el límite del tramo') + '.</strong></p>';
+          html += '<p><strong>' + (d.seccionDesconocida ? 'Con la sección orientativa de ' + enlaceValor('#calc-S', seccionTxt, 'cambiar la sección') + ' (por confirmar), la caída está dentro del límite elegido de ' : 'El cable de ' + enlaceValor('#calc-S', seccionTxt, 'cambiar la sección') + ' alcanza para el límite elegido de ') + enlaceValor('#calc-limite-tramo', fmt(d.v.limite) + '%', 'cambiar el límite del tramo') + '.</strong></p>';
         } else {
-          html += '<p><strong>El cable de ' + enlaceValor('#calc-S', seccionTxt, 'cambiar la sección') + ' no alcanza para el límite elegido de ' + enlaceValor('#calc-limite-tramo', fmt(d.v.limite) + '%', 'cambiar el límite del tramo') + '. Hay que aumentar la sección.</strong></p>';
+          html += '<p><strong>El cable de ' + enlaceValor('#calc-S', seccionTxt, 'cambiar la sección') + ' no alcanza para el límite elegido de ' + enlaceValor('#calc-limite-tramo', fmt(d.v.limite) + '%', 'cambiar el límite del tramo') + '. Supera el criterio de diseño elegido; revisa la solución con un profesional.</strong></p>';
         }
+      }
+      // Alerta de ampacidad (auditoría 7 dic 2026): visible junto al
+      // resultado, antes de interpretar el veredicto. Estilo fuerte
+      // (8 dic 2026, lote diseño): clase aviso-fuerte (borde de 2 px)
+      // y título en negrita; la lógica y el umbral no cambian.
+      if (d.ampacidad && d.ampacidad.supera) {
+        html += '<p class="aviso aviso-fuerte" role="alert"><strong>⚠ Alerta de ampacidad:</strong> la corriente de marcha (' + fmtNum(d.I) + ' A) supera la corriente admisible de este cable (' + d.ampacidad.admisible + ' A para ' + seccionTxt + ' de cobre, ' + d.ampacidad.fuente + '). El cable se puede calentar aunque la caída cumpla: revisa la solución con un profesional. La admisible real depende del método de instalación.</p>';
       }
       const entradaTxt = d.modoEfectivo === 'potencia'
         ? enlaceValor('#calc-P', fmtNum(d.Pingresada) + ' W', 'cambiar la potencia de la carga')
         : enlaceValor('#calc-I', fmtNum(d.Iingresada) + ' A', 'cambiar la corriente de la carga');
-      html += '<p>Para ' + enlaceValor('#calc-L', fmt(d.L) + ' m', 'cambiar la longitud del cable') + ' desde el tablero hasta la carga, con ' + enlaceValor('#calc-U', fmt(d.U) + ' V', 'cambiar la tensión de alimentación') + ' y ' + entradaTxt + ', la caída es de ' + enlaceValor('#calc-formula-titulo', fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + ' %)', 'ver el cálculo de la caída') + ' y llegan ' + enlaceValor('#calc-formula-titulo', fmtNum(d.r.uFinal) + ' V', 'ver el cálculo de la tensión que llega') + ' a la carga.</p>';
+      html += '<p>Para ' + enlaceValor('#calc-L', fmt(d.L) + ' m', 'cambiar la longitud del cable') + ' desde el tablero hasta la carga, con ' + enlaceValor('#calc-U', fmt(d.U) + ' V', 'cambiar la tensión de alimentación') + ' y ' + entradaTxt + ', la caída es de ' + enlaceValor('#calc-formula-titulo', fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + ' %)', 'ver el cálculo de la caída') + ' y llegan ' + enlaceValor('#calc-formula-titulo', api.textoTensionQueLlega(d.r.uFinal), 'ver el cálculo de la tensión que llega') + ' a la carga.</p>';
+      // Marcha vs. arranque (auditoría 7 dic 2026): los dos escenarios
+      // juntos, con las corrientes ingresadas por separado. El arranque
+      // dura segundos y es cuando más sufre la bomba: si no arranca,
+      // este es el momento que falla.
+      // Ronda 2, ítem 12: indicador visual cuando el arranque supera el
+      // límite del tramo (sin umbral nuevo: se usa el límite elegido).
+      if (d.arranque) {
+        const alertaArranque = d.arranque.pct > d.limiteTramo;
+        html += '<p' + (alertaArranque ? ' class="aviso"' : '') + '>' + (alertaArranque ? '⚠ ' : '') + 'Al arrancar, con ' + enlaceValor('#calc-Iarranque', fmtNum(d.arranque.I) + ' A', 'cambiar la corriente de arranque') + ', la caída es de ' + enlaceValor('#calc-formula-titulo', fmtNum(d.arranque.dU) + ' V (' + fmtNum(d.arranque.pct) + ' %)', 'ver el cálculo del arranque') + ' y llegan ' + enlaceValor('#calc-formula-titulo', api.textoTensionQueLlega(d.arranque.uFinal), 'ver el cálculo de la tensión que llega al arrancar') + ' a la carga.</p>';
+      }
       // Ítem 6 (Gemini web, 6 dic 2026): la misma idea en una frase llana,
       // sin «caída de tensión» ni porcentajes sueltos.
-      html += '<p class="frase-llana">Pierdes ' + fmtNum(d.r.dU) + ' V de ' + fmt(d.U) + ' V en el camino, un ' + fmtNum(d.r.pct) + ' %. ' + (d.v ? (d.v.cumple ? 'Dentro del límite de ' + fmt(d.v.limite) + ' %: el cable alcanza.' : 'Sobre ' + fmt(d.v.limite) + ' % hay que agrandar el cable.') : 'Declara el tramo para ver si el cable alcanza.') + '</p>';
+      html += '<p class="frase-llana">Pierdes ' + fmtNum(d.r.dU) + ' V de ' + fmt(d.U) + ' V en el camino, un ' + fmtNum(d.r.pct) + ' %. ' + (d.v ? (d.v.cumple ? 'Dentro del límite de ' + fmt(d.v.limite) + ' %: el cable alcanza.' : 'Sobre el ' + fmt(d.v.limite) + ' %: supera el criterio de diseño elegido; revisa la solución con un profesional.') : 'Declara el tramo para ver si el cable alcanza.') + '</p>';
       if (d.modo === 'ambos') {
         html += '<p>Cálculo realizado con: ' + (d.prioridad === 'potencia' ? 'potencia ingresada.' : 'corriente ingresada.') + '</p>';
       }
+      // Ronda 2, ítem 1: la sección mínima es SOLO en marcha, y junto a
+      // ella va el arranque con esa misma sección (con 6 mm² al arrancar
+      // llegan 197,1 V): quien lee solo «mínima que cumple» no debe
+      // creer que 6 mm² resuelve también el arranque.
+      const arranqueMinTxt = d.arranqueMin
+        ? ' Al arrancar, con ' + d.sMin + ' mm² llegan ' + enlaceValor('#calc-formula-titulo', api.textoTensionQueLlega(d.arranqueMin.uFinal), 'ver el cálculo de la tensión que llega al arrancar') + ' (caída ' + fmtNum(d.arranqueMin.dU) + ' V, ' + fmtNum(d.arranqueMin.pct) + '%): revisa el arranque con un profesional.'
+        : '';
       if (d.sMin === null) {
         html += '<p>Sección mínima por caída de tensión (≤' + fmt(d.limiteTramo) + '%): <strong>ninguna sección del selector cumple</strong>; la mínima está fuera del rango (mayor a 35 mm²) o los datos deben revisarse (largo, corriente).</p>';
+      } else if (d.seccionDesconocida) {
+        html += '<p>Sección mínima orientativa (por confirmar, solo en marcha): ' + enlaceValor('#calc-S', d.sMin + ' mm²', 'cambiar la sección') + '. Solo por caída de tensión; no verifica la corriente admisible (ampacidad).' + arranqueMinTxt + '</p>';
       } else {
-        html += '<p>Sección mínima que cumple: ' + enlaceValor('#calc-S', d.sMin + ' mm²', 'cambiar la sección') + '. Solo por caída de tensión; no verifica la corriente admisible (ampacidad).</p>';
+        html += '<p>Sección mínima que cumple (solo en marcha): ' + enlaceValor('#calc-S', d.sMin + ' mm²', 'cambiar la sección') + '. Solo por caída de tensión; no verifica la corriente admisible (ampacidad).' + arranqueMinTxt + '</p>';
       }
       if (d.v) {
         // Corrección auditoría continua 6 dic 2026, punto 7: la frase de
@@ -375,19 +446,30 @@
       } else {
         html += '<p>Declara el tramo (ramal, alimentador o subalimentador) para ver el criterio que corresponde.</p>';
       }
-      html += '<p>Límite aplicado: ' + enlaceValor('#calc-limite-tramo', fmt(d.limiteTramo) + '%', 'cambiar el límite del tramo') + ' en el tramo; ' + enlaceValor('#calc-limite-total', fmt(d.limiteTotal) + '%', 'cambiar el límite total') + ' total.</p>';
+      // Ronda 2, ítem 10: el 5% total solo está evaluado si se ingresó
+      // la caída del otro tramo; si no, la línea lo dice («sin evaluar»)
+      // en vez de sugerir que ya se comprobó.
+      html += '<p>Límite aplicado: ' + enlaceValor('#calc-limite-tramo', fmt(d.limiteTramo) + '%', 'cambiar el límite del tramo') + ' en el tramo; ' + enlaceValor('#calc-limite-total', fmt(d.limiteTotal) + '%', 'cambiar el límite total') + ' total' + (d.vt ? '' : ' (sin evaluar: falta la caída del otro tramo)') + '.</p>';
       if (d.vt) {
         if (d.vt.cumple === null) {
           html += '<p>' + fmt(d.limiteTotal) + '% total: ' + d.vt.razon + '</p>';
         } else {
-          html += '<p>Caída total (tramo calculado + otro tramo): ' + enlaceValor('#calc-formula-titulo', fmtNum(d.vt.dUTotal) + ' V (' + fmtNum(d.vt.pctTotal) + '%)', 'ver el cálculo de la caída total') + ' — ' + (d.vt.cumple ? 'cumple' : 'no cumple') + ' el ' + fmt(d.limiteTotal) + '% total. ' + d.vt.criterio + '</p>';
+          // Ronda 2, ítem 12: indicador visual cuando la caída total
+          // supera el límite total (sin umbral nuevo: el límite elegido).
+          const alertaTotal = !d.vt.cumple;
+          html += '<p' + (alertaTotal ? ' class="aviso"' : '') + '>' + (alertaTotal ? '⚠ ' : '') + 'Caída total (tramo calculado + otro tramo): ' + enlaceValor('#calc-formula-titulo', fmtNum(d.vt.dUTotal) + ' V (' + fmtNum(d.vt.pctTotal) + '%)', 'ver el cálculo de la caída total') + ' — ' + (d.vt.cumple ? 'cumple' : 'no cumple') + ' el ' + fmt(d.limiteTotal) + '% total. ' + d.vt.criterio + '</p>';
         }
       } else {
         html += '<p>' + fmt(d.limiteTotal) + '% total: el ' + fmt(d.limiteTotal) + '% total requiere sumar alimentador + ramal a la misma tensión nominal; esta calculadora informa solo el tramo calculado.</p>';
       }
       out.innerHTML = html;
       if (barra) {
-        if (d.v) {
+        // «No la conozco»: el resultado es orientativo y queda pendiente
+        // de confirmar; la barra es neutra, no un veredicto.
+        if (d.seccionDesconocida) {
+          barra.className = 'barra-veredicto sin-veredicto';
+          barra.textContent = 'Pendiente de confirmar: la sección es orientativa';
+        } else if (d.v) {
           barra.className = 'barra-veredicto ' + (d.v.cumple ? 'cumple' : 'no-cumple');
           barra.textContent = (d.v.cumple ? '✓ Cumple' : '✕ No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo';
         } else {
@@ -402,13 +484,28 @@
         if (marca) marca.textContent = es ? '· Sección seleccionada' : '';
       });
       // Texto plano para «Copiar resultado» (sin enlaces ni marcas).
+      // Auditoría 7 dic 2026: «hay que aumentar la sección» → «supera el
+      // criterio de diseño elegido; revisa la solución con un
+      // profesional», conservando la sección calculada como referencia.
+      // El texto también lleva el arranque, la alerta de ampacidad y el
+      // estado «por confirmar» cuando aplican.
       let conclusion = d.v
-        ? 'El cable de ' + fmt(d.S) + ' mm² ' + (d.v.cumple ? 'alcanza' : 'no alcanza') + ' para el límite elegido de ' + fmt(d.v.limite) + '%. ' + (d.v.cumple ? '' : 'Hay que aumentar la sección. ')
+        ? (d.seccionDesconocida
+          ? 'Pendiente de confirmar: sección por confirmar. Con la sección orientativa de ' + fmt(d.S) + ' mm² (por confirmar), la caída está dentro del límite elegido de ' + fmt(d.v.limite) + '%. '
+          : 'El cable de ' + fmt(d.S) + ' mm² ' + (d.v.cumple ? 'alcanza' : 'no alcanza') + ' para el límite elegido de ' + fmt(d.v.limite) + '%. ' + (d.v.cumple ? '' : 'Supera el criterio de diseño elegido; revisa la solución con un profesional. '))
         : '';
       const entradaPlana = d.modoEfectivo === 'potencia' ? fmtNum(d.Pingresada) + ' W' : fmtNum(d.Iingresada) + ' A';
-      ultimoTexto = conclusion + 'Para ' + fmt(d.L) + ' m desde el tablero hasta la carga, con ' + fmt(d.U) + ' V y ' + entradaPlana + ', la caída es de ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%) y llegan ' + fmtNum(d.r.uFinal) + ' V a la carga. ' +
-        (d.sMin === null ? 'Sección mínima: ninguna sección del selector cumple.' : 'Sección mínima que cumple: ' + d.sMin + ' mm².') +
-        ' Límite aplicado: ' + fmt(d.limiteTramo) + '% en el tramo; ' + fmt(d.limiteTotal) + '% total.';
+      let textoPlano = conclusion + 'Para ' + fmt(d.L) + ' m desde el tablero hasta la carga, con ' + fmt(d.U) + ' V y ' + entradaPlana + ', la caída es de ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%) y llegan ' + api.textoTensionQueLlega(d.r.uFinal) + ' a la carga. ';
+      if (d.arranque) {
+        textoPlano += 'Al arrancar, con ' + fmtNum(d.arranque.I) + ' A, la caída es de ' + fmtNum(d.arranque.dU) + ' V (' + fmtNum(d.arranque.pct) + '%) y llegan ' + api.textoTensionQueLlega(d.arranque.uFinal) + ' a la carga. ';
+      }
+      if (d.ampacidad && d.ampacidad.supera) {
+        textoPlano += 'Alerta: la corriente de marcha (' + fmtNum(d.I) + ' A) supera la corriente admisible de este cable (' + d.ampacidad.admisible + ' A para ' + fmt(d.S) + ' mm² de cobre, ' + d.ampacidad.fuente + '). ';
+      }
+      textoPlano += (d.sMin === null ? 'Sección mínima: ninguna sección del selector cumple.' : (d.seccionDesconocida ? 'Sección mínima orientativa (por confirmar, solo en marcha): ' + d.sMin + ' mm².' : 'Sección mínima que cumple (solo en marcha): ' + d.sMin + ' mm².')) +
+        (d.arranqueMin ? ' Al arrancar, con ' + d.sMin + ' mm² llegan ' + api.textoTensionQueLlega(d.arranqueMin.uFinal) + ' (caída ' + fmtNum(d.arranqueMin.dU) + ' V, ' + fmtNum(d.arranqueMin.pct) + '%).' : '') +
+        ' Límite aplicado: ' + fmt(d.limiteTramo) + '% en el tramo; ' + fmt(d.limiteTotal) + '% total' + (d.vt ? '' : ' (sin evaluar: falta la caída del otro tramo)') + '.';
+      ultimoTexto = textoPlano;
       ultimoValido = true;
     }
 
@@ -434,7 +531,14 @@
       const setTxt = (id, txt) => { const e = $(id); if (e) e.textContent = txt; };
       setTxt('calc-norma-titulo', 'Norma: ' + n.pais + ' — ' + n.documento);
       setTxt('calc-norma-edicion', '(' + n.edicion + ')');
-      setTxt('calc-norma-criterio', 'Criterio aplicado: ' + n.criterio + limiteEditado);
+      // Ronda 2, ítem 10: el bloque normativo se ordena (alcance,
+      // excepción, fuente) y no se mezcla: la excepción del ramal sale
+      // de la línea de criterio (donde vivía pegada al origen NEC) y
+      // pasa a su propia línea en el desplegable. El motor la conserva
+      // en el criterio (tests T1/T5 la fijan ahí); aquí solo se
+      // presenta separada.
+      const criterioVisible = n.criterio.replace(' El RIC N° 03 no se aplica a un ramal (punto 4.1).', '');
+      setTxt('calc-norma-criterio', 'Criterio aplicado: ' + criterioVisible + limiteEditado);
       setTxt('calc-norma-estado-valor', estadoTxt);
       setTxt('calc-norma-estado-nota', n.nota);
       // País seleccionado con perfil normativo inactivo: se evalúa con
@@ -472,6 +576,14 @@
         }
       }
       setTxt('calc-norma-alcance', 'Alcance: ' + n.alcance + ' Vigencia: ' + n.vigencia);
+      // Excepción en su propia línea, solo cuando aplica (ramal en
+      // Chile): no mezclada con el alcance ni con la fuente.
+      const excEl = $('calc-norma-excepcion');
+      if (excEl) {
+        const esRamalChile = n.perfil === 'chile' && d.tramo === 'ramal';
+        excEl.hidden = !esRamalChile;
+        if (esRamalChile) excEl.textContent = 'Excepción: el RIC N° 03 no se aplica a un ramal (punto 4.1); el circuito se rige por el RIC N° 10.';
+      }
       setTxt('calc-norma-verificado', 'Verificado: 5 dic 2026. ' + n.notaEstado);
     }
 
@@ -485,6 +597,13 @@
       html += '<p><strong>Numerador:</strong> ' + f.numerador + '</p>';
       html += '<p>' + f.pasos.join('<br />') + '</p>';
       if (f.otroTramo) html += '<p><strong>Otro tramo:</strong> ' + f.otroTramo.texto + '</p>';
+      // Marcha vs. arranque (auditoría 7 dic 2026): el arranque usa la
+      // misma fórmula, con la corriente de arranque en vez de la de
+      // marcha. La tensión que llega al arrancar es la que decide si la
+      // bomba arranca.
+      if (d.arranque) {
+        html += '<p><strong>Al arrancar:</strong> con ' + fmtNum(d.arranque.I) + ' A, la caída es de ' + fmtNum(d.arranque.dU) + ' V (' + fmtNum(d.arranque.pct) + ' %) y llegan ' + api.textoTensionQueLlega(d.arranque.uFinal) + '. Misma fórmula, con la corriente de arranque en vez de la de marcha.</p>';
+      }
       html += '<ul class="formula-terminos">';
       for (const t of f.terminos) html += '<li><var>' + t.s + '</var> — ' + t.d + '</li>';
       html += '</ul>';
@@ -508,9 +627,11 @@
         cuerpo.innerHTML = '<p><strong>Ficha no disponible:</strong> revisa los valores indicados en la calculadora. No se imprime una ficha con resultados obsoletos.</p>';
         return;
       }
-      const entradas = d.U + ' V' + (d.tensionManual ? ' (valor manual, sin verificar contra estándar)' : '') + ', ' + (d.sistema === 'monofasico' ? 'monofásico' : 'trifásico') + ', ' + d.tramo + ', ' + fmtNum(d.I) + ' A, ' + fmt(d.L) + ' m, ' + d.material + ' ' + fmt(d.S) + ' mm²' + (d.seccionManual ? ' (valor manual, sin verificar contra estándar)' : '') + ', ' + fmt(d.tempC) + ' °C, cos φ ' + fmt(d.cosPhi) + '. ρ efectiva ' + api.formatearRho(d.rhoEfectiva) + ' Ω·mm²/m (' + (d.rhoManual ? 'personalizada por el usuario' : 'de tabla, con corrección térmica') + ').';
+      const entradas = d.U + ' V' + (d.tensionManual ? ' (valor manual, sin verificar contra estándar)' : '') + ', ' + (d.sistema === 'monofasico' ? 'monofásico' : 'trifásico') + ', ' + d.tramo + ', ' + fmtNum(d.I) + ' A' + (d.arranque ? ', arranque ' + fmtNum(d.arranque.I) + ' A' : ', arranque no ingresado') + ', ' + fmt(d.L) + ' m, ' + d.material + ' ' + fmt(d.S) + ' mm²' + (d.seccionDesconocida ? ' (por confirmar)' : '') + (d.seccionManual ? ' (valor manual, sin verificar contra estándar)' : '') + ', ' + fmt(d.tempC) + ' °C, cos φ ' + fmt(d.cosPhi) + '. ρ efectiva ' + api.formatearRho(d.rhoEfectiva) + ' Ω·mm²/m (' + (d.rhoManual ? 'personalizada por el usuario' : 'de tabla, con corrección térmica') + ').';
       cuerpo.innerHTML =
-        '<p><strong>Resultado:</strong> Caída ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%); llegan ' + fmtNum(d.r.uFinal) + ' V. ' + (d.v ? (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo.' : 'Sin veredicto: declara el tramo.') + ' Límite aplicado: ' + fmt(d.limiteTramo) + '% en el tramo; ' + fmt(d.limiteTotal) + '% total.</p>' +
+        '<p><strong>Resultado:</strong> Caída ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%); llegan ' + api.textoTensionQueLlega(d.r.uFinal) + '. ' + (d.v ? (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo.' : 'Sin veredicto: declara el tramo.') + ' ' + (d.seccionDesconocida ? 'Pendiente de confirmar: la sección mínima es orientativa (por confirmar, solo en marcha). ' : '') + (d.v && !d.v.cumple ? 'Supera el criterio de diseño elegido; revisa la solución con un profesional. ' : '') + 'Límite aplicado: ' + fmt(d.limiteTramo) + '% en el tramo; ' + fmt(d.limiteTotal) + '% total' + (d.vt ? '' : ' (sin evaluar: falta la caída del otro tramo)') + '.</p>' +
+        (d.arranque ? '<p><strong>Al arrancar:</strong> con ' + fmtNum(d.arranque.I) + ' A, caída ' + fmtNum(d.arranque.dU) + ' V (' + fmtNum(d.arranque.pct) + '%); llegan ' + api.textoTensionQueLlega(d.arranque.uFinal) + '.</p>' : '') +
+        (d.ampacidad && d.ampacidad.supera ? '<p><strong>Alerta de ampacidad:</strong> la corriente de marcha (' + fmtNum(d.I) + ' A) supera la corriente admisible de referencia (' + d.ampacidad.admisible + ' A para ' + fmt(d.S) + ' mm² de cobre, ' + d.ampacidad.fuente + ').</p>' : '') +
         '<p><strong>Entradas:</strong> ' + entradas + '</p>' +
         '<p><strong>Norma:</strong> ' + d.norma.pais + ' — ' + d.norma.documento + ' (' + d.norma.edicion + '). ' + d.norma.criterio + '</p>' +
         '<p><strong>Fórmula:</strong> ' + d.formula.sustitucion + ' ' + d.formula.pasos.join(' ') + '</p>' +
@@ -580,6 +701,10 @@
       } catch (e) {
         totalEl.textContent = 'Presupuesto no disponible: ' + e.message;
         subEl.textContent = '';
+        const rollosEl = $('pres-rollos');
+        if (rollosEl) rollosEl.textContent = '';
+        const avisoCeroEl = $('pres-aviso-cero');
+        if (avisoCeroEl) { avisoCeroEl.hidden = true; avisoCeroEl.textContent = ''; }
         return;
       }
       if (completo) {
@@ -593,8 +718,11 @@
             ? '<br /><span class="meta">' + fmtNum(p.metrosPorConductor) + ' m por conductor; ' + fmtNum(p.metrosTotales) + ' m en total</span>'
             : '';
           const hipotesis = p.hipotesisTexto ? '<br /><span class="meta">' + p.hipotesisTexto + '</span>' : '';
-          const editado = p.precioOrigen === 'usuario' ? ' <span class="pres-editado">Editado por el usuario</span>' : '';
-          html += '<tr data-partida="' + p.id + '"><td>' + p.material + '</td><td>' + p.especificacion + metros + hipotesis + '</td><td>' + cantInput + '</td><td>' + precioInput + editado + '</td><td data-pres-subtotal="' + p.id + '">' + celdaSubtotal(p) + '</td></tr>';
+          const notaRef = p.notaReferencia ? '<br /><span class="meta pres-nota-ref">' + p.notaReferencia + '</span>' : '';
+          const etiquetaPrecio = p.precioOrigen === 'referencia' && p.textoReferencia
+            ? ' <span class="pres-referencia">' + p.textoReferencia + '</span>'
+            : (p.precioOrigen === 'usuario' ? ' <span class="pres-editado">Editado por el usuario</span>' : '');
+          html += '<tr data-partida="' + p.id + '"><td>' + p.material + '</td><td>' + p.especificacion + metros + hipotesis + notaRef + '</td><td>' + cantInput + '</td><td>' + precioInput + etiquetaPrecio + '</td><td data-pres-subtotal="' + p.id + '">' + celdaSubtotal(p) + '</td></tr>';
         }
         cuerpo.innerHTML = html;
       } else {
@@ -603,27 +731,78 @@
           if (celda) celda.textContent = celdaSubtotal(p);
           const fila = cuerpo.querySelector('tr[data-partida="' + p.id + '"]');
           if (fila) {
-            const tag = fila.querySelector('.pres-editado');
-            const tienePrecio = p.precioOrigen === 'usuario';
-            if (tienePrecio && !tag) {
-              const precioCelda = fila.querySelector('[data-pres-precio]');
-              if (precioCelda && precioCelda.parentElement) {
-                const span = document.createElement('span');
-                span.className = 'pres-editado';
-                span.textContent = 'Editado por el usuario';
-                precioCelda.parentElement.appendChild(document.createTextNode(' '));
-                precioCelda.parentElement.appendChild(span);
+            // Etiqueta del precio: referencia (con su texto de origen),
+            // editado por el usuario, o ninguna (sin precio). Al cambiar
+            // de origen se quita la etiqueta vieja y se pone la nueva.
+            const precioCelda = fila.querySelector('[data-pres-precio]');
+            const tagRef = fila.querySelector('.pres-referencia');
+            const tagEd = fila.querySelector('.pres-editado');
+            const ponerTag = (clase, texto) => {
+              if (!precioCelda || !precioCelda.parentElement) return;
+              const span = document.createElement('span');
+              span.className = clase;
+              span.textContent = texto;
+              precioCelda.parentElement.appendChild(document.createTextNode(' '));
+              precioCelda.parentElement.appendChild(span);
+            };
+            if (p.precioOrigen === 'referencia' && p.textoReferencia) {
+              if (tagEd) tagEd.remove();
+              if (tagRef) { if (tagRef.textContent !== p.textoReferencia) tagRef.textContent = p.textoReferencia; }
+              else ponerTag('pres-referencia', p.textoReferencia);
+            } else if (p.precioOrigen === 'usuario') {
+              if (tagRef) tagRef.remove();
+              if (!tagEd) ponerTag('pres-editado', 'Editado por el usuario');
+            } else {
+              if (tagRef) tagRef.remove();
+              if (tagEd) tagEd.remove();
+            }
+            // Nota de referencia (kit, protecciones): aparece solo con
+            // precio de referencia; al editar el precio se quita.
+            const notaEl = fila.querySelector('.pres-nota-ref');
+            if (p.notaReferencia) {
+              if (notaEl) { if (notaEl.textContent !== p.notaReferencia) notaEl.textContent = p.notaReferencia; }
+              else {
+                const celdas = fila.querySelectorAll('td');
+                if (celdas.length > 1) {
+                  celdas[1].appendChild(document.createElement('br'));
+                  const span = document.createElement('span');
+                  span.className = 'meta pres-nota-ref';
+                  span.textContent = p.notaReferencia;
+                  celdas[1].appendChild(span);
+                }
               }
-            } else if (!tienePrecio && tag) tag.remove();
+            } else if (notaEl) notaEl.remove();
           }
         }
       }
       totalEl.textContent = est.estimate.totalTexto;
-      // Ítem 9 (Gemini web, 6 dic 2026): el resumen vive en el resultado
-      // principal y espeja el total (el detalle sigue plegado abajo).
+      // Compra real por rollos: el total por metro y el total por rollos
+      // se muestran juntos, sin confundirlos.
+      const rollosEl = $('pres-rollos');
+      if (rollosEl) {
+        rollosEl.textContent = est.estimate.rollos && est.estimate.rollos.totalPorRollosTexto
+          ? est.estimate.rollos.nota + ' ' + est.estimate.rollos.totalPorRollosTexto + '.'
+          : '';
+      }
+      // Ronda 2, ítem 12: la línea del presupuesto ya NO vive dentro
+      // del resultado: va después de él como «¿Cuánto costaría? Ver
+      // presupuesto», sin el total (el total vive en el detalle).
       const resumenEl = $('calc-presupuesto-resumen');
       if (resumenEl) {
-        resumenEl.innerHTML = 'Presupuesto estimado: <strong>' + est.estimate.totalTexto + '</strong>. <a href="#calc-presupuesto-detalle">Ver el detalle de las partidas</a>.';
+        resumenEl.innerHTML = '¿Cuánto costaría? <a href="#calc-presupuesto-detalle">Ver presupuesto</a>.';
+      }
+      // Ronda 2, ítem 12: aviso de precio $0 editado por el usuario
+      // (el total NO cambia; solo se advierte junto al total).
+      const avisoCeroEl = $('pres-aviso-cero');
+      if (avisoCeroEl) {
+        const ceros = est.estimate.preciosEnCero || [];
+        if (ceros.length > 0) {
+          avisoCeroEl.hidden = false;
+          avisoCeroEl.textContent = '$0 en ' + ceros.map((c) => c.material).join(', ') + ': si ya tienes el material, déjalo; si no, pon su precio.';
+        } else {
+          avisoCeroEl.hidden = true;
+          avisoCeroEl.textContent = '';
+        }
       }
       subEl.textContent = 'Subtotal de partidas con precio: $' + est.estimate.subtotalConPrecio.toLocaleString('es-CL');
     }
@@ -718,6 +897,8 @@
       if (cuerpo) cuerpo.innerHTML = '';
       if (totalEl) totalEl.textContent = mensaje;
       if (subEl) subEl.textContent = '';
+      const avisoCeroEl = $('pres-aviso-cero');
+      if (avisoCeroEl) { avisoCeroEl.hidden = true; avisoCeroEl.textContent = ''; }
     }
     // Valor que aplica el botón «Aplicar … V» de la sugerencia de tensión
     // (220 V por defecto, Chile; cambia con el país y el sistema).
@@ -852,7 +1033,7 @@
       renderImpresion(d);
       renderPresupuesto(d, estaAbierto('calc-presupuesto-detalle'));
       if (estaAbierto('calc-simulacion-detalle')) renderSim(d);
-      anunciar('Caída ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%), llegan ' + fmtNum(d.r.uFinal) + ' V. ' + (d.v ? (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo.' : 'Sin veredicto.'), false);
+      anunciar('Caída ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%), llegan ' + api.textoTensionQueLlega(d.r.uFinal) + '. ' + (d.v ? (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo.' : 'Sin veredicto.'), false);
     }
 
 
@@ -1055,6 +1236,9 @@
         estado.sistema = c.sistema;
         estado.tramo = c.tramo;
         estado.I = String(c.I);
+        // Auditoría 7 dic 2026: el caso precargado incluye la corriente de
+        // arranque supuesta de la C2s (50 A, explícita como supuesta).
+        estado.Iarranque = '50';
         estado.L = String(c.L);
         estado.S = String(c.S);
         estado.Scustom = '';
@@ -1068,6 +1252,7 @@
         set('calc-sistema', c.sistema); set('sim-sistema', c.sistema);
         set('calc-tramo', c.tramo);
         set('calc-I', String(c.I)); set('calc-I-slider', String(c.I)); set('sim-I', String(c.I));
+        set('calc-Iarranque', '50');
         set('calc-L', String(c.L)); set('calc-L-slider', String(c.L)); set('sim-L', String(c.L));
         set('calc-S', String(c.S)); set('sim-S', String(c.S));
         set('calc-S-custom', '');
@@ -1149,6 +1334,77 @@
         }
         btnCopiar.textContent = ok ? 'Copiado ✓' : 'No se pudo copiar: selecciona el resultado y cópialo a mano';
         setTimeout(() => { btnCopiar.textContent = 'Copiar resultado'; }, ok ? 2000 : 4000);
+      });
+    }
+
+    // Mensaje para enviar el resultado al instalador (correo y
+    // WhatsApp comparten el mismo texto: resultado, datos pendientes y
+    // síntoma). Ronda 2, ítem 12: el WhatsApp usa wa.me/56940338277 con
+    // el texto prellenado; el correo ya existía (auditoría 7 dic 2026).
+    function lineasMensajeCaida(d) {
+      const pendientes = [];
+      if (!d.arranque) pendientes.push('corriente de arranque (no ingresada)');
+      if (d.seccionDesconocida) pendientes.push('sección del cable (por confirmar)');
+      if (!d.vt) pendientes.push('caída del otro tramo (no ingresada)');
+      const lineas = [
+        'Consulta desde CABLE VIVO — Calculadora de caída de tensión',
+        '',
+        'Resultado: caída ' + fmtNum(d.r.dU) + ' V (' + fmtNum(d.r.pct) + '%); llegan ' + api.textoTensionQueLlega(d.r.uFinal) + '. ' + (d.v ? (d.v.cumple ? 'Cumple' : 'No cumple') + ' el ' + fmt(d.v.limite) + '% en el tramo.' : 'Sin veredicto: declara el tramo.'),
+      ];
+      if (d.arranque) lineas.push('Al arrancar: con ' + fmtNum(d.arranque.I) + ' A, caída ' + fmtNum(d.arranque.dU) + ' V (' + fmtNum(d.arranque.pct) + '%); llegan ' + api.textoTensionQueLlega(d.arranque.uFinal) + '.');
+      if (d.sMin !== null) lineas.push('Sección mínima que cumple (solo en marcha): ' + d.sMin + ' mm².' + (d.arranqueMin ? ' Al arrancar, con ' + d.sMin + ' mm² llegan ' + api.textoTensionQueLlega(d.arranqueMin.uFinal) + '.' : ''));
+      if (d.ampacidad && d.ampacidad.supera) lineas.push('Alerta: la corriente de marcha (' + fmtNum(d.I) + ' A) supera la corriente admisible de este cable (' + d.ampacidad.admisible + ' A para ' + fmt(d.S) + ' mm² de cobre, ' + d.ampacidad.fuente + ').');
+      lineas.push(
+        '',
+        'Datos ingresados:',
+        '- Tensión: ' + fmt(d.U) + ' V, ' + (d.sistema === 'monofasico' ? 'monofásico' : 'trifásico') + ', ' + d.tramo,
+        '- Corriente de marcha: ' + fmtNum(d.I) + ' A' + (d.modoEfectivo === 'potencia' ? ' (desde ' + fmtNum(d.Pingresada) + ' W)' : ''),
+        '- Corriente de arranque: ' + (d.arranque ? fmtNum(d.arranque.I) + ' A' : 'no ingresada'),
+        '- Longitud: ' + fmt(d.L) + ' m',
+        '- Sección: ' + (d.seccionDesconocida ? 'por confirmar («No la conozco»); mínima orientativa ' + d.sMin + ' mm²' : fmt(d.S) + ' mm²'),
+        '- Material: ' + d.material + ', ' + fmt(d.tempC) + ' °C, cos φ ' + fmt(d.cosPhi),
+        '- Límite elegido: ' + fmt(d.limiteTramo) + '% en el tramo; ' + fmt(d.limiteTotal) + '% total',
+        '',
+        'Datos pendientes: ' + (pendientes.length > 0 ? pendientes.join('; ') : 'ninguno'),
+        '',
+        'Síntoma: [escribe aquí qué le pasa a tu equipo: por ejemplo, la bomba a veces no arranca, salta el automático o se calienta]',
+      );
+      return lineas;
+    }
+
+    // Botón «Enviar por correo» (auditoría 7 dic 2026): prepara un correo
+    // a contacto@cablevivo.cl con el resultado, los datos pendientes y
+    // el síntoma (el visitante escribe su síntoma en el cuerpo, que
+    // trae el espacio marcado entre corchetes). mailto con asunto y
+    // cuerpo prellenados, con los valores reales del cálculo.
+    const btnCorreo = $('calc-correo');
+    if (btnCorreo) {
+      btnCorreo.addEventListener('click', () => {
+        if (!ultimoValido || !ultimoDatos) {
+          btnCorreo.textContent = 'Nada que enviar: revisa los valores';
+          setTimeout(() => { btnCorreo.textContent = 'Enviar por correo a contacto@cablevivo.cl'; }, 3000);
+          return;
+        }
+        const d = ultimoDatos;
+        const lineas = lineasMensajeCaida(d);
+        const asunto = 'Consulta por caída de tensión — CABLE VIVO';
+        window.location.href = 'mailto:contacto@cablevivo.cl?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(lineas.join('\n'));
+      });
+    }
+
+    // Botón «Enviar por WhatsApp» (ronda 2, ítem 12): mismo mensaje que
+    // el correo, al WhatsApp del instalador (+56 9 4033 8277).
+    const btnWhatsapp = $('calc-whatsapp');
+    if (btnWhatsapp) {
+      btnWhatsapp.addEventListener('click', () => {
+        if (!ultimoValido || !ultimoDatos) {
+          btnWhatsapp.textContent = 'Nada que enviar: revisa los valores';
+          setTimeout(() => { btnWhatsapp.textContent = 'Enviar por WhatsApp'; }, 3000);
+          return;
+        }
+        const d = ultimoDatos;
+        const texto = lineasMensajeCaida(d).join('\n');
+        window.open('https://wa.me/56940338277?text=' + encodeURIComponent(texto), '_blank', 'noopener');
       });
     }
 

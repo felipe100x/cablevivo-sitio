@@ -1,24 +1,66 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import TarjetaContenido from '../../components/TarjetaContenido.astro';
 const url = new URL('/guias/', Astro.site).href;
+const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
+// Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo
+// ([...slug].astro: palabras / 240, mínimo 1 min). Cada categoría publica
+// un solo artículo: Fallas 10 min, Energía solar 11 min.
+const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
+const minutosCategoria = (categoria) => {
+  const a = articulos.find((x) => x.data.category === categoria);
+  return a ? minutos(a) : null;
+};
+const metaCategoria = (categoria) => {
+  const n = articulos.filter((x) => x.data.category === categoria).length;
+  const m = minutosCategoria(categoria);
+  return `${n} artículo publicado${m ? ` · ${m} min de lectura` : ''}`;
+};
 ---
 <Layout title="Guías | CABLE VIVO" description="Guías de electricidad y automatización por categoría: fallas, componentes, PLC y energía solar." canonical={url}>
   <Migas items={[{ name: 'Guías' }]} />
   <h1>Guías</h1>
+  <p>
+    Aquí están las guías por tema. En Fallas, por qué no arranca un motor,
+    con mediciones y la cuenta hecha. Las guías de «salta» y «se calienta»
+    están en preparación. En Energía solar, cuántos paneles necesita
+    tu casa, qué exige la norma chilena y cómo se descuentan los excedentes
+    de tu boleta. Todo con la norma chilena de instalaciones eléctricas
+    (el DS N° 8 y sus pliegos RIC) como referencia.
+  </p>
   <div class="tarjetas">
+    <!-- 8 dic 2026, lote diseño (Entusiasta Gemini): tarjetas visuales de
+         categoría con color propio (naranja Fallas, azul solar), jerarquía
+         clara (título + qué cubre + cuánto se tarda en leer) y zona táctil
+         de 44 px en el título; sin imágenes nuevas ni fotos. -->
     <TarjetaContenido
       href="/guias/fallas/"
       titulo="Fallas"
-      descripcion="Síntomas: no arranca, salta, se calienta."
+      descripcion="Por qué no arranca un motor, con la cuenta hecha."
       icono="rayo"
+      acento="ambar"
+      meta={metaCategoria('fallas')}
     />
     <TarjetaContenido
       href="/guias/energia-solar/"
       titulo="Energía solar"
-      descripcion="Dimensionamiento y Net Billing en Chile."
+      descripcion="Cuántos paneles necesita tu casa y cómo se descuentan de tu boleta los excedentes que inyectas a la red (eso es el Net Billing)."
       icono="sol"
+      acento="azul"
+      meta={metaCategoria('energia-solar')}
     />
   </div>
+  <h2>Empieza por tu síntoma</h2>
+  <ul>
+    <li>
+      «Mi bomba está lejos y a veces no arranca» →
+      <a href="/guias/fallas/caida-de-tension-cable-largo/">Caída de tensión: el cable es el culpable</a>.
+    </li>
+    <li>
+      «Mi casa gasta unos 300 kWh al mes, ¿cuántos paneles necesito?» →
+      <a href="/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/">¿Cuántos paneles solares necesito para una casa en Chile?</a>.
+    </li>
+  </ul>
 </Layout>

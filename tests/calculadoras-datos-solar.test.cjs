@@ -414,3 +414,47 @@ test('V3-6: estimarSolar NO cambia — los calculados siguen siendo 5 para el ca
   assert.equal(d.potenciaKWp, 2.75);
   assert.equal(d.techoNecesario, 13);
 });
+
+// Auditoría 7 dic 2026 — promedio de boletas y consumo estacional (motor).
+// Ronda 2, ítem 11a: la coma ya NO separa boletas (es solo decimal):
+// «300, 280» lanza error (antes se leía como dos boletas y 300,280 se
+// leía como 300,28). Separadores: punto y coma o salto de línea.
+test('Auditoría 7 dic — promedioBoletas: punto y coma o salto de línea; coma decimal chilena; meses contados', () => {
+  const p = solar.promedioBoletas('312,5; 280,4; 305');
+  assert.deepEqual(p.valores, [312.5, 280.4, 305]);
+  assert.equal(p.meses, 3);
+  assert.equal(p.promedio, 299.3);
+  const p2 = solar.promedioBoletas('312.5; 280.4; 305');
+  assert.deepEqual(p2.valores, [312.5, 280.4, 305]);
+  assert.equal(p2.meses, 3);
+  assert.equal(p2.promedio, 299.3);
+  // «300, 280» ya no son dos boletas: la coma es decimal, no separador.
+  assert.throws(() => solar.promedioBoletas('300, 280'), /300, 280/);
+  const p3 = solar.promedioBoletas('300\n280\n320');
+  assert.equal(p3.meses, 3);
+  assert.equal(p3.promedio, 300);
+  const p4 = solar.promedioBoletas('300');
+  assert.equal(p4.meses, 1);
+  assert.equal(p4.promedio, 300);
+  // Vacío → null (sin promedio); vacíos entre separadores se ignoran.
+  assert.equal(solar.promedioBoletas(''), null);
+  assert.equal(solar.promedioBoletas('   '), null);
+  assert.equal(solar.promedioBoletas('300; ; 280').meses, 2);
+  // Un valor no numérico o no positivo lanza un error que lo nombra.
+  assert.throws(() => solar.promedioBoletas('300; abc; 280'), /abc/);
+  assert.throws(() => solar.promedioBoletas('300; 0'), /0/);
+  assert.throws(() => solar.promedioBoletas('300; -5'), /-5/);
+});
+
+test('Auditoría 7 dic — promedioEstacional: verano e invierno promedian; con uno solo no hay promedio', () => {
+  const p = solar.promedioEstacional(400, 200);
+  assert.deepEqual(p, { verano: 400, invierno: 200, promedio: 300 });
+  const p2 = solar.promedioEstacional('400,5', '200,5');
+  assert.equal(p2.promedio, 300.5);
+  assert.equal(solar.promedioEstacional(400, ''), null);
+  assert.equal(solar.promedioEstacional('', 200), null);
+  assert.equal(solar.promedioEstacional('', ''), null);
+  assert.equal(solar.promedioEstacional(null, null), null);
+  assert.throws(() => solar.promedioEstacional(0, 200), /verano/);
+  assert.throws(() => solar.promedioEstacional(400, -1), /invierno/);
+});

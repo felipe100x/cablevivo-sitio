@@ -11,10 +11,19 @@ interface Props {
   icono?: 'rayo' | 'sol' | 'calculadora' | 'guias';
   imagen?: string; // Miniatura (6 dic 2026, ronda v3): si se pasa, la
   // franja visual muestra la imagen en vez del icono SVG.
+  // Línea secundaria bajo la descripción (8 dic 2026, lote diseño):
+  // tiempo de lectura («10 min de lectura») o frase de ejemplo
+  // («Ejemplo: bomba a 80 m»). Se calcula con la misma fórmula del
+  // artículo ([...slug].astro: palabras / 240, mínimo 1 min).
+  meta?: string;
+  // Acento de color en el borde izquierdo (8 dic 2026, lote diseño):
+  // solo para las tarjetas de categoría de /guias/; misma paleta,
+  // sin imágenes nuevas.
+  acento?: 'ambar' | 'azul';
 }
-const { href, titulo, descripcion, icono = 'guias', imagen } = Astro.props;
+const { href, titulo, descripcion, icono = 'guias', imagen, meta, acento } = Astro.props;
 ---
-<article class="tarjeta">
+<article class={`tarjeta${acento === 'ambar' ? ' tarjeta-acento-ambar' : acento === 'azul' ? ' tarjeta-acento-azul' : ''}`}>
   <div class="tarjeta-visual" aria-hidden="true">
     {imagen ? (
       <img src={imagen} alt="" loading="lazy" />
@@ -46,5 +55,6 @@ const { href, titulo, descripcion, icono = 'guias', imagen } = Astro.props;
   <div class="tarjeta-cuerpo">
     <h3><a href={href}>{titulo}</a></h3>
     <p>{descripcion}</p>
+    {meta && <p class="tarjeta-meta">{meta}</p>}
   </div>
 </article>

@@ -2,7 +2,7 @@
 title: "Caída de tensión: el cable es el culpable | CABLE VIVO"
 description: "En el tablero hay 220 V y en la bomba llegan 165 V al arrancar. Qué es la caída de tensión, cómo medirla y corregirla con la sección correcta en Chile."
 pubDate: 2026-12-05
-updatedDate: 2026-12-05
+updatedDate: 2026-12-07
 author: "Felipe, ingeniero eléctrico (CABLE VIVO)"
 category: "fallas"
 keywords: ["caída de tensión cable largo", "calculadora caída de tensión", "motor no arranca cable largo", "bomba a 80 metros no arranca"]
@@ -18,13 +18,21 @@ import ChannelCard from '../../../components/ChannelCard.astro';
 
 # Caída de tensión: el cable es el culpable
 
-<p class="respuesta-corta"><strong>Respuesta corta:</strong> si un motor está lejos del tablero, parte de la tensión se pierde en el cable. Con los supuestos declarados (10 A en marcha, 50 A al arrancar, cos φ = 1, 20 °C), una bomba a 80 metros recibiría solo 165 V al arrancar, aunque en el tablero hubiera 220 V. La solución no es subir el breaker: es subir la sección, acortar el recorrido o subir la tensión.</p>
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> si un motor está lejos del tablero, parte de la tensión se pierde en el cable. En este ejemplo se supone una bomba a 80 metros, a 20 °C, con 10 A cuando ya está andando y 50 A al arrancar, y sin desfase entre tensión y corriente (eso es «cos φ = 1»: toda la corriente mueve el motor). Son supuestos, no mediciones: los valores cambian si tu bomba, tu cable o tu temperatura son distintos. <strong>Al arrancar (50 A) le llegan solo 165 V; en marcha (10 A) le llegan 209 V</strong>, aunque en el tablero haya 220 V. La solución no es subir el breaker: es subir la sección, acortar el recorrido o subir la tensión.</p>
 
 <p><a class="btn-primario" href="#calculadora">Ir a la calculadora de caída de tensión</a><br /><span class="meta">Sin registro · 30 segundos</span></p>
 
 <Toc />
 
 <CalculadoraCaidaTension comoHref="#la-fórmula-y-un-ejemplo-trabajado" cargaDiferida />
+
+<div class="aviso" role="note" id="aviso-orientativo">
+  <strong>Cálculo orientativo para aprender y estimar.</strong> No reemplaza
+  el proyecto, la placa del equipo ni la norma de tu país. No es
+  dimensionamiento completo de conductores ni de protecciones: la sección
+  mínima que entrega es solo por caída de tensión y no verifica la corriente
+  admisible (ampacidad).
+</div>
 
 <DiagramaCircuito />
 
@@ -56,9 +64,11 @@ Monofásico: **ΔU = 2 · L · I · ρ / S**. Trifásico: **ΔU = √3 · L · I
 
 El cos φ es el factor de potencia: la razón entre la potencia activa y la aparente. Con cos φ 0,85 y 10 A, la activa es 8,5 A y la reactiva ≈5,27 A: se suman en cuadratura, no se restan. Por eso aparece en la fórmula trifásica. En monofásico la fórmula usa la corriente directamente; si la calculas desde la potencia, el cos φ entra ahí. En rigor, la forma monofásica también llevaría cos φ; la ilustración usa la corriente completa (cos φ = 1, supuesto declarado). Si no conoces el cos φ, usa 0,85 y anótalo como supuesto.
 
-La resistividad es un valor derivado IEC (IEC 60028/60228: ρ a 20 °C y coeficiente α), redondeado a 4 decimales: cobre 0,0172 a 20 °C y 0,0206 a 70 °C (derivado 0,02063); aluminio 0,0282 a 20 °C y 0,0340 a 70 °C (derivado 0,03396) (Ω·mm²/m; ver §4.1). Es una sola convención, declarada aquí y usada igual en el artículo, la calculadora y los tests. Nota: el PLAN §5 decía cobre 0,0207 a 70 °C; es un error de redondeo del PLAN.
+La resistividad es un valor derivado IEC (IEC 60028/60228: ρ a 20 °C y coeficiente α), redondeado a 4 decimales: cobre 0,0172 a 20 °C y 0,0206 a 70 °C (derivado 0,02063); aluminio 0,0282 a 20 °C y 0,0340 a 70 °C (derivado 0,03396) (Ω·mm²/m; ver §4.1). Es una sola convención, declarada aquí y usada igual en el artículo, la calculadora y los tests. Nota: el valor 0,0207 a 70 °C que circuló en un borrador es un error de redondeo; el derivado es 0,0206.
 
 Ejemplo: 220 V, cobre de 2,5 mm², 80 metros, 10 A, 20 °C. Entonces ΔU = 2 · 80 · 10 · 0,0172 / 2,5 = 11,0 V (5,0%) y llegan 209,0 V, como en la tabla. Con 4 mm², 6,9 V (3,1%); con 6 mm², 4,6 V (2,1%). La bomba no consume necesariamente 10 A. Advertencia: todo es a 20 °C; a 70 °C la caída sube ~20%: con 2,5 mm², 13,2 V en marcha (6,0%) y 65,9 V al arrancar (30,0%, llegan 154,1 V).
+
+Si ves cos φ 0,85 en la calculadora: es el valor por defecto para calcular la corriente desde la potencia; este ejemplo usa la corriente de la placa (10 A) directamente, así que el cos φ no cambia el resultado.
 
 ## La regla del 3% y el 5%: recomendación, no exigencia
 
@@ -79,7 +89,14 @@ Medir tensión es trabajo con tensión presente: sin calificación ni equipo ade
 
 Medir sin carga es el error frecuente: sin corriente, casi no hay caída.
 
-**APORTE APROBADO por Felipe, 5 dic 2026 00:05.** «En el tablero hay 220. En la bomba, 165 al arrancar. El cable se comió el resto.» Es el gancho verbal del brief 13, en palabras del canal.
+Antes de llamar al instalador, ten listo esto, sin abrir el tablero ni tocar partes con tensión:
+
+- Una foto de la placa del motor, donde se lee su corriente.
+- El recorrido aproximado del cable: por dónde pasa y cuántos metros son.
+- La sección del cable, si está marcada en su cubierta.
+- Cuándo falla: al arrancar, en marcha, o solo a veces.
+
+«En el tablero hay 220. En la bomba, 165 al arrancar. El cable se comió el resto.»
 
 ## Cómo corregir la caída de tensión
 
@@ -87,17 +104,15 @@ Medir sin carga es el error frecuente: sin corriente, casi no hay caída.
 
 La solución falsa es **subir el breaker**: la caída es del cable, no de la protección, y un breaker mayor deja el cable con menos protección. Si el breaker salta, la causa suele estar en otro lado: hay que medir antes de cambiar nada.
 
+No siempre es el cable: cuando una bomba no arranca, un profesional también debería descartar que la tensión en el tablero esté baja, que las conexiones estén sueltas o quemadas, que el condensador de arranque esté dañado (en motores monofásicos) y que la bomba no esté trabada o sin agua. Este artículo no afirma que alguna de esas sea la causa del caso: solo hace la cuenta de la caída.
+
 ## Errores comunes
 
-- **Cambiar el cable sin hacer la cuenta:** con 4 mm² la caída es 6,9 V (3,1%); la mínima por caída es 6 mm².
+- **Cambiar el cable sin hacer la cuenta:** con 4 mm² la caída es 6,9 V (3,1%); la mínima por caída es 6 mm² (solo en marcha: al arrancar, con 6 mm² llegan 197,1 V).
 - **Confundir la caída en marcha con la del arranque:** un cable puede estar bien en marcha y fallar al arrancar.
 - **Presentar los valores de la ilustración como mediciones de CIDES:** son un cálculo a 10 A, cos φ = 1 y 20 °C; la corriente real no está documentada.
 - **Aplicar el 3%/5% del RIC N° 03 a un circuito ramal:** su punto 4.1 excluye los conductores de circuito; ese circuito se rige por el RIC N° 10 y el 3% ahí es recomendación NEC y criterio de diseño.
 - **Subir el breaker para «darle más fuerza» al motor:** no funciona y quita protección.
-
-## Video
-
-Sin video en la publicación inicial (excepción al PLAN §3). Cuando el Short exista, se incrusta con fachada, sin autoplay, con el gancho: «En el tablero hay 220. En la bomba, 165 al arrancar».
 
 <ChannelCard />
 

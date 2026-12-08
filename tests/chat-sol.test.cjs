@@ -192,3 +192,14 @@ test('W11: el botón es grande y visible, con pulso que respeta reduced-motion',
   assert.ok(comp.includes('padding: 0.85rem 1.35rem'), 'el botón no es más grande que antes');
   assert.ok(leer(HOME).includes('Pregúntale a Sol'), 'falta la etiqueta del botón en home');
 });
+
+test('W13: al llegar la respuesta de Sol el chat baja al final (B5, cacería de bugs 8 dic 2026)', () => {
+  const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
+  // El scroll ya existía al agregar el mensaje; faltaba al reemplazar el
+  // «Sol está escribiendo…» por la respuesta, y el último mensaje quedaba
+  // cortado (había que desplazar a mano para leerlo entero).
+  assert.strictEqual((comp.match(/lista\.scrollTop = lista\.scrollHeight;/g) || []).length, 2, 'el scroll debe estar en agregar() y en el finally');
+  const fin = comp.indexOf('} finally {');
+  assert.ok(fin > 0, 'falta el finally');
+  assert.ok(comp.indexOf('lista.scrollTop = lista.scrollHeight;', fin) > fin, 'el finally no baja al final');
+});

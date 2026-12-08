@@ -11,3 +11,14 @@ pages_build_output_dir = "dist"
 [[kv_namespaces]]
 binding = "SOL_KV"
 id = "3a77a97578d748aea9397338750df504"
+
+# Durable Objects (R4-VSES, 8 dic 2026): SIN ACTIVAR. El binding apunta al
+# Worker aparte `cablevivo-sol-contadores` (sitio/sol-contadores-worker/),
+# que hay que desplegar UNA vez antes de descomentar esto; si se descomenta
+# sin desplegar el Worker, el despliegue del sitio falla. Mientras esté
+# comentado, el proxy usa KV y los topes son aproximados bajo ráfaga
+# paralela (ver sol.js y sol-contadores-worker/README.md).
+# [[durable_objects.bindings]]
+# name = "SOL_CONTADORES"
+# class_name = "SolContadores"
+# script_name = "cablevivo-sol-contadores"

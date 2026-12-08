@@ -5,11 +5,21 @@ import Migas from '../../../components/Migas.astro';
 import TarjetaContenido from '../../../components/TarjetaContenido.astro';
 const articulos = await getCollection('articulos', ({ data }) => data.draft === false && data.category === 'fallas');
 const url = new URL('/guias/fallas/', Astro.site).href;
+// Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo.
+const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
 ---
 <Layout title="Fallas | CABLE VIVO" description="Síntomas eléctricos: por qué no arranca un motor, por qué salta el automático, caída de tensión en cables largos." canonical={url}>
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Fallas' }]} />
   <h1>Fallas</h1>
-  <p>Síntomas, causas y mediciones. Cada artículo responde un síntoma con una causa y una medición.</p>
+  <p>
+    Por ahora hay un solo artículo publicado: el de la bomba que no arranca
+    por la caída de tensión en un cable largo. Las guías de «salta» y
+    «se calienta» todavía no existen.
+  </p>
+  <p>
+    Antes de leer, puedes probar tus números en la
+    <a href="/calculadoras/caida-de-tension/">calculadora de caída de tensión</a>.
+  </p>
   <div class="tarjetas">
     {
       articulos.map((a) => (
@@ -18,6 +28,7 @@ const url = new URL('/guias/fallas/', Astro.site).href;
           titulo={a.data.title.replace(' | CABLE VIVO', '')}
           descripcion={a.data.description}
           icono="rayo"
+          meta={`${minutos(a)} min de lectura`}
         />
       ))
     }

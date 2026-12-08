@@ -13,6 +13,11 @@ import Layout from '../layouts/Layout.astro';
 import TarjetaContenido from '../components/TarjetaContenido.astro';
 
 const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
+// Tiempo de lectura (8 dic 2026, lote diseño): la misma fórmula del
+// artículo ([...slug].astro: palabras / 240, mínimo 1 min), para que la
+// tarjeta muestre lo mismo que declara el artículo (caída 10 min,
+// solar 11 min).
+const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
 const url = new URL('/', Astro.site).href;
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -37,15 +42,20 @@ const jsonLd = JSON.stringify({
            palabra clave. El párrafo ya no repite la frase. -->
       <h1 id="titulo-home">CABLE VIVO: Electricidad y automatización en simple</h1>
       <p>
-        Cada artículo responde un síntoma —por qué no arranca, por qué salta,
-        por qué se calienta— con mediciones, tablas y la norma chilena
-        (DS N° 8 / RIC). Verifica la norma de tu país.
+        Cada artículo responde un síntoma con mediciones, tablas y la norma
+        chilena (el DS N° 8, el reglamento de instalaciones eléctricas, y
+        sus pliegos RIC, sus reglas técnicas). Por ahora hay un artículo:
+        por qué no arranca un motor; «salta» y «se calienta» están en
+        preparación. Verifica la norma de tu país.
       </p>
       <p class="hero-accesos">
         <a class="btn-primario" href="/calculadoras/caida-de-tension/">Calcula la caída de tensión de tu cable</a>
       </p>
       <p class="hero-secundario">
         O <a href="/calculadoras/cuantos-paneles-solares/">calcula cuántos paneles solares necesita tu casa</a>.
+        Ten a mano tu consumo promedio en kWh y la orientación aproximada del techo.
+        Si no tienes la boleta a mano, en la misma calculadora puedes
+        <a href="/calculadoras/cuantos-paneles-solares/">estimar tu consumo por artefactos</a>.
       </p>
       <p class="hero-leyenda">Gratis, sin registro y norma chilena (RIC).</p>
     </div>
@@ -61,19 +71,26 @@ const jsonLd = JSON.stringify({
 
   <h2>Calculadoras</h2>
   <div class="tarjetas">
-    <TarjetaContenido
-      href="/calculadoras/caida-de-tension/"
-      titulo="Calculadora de caída de tensión"
-      descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
-      icono="calculadora"
-      imagen="/img/diagrama-caida.svg"
-    />
+    <div>
+      <TarjetaContenido
+        href="/calculadoras/caida-de-tension/"
+        titulo="Calculadora de caída de tensión"
+        descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
+        icono="calculadora"
+        imagen="/img/diagrama-caida.svg"
+        meta="Ejemplo: bomba a 80 m"
+      />
+      <!-- 8 dic 2026, lote diseño (Entusiasta GPT, 2.ª pasada): quien
+           llega por el síntoma reconoce por dónde empezar. -->
+      <p><a href="/guias/fallas/caida-de-tension-cable-largo/">Mi bomba no arranca</a></p>
+    </div>
     <TarjetaContenido
       href="/calculadoras/cuantos-paneles-solares/"
       titulo="Calculadora solar: cuántos paneles necesitas"
-      descripcion="Cuántos paneles solares necesita tu casa según tu consumo, si caben en el techo y qué baterías convienen."
+      descripcion="Según tu consumo mensual, si caben en el techo y qué baterías convienen."
       icono="sol"
       imagen="/img/casa-solar.svg"
+      meta="Ejemplo: casa de 300 kWh/mes"
     />
   </div>
 
@@ -86,6 +103,7 @@ const jsonLd = JSON.stringify({
           titulo={a.data.title.replace(' | CABLE VIVO', '')}
           descripcion={a.data.description}
           icono={a.data.category === 'fallas' ? 'rayo' : 'guias'}
+          meta={`${minutos(a)} min de lectura`}
         />
       ))
     }

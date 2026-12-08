@@ -155,7 +155,7 @@ test('B9 — Resultado solar llano en HTML: lista completa (paneles, techo, inve
   assert.match(html, /id="solar-formula-baterias"/);
   assert.match(html, /id="solar-formula-inversor"/);
   assert.match(html, /2,75 kWp ÷ 1,2 = 2,29 kW, aproximadamente 2,3 kW; se toma el siguiente escalón comercial: 2,5 kW \(on-grid\)/);
-  assert.match(html, /id="solar-pres-baterias" hidden>Baterías: precio por definir\.<\/p>/);
+  assert.match(html, /id="solar-pres-baterias" hidden>Baterías: sin incluir en el presupuesto \(cantidad 0\)\. Referencia: Dyness DL5\.0C 5,12 kWh, \$959\.990 \(Natura Energy, dic 2026\)\.<\/p>/);
   // Las frases de S1–S10 se conservan.
   assert.match(html, /69,6 kWh\/mes/);
   assert.match(html, /2,75 kWp, 13 m²/);
@@ -184,7 +184,12 @@ test('B10 — UI solar: resultado con enlaces cliqueables + batería e inversor 
 
 test('B11 — Entrada por artefactos (sondeo §3 cambio 9): 5 filas con su kWh y total 188,4; nada se sustituye sin pulsar «Usar este consumo»', () => {
   const html = leer(SOLAR);
-  assert.match(html, /id="solar-artefactos"/);
+  // ACTUALIZACIÓN JUSTIFICADA (7 dic 2026, auditoría, ítem 15): el
+  // <details> del estimador ahora tiene id="estimador-artefactos" (la
+  // home enlazará ahí). Los ids internos (cuerpo, total, botón) no
+  // cambian.
+  assert.match(html, /id="estimador-artefactos"/);
+  assert.doesNotMatch(html, /id="solar-artefactos"/);
   assert.match(html, /No tengo la boleta: estimar por artefactos/);
   // La tabla lleva scroll interno (no rompe la página a 390 px con texto
   // al 200 %; lo verifica Playwright en verificacion-orden-3d/).

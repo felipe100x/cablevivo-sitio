@@ -83,10 +83,47 @@ import CasaSolar from './CasaSolar.astro';
           <p class="error-campo" id="err-solar-consumo" hidden></p>
         </div>
 
+        <!-- Promedio de boletas (auditoría 7 dic 2026): varios consumos
+             mensuales; el promedio alimenta el consumo y la nota dice
+             cuántos meses se usaron. Sin data-estado: alimenta el
+             consumo, no el motor. -->
+        <div>
+          <label for="solar-boletas">Promedio de boletas (opcional)</label>
+          <input id="solar-boletas" name="boletas" type="text" placeholder="Ej.: 312; 280; 305" inputmode="decimal" aria-describedby="ayuda-solar-boletas" />
+          <p class="campo-ayuda" id="ayuda-solar-boletas">Escribe los consumos mensuales de varias boletas, separados por punto y coma. Usa punto para los decimales (por ejemplo, 312.5). El promedio alimenta el consumo de arriba.</p>
+          <p class="campo-ayuda" id="solar-boletas-promedio"></p>
+        </div>
+
+        <!-- Consumo estacional (auditoría 7 dic 2026): un mes de verano y
+             uno de invierno que promedian en el consumo mensual. Opcional,
+             plegado; con uno solo no hay promedio. -->
+        <details class="estacional-detalle" id="solar-estacional">
+          <summary>
+            <span class="summary-cuerpo">
+              <span class="summary-titulo">Consumo distinto en verano e invierno (opcional)</span>
+              <span class="summary-desc">Si en verano gastas mucho más que en invierno (o al revés), promedia los dos.</span>
+            </span>
+          </summary>
+          <p class="campo-ayuda">Un mes de verano y uno de invierno no pesan lo mismo: si en verano usas aire acondicionado o en invierno calefacción, el promedio de un solo mes te deja corto o pasado. Escribe los dos y el consumo mensual es su promedio.</p>
+          <div class="campo-grupo dos">
+            <div>
+              <label for="solar-consumo-verano">Consumo en verano (kWh/mes)</label>
+              <input id="solar-consumo-verano" name="consumoVerano" type="number" step="1" min="0" placeholder="Ej.: 400" inputmode="decimal" aria-describedby="ayuda-solar-consumo-verano" />
+              <p class="campo-ayuda" id="ayuda-solar-consumo-verano">El consumo de un mes de verano.</p>
+            </div>
+            <div>
+              <label for="solar-consumo-invierno">Consumo en invierno (kWh/mes)</label>
+              <input id="solar-consumo-invierno" name="consumoInvierno" type="number" step="1" min="0" placeholder="Ej.: 200" inputmode="decimal" aria-describedby="ayuda-solar-consumo-invierno" />
+              <p class="campo-ayuda" id="ayuda-solar-consumo-invierno">El consumo de un mes de invierno.</p>
+            </div>
+          </div>
+          <p class="campo-ayuda" id="solar-estacional-promedio"></p>
+        </details>
+
         <!-- Estimación por artefactos (sondeo §3 cambio 9, patrón Rayssa):
              para quien no tiene la boleta. Plegado; no sustituye nada en
              silencio: el total solo se usa al pulsar «Usar este consumo». -->
-        <details class="artefactos-detalle" id="solar-artefactos">
+        <details class="artefactos-detalle" id="estimador-artefactos">
           <summary>
             <span class="summary-cuerpo">
               <span class="summary-titulo">No tengo la boleta: estimar por artefactos</span>
@@ -193,11 +230,12 @@ import CasaSolar from './CasaSolar.astro';
           </div>
           <div>
             <label for="solar-hsp">Horas de sol fuerte al día (HSP)</label>
-            <input id="solar-hsp" name="hsp" type="number" step="0.01" min="0" value="5.73" inputmode="decimal" data-estado="hsp" aria-describedby="ayuda-solar-hsp" />
+            <input id="solar-hsp" name="hsp" type="number" step="0.01" min="0" max="12" value="5.73" inputmode="decimal" data-estado="hsp" aria-describedby="ayuda-solar-hsp" />
             <p class="error-campo" id="err-solar-hsp" hidden></p>
           </div>
         </div>
         <p class="campo-ayuda" id="ayuda-solar-hsp">Promedio anual, plano inclinado 28° al norte (Explorador Solar, Ministerio de Energía / Universidad de Chile).</p>
+        <p class="campo-ayuda" id="ayuda-solar-explorador">¿Tu comuna no está en la lista, como Maipú? Consulta las horas de sol de tu comuna en el <a href="https://solar.minenergia.cl" target="_blank" rel="noopener noreferrer">Explorador Solar <span class="sr-only">(abre en pestaña nueva)</span></a> (Ministerio de Energía / Universidad de Chile): ubica tu comuna en el mapa y anota las horas de sol pico del promedio anual; luego escribe ese valor en el campo de arriba. Como referencia cercana, Santiago tiene 5,73 HSP, pero no es el valor de Maipú: cada comuna tiene el suyo.</p>
 
         <div>
           <label>
@@ -226,7 +264,7 @@ import CasaSolar from './CasaSolar.astro';
           <div>
             <label for="solar-pr">Factor de rendimiento global (PR)</label>
             <input id="solar-pr" name="pr" type="number" step="0.01" min="0.7" max="0.9" value="0.80" inputmode="decimal" data-estado="pr" aria-describedby="ayuda-solar-pr" />
-            <p class="campo-ayuda" id="ayuda-solar-pr">Descuenta suciedad, temperatura, cables e inversor; es un supuesto, no una medición de tu techo.</p>
+            <p class="campo-ayuda" id="ayuda-solar-pr">Cuánta de la energía del sol termina usándose: 0,80 significa que se aprovecha el 80 %. Descuenta suciedad, temperatura, cables e inversor; es un supuesto, no una medición de tu techo.</p>
             <p class="error-campo" id="err-solar-pr" hidden></p>
           </div>
         <div>
@@ -399,6 +437,7 @@ import CasaSolar from './CasaSolar.astro';
             <p>Potencia instalada: <strong>2,75 kWp</strong>. Techo necesario: <strong>13 m²</strong>.</p>
             <p>Generación mensual estimada del sistema: <strong>347,9 kWh/mes</strong>. Es un promedio mensual, no una garantía de generación ni de ahorro en pesos.</p>
             <p>Rango estacional (Santiago): junio <strong>227,7 kWh</strong>; enero <strong>506,9 kWh</strong>; promedio anual <strong>378,2 kWh/mes</strong>.</p>
+            <p>Dos cifras juntas, para no confundirlas: la generación mensual estimada de <strong>347,9 kWh/mes</strong> lleva el margen (HSP × 0,92, un supuesto prudente para dimensionar: con menos sol del esperado, los paneles alcanzan igual); el promedio anual de <strong>378,2 kWh/mes</strong> no lleva margen (HSP oficial completa, mes a mes). Por eso el promedio anual es mayor.</p>
           </div>
           <ul id="solar-advertencias" class="solar-advertencias">
             <li>Techo estimado con el panel de referencia de 550 W (2,58 m²); usa el área de la ficha de tu modelo para un techo exacto.</li>
@@ -423,15 +462,24 @@ import CasaSolar from './CasaSolar.astro';
           <p id="solar-elegidos-aviso" class="campo-ayuda" hidden></p>
           <p id="solar-elegidos-cobertura" class="cobertura" hidden></p>
         </div>
+        <!-- Jerarquía de acciones (8 dic 2026, lote diseño): «Copiar
+             resultado» es la acción principal del resultado (btn-primario
+             azul); contactar (correo, WhatsApp) queda como secundaria. -->
         <p class="calc-acciones">
-          <button type="button" class="btn-secundario" id="solar-copiar">Copiar resultado</button>
+          <button type="button" class="btn-primario" id="solar-copiar">Copiar resultado</button>
+          <button type="button" class="btn-secundario" id="solar-correo">Enviar por correo a contacto@cablevivo.cl</button>
+          <button type="button" class="btn-secundario" id="solar-whatsapp">Enviar por WhatsApp</button>
         </p>
-        <!-- Ítem 9 (Gemini web, 6 dic 2026): la solar no tiene partidas ni
-             totales que resumir — la línea es estática y enlaza al detalle. -->
+        <!-- La solar ya tiene partidas y totales: el resumen muestra el
+             total de materiales del caso base (5 paneles, 2,75 kWp). -->
         <p id="solar-presupuesto-resumen" class="presupuesto-resumen">
-          Presupuesto estimado: partidas por definir.
+          Presupuesto estimado: <strong>Total estimado de materiales: $1.264.130</strong>.
           <a href="#solar-presupuesto">Ver el detalle de las partidas</a>.
         </p>
+        <!-- Ronda 2, ítem 11c: son dos cosas distintas (la generación es
+             energía al mes; el presupuesto es el costo de los materiales,
+             no el ahorro en pesos). -->
+        <p class="campo-ayuda">Son dos cosas distintas: la generación estimada es la energía que produciría el sistema en un mes; el presupuesto es lo que cuestan los materiales, no lo que vas a ahorrar en pesos.</p>
       </section>
     </div>
 
@@ -501,11 +549,13 @@ import CasaSolar from './CasaSolar.astro';
         <p><strong>W y kWh:</strong> los vatios (W) son potencia instantánea; la energía del mes (kWh) es potencia × tiempo. Para dimensionar paneles se necesita la energía del mes en kWh, no la potencia en W.</p>
         <p><strong>Supuestos:</strong> 30 días por mes; paneles sin sombras; orientación norte e inclinación óptima salvo advertencia; PR 0,80 por defecto; el área del panel es la de la ficha del modelo elegido y, si falta, la del panel de referencia de 550 W (2,58 m²) con advertencia; el resultado es energía promedio mensual; las baterías y el inversor se estiman aparte (ver arriba); no incluye estructura, trámite ni ahorro en pesos; la inyección se paga menos que el consumo.</p>
         <p><strong>Caso precargado:</strong> Caso Santiago, casa de 300 kWh al mes. Dato oficial: 5,73 horas sol pico de promedio anual, en plano inclinado 28° al norte (Explorador Solar, Ministerio de Energía / Universidad de Chile). El margen (92% del dato oficial = 5,27 HSP) es una decisión de diseño declarada, no un dato medido de tu techo.</p>
-        <p>Consulta tu comuna en el <a href="https://exploradorsolar.minenergia.cl" target="_blank" rel="noopener noreferrer">Explorador Solar <span class="sr-only">(abre en pestaña nueva)</span></a>.</p>
+        <p>Consulta tu comuna en el <a href="https://solar.minenergia.cl" target="_blank" rel="noopener noreferrer">Explorador Solar <span class="sr-only">(abre en pestaña nueva)</span></a>.</p>
       </div>
     </details>
 
-    <!-- Presupuesto estimado (educativo): partidas por definir (decisión 14). -->
+    <!-- Presupuesto estimado (educativo): partidas con precios de
+         referencia verificados el 7 dic 2026 (auditoría de precios).
+         Mano de obra, despacho y tramitación TE4 quedan fuera del total. -->
     <details class="presupuesto-detalle" id="solar-presupuesto">
       <summary>
         <span class="summary-cuerpo">
@@ -513,14 +563,41 @@ import CasaSolar from './CasaSolar.astro';
                h3 interior). El h3 se quita; el aria-labelledby apunta al
                título del summary. -->
           <span class="summary-titulo" id="titulo-presupuesto-solar">Presupuesto estimado (educativo)</span>
-          <span class="summary-desc">Revisa las partidas disponibles y completa sus precios.</span>
+          <span class="summary-desc">Revisa las partidas con precios de referencia y edítalos si hace falta.</span>
         </span>
       </summary>
       <section class="presupuesto" id="solar-presupuesto-seccion" aria-labelledby="titulo-presupuesto-solar">
         <p class="presupuesto-disclaimer">Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica.</p>
-        <p>Las partidas del presupuesto solar están por definir: se completarán con partidas verificadas (paneles, inversor, estructura, protecciones, mano de obra) cuando exista su especificación. No se inventan partidas ni precios.</p>
-        <p id="solar-pres-baterias" hidden>Baterías: precio por definir.</p>
-        <p class="presupuesto-disclaimer">Estimación educativa, no cotización real. Los materiales, cantidades y precios deben verificarse para la instalación específica.</p>
+        <p class="campo-ayuda">Los precios vienen prellenados con precios de referencia verificados en dic 2026; edítalos según tu cotización. Borrar un precio lo deja sin precio, no en $0. Sin saltos al editar precios dentro del presupuesto abierto: las partidas mantienen su lugar; solo cambian el texto y el total.</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Material</th>
+              <th scope="col">Especificación</th>
+              <th scope="col">Cantidad</th>
+              <th scope="col">Precio unitario ($)</th>
+              <th scope="col">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="solar-pres-cuerpo"></tbody>
+        </table>
+        <noscript>
+          <p class="aviso">El presupuesto necesita JavaScript para calcular las cantidades y los totales.</p>
+        </noscript>
+        <div class="pres-totales">
+          <p id="solar-pres-total" class="pres-total">Total estimado de materiales: $1.264.130</p>
+          <p id="solar-pres-subtotal" class="meta">Subtotal de partidas con precio: $1.264.130. No incluye mano de obra, despacho ni tramitación TE4/SEC.</p>
+          <!-- Ronda 2, ítem 11f: lo que queda fuera, junto al total, en
+               negrita (la UI llena el aviso de $0; sin JS queda oculto). -->
+          <p id="solar-pres-fuera" class="pres-fuera">Queda fuera del total: baterías, mano de obra, despacho y tramitación TE4/SEC.</p>
+          <p id="solar-pres-aviso-cero" class="aviso" hidden></p>
+        </div>
+        <div id="solar-pres-avisos">
+          <p>Sin baterías: para bajar la boleta no hacen falta. Referencia si las quieres después: Dyness DL5.0C 5,12 kWh, $959.990 (Natura Energy, dic 2026); con batería el inversor debe ser híbrido, no el on-grid de este presupuesto.</p>
+          <p>El presupuesto usa el Growatt MIN 2500TL-X2 (2,5 kW). El inversor Growatt MIC3000TL-X ($469.990) es más barato pero su certificación SEC venció el 31 dic 2025: no sirve para un TE4 nuevo.</p>
+          <p>La estructura es coplanar (sigue el techo). Si tu techo es plano o necesita inclinación, el kit inclinado cuesta más: Bramanic inclinada 15–30° 8 paneles $157.900.</p>
+        </div>
+        <p id="solar-pres-baterias" hidden>Baterías: sin incluir en el presupuesto (cantidad 0). Referencia: Dyness DL5.0C 5,12 kWh, $959.990 (Natura Energy, dic 2026).</p>
       </section>
     </details>
   </form>
