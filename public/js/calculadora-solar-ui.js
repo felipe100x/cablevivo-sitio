@@ -289,7 +289,11 @@
           ultimoRecorte = null;
         } else if (elegidosManual !== null && elegidosManual !== d.paneles) {
           aviso.hidden = false;
-          aviso.textContent = 'Elegiste ' + api.textoPaneles(elegidosManual) + ', pero con este consumo se necesitan ' + d.paneles + '. El resultado y el dibujo usan los ' + elegidosManual + ' que elegiste.';
+          // Frente 2 (8 dic 2026, residual «se necesitan 1.»): singular
+          // y plural. «Se necesitan 1 panel» y «usan los 1 que elegiste»
+          // eran incorrectos. Se usa api.textoPaneles (que ya resuelve
+          // «1 panel» / «N paneles», B3b) y el verbo concuerda.
+          aviso.textContent = 'Elegiste ' + api.textoPaneles(elegidosManual) + ', pero con este consumo ' + (d.paneles === 1 ? 'se necesita ' + api.textoPaneles(d.paneles) : 'se necesitan ' + api.textoPaneles(d.paneles)) + '. El resultado y el dibujo ' + (elegidosManual === 1 ? 'usa el panel que elegiste.' : 'usan los ' + elegidosManual + ' que elegiste.');
         } else {
           aviso.hidden = true;
           aviso.textContent = '';
@@ -372,9 +376,13 @@
       // solo presentación en la UI.
       const sinMargen = Math.ceil(d.consumo / d.kwhPorPanelSinMargen);
       const conMargen = Math.ceil(d.consumo / d.kwhPorPanelConMargen);
+      // Frente 2 (8 dic 2026, residual «se necesitan 1.»): singular y
+      // plural en los dos supuestos. «Se necesitan 1 panel», «sin margen
+      // serían 1» y «con margen serían 1 panel» eran incorrectos. Se usa
+      // api.textoPaneles (B3b) y el verbo concuerda.
       html += d.margen
-        ? '<p class="campo-ayuda">Supuesto aplicado: margen de seguridad activado (HSP × 0,92: ' + fmt1(d.hsp) + ' → ' + fmt1(d.hspEfectiva) + '). Con este supuesto se necesitan ' + api.textoPaneles(conMargen) + '; sin margen serían ' + sinMargen + '.</p>'
-        : '<p class="campo-ayuda">Supuesto aplicado: sin margen de seguridad (HSP ' + fmt1(d.hsp) + '). Con margen serían ' + api.textoPaneles(conMargen) + '.</p>';
+        ? '<p class="campo-ayuda">Supuesto aplicado: margen de seguridad activado (HSP × 0,92: ' + fmt1(d.hsp) + ' → ' + fmt1(d.hspEfectiva) + '). Con este supuesto ' + (conMargen === 1 ? 'se necesita ' + api.textoPaneles(conMargen) : 'se necesitan ' + api.textoPaneles(conMargen)) + '; sin margen ' + (sinMargen === 1 ? 'sería ' + api.textoPaneles(sinMargen) : 'serían ' + api.textoPaneles(sinMargen)) + '.</p>'
+        : '<p class="campo-ayuda">Supuesto aplicado: sin margen de seguridad (HSP ' + fmt1(d.hsp) + '). Con margen ' + (conMargen === 1 ? 'sería ' + api.textoPaneles(conMargen) : 'serían ' + api.textoPaneles(conMargen)) + '.</p>';
       html += '<p>Para un consumo de ' + enlaceValor('#solar-consumo', fmtEntero(num(estado.consumo)) + ' kWh al mes', 'cambiar el consumo mensual') + ' en ' + enlaceValor('#solar-comuna', nombreComuna(estado.comuna), 'cambiar la comuna') + ', la estimación es:</p>';
       html += '<ul class="resultado-lista">';
       // Punto 10 (auditoría continua 6 dic 2026): «kWp» y «on-grid» se

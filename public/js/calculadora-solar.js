@@ -151,11 +151,11 @@ function promedioBoletas(texto) {
     // tiene un espacio y dos números: no es un valor válido y se
     // informa como tal, en vez de partirlo en silencio.
     if (!/^\d+([.,]\d+)?$/.test(t)) {
-      throw new Error('Consumo no válido en las boletas: «' + t + '». Usa solo números mayores que 0, separados por punto y coma; usa punto para los decimales (por ejemplo, 312.5).');
+      throw new Error('Consumo no válido en las boletas: «' + t + '». Usa solo números mayores que 0, separados por punto y coma; usa coma o punto para los decimales (por ejemplo, 312,5).');
     }
     const n = Number(t.replace(',', '.'));
     if (!Number.isFinite(n) || n <= 0) {
-      throw new Error('Consumo no válido en las boletas: «' + t + '». Usa solo números mayores que 0, separados por punto y coma; usa punto para los decimales (por ejemplo, 312.5).');
+      throw new Error('Consumo no válido en las boletas: «' + t + '». Usa solo números mayores que 0, separados por punto y coma; usa coma o punto para los decimales (por ejemplo, 312,5).');
     }
     valores.push(n);
   }

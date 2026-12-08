@@ -41,10 +41,13 @@ const leerSrc = (rel) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
 // CAMBIO 8 dic 2026 (ronda 2 de correcciones, 2.ª auditoría): ítem 13
 // (aclaración cos φ 0,85 junto al ejemplo), se quita la referencia
 // interna «PLAN §5» del cuerpo y la mínima pasa a decir «solo en
-// marcha» con los 197,1 V al arrancar. Conteo canónico 2.176 → 2.231
+// CAMBIO 8 dic 2026 (frente 2 de diseño, P1-4): la respuesta corta se
+// acorta a 2–3 líneas con la cifra clave (121 → 51 palabras) y el
+// diagrama de apertura sube antes del TOC (mover el componente no cambia
+// el texto visible: es solo un tag). Conteo canónico 2.231 → 2.161
 // (sobre el techo de 2.000 del PLAN §4; se anota, no se recorta
 // contenido aprobado). Nuevo md5 medido con el mismo método.
-const MD5_V7 = '1391ae652915bd6a85a3a6c84a2447fa';
+const MD5_V7 = 'c847391d238d4e6806853a8c8c6bdf35';
 const ARTICULO = 'guias/fallas/caida-de-tension-cable-largo/index.html';
 const CALC = 'calculadoras/caida-de-tension/index.html';
 const TOL = 1e-9;
@@ -491,10 +494,13 @@ test('F1.1: un solo <details> de ajustes con subtítulos Límites/Conductor/Otro
 // «Calcular y ver resultado» prometía lo que ya pasó (el resultado se
 // actualiza solo); ahora es «Ver resultado ↓» y la ayuda dice que el
 // botón solo lleva hasta el resultado.
-test('F1.2: botón «Ver resultado ↓» (navegación, no cálculo) con frase de actualización automática; sin verde', () => {
+// CAMBIO 8 dic 2026 (frente 2 de diseño, P1-3): el botón nombra el
+// resultado («Calcular mi caída de tensión ↓»); sigue siendo navegación
+// y la ayuda de abajo lo dice.
+test('F1.2: botón «Calcular mi caída de tensión ↓» (navegación, no cálculo) con frase de actualización automática; sin verde', () => {
   for (const rel of [ARTICULO, CALC]) {
     const html = leer(rel);
-    assert.match(html, /<button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Ver resultado ↓<\/button>/, rel);
+    assert.match(html, /<button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Calcular mi caída de tensión ↓<\/button>/, rel);
     assert.match(html, /El resultado se actualiza solo al cambiar un valor; este botón solo te lleva hasta él/, rel);
   }
   const css = leerSrc('src/styles/global.css');

@@ -21,12 +21,15 @@ faq:
 ---
 
 import Toc from '../../../components/Toc.astro';
+import DiagramaSolarBlueprint from '../../../components/DiagramaSolarBlueprint.astro';
 
 # ¿Cuántos paneles solares necesito para una casa en Chile?
 
-<p class="respuesta-corta"><strong>Respuesta corta:</strong> para una casa de 300 kWh al mes en Santiago, el dato oficial da 4 paneles de 550 W (5,73 horas sol pico —una hora sol pico es una hora de sol a máxima fuerza, no una hora de reloj—, 75,6 kWh al mes por panel) y 5 con margen de seguridad. Para las comunas de la tabla, la misma casa necesita entre 3 y 8 paneles. Necesitas tres datos: tu consumo en kWh, la potencia del panel y las horas sol pico de tu comuna.</p>
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> para una casa de 300 kWh al mes en Santiago: <strong>4 paneles de 550 W, 5 con margen de seguridad</strong>. Necesitas tres datos: tu consumo en kWh, la potencia del panel y las horas sol pico de tu comuna.</p>
 
 <p><a class="btn-primario" href="/calculadoras/cuantos-paneles-solares/">Ir a la calculadora solar</a><br /><span class="meta">Sin registro</span></p>
+
+<DiagramaSolarBlueprint />
 
 <Toc items={[{ href: '#paso-1-mira-tu-consumo-en-la-boleta', texto: 'Paso 1: mira tu consumo en la boleta' }, { href: '#paso-2-calcula-cuánto-genera-un-panel', texto: 'Paso 2: calcula cuánto genera un panel' }, { href: '#paso-3-divide-y-redondea-hacia-arriba', texto: 'Paso 3: divide y redondea hacia arriba' }, { href: '#cuántos-paneles-según-tu-comuna-300-kwh-al-mes-panel-de-550-w', texto: 'Cuántos paneles según tu comuna' }, { href: '#tabla-rápida-según-tu-consumo-santiago-panel-de-550-w', texto: 'Tabla rápida según tu consumo' }, { href: '#kwh-no-es-kw', texto: 'kWh no es kW' }, { href: '#estacionalidad-el-invierno-no-genera-lo-mismo', texto: 'Estacionalidad' }, { href: '#el-techo-espacio-orientación-y-peso', texto: 'El techo' }, { href: '#baterías-para-la-boleta-no-para-el-respaldo-sí', texto: 'Baterías' }, { href: '#lo-que-exige-la-norma-en-chile', texto: 'Lo que exige la norma' }, { href: '#errores-que-dejan-el-sistema-corto', texto: 'Errores que dejan el sistema corto' }, { href: '#preguntas-frecuentes', texto: 'Preguntas frecuentes' }]} />
 
@@ -74,10 +77,10 @@ En Santiago, junio tiene 3,45 horas sol pico y enero 7,68; el mismo panel genera
     <line x1="48" y1="40" x2="608" y2="40" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="8 6" />
     <text x="48" y="30" font-size="20" font-weight="700" fill="#b45309">Consumo de la casa: 300 kWh/mes</text>
     <rect x="150" y="243.6" width="110" height="36.4" fill="#1d4ed8" />
-    <text x="205" y="234" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">45,5 kWh</text>
+    <text x="205" y="234" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a" data-contar="45.5" data-sufijo=" kWh">45,5 kWh</text>
     <text x="205" y="306" text-anchor="middle" font-size="20" fill="#0f172a">junio</text>
     <rect x="380" y="198.9" width="110" height="81.1" fill="#1d4ed8" />
-    <text x="435" y="189" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">101,4 kWh</text>
+    <text x="435" y="189" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a" data-contar="101.4" data-sufijo=" kWh">101,4 kWh</text>
     <text x="435" y="306" text-anchor="middle" font-size="20" fill="#0f172a">enero</text>
   </svg>
   <figcaption>Un panel de 550 W en Santiago: 45,5 kWh en junio y 101,4 kWh en enero, frente a 300 kWh de consumo mensual de la casa.</figcaption>

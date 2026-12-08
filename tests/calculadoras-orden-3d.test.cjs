@@ -804,7 +804,9 @@ test('Auditoría 7 dic (solar 2): boletas y consumo estacional — campos, notas
   assert.match(html, /<label for="solar-boletas">Promedio de boletas \(opcional\)<\/label>/);
   // Ronda 2, ítem 11a: ejemplo sin coma decimal (la coma ya no separa).
   assert.match(html, /id="solar-boletas"[^>]*placeholder="Ej\.: 312; 280; 305"/);
-  assert.match(html, /Usa punto para los decimales \(por ejemplo, 312\.5\)/);
+  // CAMBIO 8 dic 2026 (frente 2, residual coma decimal): la ayuda decía
+  // «Usa punto para los decimales»; el parser acepta coma y punto.
+  assert.match(html, /La coma es el decimal \(por ejemplo, 312,5\); el punto también vale/);
   assert.match(html, /id="solar-boletas-promedio"/);
   assert.match(html, /<details class="estacional-detalle" id="solar-estacional">/);
   assert.match(html, /<label for="solar-consumo-verano">Consumo en verano \(kWh\/mes\)<\/label>/);

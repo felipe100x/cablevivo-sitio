@@ -122,6 +122,28 @@ const jsonLd = JSON.stringify({
   </p>
   <Content />
 
+  <!-- Bloque de autor (frente 2, 8 dic 2026, P3-6): sin foto — no hay
+       material —. Nombre, credencial, canal, fecha, normas citadas y
+       reporte de error. La fecha ya está en la meta de arriba; aquí se
+       repite junto a la autoría, como en las fichas de autor. -->
+  <aside class="bloque-autor" aria-label="Sobre el autor">
+    <p><strong>Felipe Almarcegui</strong> — Instalador certificado SEC clase A, licencia otorgada 25 abr 2025.</p>
+    <p>
+      Publica estas mediciones en el canal
+      <a href="https://www.youtube.com/@cablevivo" target="_blank" rel="noopener noreferrer">CABLE VIVO en YouTube <span class="sr-only">(abre en pestaña nueva)</span></a>.
+    </p>
+    <p>
+      Última revisión: {fecha}. Normas citadas: {esSolar
+        ? 'Ley 20.571 y Ley 21.118 (Net Billing); DS N° 8 y sus pliegos RIC; declaración TE4 ante la SEC.'
+        : 'DS N° 8 y sus pliegos RIC (RIC N° 03 y N° 10); NEC 2023, 210.19 y 215.2(A)(2), como referencia.'}
+    </p>
+    <p>
+      ¿Viste un error en este cálculo?
+      <a href="/sobre/">Repórtalo por correo o por WhatsApp</a>, indicando
+      la página y la frase.
+    </p>
+  </aside>
+
   <section class="ideas-clave" aria-labelledby="ideas-clave-titulo">
     <h2 id="ideas-clave-titulo">Ideas clave</h2>
     <ul>
@@ -131,9 +153,22 @@ const jsonLd = JSON.stringify({
     </ul>
   </section>
 
+  <!-- Ruta de aprendizaje (frente 2, 8 dic 2026, P3-5): secuencia
+       «Empieza aquí…» con anterior/siguiente entre los dos artículos
+       que existen (caída → solar). Sin inventar artículos: el paso 1 es
+       la caída y el paso 2 es el solar. -->
+  <p class="ruta-etiqueta">Ruta de aprendizaje · {esSolar ? 'Paso 2 de 2' : 'Paso 1 de 2: empieza aquí'}</p>
   <nav class="prev-next" aria-label="Seguir leyendo">
-    <a href="/guias/">← Todas las guías</a>
-    <a href={calculadoraHref}>{calculadoraTitulo}</a>
+    {esSolar ? (
+      <a href="/guias/fallas/caida-de-tension-cable-largo/">← Anterior: Caída de tensión: el cable es el culpable</a>
+    ) : (
+      <a href="/guias/">← Todas las guías</a>
+    )}
+    {esSolar ? (
+      <a href={calculadoraHref}>{calculadoraTitulo}</a>
+    ) : (
+      <a href="/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/">Siguiente: ¿Cuántos paneles solares necesito? →</a>
+    )}
   </nav>
 
   <section aria-labelledby="relacionados-titulo">
@@ -162,14 +197,60 @@ const jsonLd = JSON.stringify({
             descripcion="Haz la cuenta con tus datos: largo, corriente y sección, con el veredicto del 3% y la sección mínima."
             icono="calculadora"
           />
+          <!-- Ruta de aprendizaje (frente 2, P3-5): el siguiente paso
+               tras la caída es el artículo solar, no el índice. -->
           <TarjetaContenido
-            href="/guias/"
-            titulo="Todas las guías"
-            descripcion="Fallas, componentes y energía solar: cada guía responde un síntoma con mediciones, tablas y la norma chilena."
-            icono="guias"
+            href="/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/"
+            titulo="¿Cuántos paneles solares necesito para una casa en Chile?"
+            descripcion="La cuenta con tu boleta en 3 pasos: qué es una hora sol pico, cuántos paneles caben en tu techo y qué exige la norma chilena."
+            icono="chevron"
           />
         </>
       )}
     </div>
   </section>
+
+  <script is:inline>
+    // Frente 2 (8 dic 2026, T7): contadores que «cuentan» al hacer scroll
+    // en el artículo solar (cifras del gráfico junio/enero: 45,5 y
+    // 101,4 kWh). Vanilla, sin librerías; una sola vez por cifra; sin
+    // movimiento con prefers-reduced-motion (muestra el valor final).
+    // El texto inicial ya es el valor final: sin JS no cambia nada.
+    (function () {
+      var els = document.querySelectorAll('[data-contar]');
+      if (!els.length) return;
+      function formato(n) { return n.toFixed(1).replace('.', ','); }
+      function animar(el) {
+        var fin = parseFloat(el.getAttribute('data-contar'));
+        var sufijo = el.getAttribute('data-sufijo') || '';
+        if (!isFinite(fin)) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          el.textContent = formato(fin) + sufijo;
+          return;
+        }
+        var inicio = null;
+        var dur = 900;
+        function paso(t) {
+          if (inicio === null) inicio = t;
+          var p = Math.min((t - inicio) / dur, 1);
+          el.textContent = formato(fin * p) + sufijo;
+          if (p < 1) requestAnimationFrame(paso);
+        }
+        requestAnimationFrame(paso);
+      }
+      if (!('IntersectionObserver' in window)) {
+        els.forEach(animar);
+        return;
+      }
+      var ob = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (e) {
+          if (e.isIntersecting) {
+            ob.unobserve(e.target);
+            animar(e.target);
+          }
+        });
+      }, { threshold: 0.5 });
+      els.forEach(function (el) { ob.observe(el); });
+    })();
+  </script>
 </Layout>

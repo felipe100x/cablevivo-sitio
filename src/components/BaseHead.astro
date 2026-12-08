@@ -51,3 +51,27 @@ const ogImage = image ?? new URL('/og/og-cablevivo.webp', Astro.site).href;
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
 {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+<!-- CSS critico de layout (corrección CLS, 8 dic 2026): el orden visual
+     de las calculadoras en el primer pintado. El reorden móvil por
+     `order: -1` SE ELIMINÓ (el formulario va primero en el DOM: en carga
+     fría el primer pintado ocurre antes de que el formulario exista y
+     ningún CSS puede reordenar lo que aún no existe; el salto era de
+     ~6.000 px, CLS 0,79). Lo que queda aquí es lo que el DOM no resuelve
+     solo: el lado a lado de escritorio (grid) y el diagrama arriba en el
+     artículo incrustado (restauración con order). Fuente de verdad:
+     src/styles/global.css — mantener ambas sincronizadas. -->
+<style is:inline>
+  @media (min-width: 720px) {
+    .calculadora:not(.calculadora-lado) { display: flex; flex-direction: column; }
+    .calculadora:not(.calculadora-lado) > details.diagrama-detalle,
+    .calculadora:not(.calculadora-lado) > p.calc-intro,
+    .calculadora:not(.calculadora-lado) > p.disclaimer-norma { order: -1; }
+    .calculadora:not(.calculadora-lado) > form { min-width: 0; }
+  }
+  @media (min-width: 1100px) {
+    .calculadora-lado { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.5rem; align-items: start; }
+    .calculadora-lado > :not(form) { grid-column: 1; min-width: 0; }
+    .calculadora-lado > form { grid-column: 2; grid-row: 1 / span 10; min-width: 0; }
+    .calculadora-lado .calc-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

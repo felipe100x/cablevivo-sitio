@@ -134,8 +134,10 @@ test('Diseno-10: jerarquía de botones en las calculadoras (copiar principal, co
   const solar = leer('calculadoras/cuantos-paneles-solares/index.html');
   assert.match(solar, /<button type="button" class="btn-secundario" id="solar-correo">Enviar por correo a contacto@cablevivo\.cl<\/button>/);
   assert.match(solar, /<button type="button" class="btn-secundario" id="solar-whatsapp">Enviar por WhatsApp<\/button>/);
-  // «Ver resultado ↓» sigue siendo grafito/amarillo (navegación, no cálculo).
-  assert.match(caida, /<button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Ver resultado ↓<\/button>/);
+  // CAMBIO 8 dic 2026 (frente 2, P1-3): «Ver resultado ↓» → botón con
+  // el resultado («Calcular mi caída de tensión ↓»); sigue siendo
+  // grafito/amarillo (navegación, no cálculo).
+  assert.match(caida, /<button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Calcular mi caída de tensión ↓<\/button>/);
 });
 
 test('Diseno-11: aire en las zonas densas (resultado y descripción de sección)', () => {

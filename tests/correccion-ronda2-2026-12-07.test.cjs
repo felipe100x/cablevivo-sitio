@@ -149,7 +149,10 @@ test('R2-11a: la coma es solo decimal; «300, 280» ya no son dos boletas', () =
   assert.throws(() => solar.promedioBoletas('300, 280'), /punto y coma/);
   const html = leer(SOLAR);
   assert.match(html, /placeholder="Ej\.: 312; 280; 305"/);
-  assert.match(html, /separados por punto y coma\. Usa punto para los decimales \(por ejemplo, 312\.5\)/);
+  // CAMBIO 8 dic 2026 (frente 2, residual coma decimal): la ayuda decía
+  // «Usa punto para los decimales», pero el parser acepta coma y punto
+  // (la coma es el decimal chileno). Ahora: coma primero, punto también vale.
+  assert.match(html, /separados por punto y coma\. La coma es el decimal \(por ejemplo, 312,5\); el punto también vale\./);
 });
 
 // ---------- Ítem 11b: orientación junto a la generación ----------

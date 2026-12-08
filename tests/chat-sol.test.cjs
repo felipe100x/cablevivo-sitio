@@ -184,12 +184,17 @@ test('W12: botón de contacto al pie del panel (7 dic 2026)', () => {
   assert.ok(!leer('404.html').includes('Hablar con un instalador certificado clase A'), 'el contacto se coló en la 404');
 });
 
-test('W11: el botón es grande y visible, con pulso que respeta reduced-motion', () => {
+test('W11: el botón es compacto y visible, con pulso que respeta reduced-motion', () => {
   const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
   assert.ok(comp.includes('@keyframes sol-pulso'), 'falta el pulso de atención');
   assert.ok(comp.includes('animation: sol-pulso'), 'el botón no usa el pulso');
   assert.ok(comp.includes('prefers-reduced-motion: reduce'), 'el pulso no respeta reduced-motion');
-  assert.ok(comp.includes('padding: 0.85rem 1.35rem'), 'el botón no es más grande que antes');
+  // ACTUALIZACIÓN JUSTIFICADA (8 dic 2026, corrección Sol): el botón de
+  // escritorio es compacto («☀ Sol», padding 0.6rem 0.9rem, igual que en
+  // móvil). El texto largo «Pregúntale a Sol» (0.85rem 1.35rem, 227×62 px)
+  // tapaba el 17 % del ancho de los campos de la columna derecha en las
+  // calculadoras; medido antes/después, el tapa baja a 0 en escritorio.
+  assert.ok(comp.includes('padding: 0.6rem 0.9rem'), 'el botón no es compacto');
   assert.ok(leer(HOME).includes('Pregúntale a Sol'), 'falta la etiqueta del botón en home');
 });
 

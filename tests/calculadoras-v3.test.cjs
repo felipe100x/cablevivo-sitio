@@ -22,11 +22,17 @@ const HOME = 'index.html';
 test('V3-10: dibujo abierto por defecto en ambas calculadoras (causa raíz: el plegado escondía los cambios)', () => {
   const caida = leer(CALC);
   assert.match(caida, /<details class="diagrama-detalle" id="explorar-dibujo" open>/);
-  // El dibujo va ANTES del formulario (entra en la primera pantalla).
-  assert.ok(caida.indexOf('id="explorar-dibujo"') < caida.indexOf('id="calc-form"'), 'el dibujo va antes del formulario');
+  // ACTUALIZACIÓN JUSTIFICADA (8 dic 2026, corrección CLS): el FORMULARIO
+  // va ANTES del dibujo en el DOM. Antes el dibujo iba primero y en carga
+  // fría el primer pintado lo mostraba arriba y saltaba ~6.000 px cuando
+  // se parseaba el formulario (CLS 0,79); ningún CSS puede reordenar lo
+  // que aún no existe en el DOM. El orden VISUAL no cambia: en móvil el
+  // formulario ya iba primero; en escritorio dedicado el grid pone el
+  // dibujo a la izquierda; en el artículo el dibujo vuelve arriba con CSS.
+  assert.ok(caida.indexOf('id="calc-form"') < caida.indexOf('id="explorar-dibujo"'), 'el formulario va antes del dibujo en el DOM');
   const solar = leer(SOLAR);
   assert.match(solar, /<details class="diagrama-detalle" id="explorar-casa" open>/);
-  assert.ok(solar.indexOf('id="explorar-casa"') < solar.indexOf('id="solar-form"'), 'la casa va antes del formulario');
+  assert.ok(solar.indexOf('id="solar-form"') < solar.indexOf('id="explorar-casa"'), 'el formulario va antes de la casa en el DOM');
   // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 13):
   // la ficha del panel ya NO es un <details> aparte: vive DENTRO del
   // popover de la casa (#casa-popover-ficha, construida por
@@ -178,10 +184,13 @@ test('B3b: singular «1 panel», no «1 paneles»', () => {
 // ACTUALIZACIÓN JUSTIFICADA (6 dic 2026, auditoría continua, punto 12):
 // «Calcular y ver resultado» prometía lo que ya pasó; ahora es
 // «Ver resultado ↓» en ambas calculadoras.
-test('V3-14: botón «Ver resultado ↓» + etiqueta «Acercar / alejar» (ítem 8)', () => {
+// CAMBIO 8 dic 2026 (frente 2 de diseño, P1-3): el botón nombra el
+// resultado («Calcular mi caída de tensión ↓» / «Calcular mis paneles
+// solares ↓»); sigue siendo navegación, y la ayuda lo dice.
+test('V3-14: botón con el resultado + etiqueta «Acercar / alejar» (ítem 8)', () => {
   for (const rel of [CALC, SOLAR]) {
     const html = leer(rel);
-    assert.match(html, /Ver resultado ↓<\/button>/, rel);
+    assert.match(html, /Calcular (mi caída de tensión|mis paneles solares) ↓<\/button>/, rel);
     assert.doesNotMatch(html, /Calcular y ver resultado<\/button>/, rel);
     assert.match(html, /class="diagrama-zoom-etiqueta"[^>]*>Acercar \/ alejar<\/span>/, rel);
   }
@@ -278,7 +287,10 @@ test('V3-18: densidad — norma tras el resultado (caída); parámetros adiciona
 
 test('V3-19: aire visual §9 — títulos, ayuda 16 px, gaps en múltiplos de 8', () => {
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /h3 \{ font-size: 1\.375rem; margin-top: 2rem; \}/);
+  // CAMBIO 8 dic 2026 (frente 1 de diseño, P2-6): el H3 usa el paso
+  // --step-1 de la escala fluida Utopia (19–22 px) en vez del tamaño
+  // fijo 1,375 rem; el resto del aire (§9) no cambia.
+  assert.match(css, /h3 \{ font-size: var\(--step-1\); margin-top: 2rem; \}/);
   assert.match(css, /\.campo-ayuda \{[^}]*font-size: 1rem;/);
   assert.match(css, /\.seccion-desc \{[^}]*font-size: 1rem;/);
   assert.match(css, /label \{[^}]*margin-top: 1rem;/);

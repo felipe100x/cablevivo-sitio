@@ -18,9 +18,11 @@ import ChannelCard from '../../../components/ChannelCard.astro';
 
 # Caída de tensión: el cable es el culpable
 
-<p class="respuesta-corta"><strong>Respuesta corta:</strong> si un motor está lejos del tablero, parte de la tensión se pierde en el cable. En este ejemplo se supone una bomba a 80 metros, a 20 °C, con 10 A cuando ya está andando y 50 A al arrancar, y sin desfase entre tensión y corriente (eso es «cos φ = 1»: toda la corriente mueve el motor). Son supuestos, no mediciones: los valores cambian si tu bomba, tu cable o tu temperatura son distintos. <strong>Al arrancar (50 A) le llegan solo 165 V; en marcha (10 A) le llegan 209 V</strong>, aunque en el tablero haya 220 V. La solución no es subir el breaker: es subir la sección, acortar el recorrido o subir la tensión.</p>
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> si un motor está lejos del tablero, parte de la tensión se pierde en el cable. En este ejemplo, a 80 m y con 2,5 mm², <strong>al arrancar le llegan solo 165 V y en marcha 209 V</strong>, aunque en el tablero haya 220 V. Son supuestos, no mediciones.</p>
 
 <p><a class="btn-primario" href="#calculadora">Ir a la calculadora de caída de tensión</a><br /><span class="meta">Sin registro · 30 segundos</span></p>
+
+<DiagramaCircuito />
 
 <Toc />
 
@@ -33,8 +35,6 @@ import ChannelCard from '../../../components/ChannelCard.astro';
   mínima que entrega es solo por caída de tensión y no verifica la corriente
   admisible (ampacidad).
 </div>
-
-<DiagramaCircuito />
 
 ## La ilustración: 220 V en el tablero, 165 V en la bomba
 

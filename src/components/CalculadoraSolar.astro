@@ -16,48 +16,20 @@
 // 2026 en /guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/
 // y enlaza esta calculadora (botón, «Siguiente paso» y relacionados).
 import CasaSolar from './CasaSolar.astro';
+interface Props {
+  // Frente 2 (8 dic 2026, P1-2): true solo en la página dedicada. En
+  // escritorio, la casa a la izquierda y el formulario a la derecha, con
+  // el primer campo en el primer pantallazo. Sin uso hoy en otro lado.
+  panelLateral?: boolean;
+}
+const { panelLateral = false } = Astro.props;
 ---
 
-<section class="calculadora calculadora-solar" id="calculadora-solar" aria-labelledby="titulo-calculadora-solar">
+<section class={panelLateral ? 'calculadora calculadora-solar calculadora-lado' : 'calculadora calculadora-solar'} id="calculadora-solar" aria-labelledby="titulo-calculadora-solar">
   <!-- H2 solo para lectores de pantalla (consenso GPT+Gemini 6 dic 2026,
        diseño compacto): el H1 de la página ya dice lo mismo. El
        aria-labelledby sigue funcionando. -->
   <h2 id="titulo-calculadora-solar" class="sr-only">Calculadora solar</h2>
-    <!-- Explorar la casa (6 dic 2026, ronda v3): ABIERTA por defecto y ANTES
-         del formulario — la casa plegada al final era la causa raíz de que
-         el usuario no viera ningún dibujo al entrar. -->
-    <!-- Corrección auditoría continua 6 dic 2026, punto 13: la ficha
-         plegada aparte (#solar-ficha, con su propio editor duplicado)
-         SE ELIMINA. Había dos mecanismos para el mismo clic (popover
-         para editar + ficha plegada para consultar) y el visitante no
-         veía que abajo había aparecido una ficha (el registro dio
-         «FALLO ficha no abierta»). Ahora hay UN SOLO mecanismo: al clicar
-         un panel se abre el popover «Editar paneles» y la ficha vive
-         DENTRO de él (solar-diagrama.js la dibuja con el último
-         resultado), junto a los campos que editan los mismos datos. La
-         selección identifica el panel; los cambios se aplican a todos los
-         paneles iguales (aviso dentro del popover). -->
-    <details class="diagrama-detalle" id="explorar-casa" open>
-      <summary>
-        <span class="summary-cuerpo">
-          <span class="summary-titulo">Explorar la casa</span>
-          <span class="summary-desc">Haz clic o toca un panel para ver su ficha y editar sus datos.</span>
-        </span>
-      </summary>
-      <CasaSolar />
-    </details>
-
-  <p>
-    Cuántos paneles solares necesita una casa según su consumo mensual, la
-    potencia del panel y las horas sol pico de su comuna, con y sin margen de
-    seguridad.
-  </p>
-  <p class="disclaimer-norma">
-    Estimación educativa de paneles, inversor y baterías. No reemplaza el
-    diseño de la instalación, la estructura ni las protecciones. La
-    instalación debe realizarla un instalador autorizado SEC, con
-    declaración TE4.
-  </p>
 
   <noscript>
     <p class="aviso">
@@ -90,7 +62,7 @@ import CasaSolar from './CasaSolar.astro';
         <div>
           <label for="solar-boletas">Promedio de boletas (opcional)</label>
           <input id="solar-boletas" name="boletas" type="text" placeholder="Ej.: 312; 280; 305" inputmode="decimal" aria-describedby="ayuda-solar-boletas" />
-          <p class="campo-ayuda" id="ayuda-solar-boletas">Escribe los consumos mensuales de varias boletas, separados por punto y coma. Usa punto para los decimales (por ejemplo, 312.5). El promedio alimenta el consumo de arriba.</p>
+          <p class="campo-ayuda" id="ayuda-solar-boletas">Escribe los consumos mensuales de varias boletas, separados por punto y coma. La coma es el decimal (por ejemplo, 312,5); el punto también vale. El promedio alimenta el consumo de arriba.</p>
           <p class="campo-ayuda" id="solar-boletas-promedio"></p>
         </div>
 
@@ -406,8 +378,10 @@ import CasaSolar from './CasaSolar.astro';
         <p>
           <!-- Punto 12 (auditoría continua 6 dic 2026): «Calcular y ver
                resultado» prometía lo que ya pasó (el resultado se
-               actualiza solo). Ahora es «Ver resultado ↓»: navegación. -->
-          <button type="button" class="btn-ver-resultado" id="solar-ver-resultado">Ver resultado ↓</button>
+               actualiza solo). Frente 2 (8 dic 2026, P1-3): el botón
+               nombra el resultado («Calcular mis paneles solares ↓»);
+               sigue siendo navegación, y la ayuda de abajo lo dice. -->
+          <button type="button" class="btn-ver-resultado" id="solar-ver-resultado">Calcular mis paneles solares ↓</button>
         </p>
         <p class="campo-ayuda">El resultado se actualiza solo al cambiar un valor; este botón solo te lleva hasta él.</p>
       </section>
@@ -602,8 +576,75 @@ import CasaSolar from './CasaSolar.astro';
     </details>
   </form>
 
+    <!-- Explorar la casa (6 dic 2026, ronda v3): ABIERTA por defecto.
+         ORDEN DEL DOM (corrección CLS 8 dic 2026): el formulario va
+         ANTES que la casa en el DOM — mismo motivo que en la calculadora
+         de caída (el primer pintado en carga fría mostraba la casa
+         arriba y saltaba ~6.000 px al parsearse el formulario, CLS 0,26
+         en solar). El orden VISUAL no cambia (ver el comentario del
+         diagrama en CalculadoraCaidaTension.astro). -->
+    <!-- Corrección auditoría continua 6 dic 2026, punto 13: la ficha
+         plegada aparte (#solar-ficha, con su propio editor duplicado)
+         SE ELIMINA. Había dos mecanismos para el mismo clic (popover
+         para editar + ficha plegada para consultar) y el visitante no
+         veía que abajo había aparecido una ficha (el registro dio
+         «FALLO ficha no abierta»). Ahora hay UN SOLO mecanismo: al clicar
+         un panel se abre el popover «Editar paneles» y la ficha vive
+         DENTRO de él (solar-diagrama.js la dibuja con el último
+         resultado), junto a los campos que editan los mismos datos. La
+         selección identifica el panel; los cambios se aplican a todos los
+         paneles iguales (aviso dentro del popover). -->
+    <details class="diagrama-detalle" id="explorar-casa" open>
+      <summary>
+        <span class="summary-cuerpo">
+          <span class="summary-titulo">Explorar la casa</span>
+          <span class="summary-desc">Haz clic o toca un panel para ver su ficha y editar sus datos.</span>
+        </span>
+      </summary>
+      <CasaSolar />
+    </details>
+
+  <p class="calc-intro">
+    Cuántos paneles solares necesita una casa según su consumo mensual, la
+    potencia del panel y las horas sol pico de su comuna, con y sin margen de
+    seguridad.
+  </p>
+
+  <p class="disclaimer-norma">
+    Estimación educativa de paneles, inversor y baterías. No reemplaza el
+    diseño de la instalación, la estructura ni las protecciones. La
+    instalación debe realizarla un instalador autorizado SEC, con
+    declaración TE4.
+  </p>
+
   <p id="solar-anuncio" class="sr-only" aria-live="polite"></p>
 </section>
+
+<script is:inline>
+  // Frente 2 (8 dic 2026, T16): microinteracción con propósito, igual
+  // que en la caída. El resultado aparece con un gesto suave al
+  // actualizarse (clase .destello, pausa mínima de 800 ms); el botón
+  // cambia de estado al pulsarlo. Solo presentación: no toca la lógica
+  // de cálculo ni las cifras.
+  (function () {
+    var res = document.getElementById('solar-resultado');
+    var form = document.getElementById('solar-form');
+    var ultimo = 0;
+    if (form && res) form.addEventListener('input', function () {
+      var ahora = Date.now();
+      if (ahora - ultimo < 800) return;
+      ultimo = ahora;
+      res.classList.remove('destello');
+      void res.offsetWidth;
+      res.classList.add('destello');
+    });
+    var btn = document.getElementById('solar-ver-resultado');
+    if (btn) btn.addEventListener('click', function () {
+      btn.classList.add('pulsado');
+      setTimeout(function () { btn.classList.remove('pulsado'); }, 1500);
+    });
+  })();
+</script>
 
 <script src="/js/datos/medidas-solar.js" defer></script>
 <script src="/js/calculadora-solar.js" defer></script>

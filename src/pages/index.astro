@@ -8,11 +8,24 @@
 // la solar; el esquema abstracto se reemplaza por el diagrama v3 real
 // (imagen visible sin clicar); «Calculadoras» sube por encima de
 // «Artículos» — el blog y los recursos van bajo el primer cálculo.
+// Frente 2 (8 dic 2026, P1-1/P3-1/T1/T2/T9): H1 con la promesa (el
+// síntoma, 7 palabras), no con la marca; apertura con lo que SÍ hay
+// (nada de vender escasez); orden de landing con lo que existe:
+// hero con sello clase A → prueba con datos reales y verificables →
+// problema en llano → solución en 3 pasos honestos → FAQ de objeciones
+// reales → CTA final. Sin testimonios: no hay reales verificados.
+// Sort explícito por fecha de publicación (auditoría 7 dic 2026: en vivo
+// el orden salía invertido porque getCollection va sin sort).
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import TarjetaContenido from '../components/TarjetaContenido.astro';
 
 const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
+// Orden de publicación (caída 5 dic 2026, solar 6 dic 2026): explícito,
+// para que el orden no dependa del orden interno de la colección.
+const articulosOrdenados = [...articulos].sort(
+  (a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf(),
+);
 // Tiempo de lectura (8 dic 2026, lote diseño): la misma fórmula del
 // artículo ([...slug].astro: palabras / 240, mínimo 1 min), para que la
 // tarjeta muestre lo mismo que declara el artículo (caída 10 min,
@@ -21,11 +34,44 @@ const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(
 const url = new URL('/', Astro.site).href;
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'CABLE VIVO',
-  url,
-  inLanguage: 'es-CL',
-  description: 'Electricidad y automatización: fallas, componentes y energía solar, con calculadoras y norma chilena.',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: 'CABLE VIVO',
+      url,
+      inLanguage: 'es-CL',
+      description: 'Electricidad y automatización: fallas, componentes y energía solar, con calculadoras y norma chilena.',
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: '¿Esto reemplaza el cálculo de un profesional?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. Es una estimación educativa para aprender y estimar. El proyecto, la visita y la decisión final son de un instalador autorizado SEC. La calculadora muestra la fórmula y los supuestos para que puedas revisarla con él.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: '¿Para qué norma está calculado?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Para Chile: el DS N° 8 y sus pliegos RIC. En caída de tensión, el 3% es una recomendación del NEC y un criterio de diseño, no una exigencia chilena. En solar, rige el Net Billing (Ley 20.571, modificada por la Ley 21.118) y la instalación se declara con el formulario TE4.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: '¿Tengo que registrarme o dejar mi WhatsApp para ver el resultado?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. Las calculadoras son gratis y sin registro, y el resultado se ve en la misma página. No hay backend que reciba tus datos.',
+          },
+        },
+      ],
+    },
+  ],
 });
 ---
 <Layout
@@ -36,17 +82,14 @@ const jsonLd = JSON.stringify({
 >
   <section class="hero" aria-labelledby="titulo-home">
     <div>
-      <!-- Decisión 16 (auditoría continua 6 dic 2026; Gemini + 2.º agente;
-           GPT sin respuesta: su proceso quedó colgado sin CPU 14 min y se
-           terminó): el H1 ya no es solo la marca; lleva la frase con la
-           palabra clave. El párrafo ya no repite la frase. -->
-      <h1 id="titulo-home">CABLE VIVO: Electricidad y automatización en simple</h1>
+      <p class="hero-marca"><img src="/favicon.svg" alt="" width="32" height="32" />CABLE VIVO</p>
+      <h1 id="titulo-home">Tu bomba no arranca: revisa el cable</h1>
+      <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
       <p>
-        Cada artículo responde un síntoma con mediciones, tablas y la norma
-        chilena (el DS N° 8, el reglamento de instalaciones eléctricas, y
-        sus pliegos RIC, sus reglas técnicas). Por ahora hay un artículo:
-        por qué no arranca un motor; «salta» y «se calienta» están en
-        preparación. Verifica la norma de tu país.
+        Hay dos calculadoras gratis, sin registro, y dos guías con la cuenta
+        completa: por qué no arranca una bomba lejos del tablero y cuántos
+        paneles solares necesita una casa. Con mediciones, tablas y la
+        norma chilena.
       </p>
       <p class="hero-accesos">
         <a class="btn-primario" href="/calculadoras/caida-de-tension/">Calcula la caída de tensión de tu cable</a>
@@ -69,6 +112,112 @@ const jsonLd = JSON.stringify({
     </figure>
   </section>
 
+  <section class="prueba-ancha" aria-labelledby="prueba-titulo">
+    <h2 id="prueba-titulo">Los datos, con su fuente</h2>
+    <div class="prueba">
+      <figure>
+        <p class="prueba-cifra">5,73 horas sol pico</p>
+        <figcaption>
+          Promedio anual en Santiago, plano inclinado 28° al norte. Fuente:
+          Explorador Solar, Ministerio de Energía / Universidad de Chile.
+        </figcaption>
+      </figure>
+      <figure>
+        <p class="prueba-cifra">$203,49 neto por kWh</p>
+        <figcaption>
+          Lo que pagaba un hogar en Santiago por el kWh consumido (pliego
+          Enel, octubre de 2026); lo inyectado valía $110,46. Por eso generar
+          no es lo mismo que dejar de pagar.
+        </figcaption>
+      </figure>
+      <figure>
+        <p class="prueba-cifra">2 calculadoras gratis</p>
+        <figcaption>
+          Sin registro y con la fórmula y los supuestos a la vista. El
+          resultado no se bloquea detrás de WhatsApp ni de un correo.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="problema-titulo">
+    <h2 id="problema-titulo">El problema</h2>
+    <p>
+      Una bomba nueva, a 80 metros del tablero, que a veces no arranca. El
+      cable es largo y delgado, y al arrancar la tensión que llega no alcanza.
+      Cambiar el cable sin hacer la cuenta es gastar a ciegas: con 4 mm² la
+      caída es 6,9 V y con 6 mm² es 4,6 V, y solo una de las dos cumple el
+      criterio.
+    </p>
+    <p>
+      Y una casa que quiere paneles solares no sabe cuántos necesita: la
+      boleta dice kWh, el panel dice W, y el sol de Santiago no es el de
+      Puerto Montt. La cuenta se hace con tres datos, y está en la guía.
+    </p>
+  </section>
+
+  <section aria-labelledby="solucion-titulo">
+    <h2 id="solucion-titulo">Cómo se resuelve, en 3 pasos</h2>
+    <ol class="pasos">
+      <li>
+        <strong>1. Calcula</strong>
+        Usa la calculadora gratis, sin registro: pon tus datos y ve el
+        resultado al instante.
+      </li>
+      <li>
+        <strong>2. Revisa el resultado</strong>
+        La fórmula, los supuestos y la norma están a la vista. Si algo no
+        cuadra con tu caso, la cuenta te lo dice.
+      </li>
+      <li>
+        <strong>3. Habla con el instalador</strong>
+        Lleva la cuenta copiada o impresa. La decisión y el trabajo los hace
+        un instalador autorizado SEC; esta página no promete visitas
+        técnicas ni instalaciones.
+      </li>
+    </ol>
+  </section>
+
+  <section class="faq-home" id="faq-home" aria-labelledby="faq-titulo">
+    <h2 id="faq-titulo">Preguntas frecuentes</h2>
+    <details>
+      <summary>¿Esto reemplaza el cálculo de un profesional?</summary>
+      <p>
+        No. Es una estimación educativa para aprender y estimar. El proyecto,
+        la visita y la decisión final son de un instalador autorizado SEC.
+        La calculadora muestra la fórmula y los supuestos para que puedas
+        revisarla con él.
+      </p>
+    </details>
+    <details>
+      <summary>¿Para qué norma está calculado?</summary>
+      <p>
+        Para Chile: el DS N° 8 y sus pliegos RIC. En caída de tensión, el 3%
+        es una recomendación del NEC y un criterio de diseño, no una
+        exigencia chilena. En solar, rige el Net Billing (Ley 20.571,
+        modificada por la Ley 21.118) y la instalación se declara con el
+        formulario TE4.
+      </p>
+    </details>
+    <details>
+      <summary>¿Tengo que registrarme o dejar mi WhatsApp para ver el resultado?</summary>
+      <p>
+        No. Las calculadoras son gratis y sin registro, y el resultado se ve
+        en la misma página. No hay backend que reciba tus datos.
+      </p>
+    </details>
+  </section>
+
+  <section class="cta-final" aria-labelledby="cta-final-titulo">
+    <h2 id="cta-final-titulo">Haz la cuenta con tus datos</h2>
+    <p>
+      Gratis, sin registro. El resultado se ve en la misma página.
+    </p>
+    <p>
+      <a class="btn-primario" href="/calculadoras/caida-de-tension/">Calcula la caída de tensión de tu cable</a>
+    </p>
+  </section>
+
   <h2>Calculadoras</h2>
   <div class="tarjetas">
     <div>
@@ -78,6 +227,7 @@ const jsonLd = JSON.stringify({
         descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
         icono="calculadora"
         imagen="/img/diagrama-caida.svg"
+        recorte="tablero"
         meta="Ejemplo: bomba a 80 m"
       />
       <!-- 8 dic 2026, lote diseño (Entusiasta GPT, 2.ª pasada): quien
@@ -90,6 +240,7 @@ const jsonLd = JSON.stringify({
       descripcion="Según tu consumo mensual, si caben en el techo y qué baterías convienen."
       icono="sol"
       imagen="/img/casa-solar.svg"
+      recorte="paneles"
       meta="Ejemplo: casa de 300 kWh/mes"
     />
   </div>
@@ -97,12 +248,12 @@ const jsonLd = JSON.stringify({
   <h2>Artículos</h2>
   <div class="tarjetas">
     {
-      articulos.map((a) => (
+      articulosOrdenados.map((a) => (
         <TarjetaContenido
           href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}
           titulo={a.data.title.replace(' | CABLE VIVO', '')}
           descripcion={a.data.description}
-          icono={a.data.category === 'fallas' ? 'rayo' : 'guias'}
+          icono={a.data.category === 'fallas' ? 'rayo' : 'chevron'}
           meta={`${minutos(a)} min de lectura`}
         />
       ))

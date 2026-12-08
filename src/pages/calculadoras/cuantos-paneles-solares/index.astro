@@ -47,9 +47,14 @@ const jsonLd = JSON.stringify({
     <a href="/">Inicio</a> › <a href="/calculadoras/">Calculadoras</a> › Calculadora solar
   </nav>
 
-  <h1>Calculadora solar: ¿cuántos paneles necesito?</h1>
+  <h1>Calcula cuántos paneles solares necesita tu casa</h1>
 
-  <CalculadoraSolar />
+  <!-- Sello clase A (corrección 8 dic 2026): la propuesta P1-5 pedía el
+       sello en home Y calculadoras; estaba solo en la home. Misma
+       pastilla que el hero (clase .hero-sello). -->
+  <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
+
+  <CalculadoraSolar panelLateral />
 
   <p>
     Cuántos paneles solares necesita una casa según su consumo mensual, la

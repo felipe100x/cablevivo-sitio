@@ -4,7 +4,7 @@
 // respuesta corta) y en la página dedicada. Lógica: /js/calculadora-caida-tension.js v9 (motor) +
 // /js/calculadora-ui.js (UI, estado único) + /js/caida-diagrama.js
 // (diagrama interactivo) + /js/datos/medidas-caida.js (medidas estándar).
-// Cálculo instantáneo on-input, sin botón «Calcular»: «Ver resultado ↓»
+// Cálculo instantáneo on-input, sin botón «Calcular»: «Calcular mi caída de tensión ↓»
 // solo valida, desplaza y enfoca.
 // Carga diferida (corrección auditoría continua 6 dic 2026, punto 6):
 // en el artículo el JS de la calculadora (166 KB) solo se carga al
@@ -27,38 +27,21 @@ interface Props {
   comoHref?: string;
   // Carga diferida (punto 6): true solo en el artículo incrustado.
   cargaDiferida?: boolean;
+  // Frente 2 (8 dic 2026, P1-2): true solo en la página dedicada. En
+  // escritorio, diagrama a la izquierda y formulario a la derecha, con
+  // el primer campo en el primer pantallazo. En el artículo no se
+  // aplica: ahí el diagrama sigue arriba, apilado.
+  panelLateral?: boolean;
 }
-const { comoHref, cargaDiferida = false } = Astro.props;
+const { comoHref, cargaDiferida = false, panelLateral = false } = Astro.props;
 ---
 
-<section class="calculadora" id="calculadora" aria-labelledby="titulo-calculadora">
+<section class={panelLateral ? 'calculadora calculadora-lado' : 'calculadora'} id="calculadora" aria-labelledby="titulo-calculadora">
   <!-- H2 solo para lectores de pantalla (consenso GPT+Gemini 6 dic 2026,
        diseño compacto): el H1 de la página ya dice lo mismo y el H2
        visible repetía el título dos veces seguidas, robando altura antes
        del dibujo en móvil. El aria-labelledby sigue funcionando. -->
   <h2 id="titulo-calculadora" class="sr-only">Calculadora de caída de tensión</h2>
-    <!-- Diagrama interactivo (6 dic 2026, ronda v3): ABIERTO por defecto y
-         JUSTO TRAS EL TÍTULO — el dibujo plegado al final era la causa raíz
-         de que el usuario no viera los cambios ni ningún dibujo al entrar.
-         El visitante ve tablero → cable → bomba sin clicar ni bajar, en la
-         primera pantalla (la intro del componente va después del dibujo). -->
-    <details class="diagrama-detalle" id="explorar-dibujo" open>
-      <summary>
-        <span class="summary-cuerpo">
-          <span class="summary-titulo">Explorar el dibujo</span>
-          <span class="summary-desc">Haz clic o toca una parte para editar su dato.</span>
-        </span>
-      </summary>
-      <DiagramaCaida />
-    </details>
-
-  <p>
-    Cambia un valor y el resultado se actualiza al instante. Los datos
-    precargados son el ejemplo de la bomba a 80 m: 220 V, monofásico, cobre,
-    80 m, 10 A en marcha y 50 A al arrancar (valor supuesto, no medido),
-    2,5 mm², 20 °C, circuito hasta la carga (ramal). El resultado muestra
-    los dos momentos: la marcha y el arranque.
-  </p>
 
   <noscript>
     <p class="aviso">
@@ -198,12 +181,13 @@ const { comoHref, cargaDiferida = false } = Astro.props;
           <p class="campo-ayuda">Grosor del conductor (la sección), en mm². «Otro valor» usa el grosor manual de «Límites y ajustes avanzados». «No la conozco» usa la sección mínima que cumple como referencia orientativa, por confirmar: el resultado queda marcado como pendiente de confirmar.</p>
         </div>
 
-        <!-- Botón «Ver resultado ↓» (F1.2, renombrado en la corrección de
-             la auditoría continua 6 dic 2026, punto 12): navegación, NO
-             cálculo. El cálculo sigue siendo instantáneo al cambiar un
-             valor; el botón solo lleva hasta el resultado. -->
+        <!-- Botón con el resultado (frente 2, 8 dic 2026, P1-3): «Calcular
+             mi caída de tensión ↓». Sigue siendo navegación, NO cálculo
+             (F1.2): el cálculo es instantáneo al cambiar un valor; el
+             botón solo lleva hasta el resultado, y la ayuda de abajo lo
+             dice. La etiqueta nombra el resultado, no el mecanismo. -->
         <p>
-          <button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Ver resultado ↓</button>
+          <button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Calcular mi caída de tensión ↓</button>
         </p>
         <p class="campo-ayuda">El resultado se actualiza solo al cambiar un valor; este botón solo te lleva hasta él.</p>
 
@@ -381,7 +365,7 @@ const { comoHref, cargaDiferida = false } = Astro.props;
         <!-- Jerarquía de acciones (8 dic 2026, lote diseño): «Copiar
              resultado» es la acción principal del resultado (btn-primario
              azul); contactar (correo, WhatsApp) e imprimir quedan como
-             secundarias. «Ver resultado ↓» sigue siendo grafito/amarillo:
+             secundarias. «Calcular mi caída de tensión ↓» sigue siendo grafito/amarillo:
              es navegación, no cálculo. -->
         <p class="calc-acciones">
           <button type="button" class="btn-primario" id="calc-copiar">Copiar resultado</button>
@@ -710,9 +694,64 @@ const { comoHref, cargaDiferida = false } = Astro.props;
     </details>
   </form>
 
+    <!-- Diagrama interactivo (6 dic 2026, ronda v3): ABIERTO por defecto.
+         ORDEN DEL DOM (corrección CLS 8 dic 2026): el formulario va
+         ANTES que el diagrama en el DOM. Antes el diagrama iba primero
+         y en carga fría el primer pintado lo mostraba arriba y saltaba
+         ~6.000 px cuando se parseaba el formulario (CLS 0,79); ningún
+         CSS puede reordenar un formulario que aún no existe en el DOM.
+         El orden VISUAL no cambia: en móvil el formulario ya iba
+         primero; en escritorio dedicado el grid pone el diagrama a la
+         izquierda; en el artículo el diagrama vuelve arriba con CSS
+         (regla de restauración en global.css). El visitante sigue
+         viendo tablero → cable → bomba sin clicar. -->
+    <details class="diagrama-detalle" id="explorar-dibujo" open>
+      <summary>
+        <span class="summary-cuerpo">
+          <span class="summary-titulo">Explorar el dibujo</span>
+          <span class="summary-desc">Haz clic o toca una parte para editar su dato.</span>
+        </span>
+      </summary>
+      <DiagramaCaida />
+    </details>
+
+  <p class="calc-intro">
+    Cambia un valor y el resultado se actualiza al instante. Los datos
+    precargados son el ejemplo de la bomba a 80 m: 220 V, monofásico, cobre,
+    80 m, 10 A en marcha y 50 A al arrancar (valor supuesto, no medido),
+    2,5 mm², 20 °C, circuito hasta la carga (ramal). El resultado muestra
+    los dos momentos: la marcha y el arranque.
+  </p>
+
   <!-- Anuncio accesible (F1.6): solo resultado estabilizado, debounce 600 ms. -->
   <p id="calc-anuncio" class="sr-only" aria-live="polite"></p>
 </section>
+
+<script is:inline>
+  // Frente 2 (8 dic 2026, T16): microinteracción con propósito. El
+  // resultado aparece con un gesto suave al actualizarse (clase
+  // .destello, con pausa mínima de 800 ms para no estrobar al arrastrar
+  // un deslizador); el botón cambia de estado al pulsarlo. No toca la
+  // lógica de cálculo ni las cifras: solo presentación.
+  (function () {
+    var res = document.getElementById('calc-resultado');
+    var form = document.getElementById('calc-form');
+    var ultimo = 0;
+    if (form && res) form.addEventListener('input', function () {
+      var ahora = Date.now();
+      if (ahora - ultimo < 800) return;
+      ultimo = ahora;
+      res.classList.remove('destello');
+      void res.offsetWidth;
+      res.classList.add('destello');
+    });
+    var btn = document.getElementById('calc-ver-resultado');
+    if (btn) btn.addEventListener('click', function () {
+      btn.classList.add('pulsado');
+      setTimeout(function () { btn.classList.remove('pulsado'); }, 1500);
+    });
+  })();
+</script>
 
 {cargaDiferida ? (
   <!-- Punto 6: en el artículo, el JS de la calculadora solo se carga al

@@ -3,10 +3,15 @@
 // completitud 5 dic 2026 (consenso GPT + Gemini 2–0).
 // Paleta clara final: fondo #FFFFFF, texto #0F172A (18,9:1 AAA), secundario
 // #334155 (10,35:1 AAA; antes #475569, oscurecido un punto por la decisión
-// 18 de la auditoría continua, 6 dic 2026), enlace/botón #1D4ED8 (5,9:1 AA). Amarillo de marca
-// #FFD400 solo no-textual (sobre grafito 12,41:1). Enlaces de texto siguen
-// en #8A4D12 (6,66:1 AA): la P5 de Gemini (cobre #C8752D, 3,48:1) se RECHAZÓ
-// con medición. Sin modo oscuro en el lanzamiento (P0-7 del estudio).
+// 18 de la auditoría continua, 6 dic 2026), CTA grafito+amarillo
+// (12,41:1; antes botón azul #1D4ED8 — frente 1 de diseño, P2-1, 8 dic
+// 2026). Amarillo de marca #FFD400 solo no-textual (sobre grafito
+// 12,41:1). Enlaces de texto siguen en #8A4D12 (6,66:1 AA): la P5 de
+// Gemini (cobre #C8752D, 3,48:1) se RECHAZÓ con medición. Sin modo oscuro
+// en el lanzamiento (P0-7 del estudio).
+// Cabecera fija solo en móvil + botón «volver arriba» (frente 1, P3-4).
+// Skip-link «Saltar al contenido» antes de la cabecera (frente 1, §d;
+// ya existía; se verifica en tests/diseno-frente1-2026-12-08.test.cjs).
 // Tipografía: Inter variable autoalojada (cuerpo/títulos/UI) en subset
 // latino SOLO (ronda v4-opt, 6 dic 2026): el @font-face completo de
 // Fontsource declaraba griego/cirílico/vietnamita y el navegador
@@ -77,12 +82,18 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         </details>
         <a href="/calculadoras/" {...actual('/calculadoras/')}>Calculadoras</a>
         <a href="/sobre/" {...actual('/sobre/')}>Sobre</a>
+        <!-- 8 dic 2026, página de afiliados: enlace plano como Calculadoras
+             y Sobre; es la única página del sitio con enlaces de afiliado. -->
+        <a href="/herramientas-que-recomiendo/" {...actual('/herramientas-que-recomiendo/')}>Herramientas que recomiendo</a>
       </nav>
     </header>
     <main id="contenido">
       <slot />
     </main>
     <footer class="site-footer">
+      <div class="footer-marca">
+        <a href="/"><img src="/favicon.svg" alt="" width="28" height="28" />CABLE VIVO</a>
+      </div>
       <div class="footer-grid">
         <nav aria-label="Pie de página">
           <p><strong>Navegación</strong></p>
@@ -91,8 +102,10 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
             <li><a href="/guias/">Guías</a></li>
             <li><a href="/guias/fallas/">Fallas</a></li>
             <li><a href="/guias/energia-solar/">Energía solar</a></li>
-            <li><a href="/calculadoras/">Calculadoras</a></li>
+            <li><a href="/calculadoras/caida-de-tension/">Calculadora de caída de tensión</a></li>
+            <li><a href="/calculadoras/cuantos-paneles-solares/">Calculadora de paneles solares</a></li>
             <li><a href="/sobre/">Sobre</a></li>
+            <li><a href="/herramientas-que-recomiendo/">Herramientas que recomiendo</a></li>
           </ul>
         </nav>
         <div>
@@ -127,5 +140,22 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
       </div>
     </footer>
     {!sinSol && <ChatSol pagina={ruta} />}
+    <button type="button" class="volver-arriba" id="volver-arriba" aria-label="Volver arriba">↑ Arriba</button>
+    <script>
+      // Volver arriba (frente 1, P3-4, 8 dic 2026): aparece al bajar
+      // 600 px; sin scroll-jacking (solo un salto al inicio, suave salvo
+      // prefers-reduced-motion). Vanilla, sin librerías.
+      (() => {
+        const btn = document.getElementById('volver-arriba');
+        if (!btn) return;
+        const reducida = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const mostrar = () => { btn.classList.toggle('visible', window.scrollY > 600); };
+        window.addEventListener('scroll', mostrar, { passive: true });
+        mostrar();
+        btn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: reducida ? 'auto' : 'smooth' });
+        });
+      })();
+    </script>
   </body>
 </html>

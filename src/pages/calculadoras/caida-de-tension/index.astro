@@ -48,9 +48,14 @@ const jsonLd = JSON.stringify({
     <a href="/">Inicio</a> › <a href="/calculadoras/">Calculadoras</a> › Calculadora de caída de tensión
   </nav>
 
-  <h1>Calculadora de caída de tensión</h1>
+  <h1>Calcula la caída de tensión en 30 segundos</h1>
 
-  <CalculadoraCaidaTension comoHref="#metodo" />
+  <!-- Sello clase A (corrección 8 dic 2026): la propuesta P1-5 pedía el
+       sello en home Y calculadoras; estaba solo en la home. Misma
+       pastilla que el hero (clase .hero-sello). -->
+  <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
+
+  <CalculadoraCaidaTension comoHref="#metodo" panelLateral />
 
   <p>
     Cuánta tensión se pierde en un tramo de cable según su largo y sección, y

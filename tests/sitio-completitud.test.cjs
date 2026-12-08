@@ -44,9 +44,13 @@ const existe = (rel) => fs.existsSync(path.join(DIST, rel));
 // CAMBIO 8 dic 2026 (ronda 2 de correcciones, 2.ª auditoría): ítem 13
 // (aclaración cos φ 0,85 junto al ejemplo), se quita la referencia
 // interna «PLAN §5» del cuerpo y la mínima pasa a decir «solo en
-// marcha» con los 197,1 V al arrancar. Conteo canónico 2.176 → 2.231.
-// Nuevo md5 medido con el mismo método (scripts/conteo-palabras.mjs).
-const MD5_V7 = '1391ae652915bd6a85a3a6c84a2447fa';
+// CAMBIO 8 dic 2026 (frente 2 de diseño, P1-4): la respuesta corta se
+// acorta a 2–3 líneas con la cifra clave (121 → 51 palabras) y el
+// diagrama de apertura sube antes del TOC. Conteo canónico 2.231 → 2.161
+// (sobre el techo de 2.000 del PLAN §4; se anota, no se recorta
+// contenido aprobado). Nuevo md5 medido con el mismo método
+// (scripts/conteo-palabras.mjs).
+const MD5_V7 = 'c847391d238d4e6806853a8c8c6bdf35';
 const textoVisibleV7 = () => {
   let src = fs.readFileSync(
     path.join(RAIZ, 'src/content/articulos/fallas/caida-de-tension-cable-largo.mdx'),
@@ -97,14 +101,15 @@ test('D1: el §2 v7 del artículo no cambió ni una palabra (md5)', () => {
 // generan 227,7 kWh frente a 300 kWh de consumo). Conteo canónico
 // 2.230 → 2.262 (sobre el techo de 2.000 del PLAN §4; se anota, no se
 // recorta contenido aprobado). Nuevo md5 medido con el mismo método.
-// CAMBIO 8 dic 2026 (lote diseño, corrección total): gráfico sencillo
-// junio vs. enero tras la frase de 45,5 / 101,4 kWh (SVG por código,
-// solo esas cifras + la línea de 300 kWh de consumo, ya verificadas en
-// el artículo). Conteo canónico 2.262 → 2.304 (sobre el techo de 2.000
-// del PLAN §4; se anota, no se recorta contenido aprobado). El tiempo de
-// lectura no cambia: sigue en 11 min. Nuevo md5 medido con el mismo
-// método (scripts/conteo-palabras.mjs).
-const MD5_SOLAR = 'e5ce0b61b34bddcb2dc913c72784d68b';
+// CAMBIO 8 dic 2026 (frente 2 de diseño, P1-4/P3-2): la respuesta corta
+// se acorta a 2–3 líneas con la cifra clave (88 → 41 palabras) y se
+// agrega el diagrama blueprint de apertura (componente por código, sin
+// palabras nuevas en el .mdx) y los contadores del gráfico (atributos
+// en tags SVG, sin palabras nuevas). Conteo canónico 2.304 → 2.257
+// (sobre el techo de 2.000 del PLAN §4; se anota, no se recorta
+// contenido aprobado). Nuevo md5 medido con el mismo método
+// (scripts/conteo-palabras.mjs).
+const MD5_SOLAR = '8e5c3dae2c48f95b6a40f86024a069db';
 const textoVisibleSolar = () => {
   let src = fs.readFileSync(
     path.join(RAIZ, 'src/content/articulos/energia-solar/cuantos-paneles-solares-necesito-para-una-casa.mdx'),
@@ -355,10 +360,14 @@ test('D11e (r2 #5): margen explícito — artículo define HSP junto a la tabla 
 });
 
 test('D11f (r2 #6): CTAs sin flecha engañosa — «Ir a la calculadora…» en ambos artículos', () => {
-  assert.match(leer(ART_SOLAR), /Ir a la calculadora solar/);
-  assert.doesNotMatch(leer(ART_SOLAR), /Calcular mis paneles solares ↓/);
-  assert.match(leer(ART_CAIDA), /Ir a la calculadora de caída de tensión/);
-  assert.doesNotMatch(leer(ART_CAIDA), /Calcular mi caída de tensión ↓/);
+  // CAMBIO 8 dic 2026 (frente 2, P1-3): el botón de la calculadora
+  // incrustada ahora se llama «Calcular mi caída de tensión ↓» /
+  // «Calcular mis paneles solares ↓», así que esas cadenas SÍ aparecen
+  // en la página del artículo (vienen del componente, no del CTA del
+  // artículo). La comprobación se acota al enlace CTA del artículo: su
+  // texto exacto sigue sin flecha.
+  assert.match(leer(ART_SOLAR), /<a class="btn-primario" href="\/calculadoras\/cuantos-paneles-solares\/">Ir a la calculadora solar<\/a>/);
+  assert.match(leer(ART_CAIDA), /<a class="btn-primario" href="#calculadora">Ir a la calculadora de caída de tensión<\/a>/);
 });
 
 test('D11g (r2 #7): vista números de caída sin hablar del dibujo', () => {

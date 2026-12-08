@@ -14,7 +14,13 @@
   src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-  /* Tokens semánticos (§12.1). Un cambio de tema = un cambio de valores. */
+  /* Tokens semánticos (§12.1). Un cambio de tema = un cambio de valores.
+     Tokens de marca — frente 1 de diseño, 8 dic 2026 (método Primer, sin
+     instalar nada; el detalle vive en src/styles/tokens.md):
+     grafito #17181A / amarillo #FFD400 / cobre #C8752D (decorativo, NUNCA
+     texto: 3,48:1 sobre blanco, no pasa AA). Texto cobre oscuro #8A4D12
+     (6,66:1 AA). Amarillo solo sobre grafito (12,41:1) o con texto
+     grafito encima (12,41:1); nunca amarillo sobre blanco (1,43:1). */
   :root {
     --bg: #ffffff;
     --surface: #f8fafc;
@@ -26,8 +32,12 @@
     --text-muted: #334155;
     --link: #1d4ed8;
     --link-text: #8a4d12;
-    --cta: #1d4ed8;
-    --cta-text: #ffffff;
+    /* CTA con colores de marca (frente 1, P2-1, 8 dic 2026): grafito +
+       amarillo, como el botón «Calcular mi caída de tensión ↓». El azul #1D4ED8 deja de
+       ser el color de acción; queda solo para el hover de enlaces de
+       texto y acentos de diagrama (decisión documentada, 5,9:1 AA). */
+    --cta: #17181a;
+    --cta-text: #ffd400;
     --accent-amber: #ea580c;
     /* Acento cálido para estados y valores correctos (ítem 10, Gemini web,
        6 dic 2026): #B45309 sobre fondo claro (AA 4,8:1); #FBBF24 sobre
@@ -36,6 +46,45 @@
     --acento-calido-claro: #fbbf24;
     --marca-grafito: #17181a;
     --marca-amarillo: #ffd400;
+    /* Cobre: DECORATIVO (punto del logo, detalles). Nunca texto ni
+       fondo de texto: #C8752D sobre blanco da 3,48:1, no pasa AA.
+       El cobre de texto es --link-text (#8A4D12, 6,66:1). */
+    --marca-cobre: #c8752d;
+    --marca-cobre-texto: #8a4d12;
+    /* Grises de marca (escala propia, sin librería): superficie, borde
+       y texto apagado ya existen arriba como --surface/--border/
+       --text-muted; aquí quedan con nombre de marca para usarlos en
+       componentes nuevos. */
+    --marca-gris-100: #f1f5f9;
+    --marca-gris-200: #e2e8f0;
+    --marca-gris-500: #64748b;
+    --marca-gris-700: #334155;
+    /* Escala tipográfica fluida Utopia (frente 1, 8 dic 2026): base
+       16 px → 18 px, ratio 1,2 → 1,25, viewport 320 → 1280 px, sin
+       breakpoints por tamaño. Cuerpo = --step-0; H1 = --step-4;
+       H2 = --step-2; H3 = --step-1. Ver tokens.md. */
+    --step--2: clamp(0.69rem, 0.66rem + 0.16vw, 0.78rem);
+    --step--1: clamp(0.83rem, 0.79rem + 0.19vw, 0.94rem);
+    --step-0: clamp(1rem, 0.94rem + 0.31vw, 1.13rem);
+    --step-1: clamp(1.2rem, 1.11rem + 0.44vw, 1.41rem);
+    --step-2: clamp(1.44rem, 1.31rem + 0.62vw, 1.76rem);
+    --step-3: clamp(1.73rem, 1.55rem + 0.88vw, 2.2rem);
+    --step-4: clamp(2.07rem, 1.83rem + 1.22vw, 2.75rem);
+    --step-5: clamp(2.49rem, 2.16rem + 1.66vw, 3.44rem);
+    /* Escala de espaciado (Utopia, misma base): un solo juego de
+       valores para márgenes y rellenos nuevos. */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 2.5rem;
+    --space-8: 3rem;
+    /* Mono de sistema (frente 1, 8 dic 2026): sin woff2 nuevo (los
+       binarios no se pueden subir por snapshot). Una mono autoalojada
+       queda pendiente de subida por el Chrome del usuario. */
+    --fuente-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
     --success: #15803d;
     --danger: #dc2626;
     --border: #e2e8f0;
@@ -44,11 +93,12 @@
   * { box-sizing: border-box; }
   html {
     font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    font-size: 17px;
+    /* Cuerpo fluido 16 → 18 px (Utopia --step-0): sin breakpoint. */
+    font-size: var(--step-0);
     line-height: 1.6;
   }
   @media (min-width: 720px) {
-    html { font-size: 18px; line-height: 1.65; }
+    html { line-height: 1.65; }
   }
   body { margin: 0; background: var(--bg); color: var(--text); }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -71,6 +121,30 @@
     /* Ancla del desplegable móvil del nav (hermano del <details>). */
     position: relative;
   }
+  /* Cabecera fija SOLO en móvil (frente 1, P3-4, 8 dic 2026): en flujo
+     no tapa nada (sticky conserva su espacio); en escritorio la
+     navegación queda como estaba, sin fijar. */
+  @media (max-width: 719px) {
+    .site-header { position: sticky; top: 0; z-index: 40; }
+    /* El ancla del skip-link no queda bajo la cabecera fija. */
+    main { scroll-margin-top: 4.5rem; }
+  }
+  /* Botón «volver arriba» (frente 1, P3-4, 8 dic 2026): fijo abajo a la
+     izquierda (Sol vive a la derecha), oculto hasta bajar 600 px (lo
+     muestra el script de Layout.astro); 48 px táctil, grafito+amarillo.
+     position:fixed no mueve el layout: CLS 0. */
+  .volver-arriba {
+    position: fixed; left: 1rem; bottom: 1rem; z-index: 45;
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 0.4rem; min-height: 48px; min-width: 48px; padding: 0.5rem 0.9rem;
+    background: var(--marca-grafito); color: var(--marca-amarillo);
+    border: 2px solid var(--marca-grafito); border-radius: 999px;
+    font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3);
+    opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0.2s;
+  }
+  .volver-arriba.visible { opacity: 1; visibility: visible; }
+  .volver-arriba:hover { background: #2a2c2f; }
   /* Con texto al 200 % (390 px) marca + hamburguesa no caben en una barra
      (404 px): con wrap la hamburguesa baja a su propia fila, a la derecha
      (margin-left:auto); a 100 % sigue en una sola barra. El nowrap de la
@@ -99,7 +173,7 @@
      línea, siempre visible. */
   .nav-menu { position: relative; margin-left: auto; }
   .nav-menu > summary {
-    list-style: none; cursor: pointer; color: #fff; min-height: 44px; min-width: 44px;
+    list-style: none; cursor: pointer; color: #fff; min-height: 48px; min-width: 48px;
     display: inline-flex; align-items: center; gap: 0.5rem;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 212, 0, 0.45); border-radius: 8px;
@@ -138,20 +212,22 @@
     .site-header > nav a { padding: 0; }
     .site-header > nav a:hover { background: transparent; }
   }
-  /* En móvil el grupo ocupa todo el ancho: el menú queda en su propia fila
-     y no deja «Calculadoras / Sobre» flotando al lado de los ítems. */
+  /* «Guías» como ítem de menú, no como botón (frente 1, P3-3, 8 dic
+     2026): sin fondo ni borde, igual que «Calculadoras» y «Sobre»; el
+     chevron marca que despliega. El hover es el mismo tinte amarillo
+     que los demás enlaces del nav. En móvil los enlaces ya miden 48 px. */
   .nav-grupo { position: relative; flex-basis: 100%; }
   .nav-grupo summary {
     list-style: none; cursor: pointer; color: #fff; min-height: 48px; min-width: 48px;
     display: inline-flex; align-items: center; gap: 0.5rem;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 212, 0, 0.45); border-radius: 8px;
+    background: transparent;
+    border: 0; border-radius: 8px;
     padding: 0 0.75rem;
   }
   .nav-grupo summary::-webkit-details-marker { display: none; }
-  .nav-grupo summary:hover { color: var(--marca-amarillo); background: rgba(255, 212, 0, 0.12); border-color: var(--marca-amarillo); }
+  .nav-grupo summary:hover { color: var(--marca-amarillo); background: rgba(255, 212, 0, 0.1); }
   .nav-grupo summary:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
-  .nav-grupo[open ] summary { background: rgba(255, 212, 0, 0.16); border-color: var(--marca-amarillo); }
+  .nav-grupo[open ] summary { background: rgba(255, 212, 0, 0.1); }
   .nav-grupo summary.activo { color: var(--marca-amarillo); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
   .nav-grupo .chevron { transition: transform 0.15s ease; }
   .nav-grupo[open ] .chevron { transform: rotate(180deg); }
@@ -174,6 +250,17 @@
      mostraba porque el primer pintado caía tras la fuente; frágil). */
   main { max-width: 41.5rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
   .site-footer { border-top: 1px solid var(--border); padding: 1.5rem 1rem 6rem; color: var(--text-muted); font-size: 0.875rem; }
+  /* Logo en el footer (frente 1, P2-4, 8 dic 2026): misma marca que la
+     cabecera, sobre fondo grafito para que el amarillo se lea igual. */
+  .footer-marca { max-width: 41.5rem; margin: 0 auto 1.5rem; }
+  .footer-marca a {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--marca-grafito); color: var(--marca-amarillo);
+    font-weight: 800; font-size: 1.1rem; letter-spacing: 0.02em;
+    text-decoration: none; padding: 0.5rem 0.75rem; border-radius: 8px;
+    min-height: 48px;
+  }
+  .footer-marca a img { width: 28px; height: 28px; flex: none; }
   .footer-grid { max-width: 41.5rem; margin: 0 auto; display: grid; gap: 1.5rem; }
   @media (min-width: 600px) { .footer-grid { grid-template-columns: repeat(3, 1fr); } }
   .footer-grid p { margin: 0.5rem 0; }
@@ -184,20 +271,19 @@
   .icono { width: 1.1em; height: 1.1em; flex: none; }
 
   h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
-  /* H1 (decisión 13, rediseño v2): clamp 32–40 px, peso 800. */
+  /* H1 (decisión 13, rediseño v2; escala fluida frente 1, 8 dic 2026):
+     paso mayor --step-4 (33–44 px), peso 800. Sin breakpoint. */
   /* overflow-wrap: sin él, «Calculadora» (11 caracteres) a texto 200 % en
      390 px no cabe en la caja del H1 y desborda la página (26 px, medido en
      Playwright). Rige también para h2/h3, con la misma tipografía grande. */
   h1, h2, h3 { overflow-wrap: break-word; }
-  h1 { font-size: clamp(2rem, 4vw, 2.5rem); font-weight: 800; margin: 0.5rem 0 1rem; }
-  /* H2 (decisión 14, rediseño v2): barra lateral izquierda naranja #EA580C
-     de 4 px en lugar del borde superior amarillo; unifica con el borde de
-     la respuesta corta. */
-  h2 { font-size: 1.5rem; margin-top: 2.5rem; border-left: 4px solid var(--accent-amber); padding-left: 0.75rem; }
-  @media (min-width: 720px) {
-    h2 { font-size: 1.875rem; }
-  }
-  h3 { font-size: 1.375rem; margin-top: 2rem; }
+  h1 { font-size: var(--step-4); font-weight: 800; margin: 0.5rem 0 1rem; }
+  /* H2 (decisión 14, rediseño v2; escala fluida frente 1): un paso menor
+     que el H1, --step-2 (23–28 px). Barra lateral izquierda naranja
+     #EA580C de 4 px en lugar del borde superior amarillo; unifica con el
+     borde de la respuesta corta. */
+  h2 { font-size: var(--step-2); margin-top: 2.5rem; border-left: 4px solid var(--accent-amber); padding-left: 0.75rem; }
+  h3 { font-size: var(--step-1); margin-top: 2rem; }
   p { overflow-wrap: break-word; }
 
   a { color: var(--link-text); text-decoration: underline; text-underline-offset: 2px; }
@@ -218,7 +304,7 @@
   th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
   /* Encabezados de tabla grafito con texto blanco (rediseño v2, punto 9). */
   th { background: var(--marca-grafito); color: #ffffff; }
-  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; }
+  code, pre { font-family: var(--fuente-mono); }
   code { background: var(--surface-2); padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.9em; }
   pre { overflow-x: auto; padding: 1rem; background: var(--surface); border-radius: 8px; }
   blockquote { border-left: 4px solid var(--marca-amarillo); margin: 1rem 0; padding: 0.25rem 1rem; background: #fffbe6; }
@@ -252,7 +338,9 @@
     border-radius: 8px; background: var(--surface); padding: 1rem 1.25rem;
   }
 
-  /* Botón primario: azul #1D4ED8, texto blanco, 48 px de alto. */
+  /* Botón primario: grafito + amarillo de marca (frente 1, P2-1,
+     8 dic 2026; antes azul #1D4ED8), 48 px de alto. Mismo modelo que
+     el botón con el resultado. */
   .btn-primario, button[type="submit"], .btn {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 48px; padding: 0.75rem 1.5rem;
@@ -261,7 +349,7 @@
     font-weight: 700; font-size: 1rem; font-family: inherit;
     cursor: pointer; text-decoration: none;
   }
-  .btn-primario:hover, button[type="submit"]:hover, .btn:hover { background: #1e40af; border-color: #1e40af; color: var(--cta-text); }
+  .btn-primario:hover, button[type="submit"]:hover, .btn:hover { background: #2a2c2f; border-color: #2a2c2f; color: var(--cta-text); }
   .btn-secundario {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 48px; padding: 0.75rem 1.25rem;
@@ -294,16 +382,28 @@
     border-radius: 8px; padding: 1rem; margin: 2rem 0;
   }
   @media (min-width: 720px) { .calculadora { padding: 1.5rem; } }
-  /* Decisión 15 (auditoría continua 6 dic 2026; Gemini + 2.º agente):
-     en MÓVIL el formulario va primero y el dibujo después (el visitante
-     llega desde un Short a calcular); en escritorio el dibujo sigue
-     primero (orden del DOM). Solo CSS (order): el DOM no cambia.
-     Contrapartida: en móvil el dibujo queda tras TODO el formulario,
-     incluidas las secciones plegadas. */
-  @media (max-width: 719px) {
-    .calculadora { display: flex; flex-direction: column; }
-    .calculadora > #calc-form,
-    .calculadora > #solar-form { order: -1; }
+  /* Orden del DOM (corrección CLS 8 dic 2026; antes decisión 15 de la
+     auditoría continua del 6 dic): el FORMULARIO va primero en el DOM y
+     el diagrama después. La decisión 15 lo hacía solo con CSS (order:
+     -1 en móvil), pero en carga fría el primer pintado ocurre mientras
+     el documento aún se parsea, antes de que exista el formulario: el
+     diagrama se pintaba arriba y saltaba ~6.000 px al parsearse el
+     formulario (CLS 0,79 en caída, 0,26 en solar; medido 8 dic). Ningún
+     CSS —inline o externo— puede reordenar lo que aún no existe en el
+     DOM, por eso el reorden móvil por order SE ELIMINA y el DOM manda.
+     El orden VISUAL se reproduce con CSS: en móvil el formulario ya iba
+     primero; en escritorio dedicado el grid (.calculadora-lado) pone el
+     diagrama a la izquierda. Solo en el ARTÍCULO incrustado (sin
+     panelLateral) el diagrama va arriba en escritorio: ahí sí hace
+     falta order, y esa regla vive también inline en BaseHead.astro.
+     Consecuencia deliberada: en 720–1099 px (aún sin grid) la página
+     dedicada muestra el formulario primero, como en móvil. */
+  @media (min-width: 720px) {
+    .calculadora:not(.calculadora-lado) { display: flex; flex-direction: column; }
+    .calculadora:not(.calculadora-lado) > details.diagrama-detalle,
+    .calculadora:not(.calculadora-lado) > p.calc-intro,
+    .calculadora:not(.calculadora-lado) > p.disclaimer-norma { order: -1; }
+    .calculadora:not(.calculadora-lado) > form { min-width: 0; }
   }
   .calculadora > h2 { margin-top: 0; }
 
@@ -425,11 +525,25 @@
   }
   @media (min-width: 600px) { .tarjeta-visual { width: 96px; } }
   .tarjeta-visual svg { width: 40px; height: 40px; }
-  /* Miniatura de tarjeta (ronda v4-opt, 6 dic 2026): la imagen es el SVG
-     completo (tablero + bomba / casa), sin recorte: object-fit: contain
-     sobre el fondo grafito, con aire. Antes, cover en una franja de
-     72×96 px recortaba el dibujo y parecía una captura oscura. */
-  .tarjeta-visual img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 0.5rem; }
+  /* Miniatura de tarjeta (frente 1, P2-2, 8 dic 2026): el diagrama se
+     RECORTA a un detalle legible con object-fit: cover (antes contain
+     encogía el dibujo entero en la franja y se veía roto). La franja
+     mide ~96 px de ancho y toda la altura de la tarjeta, así que cover
+     muestra la altura completa y un recorte horizontal de ~275 unidades
+     del viewBox 560×430: a ~3,5× más grande que antes.
+     .tarjeta-recorte-tablero: tablero + arranque del cable (izquierda).
+     .tarjeta-recorte-paneles: casa + paneles del techo (centro).
+     Sin fotos, sin imágenes nuevas, sin binarios: mismo SVG. Precedente:
+     la ronda v4-opt (6 dic 2026) probó cover sin posición y lo revirtió
+     porque recortaba al centro (solo cable, oscuro); aquí el recorte
+     elige el detalle (tablero / paneles), no el centro. */
+  .tarjeta-visual img { width: 100%; height: 100%; object-fit: cover; display: block; padding: 0; }
+  .tarjeta-visual img.tarjeta-recorte-tablero { object-position: left center; }
+  .tarjeta-visual img.tarjeta-recorte-paneles { object-position: center center; }
+  /* Icono de artículo grande (frente 1, P2-2): el chevron de la marca
+     (56 px) en vez del icono genérico de libro; la franja deja de
+     parecer un placeholder. */
+  .tarjeta-visual--chevron svg { width: 56px; height: 56px; }
   .tarjeta-cuerpo { padding: 1rem 1.25rem; min-width: 0; }
   .tarjeta-cuerpo h3 { margin-top: 0; font-size: 1.125rem; }
   .tarjeta-cuerpo p { margin: 0.5rem 0 0; color: var(--text-muted); }
@@ -553,7 +667,7 @@
   .campo-fila input[type="number"] { flex: none; width: 100%; }
   .campo-fila input[type="range"] { flex: none; width: 100%; }
 
-  /* Botón «Ver resultado» (F1.2): navegación, NO cálculo. Grafito +
+  /* Botón con el resultado (F1.2, frente 2 P1-3: antes «Ver resultado»): navegación, NO cálculo. Grafito +
      amarillo de marca (12,41:1); NUNCA verde (reservado al veredicto
      «Cumple»). Ancho completo en móvil, altura mínima 48 px. */
   .btn-ver-resultado {
@@ -981,3 +1095,105 @@
     }
     #calc-impresion h2 { border-left: none; padding-left: 0; margin-top: 0; }
   }
+
+  /* ===== Frente 2 de diseño (8 dic 2026) — contenido + UX =====
+     Cambio puntual al CSS global, documentado: solo se agregan clases
+     nuevas (nada existente cambia de valor, salvo .btn-ver-resultado en
+     móvil, ver abajo). Tokens y escala del frente 1, sin tocar. */
+  /* Sello clase A junto al titular de la home (P1-5): pastilla grafito +
+     amarillo, mismo contraste 12,41:1 que los CTA. */
+  .hero-sello { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--marca-grafito); color: var(--marca-amarillo); font-weight: 700; font-size: 0.875rem; padding: 0.375rem 0.75rem; border-radius: 999px; margin: 0.75rem 0 0; }
+  /* Logo en el hero (P2-4): chevron de marca + nombre, igual que la
+     cabecera; el H1 ya no repite la marca. */
+  .hero-marca { display: flex; align-items: center; gap: 0.5rem; font-weight: 800; letter-spacing: 0.04em; margin: 0 0 0.5rem; }
+  .hero-marca img { width: 32px; height: 32px; }
+  /* Hero ancho en escritorio (frente 2, P1-1): misma técnica que la
+     calculadora (ancho hasta 1020 px, centrado). La columna de texto
+     pasa de ~280 px a ~640 px: el H1 baja de 4 a 2 líneas y el CTA
+     principal vuelve a entrar en el primer pantallazo. */
+  @media (min-width: 1100px) {
+    .hero { width: min(1020px, calc(100vw - 2rem)); margin: 0.5rem 0 1.5rem 50%; transform: translateX(-50%); }
+  }
+  /* Prueba con datos reales (P3-1): 3 cifras con fuente, sin inventar.
+     En móvil, una columna; en escritorio, tres. */
+  .prueba { display: grid; gap: 1rem; margin: 1rem 0 1.5rem; }
+  @media (min-width: 720px) { .prueba { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .prueba figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--marca-amarillo); border-radius: 8px; padding: 1rem; }
+  /* Padding lateral 1 rem (corrección GPT 8 dic 2026, bloqueante 2):
+     con 1,25 rem el contenido era 171 px a 1280 y la palabra sola
+     (175 px) ya iba justa; con 1 rem son ~180 px. No basta por sí solo
+     (la línea es «2 calculadoras», 197 px): el arreglo definitivo a
+     ≥1100 px es el ensanchamiento de la sección, más abajo. */
+  /* Prueba con datos en escritorio ancho (corrección GPT 8 dic 2026,
+     bloqueante 2): la sección sale del ancho del texto con la misma
+     técnica del hero (≥1100 px, hasta 1020 px, centrada). A 41,5 rem
+     las tres columnas daban ~180 px de contenido y «2 calculadoras»
+     (197 px) no cabía en la línea, así que la palabra se partía en
+     sílaba con guion («calculado-ras»); a 1020 px las figuras dan
+     ~277 px y la cifra cabe entera. Bajo 1100 px no cambia nada. */
+  @media (min-width: 1100px) {
+    .prueba-ancha { width: min(1020px, calc(100vw - 2rem)); margin-left: 50%; transform: translateX(-50%); }
+  }
+  .prueba-cifra { font-size: var(--step-1); font-weight: 800; margin: 0 0 0.25rem; hyphens: auto; }
+  /* Corrección GPT 8 dic 2026 (bloqueante 2): a --step-2, «calculadoras»
+     medía 203 px y el contenido de la figura 171 px a 1280, así que la
+     palabra se partía a mitad sin guion («calculador/as»). A --step-1
+     mide 175 px y cabe sola, pero la línea es «2 calculadoras» (197 px)
+     y se seguía partiendo en sílaba con guion; el arreglo definitivo es
+     el ensanchamiento de la sección a ≥1100 px (ver .prueba-ancha).
+     hyphens:auto (el html es lang="es-CL") es la red de seguridad: si
+     alguna vez no cabe, se parte en sílaba con guion, no a mitad sin guion. */
+  .prueba figcaption { color: var(--text-muted); font-size: 0.875rem; }
+  /* Solución en 3 pasos honestos (P3-1): lista numerada con tarjetas. */
+  .pasos { list-style: none; counter-reset: paso; padding: 0; display: grid; gap: 1rem; margin: 1rem 0 1.5rem; }
+  @media (min-width: 720px) { .pasos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .pasos li { counter-increment: paso; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; }
+  .pasos li::before { content: counter(paso); display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--marca-grafito); color: var(--marca-amarillo); font-weight: 800; margin-bottom: 0.5rem; }
+  .pasos li strong { display: block; margin-bottom: 0.25rem; }
+  /* FAQ de la home (P3-1): mismo patrón que el TOC (details/summary,
+     sin JS, chevron que gira, 48 px de objetivo táctil). */
+  .faq-home details { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 0.75rem 1rem; margin: 0.75rem 0; }
+  .faq-home summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; list-style: none; }
+  .faq-home summary::-webkit-details-marker { display: none; }
+  .faq-home summary::after { content: "▾"; margin-left: auto; padding-left: 0.5rem; font-size: 1.1rem; transition: transform 0.2s; }
+  .faq-home details[open] summary::after { transform: rotate(180deg); }
+  /* CTA final de la home (P3-1): centrado, un solo botón grande. */
+  .cta-final { text-align: center; background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--marca-amarillo); border-radius: 12px; padding: 1.5rem 1rem; margin: 1.5rem 0; }
+  .cta-final .btn-primario { font-size: 1.125rem; min-height: 56px; }
+  /* Bloque de autor al final de cada artículo (P3-6): sin foto (no hay
+     material). Nombre, credencial, canal, fecha, normas y reporte de error. */
+  .bloque-autor { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--marca-amarillo); border-radius: 8px; padding: 1rem 1.25rem; margin: 2rem 0 1rem; }
+  .bloque-autor p { margin: 0.5rem 0; }
+  /* Ruta de aprendizaje (P3-5): etiqueta de paso + anterior/siguiente. */
+  .ruta-etiqueta { color: var(--text-muted); font-size: 0.875rem; font-weight: 700; margin: 1.5rem 0 0.25rem; }
+  /* Calculadoras, lado a lado en escritorio (P1-2): solo en las páginas
+     dedicadas (prop panelLateral del componente). El diagrama queda
+     abierto y visible a la izquierda; el formulario, a la derecha, con
+     su primer campo en el primer pantallazo. En el artículo incrustado
+     no se aplica: ahí el diagrama sigue arriba, apilado.
+     COPIA CRÍTICA (corrección CLS 8 dic 2026): el grid y la colocación
+     de columnas viven también inline en <head> (BaseHead.astro), para
+     que el primer pintado ya sea lado a lado. Mantener sincronizadas;
+     el sticky del diagrama queda solo aquí (no mueve el layout). */
+  @media (min-width: 1100px) {
+    .calculadora-lado { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.5rem; align-items: start; }
+    .calculadora-lado > :not(form) { grid-column: 1; min-width: 0; }
+    .calculadora-lado > form { grid-column: 2; grid-row: 1 / span 10; min-width: 0; }
+    .calculadora-lado > details.diagrama-detalle { position: sticky; top: 1rem; }
+    /* En la columna estrecha, datos y resultado se apilan: dos columnas
+       de ~250 px no dejan leer el formulario. */
+    .calculadora-lado .calc-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Microinteracción con propósito (T16): el resultado aparece con un
+     gesto suave al actualizarse (clase .destello puesta por un script
+     mínimo del componente, con pausa entre destellos para no estrobar
+     al arrastrar un deslizador). Sin movimiento con
+     prefers-reduced-motion. */
+  @keyframes resultado-aparece { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .resultado.destello { animation: resultado-aparece 0.35s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .resultado.destello { animation: none; } }
+  /* Botón con el resultado (P1-3): estado pulsado visible. En móvil el
+     CTA es más grande (T14): 56 px de alto mínimo. */
+  .btn-ver-resultado:active { transform: scale(0.98); }
+  .btn-ver-resultado.pulsado { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
+  @media (max-width: 719px) { .btn-ver-resultado { min-height: 56px; font-size: 1.0625rem; } }

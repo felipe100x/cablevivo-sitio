@@ -81,6 +81,7 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
   <summary class="sol-boton" aria-label="Abrir el chat con Sol, asistente de CABLE VIVO">
     <span class="sol-sol" aria-hidden="true">☀</span>
     <span class="sol-boton-texto">Pregúntale a Sol</span>
+    <span class="sol-boton-texto-corto" aria-hidden="true">Sol</span>
   </summary>
   <div class="sol-panel">
     <div class="sol-cabecera">
@@ -134,6 +135,86 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
     const lista = document.getElementById('sol-mensajes');
     const cerrar = document.getElementById('sol-cerrar');
     if (cerrar && chat) cerrar.addEventListener('click', () => { chat.open = false; });
+    // Frente 1, P0-2 (8 dic 2026): en escritorio el botón flotante pasa
+    // a «Cerrar chat» con el panel abierto (CSS), para que no haya dos
+    // «Pregúntale a Sol» en pantalla; el nombre accesible acompaña el
+    // estado real, y el cierre sigue funcionando sin JS (es el <summary>
+    // nativo, no un botón que dependa de este script).
+    const resumen = chat && chat.querySelector('.sol-boton');
+    if (chat && resumen) chat.addEventListener('toggle', () => {
+      resumen.setAttribute('aria-label', chat.open
+        ? 'Cerrar el chat con Sol, asistente de CABLE VIVO'
+        : 'Abrir el chat con Sol, asistente de CABLE VIVO');
+    });
+    // Corrección 8 dic 2026: al bajar más de 600 px el botón flotante se
+    // encoge a solo el sol (48 px, clase .sol-compacto) para tapar menos
+    // del formulario. Solo con JS: sin JS la clase nunca se pone y el
+    // cierre sigue siendo el <summary> nativo.
+    const compactar = () => { if (chat) chat.classList.toggle('sol-compacto', window.scrollY > 600); };
+    window.addEventListener('scroll', compactar, { passive: true });
+    compactar();
+    // Corrección GPT 8 dic 2026 (bloqueante 1): el botón no tapa
+    // contenido en móvil. En móvil ya es solo el sol (48 px) desde el
+    // inicio (CSS, sin JS). Además se oculta mientras se desplaza y
+    // reaparece al detenerse; en móvil queda oculto arriba del todo
+    // (scrollY < 100), para que el primer pantallazo quede limpio.
+    // Y al detenerse solo reaparece si su esquina está libre (puerta
+    // de esquina libre, más abajo): si bajo su rectángulo hay texto,
+    // un enlace o un control, se queda oculto hasta el próximo
+    // desplazamiento. Nunca se oculta con el panel abierto: el botón es
+    // el cierre («✕ Cerrar chat» en escritorio) y el cierre sin JS
+    // sigue siendo el <summary> nativo.
+    const esMovilSol = () => window.matchMedia('(max-width: 720px)').matches;
+    let desplazandoSol = false;
+    let temporizadorSol = 0;
+    // Puerta de esquina libre: ¿hay contenido bajo el rectángulo que
+    // ocuparía el botón? Se comprueba por intersección de rectángulos
+    // con todos los elementos de contenido (la misma lógica del
+    // medidor): el sondeo por 5 puntos fallaba en los bordes (solapes
+    // de 4–13 % en el borde del botón que ningún punto tocaba; medido
+    // 8 dic 2026, v3). Libre es fondo o contenedor (main, footer, div);
+    // ocupado es cualquier elemento de contenido (p, a, h, li, td,
+    // label, input...). Solo se evalúa al detenerse (450 ms tras el
+    // último scroll), al cargar, al redimensionar y al cerrar el panel;
+    // mientras se desplaza, el botón se oculta sin sondear.
+    const ETIQUETAS_CONTENIDO_SOL = new Set(['P', 'A', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'TD', 'TH', 'LABEL', 'INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'SUMMARY', 'SPAN', 'FIGCAPTION', 'CODE', 'STRONG', 'EM', 'IMG', 'BLOCKQUOTE', 'DT', 'DD', 'SMALL']);
+    const esquinaLibreSol = () => {
+      if (!chat) return false;
+      const r = chat.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return false;
+      const todos = document.querySelectorAll('body *:not(script):not(style)');
+      for (const el of todos) {
+        if (!ETIQUETAS_CONTENIDO_SOL.has(el.tagName)) continue;
+        if (el.closest('#sol-chat') || el.id === 'volver-arriba' || el.closest('.site-header')) continue;
+        const b = el.getBoundingClientRect();
+        if (b.width === 0 || b.height === 0) continue;
+        if (Math.min(b.right, r.right) > Math.max(b.left, r.left) &&
+            Math.min(b.bottom, r.bottom) > Math.max(b.top, r.top)) return false;
+      }
+      return true;
+    };
+    const actualizarSol = () => {
+      if (!chat) return;
+      if (chat.open) { chat.classList.remove('sol-oculto'); return; }
+      if (desplazandoSol || (esMovilSol() && window.scrollY < 100)) {
+        chat.classList.add('sol-oculto');
+        return;
+      }
+      chat.classList.toggle('sol-oculto', !esquinaLibreSol());
+    };
+    window.addEventListener('scroll', () => {
+      desplazandoSol = true;
+      actualizarSol();
+      window.clearTimeout(temporizadorSol);
+      temporizadorSol = window.setTimeout(() => { desplazandoSol = false; actualizarSol(); }, 450);
+    }, { passive: true });
+    let temporizadorRedimensionSol = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(temporizadorRedimensionSol);
+      temporizadorRedimensionSol = window.setTimeout(actualizarSol, 150);
+    });
+    if (chat) chat.addEventListener('toggle', actualizarSol);
+    actualizarSol();
     // Pregunta sugerida (auditoría 7 dic 2026, ítem 16): al pulsar el
     // chip, la pregunta se escribe en el campo y se enfoca, sin
     // enviarla. El visitante decide si la envía o la edita.
@@ -212,7 +293,7 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
   .sol-chat {
     position: fixed;
     right: 1rem;
-    bottom: 1rem;
+    bottom: max(1rem, env(safe-area-inset-bottom));
     z-index: 50;
     font-size: 0.95rem;
   }
@@ -222,27 +303,38 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
     gap: 0.5rem;
     cursor: pointer;
     list-style: none;
-    background: #1d4ed8;
-    color: #fff;
+    /* Botón con colores de marca (frente 1, P2-1/P0-2, 8 dic 2026):
+       grafito + amarillo, como el botón con el resultado. Antes azul #1D4ED8.
+       Compacto en todos los anchos (corrección 8 dic 2026): el texto
+       largo «Pregúntale a Sol» (227×62 px) tapaba el 17 % del ancho de
+       los campos de la columna derecha en escritorio; con «☀ Sol» queda
+       en ~79×45 px, como ya estaba en móvil. */
+    background: #17181a;
+    color: #ffd400;
     border: 0;
     border-radius: 999px;
-    padding: 0.85rem 1.35rem;
-    font-size: 1.05rem;
+    padding: 0.6rem 0.9rem;
+    font-size: 1rem;
     font-weight: 700;
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3);
     /* Pulso de atención sutil: un anillo que se expande y se desvanece.
        Se apaga al abrir el panel y con prefers-reduced-motion. */
     animation: sol-pulso 2.6s ease-out infinite;
+    /* Corrección GPT 8 dic 2026: ocultar/mostrar al desplazar (clase
+       .sol-oculto puesta por el script). Sin transición en visibility:
+       al ocultar desaparece de inmediato; al mostrar, entra con el
+       fundido de opacity/transform. */
+    transition: opacity 0.25s ease, transform 0.25s ease;
   }
   @keyframes sol-pulso {
     0% {
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3), 0 0 0 0 rgba(29, 78, 216, 0.45);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3), 0 0 0 0 rgba(23, 24, 26, 0.45);
     }
     70% {
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3), 0 0 0 12px rgba(29, 78, 216, 0);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3), 0 0 0 12px rgba(23, 24, 26, 0);
     }
     100% {
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3), 0 0 0 0 rgba(29, 78, 216, 0);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3), 0 0 0 0 rgba(23, 24, 26, 0);
     }
   }
   .sol-chat[open] .sol-boton {
@@ -251,22 +343,63 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
   @media (prefers-reduced-motion: reduce) {
     .sol-boton {
       animation: none;
+      transition: none;
     }
+  }
+  /* Corrección GPT 8 dic 2026 (bloqueante 1): el botón se oculta
+     mientras se desplaza y arriba del todo en móvil (clase .sol-oculto
+     puesta por el script). Con el panel abierto nunca se oculta: el
+     botón es el cierre y el cierre sin JS es el <summary> nativo. Al
+     estar oculto no recibe puntero ni foco (visibility) y su rectángulo
+     sale del viewport (translate), así que no tapa nada. */
+  .sol-chat.sol-oculto:not([open]) .sol-boton {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(140%);
+    pointer-events: none;
   }
   .sol-boton::-webkit-details-marker {
     display: none;
   }
   .sol-boton:hover,
   .sol-boton:focus-visible {
-    background: #1e40af;
+    background: #2a2c2f;
   }
   .sol-sol {
     color: #ffd400;
     font-size: 1.2rem;
     line-height: 1;
   }
-  .sol-chat[open] .sol-boton {
-    border-radius: 999px 999px 0 0;
+  /* Texto corto «Sol» (frente 1, P0-2; en todos los anchos desde la
+     corrección 8 dic 2026): el texto largo solo va en el panel abierto
+     de escritorio («✕ Cerrar chat», más abajo). */
+  .sol-boton-texto { display: none; }
+  .sol-boton-texto-corto { display: inline; }
+  /* Al bajar, el botón se encoge a solo el sol, 48 px (corrección
+     8 dic 2026): tapa menos del formulario cuando el visitante ya está
+     calculando. Solo con JS (clase .sol-compacto puesta por el script);
+     sin JS el botón nunca se encoge y el cierre sigue siendo el
+     <summary> nativo. Solo con el panel cerrado: abierto, el botón es
+     «✕ Cerrar chat» y no se toca. */
+  .sol-chat:not([open]).sol-compacto .sol-boton { padding: 0.9rem; }
+  .sol-chat:not([open]).sol-compacto .sol-boton-texto-corto { display: none; }
+  /* Con el panel abierto, en escritorio el botón pasa a «Cerrar chat»
+     (frente 1, P0-2, 8 dic 2026): así no hay dos «Pregúntale a Sol» en
+     pantalla y el cierre sigue funcionando sin JS, porque el control
+     sigue siendo el <summary> nativo. Ocultarlo del todo (display:none)
+     se descartó: con JS desactivado el panel quedaba sin forma de
+     cerrarse (el botón «✕ Cerrar» del panel depende de JS). */
+  @media (min-width: 721px) {
+    .sol-chat[open] .sol-boton {
+      border-radius: 999px;
+    }
+    .sol-chat[open] .sol-boton-texto,
+    .sol-chat[open] .sol-boton-texto-corto {
+      display: none;
+    }
+    .sol-chat[open] .sol-boton::after {
+      content: "✕ Cerrar chat";
+    }
   }
   .sol-panel {
     position: absolute;
@@ -325,11 +458,11 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
     overflow-wrap: anywhere;
   }
   .sol-sol-msg {
-    background: #eff6ff;
+    background: #fffbe6;
     align-self: flex-start;
   }
   .sol-user-msg {
-    background: #1d4ed8;
+    background: #17181a;
     color: #fff;
     align-self: flex-end;
   }
@@ -344,10 +477,10 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
     margin: 0 0 0.7rem;
   }
   .sol-sugerida-chip {
-    border: 1px solid #93c5fd;
+    border: 1px solid #8a4d12;
     border-radius: 999px;
-    background: #eff6ff;
-    color: #1d4ed8;
+    background: #fffbeb;
+    color: #8a4d12;
     font: inherit;
     font-size: 0.88rem;
     font-weight: 700;
@@ -357,7 +490,7 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
   }
   .sol-sugerida-chip:hover,
   .sol-sugerida-chip:focus-visible {
-    background: #dbeafe;
+    background: #ffedd5;
   }
   .sol-form {
     display: flex;
@@ -386,8 +519,8 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
   .sol-enviar {
     border: 0;
     border-radius: 8px;
-    background: #1d4ed8;
-    color: #fff;
+    background: #17181a;
+    color: #ffd400;
     font: inherit;
     font-weight: 700;
     padding: 0.55rem 1rem;
@@ -395,7 +528,7 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
   }
   .sol-enviar:hover,
   .sol-enviar:focus-visible {
-    background: #1e40af;
+    background: #2a2c2f;
   }
   .sol-aviso {
     margin: 0.6rem 0 0;
@@ -457,5 +590,15 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
       max-height: 75vh;
       border-radius: 16px 16px 0 0;
     }
+    /* El botón ya es compacto en todos los anchos (corrección
+       8 dic 2026): aquí solo queda la lámina inferior. Antes el
+       compacto vivía solo en móvil (214×57 px → 79×45 px, frente 1). */
+    /* Corrección GPT 8 dic 2026 (bloqueante 1): en móvil el botón es
+       solo el sol (48 px, círculo) desde el inicio, por CSS y sin JS:
+       la píldora «☀ Sol» (79×45 px) tapaba texto en el primer
+       pantallazo. El texto corto se oculta y el padding iguala al del
+       compacto; el nombre accesible sigue en el aria-label. */
+    .sol-boton-texto-corto { display: none; }
+    .sol-boton { padding: 0.9rem; }
   }
 </style>
