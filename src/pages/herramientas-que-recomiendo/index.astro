@@ -1,0 +1,121 @@
+---
+// Herramientas que recomiendo — CABLE VIVO (8 dic 2026).
+// La ÚNICA página del sitio con enlaces de afiliado: ningún enlace de
+// afiliado va en los Shorts, en la descripción del canal ni en ninguna
+// otra página. Los dos cursos se describen solo con lo verificado en su
+// página de venta (8 dic 2026); sin promesas de resultados, sin cifras
+// del vendedor (descuentos, plazos, «en 1 semana») y sin repetir su
+// publicidad. Precios de lista: guía US$47,00 (página del vendedor);
+// curso, hasta US$49,99 (panel de afiliado de Hotmart). Pueden cambiar:
+// el precio vigente es el de la página del vendedor al comprar.
+// Estructura lista para Falabella: añadir una sección nueva
+// «Herramientas y materiales» bajo los cursos, con el mismo patrón
+// (nombre, descripción corta verificada, enlace con rel="sponsored").
+// No inventar productos: solo enlaces verificados en la tienda.
+import Layout from '../../layouts/Layout.astro';
+import Migas from '../../components/Migas.astro';
+const url = new URL('/herramientas-que-recomiendo/', Astro.site).href;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Herramientas que recomiendo — CABLE VIVO',
+  url,
+  inLanguage: 'es-CL',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Guía de Instalaciones Eléctricas Domiciliarias',
+      url: 'https://go.hotmart.com/M108842845S',
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Electricista Experto de Cero a Cien',
+      url: 'https://go.hotmart.com/M108842856N',
+    },
+  ],
+});
+---
+<Layout
+  title="Herramientas que recomiendo | CABLE VIVO"
+  description="Cursos de electricidad que recomiendo para aprender instalaciones domiciliarias: qué enseñan y cuánto cuestan, con aviso claro de enlaces de afiliado."
+  canonical={url}
+  jsonLd={jsonLd}
+>
+  <Migas items={[{ name: 'Herramientas que recomiendo' }]} />
+  <h1>Herramientas que recomiendo</h1>
+  <p>
+    Cursos para aprender electricidad domiciliaria, recomendados desde lo
+    que se enseña en CABLE VIVO. Son cursos de sus autores, no de CABLE
+    VIVO: el contenido y el precio son los que muestra la página del
+    vendedor al momento de comprar.
+  </p>
+  <p class="nota">
+    <strong>Aviso de afiliado:</strong> los enlaces de esta página son
+    enlaces de afiliado. Si compras a través de ellos, CABLE VIVO recibe
+    una comisión, sin que pagues más por el curso. Esta es la única página
+    del sitio con enlaces de afiliado.
+  </p>
+
+  <h2>Cursos</h2>
+
+  <section aria-labelledby="curso-guia-domiciliaria">
+    <h3 id="curso-guia-domiciliaria">Guía de Instalaciones Eléctricas Domiciliarias</h3>
+    <p>
+      Guía en video, desde cero, para hacer instalaciones eléctricas en
+      casa. Autor: Windsor Marcos, Técnico Superior en Electrónica.
+    </p>
+    <p>Qué enseña, según su página:</p>
+    <ul>
+      <li>Interruptores simples y dobles, con sus luminarias.</li>
+      <li>Tomacorrientes simples y con tierra, y ampliación de tomacorrientes.</li>
+      <li>Timbre, sensor de movimiento y conmutadores.</li>
+      <li>Mediciones con tester: voltaje de corriente alterna y continua, y continuidad.</li>
+      <li>Empalmes y caja de distribución.</li>
+    </ul>
+    <p>
+      Precio de lista: US$47,00. Garantía de 7 días respaldada por
+      Hotmart, según la página del vendedor.
+    </p>
+    <p>
+      <a
+        class="btn-primario"
+        href="https://go.hotmart.com/M108842845S"
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+      >Ver la guía en Hotmart <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
+    </p>
+  </section>
+
+  <section aria-labelledby="curso-electricista-experto">
+    <h3 id="curso-electricista-experto">Electricista Experto de Cero a Cien</h3>
+    <p>
+      Curso en video para aprender el oficio desde los conceptos básicos
+      hasta instalar y diagnosticar.
+    </p>
+    <p>Qué enseña, según su página en Hotmart:</p>
+    <ul>
+      <li>Conceptos básicos y tipos de circuitos, y cómo diseñarlos para que sean seguros.</li>
+      <li>Instalar lo diseñado, y diagnosticar y reparar instalaciones existentes.</li>
+      <li>Herramientas básicas para comenzar y cómo usarlas.</li>
+      <li>Presupuestos y cotizaciones para el cliente.</li>
+      <li>Medidas de protección y seguridad en trabajos eléctricos.</li>
+    </ul>
+    <p>Precio de lista: hasta US$49,99.</p>
+    <p>
+      <a
+        class="btn-primario"
+        href="https://go.hotmart.com/M108842856N"
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+      >Ver el curso en Hotmart <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
+    </p>
+  </section>
+
+  <p class="disclaimer-norma">
+    Ningún curso reemplaza la formación formal ni la norma chilena (DS N°
+    8 y sus pliegos RIC). El trabajo con tensión presente solo lo hace
+    personal autorizado.
+  </p>
+</Layout>

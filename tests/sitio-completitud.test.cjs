@@ -385,3 +385,64 @@ test('D11j (r2 #11, decisión): «Sin registro» solar sin «30 segundos» es de
   assert.match(leer(ART_SOLAR), /<span class="meta">Sin registro<\/span>/);
   assert.match(leer(ART_CAIDA), /<span class="meta">Sin registro · 30 segundos<\/span>/);
 });
+
+// ===== D12 — Página «Herramientas que recomiendo» (8 dic 2026) =====
+// ÚNICA página del sitio con enlaces de afiliado (decisión del usuario,
+// chat de UGC). Dos cursos Hotmart verificados en su página de venta el
+// 8 dic 2026; sin promesas del vendedor ni cifras de descuento/plazos.
+const HERR = 'herramientas-que-recomiendo/index.html';
+
+test('D12a: la página existe, con los dos enlaces Hotmart exactos y aviso de afiliado', () => {
+  assert.ok(existe(HERR));
+  const html = leer(HERR);
+  assert.match(html, /<h1>Herramientas que recomiendo<\/h1>/);
+  assert.match(html, /href="https:\/\/go\.hotmart\.com\/M108842845S"/);
+  assert.match(html, /href="https:\/\/go\.hotmart\.com\/M108842856N"/);
+  assert.match(html, /Guía de Instalaciones Eléctricas Domiciliarias/);
+  assert.match(html, /Electricista Experto de Cero a Cien/);
+  // Los dos enlaces llevan rel="sponsored" (afiliado) y abren en pestaña nueva.
+  const enlaces = html.match(/<a[^>]*href="https:\/\/go\.hotmart\.com\/M[0-9A-Z]+"[^>]*>/g) || [];
+  assert.equal(enlaces.length, 2);
+  for (const a of enlaces) {
+    assert.match(a, /rel="sponsored noopener noreferrer"/);
+    assert.match(a, /target="_blank"/);
+  }
+  // Aviso claro de afiliado, sin montos de comisión publicados.
+  assert.match(html, /Aviso de afiliado:/);
+  assert.match(html, /CABLE VIVO recibe\s+una comisión, sin que pagues más/);
+  assert.match(html, /única página\s+del sitio con enlaces de afiliado/);
+  assert.doesNotMatch(html, /33,48|26,72/);
+  // Precios de lista verificados; sin publicidad del vendedor.
+  assert.match(html, /US\$47,00/);
+  assert.match(html, /hasta US\$49,99/);
+  assert.doesNotMatch(html, /78%|en 1 semana|de cero a PRO|oferta finaliza|contador/);
+});
+
+test('D12b: navegación — header, footer, mapa y aria-current en la propia página', () => {
+  const home = leer('index.html');
+  assert.match(home, /<a href="\/herramientas-que-recomiendo\/"[^>]*>Herramientas que recomiendo<\/a>/);
+  assert.match(home, /href="\/herramientas-que-recomiendo\/"/);
+  const mapa = leer('mapa-del-sitio/index.html');
+  assert.match(mapa, /<a href="\/herramientas-que-recomiendo\/">Herramientas que recomiendo<\/a>/);
+  const html = leer(HERR);
+  assert.match(html, /<a href="\/herramientas-que-recomiendo\/" aria-current="page">Herramientas que recomiendo<\/a>/);
+  assert.match(html, /aria-label="Migas de pan"/);
+  assert.match(html, /"@type":"BreadcrumbList"/);
+  // Sitemap generado por Astro: la página entra sola.
+  const sitemap = leer('sitemap-0.xml');
+  assert.match(sitemap, /herramientas-que-recomiendo/);
+});
+
+test('D12c: ningún otro HTML del sitio lleva enlaces de afiliado', () => {
+  const paginas = [];
+  const recorrer = (dir, rel) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) recorrer(path.join(dir, e.name), r);
+      else if (e.name.endsWith('.html')) paginas.push(r);
+    }
+  };
+  recorrer(DIST, '');
+  const conHotmart = paginas.filter((p) => leer(p).includes('go.hotmart.com'));
+  assert.deepEqual(conHotmart, [HERR]);
+});
