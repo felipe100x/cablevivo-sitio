@@ -1,0 +1,17 @@
+# wrangler.toml — Worker «cablevivo-sol-contadores» (Durable Object SolContadores)
+# $0: SQLite en Workers Free, sin tarjeta ni facturación. NO va en el
+# wrangler.toml del sitio: Pages Functions no puede alojar clases DO; este
+# Worker se despliega aparte UNA vez y el sitio se enlaza a él por binding.
+# Sin el secreto ni la llave de Gemini aquí: este Worker solo cuenta cupos.
+
+name = "cablevivo-sol-contadores"
+compatibility_date = "2026-12-07"
+main = "src/index.js"
+
+[[durable_objects.bindings]]
+name = "SOL_CONTADORES"
+class_name = "SolContadores"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SolContadores"]
