@@ -9,9 +9,10 @@
 // «Datos para calcular» y «Resultado» visibles; método y presupuesto
 // plegados por defecto, con título + descripción visible. La ficha del
 // panel vive DENTRO del popover (punto 13, auditoría continua 6 dic
-// 2026), no en sección aparte. Cálculo instantáneo on-input; «Ver
-// resultado ↓» solo
-// valida, desplaza y enfoca. Sin JavaScript, el ejemplo trabajado queda en
+// 2026), no en sección aparte. Cálculo instantáneo on-input, sin botón
+// con el resultado (omitido el 9 dic 2026, decisión de diseño del
+// equipo: F1.2 provisional, sin prueba con personas antes del
+// 19 dic 2026). Sin JavaScript, el ejemplo trabajado queda en
 // texto. Nunca se pide correo. El artículo solar se publicó el 6 dic
 // 2026 en /guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/
 // y enlaza esta calculadora (botón, «Siguiente paso» y relacionados).
@@ -375,15 +376,11 @@ const { panelLateral = false } = Astro.props;
           <p class="aviso">Esta es una estimación educativa. No comprueba corrientes máximas de carga o descarga, BMS, compatibilidad con el inversor, cableado, protecciones ni temperatura. La instalación debe realizarla un instalador autorizado SEC, con declaración TE4.</p>
         </details>
 
-        <p>
-          <!-- Punto 12 (auditoría continua 6 dic 2026): «Calcular y ver
-               resultado» prometía lo que ya pasó (el resultado se
-               actualiza solo). Frente 2 (8 dic 2026, P1-3): el botón
-               nombra el resultado («Calcular mis paneles solares ↓»);
-               sigue siendo navegación, y la ayuda de abajo lo dice. -->
-          <button type="button" class="btn-ver-resultado" id="solar-ver-resultado">Calcular mis paneles solares ↓</button>
-        </p>
-        <p class="campo-ayuda">El resultado se actualiza solo al cambiar un valor; este botón solo te lleva hasta él.</p>
+        <!-- Botón con el resultado OMITIDO el 9 dic 2026 (decisión de
+             diseño del equipo; F1.2 provisional, sin prueba con personas
+             antes del 19 dic 2026): el resultado se actualiza solo al
+             cambiar un valor y queda a menos de media pantalla del final
+             del formulario; la validación ya corre al escribir. -->
       </section>
 
       <!-- Resultado (visible siempre): lo esencial. -->
@@ -638,11 +635,8 @@ const { panelLateral = false } = Astro.props;
       void res.offsetWidth;
       res.classList.add('destello');
     });
-    var btn = document.getElementById('solar-ver-resultado');
-    if (btn) btn.addEventListener('click', function () {
-      btn.classList.add('pulsado');
-      setTimeout(function () { btn.classList.remove('pulsado'); }, 1500);
-    });
+    // (El estado pulsado del botón con el resultado se fue con el
+    // botón, omitido el 9 dic 2026.)
   })();
 </script>
 

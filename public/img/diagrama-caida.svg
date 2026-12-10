@@ -13,7 +13,7 @@
     .palanca-fina { stroke: #334155; stroke-width: 2.5; stroke-linecap: round; }
     .test { fill: #ffd400; stroke: #92400e; stroke-width: 1; }
     .hilo-cafe { stroke: #92400e; stroke-width: 2.5; fill: none; }
-    .hilo-azul { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+    .hilo-cobre { stroke: #c8752d; stroke-width: 2.5; fill: none; }
     .hilo-tierra { stroke: #65a30d; stroke-width: 2.5; fill: none; }
     .barra { fill: #d97706; stroke: #b45309; stroke-width: 1; }
     .tornillo { fill: #92400e; }
@@ -29,9 +29,9 @@
     .tapa-ventilador { fill: #475569; stroke: #475569; stroke-width: 2; }
     .caja-bornes { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
     .acople { fill: #475569; }
-    .voluta { fill: #1d4ed8; stroke: #1e40af; stroke-width: 2.5; }
-    .espiral { stroke: #60a5fa; stroke-width: 3; fill: none; }
-    .buje { fill: #075985; stroke: #0c4a6e; stroke-width: 2; }
+    .voluta { fill: #c8752d; stroke: #8a4d12; stroke-width: 2.5; }
+    .espiral { stroke: #ffd400; stroke-width: 3; fill: none; }
+    .buje { fill: #8a4d12; stroke: #5c341e; stroke-width: 2; }
     .eje { fill: #e2e8f0; }
     .tubo { fill: #94a3b8; stroke: #64748b; stroke-width: 1.5; }
     .brida { fill: #64748b; stroke: #475569; stroke-width: 1.5; }
@@ -43,7 +43,7 @@
     .etiqueta-valor { font-size: 22px; font-weight: 400; }
     .etiqueta-estado { font-size: 22px; font-weight: 700; fill: #dc2626; }
     .diagrama-parte { cursor: pointer; }
-    .diagrama-parte:hover, .diagrama-parte:focus-visible { filter: drop-shadow(0 0 6px rgba(29, 78, 216, 0.55)); }
+    .diagrama-parte:hover, .diagrama-parte:focus-visible { filter: drop-shadow(0 0 6px rgba(200, 117, 45, 0.55)); }
   </style>
   <!-- Suelo -->
   <line x1="16" y1="340" x2="544" y2="340" class="suelo" />
@@ -71,7 +71,7 @@
     <rect x="101" y="184" width="16" height="30" rx="2" class="modulo" />
     <line x1="109" y1="192" x2="109" y2="206" class="palanca-fina" />
     <path d="M52,214 L52,262" class="hilo-cafe" />
-    <path d="M78,214 L78,262" class="hilo-azul" />
+    <path d="M78,214 L78,262" class="hilo-cobre" />
     <path d="M104,214 L104,262" class="hilo-tierra" />
     <rect x="42" y="266" width="76" height="6" class="barra" />
     <rect x="42" y="278" width="76" height="6" class="barra" />
@@ -128,7 +128,7 @@
     <rect x="454" y="196" width="16" height="44" class="tubo" />
     <rect x="448" y="188" width="28" height="10" rx="2" class="brida" />
     <circle cx="462" cy="272" r="36" class="voluta" />
-    <circle cx="462" cy="272" r="20" fill="none" stroke="#60a5fa" stroke-width="2.5" opacity="0.8" />
+    <circle cx="462" cy="272" r="20" fill="none" stroke="#ffd400" stroke-width="2.5" opacity="0.8" />
     <circle cx="462" cy="272" r="10" class="buje" />
     <circle cx="462" cy="272" r="3.5" class="eje" />
     <rect x="494" y="262" width="34" height="20" class="tubo" />

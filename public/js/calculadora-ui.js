@@ -6,7 +6,8 @@
 // Un único objeto de estado: el formulario rápido y la simulación guiada
 // editan el mismo estado y se sincronizan entre sí; plegar o desplegar una
 // sección no reinicia nada. El cálculo es instantáneo al cambiar un valor;
-// el botón «Ver resultado» NO calcula: solo valida, desplaza y enfoca.
+// la validación corre en cada input (sin botón con el resultado: omitido
+// el 9 dic 2026, decisión de diseño del equipo, F1.2 provisional sin prueba).
 // El foco NUNCA se mueve mientras se escribe. aria-live con debounce de
 // 600 ms solo para el resultado estabilizado y para los errores al
 // validarlos.
@@ -1177,33 +1178,12 @@
     }
 
     // ---- Botones ----
-    const btnVer = $('calc-ver-resultado');
-    if (btnVer) {
-      btnVer.addEventListener('click', () => {
-        const errores = validar();
-        mostrarErrores(errores);
-        if (errores.length > 0) {
-          const primero = errores[0];
-          if (primero.enAjustes) {
-            const det = $('calc-ajustes');
-            if (det) det.open = true;
-          }
-          const campo = $(primero.inputId);
-          if (campo) {
-            campo.focus();
-            campo.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'center' });
-          }
-          anunciar('Error en ' + primero.etiqueta + ': ' + primero.mensaje, true);
-          return;
-        }
-        cancelarAnuncio();
-        calcular();
-        const res = $('calc-resultado');
-        if (res) res.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
-        const titulo = $('calc-resultado-titulo');
-        if (titulo) titulo.focus();
-      });
-    }
+    // Botón con el resultado («Ver resultado» / «Calcular mi caída de
+    // tensión ↓») OMITIDO el 9 dic 2026 (decisión de diseño del equipo;
+    // F1.2 provisional, sin prueba con personas antes del 19 dic 2026).
+    // La validación no se pierde: calcular() —que corre en cada input—
+    // ya llama a validar() + mostrarErrores(), así que los errores se
+    // ven junto al campo al escribir, sin botón que los dispare.
 
     const btnReset = $('calc-reset-limites');
     if (btnReset) {

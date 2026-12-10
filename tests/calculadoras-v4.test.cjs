@@ -35,7 +35,7 @@ test('V4-1 (B1): el panel clicado no muestra outline rectangular — la regla es
   assert.doesNotMatch(css, /\.casa-panel:focus-visible \{ outline: none; \}/);
   // Lo mismo en las partes del diagrama de caída (mismo defecto latente).
   assert.match(css, /\.diagrama-parte:focus \{ outline: none; \}/);
-  assert.match(css, /\.diagrama-parte:hover, \.diagrama-parte:focus, \.diagrama-parte:focus-visible, \.diagrama-parte\.seleccionada \{ filter: drop-shadow\(0 0 6px rgba\(29, 78, 216, 0\.55\)\); \}/);
+  assert.match(css, /\.diagrama-parte:hover, \.diagrama-parte:focus, \.diagrama-parte:focus-visible, \.diagrama-parte\.seleccionada \{ filter: drop-shadow\(0 0 6px rgba\(200, 117, 45, 0\.55\)\); \}/);
 });
 
 test('V4-2 (B2): el editor del panel es un popover anclado dentro del visor, no la ficha de abajo', () => {

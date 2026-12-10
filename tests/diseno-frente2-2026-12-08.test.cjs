@@ -93,16 +93,20 @@ test('F2-3: sort explícito de artículos en home (caída 5 dic antes que solar 
 });
 
 // ===== 2) Calculadoras =====
-test('F2-4: H1 como propuesta de valor y botón con el resultado', () => {
+// CAMBIO 9 dic 2026 (decisión de diseño del equipo: botón con el
+// resultado omitido, F1.2 provisional sin prueba con personas): el
+// botón ya no existe; el H1 como propuesta de valor sigue.
+test('F2-4: H1 como propuesta de valor; botón con el resultado omitido', () => {
   const caida = leer(CALC_CAIDA);
   assert.match(caida, /<h1>Calcula la caída de tensión en 30 segundos<\/h1>/);
-  assert.match(caida, /<button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Calcular mi caída de tensión ↓<\/button>/);
-  // La ayuda sigue diciendo que el botón solo lleva hasta el resultado.
-  assert.match(caida, /El resultado se actualiza solo al cambiar un valor; este botón solo te lleva hasta él/);
+  assert.doesNotMatch(caida, /btn-ver-resultado/);
+  assert.doesNotMatch(caida, /Calcular mi caída de tensión ↓/);
+  assert.match(caida, /id="calc-resultado"/);
   const solar = leer(CALC_SOLAR);
   assert.match(solar, /<h1>Calcula cuántos paneles solares necesita tu casa<\/h1>/);
-  assert.match(solar, /<button type="button" class="btn-ver-resultado" id="solar-ver-resultado">Calcular mis paneles solares ↓<\/button>/);
-  assert.match(solar, /El resultado se actualiza solo al cambiar un valor; este botón solo te lleva hasta él/);
+  assert.doesNotMatch(solar, /btn-ver-resultado/);
+  assert.doesNotMatch(solar, /Calcular mis paneles solares ↓/);
+  assert.match(solar, /id="solar-resultado-titulo"/);
 });
 
 test('F2-5: formulario primero en escritorio — lado a lado solo en las páginas dedicadas', () => {
@@ -127,22 +131,20 @@ test('F2-5: formulario primero en escritorio — lado a lado solo en las página
   assert.match(leer(CALC_SOLAR), /<details class="diagrama-detalle" id="explorar-casa" open>/);
 });
 
-test('F2-6: microinteracción con propósito — destello del resultado y estado del botón; CTA grande en móvil', () => {
+test('F2-6: microinteracción con propósito — destello del resultado (sin botón con el resultado, omitido 9 dic 2026)', () => {
   const css = leerSrc('src/styles/global.css');
   assert.match(css, /@keyframes resultado-aparece/);
   assert.match(css, /\.resultado\.destello \{[^}]*animation: resultado-aparece/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.resultado\.destello \{ animation: none; \} \}/);
-  assert.match(css, /\.btn-ver-resultado:active \{[^}]*transform: scale\(0\.98\)/);
-  assert.match(css, /@media \(max-width: 719px\) \{ \.btn-ver-resultado \{ min-height: 56px;/);
-  for (const [src, res, btn] of [
-    ['src/components/CalculadoraCaidaTension.astro', 'calc-resultado', 'calc-ver-resultado'],
-    ['src/components/CalculadoraSolar.astro', 'solar-resultado', 'solar-ver-resultado'],
+  assert.doesNotMatch(css, /\.btn-ver-resultado/);
+  for (const [src, res] of [
+    ['src/components/CalculadoraCaidaTension.astro', 'calc-resultado'],
+    ['src/components/CalculadoraSolar.astro', 'solar-resultado'],
   ]) {
     const comp = leerSrc(src);
     assert.ok(comp.includes("getElementById('" + res + "')"), src + ': falta el destello');
     assert.ok(comp.includes("classList.add('destello')"), src + ': falta la clase destello');
-    assert.ok(comp.includes("getElementById('" + btn + "')"), src + ': falta el botón');
-    assert.ok(comp.includes("classList.add('pulsado')"), src + ': falta el estado pulsado');
+    assert.ok(!comp.includes("classList.add('pulsado')"), src + ': el estado pulsado se fue con el botón');
   }
 });
 

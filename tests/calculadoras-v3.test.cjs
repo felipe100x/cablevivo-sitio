@@ -187,10 +187,14 @@ test('B3b: singular «1 panel», no «1 paneles»', () => {
 // CAMBIO 8 dic 2026 (frente 2 de diseño, P1-3): el botón nombra el
 // resultado («Calcular mi caída de tensión ↓» / «Calcular mis paneles
 // solares ↓»); sigue siendo navegación, y la ayuda lo dice.
-test('V3-14: botón con el resultado + etiqueta «Acercar / alejar» (ítem 8)', () => {
+// CAMBIO 9 dic 2026 (decisión de diseño del equipo: botón omitido, sin
+// prueba con personas): no hay botón con el resultado en ninguna
+// calculadora; la etiqueta «Acercar / alejar» del zoom sigue.
+test('V3-14: botón con el resultado omitido + etiqueta «Acercar / alejar» (ítem 8)', () => {
   for (const rel of [CALC, SOLAR]) {
     const html = leer(rel);
-    assert.match(html, /Calcular (mi caída de tensión|mis paneles solares) ↓<\/button>/, rel);
+    assert.doesNotMatch(html, /btn-ver-resultado/, rel);
+    assert.doesNotMatch(html, /Calcular (mi caída de tensión|mis paneles solares) ↓<\/button>/, rel);
     assert.doesNotMatch(html, /Calcular y ver resultado<\/button>/, rel);
     assert.match(html, /class="diagrama-zoom-etiqueta"[^>]*>Acercar \/ alejar<\/span>/, rel);
   }

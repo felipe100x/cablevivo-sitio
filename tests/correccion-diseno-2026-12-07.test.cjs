@@ -48,8 +48,10 @@ test('Diseno-2: frase de ejemplo en cada tarjeta de calculadora y enlace «Mi bo
 
 test('Diseno-3: tarjetas visuales de categorías en /guias/ (color, jerarquía, sin imágenes nuevas)', () => {
   const html = leer('guias/index.html');
-  assert.match(html, /tarjeta-acento-ambar/);
-  assert.match(html, /tarjeta-acento-azul/);
+  // CAMBIO 9 dic 2026 (decisión de diseño del equipo, paleta final sin
+  // azul): Fallas cobre, Energía solar amarillo (antes ámbar / azul).
+  assert.match(html, /tarjeta-acento-cobre/);
+  assert.match(html, /tarjeta-acento-amarillo/);
   assert.match(html, /2 artículos publicados · 10 min de lectura/);
   assert.match(html, /1 artículo publicado · 11 min de lectura/);
   // Sin imágenes nuevas ni fotos: las tarjetas de categoría no reciben
@@ -57,8 +59,8 @@ test('Diseno-3: tarjetas visuales de categorías en /guias/ (color, jerarquía, 
   // <img> del logo de marca del header no cuenta: se comprueba la fuente.
   assert.doesNotMatch(leerSrc('src/pages/guias/index.astro'), /imagen=/);
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /\.tarjeta-acento-ambar \{[^}]*border-left: 4px solid var\(--accent-amber\)/);
-  assert.match(css, /\.tarjeta-acento-azul \{[^}]*border-left: 4px solid var\(--link\)/);
+  assert.match(css, /\.tarjeta-acento-cobre \{[^}]*border-left: 4px solid var\(--acento-cobre\)/);
+  assert.match(css, /\.tarjeta-acento-amarillo \{[^}]*border-left: 4px solid var\(--marca-amarillo\)/);
   assert.match(css, /\.tarjeta-cuerpo h3 a \{[^}]*min-height: 44px/);
 });
 
@@ -69,7 +71,8 @@ test('Diseno-4: nota de estacionalidad en /guias/energia-solar/ como llamada sob
   assert.match(html, /enero <strong>7,68<\/strong>/);
   assert.doesNotMatch(html, /position: fixed/, 'la nota no es flotante');
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /\.nota-estacional \{[^}]*border-left: 4px solid var\(--accent-amber\)/);
+  // CAMBIO 9 dic 2026 (paleta final sin azul): el acento es cobre.
+  assert.match(css, /\.nota-estacional \{[^}]*border-left: 4px solid var\(--acento-cobre\)/);
 });
 
 test('Diseno-5: alerta de ampacidad más prominente (estilo fuerte, misma lógica) y los indicadores de 5% / arranque ya existen', () => {
@@ -102,9 +105,13 @@ test('Diseno-7: gráfico junio vs. enero en el artículo solar (solo 45,5 / 101,
   assert.match(html, /101,4 kWh/);
   assert.match(html, /Consumo de la casa: 300 kWh\/mes/);
   assert.match(html, /aria-label="Gráfico: un panel de 550 W en Santiago genera 45,5 kWh en junio y 101,4 kWh en enero; la casa consume 300 kWh al mes\."/);
-  // La línea de consumo es discontinua (naranja de acento) y las barras
-  // azules del sitio; sin animación ni cifras nuevas.
-  assert.match(html, /stroke="#ea580c" stroke-width="2\.5" stroke-dasharray="8 6"/);
+  // La línea de consumo es discontinua (cobre de acento) y las barras
+  // grafito de la paleta final (9 dic 2026, sin azul); sin animación ni
+  // cifras nuevas.
+  assert.match(html, /stroke="#c8752d" stroke-width="2\.5" stroke-dasharray="8 6"/);
+  // Astro emite el <rect> sin `/>` en el HTML construido.
+  assert.match(html, /<rect x="150" y="243\.6" width="110" height="36\.4" fill="#17181a">/);
+  assert.match(html, /<rect x="380" y="198\.9" width="110" height="81\.1" fill="#17181a">/);
   assert.doesNotMatch(html, /<animate/, 'sin animación');
 });
 
@@ -137,7 +144,10 @@ test('Diseno-10: jerarquía de botones en las calculadoras (copiar principal, co
   // CAMBIO 8 dic 2026 (frente 2, P1-3): «Ver resultado ↓» → botón con
   // el resultado («Calcular mi caída de tensión ↓»); sigue siendo
   // grafito/amarillo (navegación, no cálculo).
-  assert.match(caida, /<button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Calcular mi caída de tensión ↓<\/button>/);
+  // CAMBIO 9 dic 2026 (decisión de diseño del equipo: botón omitido, sin
+  // prueba con personas): el botón ya no existe en ninguna calculadora.
+  assert.doesNotMatch(caida, /btn-ver-resultado/);
+  assert.doesNotMatch(caida, /Calcular mi caída de tensión ↓/);
 });
 
 test('Diseno-11: aire en las zonas densas (resultado y descripción de sección)', () => {

@@ -16,15 +16,15 @@
     .chimenea-tapa { fill: #7c4527; }
     .puerta { fill: #7c4527; stroke: #5c341e; stroke-width: 1.5; }
     .pomo { fill: #e2e8f0; }
-    .ventana { fill: #06b6d4; stroke: #e2e8f0; stroke-width: 2; }
+    .ventana { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 2; }
     .reflejo { stroke: #ffffff; stroke-width: 2; opacity: 0.6; }
     .bateria { fill: #f8fafc; stroke: #334155; stroke-width: 2; }
     .borne { fill: #334155; }
-    .panel { fill: #1d4ed8; stroke: #94a3b8; stroke-width: 1.5; cursor: pointer; }
-    .panel.seleccionado { stroke: #ffd400; stroke-width: 3; fill: #1e40af; }
-    .celda { stroke: #60a5fa; stroke-width: 1; }
-    .sol { fill: #ffd400; stroke: #ea580c; stroke-width: 2; }
-    .rayo { stroke: #ea580c; stroke-width: 2; stroke-linecap: round; }
+    .panel { fill: #17181a; stroke: #94a3b8; stroke-width: 1.5; cursor: pointer; }
+    .panel.seleccionado { stroke: #ffd400; stroke-width: 3; fill: #c8752d; }
+    .celda { stroke: #ffd400; stroke-width: 1; }
+    .sol { fill: #ffd400; stroke: #c8752d; stroke-width: 2; }
+    .rayo { stroke: #c8752d; stroke-width: 2; stroke-linecap: round; }
     .brujula { stroke: #0f172a; stroke-width: 3; fill: none; }
     .etiqueta { font-family: Inter, system-ui, sans-serif; fill: #0f172a; text-anchor: middle; }
     .etiqueta-guia { stroke: #334155; stroke-width: 1.5; fill: none; }

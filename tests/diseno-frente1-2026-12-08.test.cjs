@@ -75,8 +75,11 @@ test('F1-4: CTA con colores de marca; el azul deja de ser el color de acción', 
   assert.match(css, /--cta-text: #ffd400;/);
   assert.doesNotMatch(css, /--cta: #1d4ed8;/);
   assert.match(css, /\.btn-primario:hover, button\[type="submit"\]:hover, \.btn:hover \{ background: #2a2c2f;/);
-  // El cobre #C8752D no se usa como texto en el CSS global.
-  assert.doesNotMatch(css, /color: (var\(--marca-cobre\)|#c8752d);/);
+  // El cobre #C8752D no se usa como color de TEXTO en el CSS global.
+  // (El regex exige `color:` al inicio de la propiedad: los bordes
+  // `border-right-color` / `border-left-color` de la flecha del popover
+  // son cobre decorativo, no texto — 9 dic 2026, paleta final.)
+  assert.doesNotMatch(css, /(^|[\s{;])color: (var\(--marca-cobre\)|#c8752d);/m);
 });
 
 test('F1-5: menú «Guías» como ítem, no como botón; targets de 48 px en móvil', () => {

@@ -65,14 +65,14 @@ test('V1: el §2 v7 sigue intacto (md5)', () => {
   assert.equal(md5, MD5_V7);
 });
 
-test('V2: H1 escala fluida Utopia paso mayor, peso 800 (decisión 13); H2 barra lateral naranja 4 px (decisión 14)', () => {
+test('V2: H1 escala fluida Utopia paso mayor, peso 800 (decisión 13); H2 barra lateral cobre 4 px (decisión 14)', () => {
   const css = leerSrc('src/styles/global.css');
   // CAMBIO 8 dic 2026 (frente 1 de diseño, P2-6): el H1 ya no usa el
   // clamp fijo 32–40 px; usa el paso mayor de la escala fluida Utopia
   // (--step-4, 33–44 px) y el H2 un paso menor (--step-2, 23–28 px),
   // sin breakpoints por tamaño.
   assert.match(css, /h1 \{ font-size: var\(--step-4\); font-weight: 800;/);
-  assert.match(css, /h2 \{ font-size: var\(--step-2\);[^}]*border-left: 4px solid var\(--accent-amber\)/);
+  assert.match(css, /h2 \{ font-size: var\(--step-2\);[^}]*border-left: 4px solid var\(--acento-cobre\)/);
   assert.doesNotMatch(css, /h2 \{[^}]*border-top: 2px solid var\(--marca-amarillo\)/);
 });
 
@@ -131,9 +131,10 @@ test('V5: tarjetas horizontales con franja grafito + icono amarillo, solo págin
   for (const rel of ['index.html', 'guias/index.html', 'guias/fallas/index.html', 'calculadoras/index.html', ARTICULO, CALC]) {
     const html = leer(rel);
     // CAMBIO 8 dic 2026 (lote diseño): las tarjetas de categoría de
-    // /guias/ llevan además la clase de acento (tarjeta-acento-ambar o
-    // tarjeta-acento-azul); el resto sigue siendo <article class="tarjeta">.
-    assert.match(html, /<article class="tarjeta( tarjeta-acento-(ambar|azul))?">/, rel);
+    // /guias/ llevan además la clase de acento (tarjeta-acento-cobre o
+    // tarjeta-acento-amarillo); el resto sigue siendo <article class="tarjeta">.
+    // CAMBIO 9 dic 2026 (paleta final sin azul): ámbar/azul → cobre/amarillo.
+    assert.match(html, /<article class="tarjeta( tarjeta-acento-(cobre|amarillo))?">/, rel);
     assert.match(html, /<div class="tarjeta-visual"/, rel);
     assert.doesNotMatch(html, /href="\/guias\/(componentes|plc-automatizacion)\//, rel);
   }
@@ -141,9 +142,10 @@ test('V5: tarjetas horizontales con franja grafito + icono amarillo, solo págin
   assert.match(css, /\.tarjeta-visual \{[^}]*background: var\(--marca-grafito\); color: var\(--marca-amarillo\)/);
 });
 
-test('V6: calculadora protagonista — contenedor #F8FAFC con borde superior naranja 4 px, número hasta 2,5rem, barra de veredicto (decisión 16), sin badge RIC (decisión 15)', () => {
+test('V6: calculadora protagonista — contenedor #F8FAFC con borde superior cobre 4 px, número hasta 2,5rem, barra de veredicto (decisión 16), sin badge RIC (decisión 15)', () => {
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /\.calculadora \{[^}]*background: var\(--surface\);[^}]*border-top: 4px solid var\(--accent-amber\)/);
+  // CAMBIO 9 dic 2026 (paleta final sin azul): el borde es cobre.
+  assert.match(css, /\.calculadora \{[^}]*background: var\(--surface\);[^}]*border-top: 4px solid var\(--acento-cobre\)/);
   assert.match(css, /\.resultado \.numero-grande \{[^}]*font-size: clamp\(2rem, 8vw, 2\.5rem\)/);
   assert.match(css, /\.barra-veredicto\.cumple \{ background: var\(--success\)/);
   assert.match(css, /\.barra-veredicto\.no-cumple \{ background: var\(--danger\)/);

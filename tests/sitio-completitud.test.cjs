@@ -361,11 +361,14 @@ test('D11e (r2 #5): margen explícito — artículo define HSP junto a la tabla 
 
 test('D11f (r2 #6): CTAs sin flecha engañosa — «Ir a la calculadora…» en ambos artículos', () => {
   // CAMBIO 8 dic 2026 (frente 2, P1-3): el botón de la calculadora
-  // incrustada ahora se llama «Calcular mi caída de tensión ↓» /
-  // «Calcular mis paneles solares ↓», así que esas cadenas SÍ aparecen
-  // en la página del artículo (vienen del componente, no del CTA del
-  // artículo). La comprobación se acota al enlace CTA del artículo: su
-  // texto exacto sigue sin flecha.
+  // incrustada se llamaba «Calcular mi caída de tensión ↓» /
+  // «Calcular mis paneles solares ↓», así que esas cadenas aparecían
+  // en la página del artículo (venían del componente, no del CTA del
+  // artículo).
+  // CAMBIO 9 dic 2026 (decisión de diseño del equipo: botón omitido, sin
+  // prueba con personas): esas cadenas ya no aparecen en ningún lado; la
+  // comprobación se acota al enlace CTA del artículo: su texto exacto
+  // sigue sin flecha.
   assert.match(leer(ART_SOLAR), /<a class="btn-primario" href="\/calculadoras\/cuantos-paneles-solares\/">Ir a la calculadora solar<\/a>/);
   assert.match(leer(ART_CAIDA), /<a class="btn-primario" href="#calculadora">Ir a la calculadora de caída de tensión<\/a>/);
 });

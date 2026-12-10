@@ -30,18 +30,20 @@
        sin colores nuevos; el gris de ayuda se oscurece un punto, #475569
        → #334155 (Slate 700; contraste 10,35:1 sobre blanco, antes 7,58:1). */
     --text-muted: #334155;
-    --link: #1d4ed8;
+    --link: #5c341e;
     --link-text: #8a4d12;
     /* CTA con colores de marca (frente 1, P2-1, 8 dic 2026): grafito +
-       amarillo, como el botón «Calcular mi caída de tensión ↓». El azul #1D4ED8 deja de
-       ser el color de acción; queda solo para el hover de enlaces de
-       texto y acentos de diagrama (decisión documentada, 5,9:1 AA). */
+       amarillo, como «Copiar resultado». El azul #1D4ED8 deja de existir
+       en el sitio (decisión de diseño del equipo, 9 dic 2026, paleta
+       final grafito+amarillo+cobre, guía de marca v2: sin azul): el hover
+       de enlaces pasa a cobre oscuro profundo #5C341E (10,69:1 sobre
+       blanco, visible como oscurecimiento del enlace cobre #8A4D12). */
     --cta: #17181a;
     --cta-text: #ffd400;
-    --accent-amber: #ea580c;
+    --acento-cobre: #c8752d;
     /* Acento cálido para estados y valores correctos (ítem 10, Gemini web,
        6 dic 2026): #B45309 sobre fondo claro (AA 4,8:1); #FBBF24 sobre
-       fondo oscuro (tarjeta de resultado). El azul queda para la estructura. */
+       fondo oscuro (tarjeta de resultado). Sin azul en ningún lado. */
     --acento-calido: #b45309;
     --acento-calido-claro: #fbbf24;
     --marca-grafito: #17181a;
@@ -88,7 +90,10 @@
     --success: #15803d;
     --danger: #dc2626;
     --border: #e2e8f0;
-    --focus: #1d4ed8;
+    /* Foco visible (decisión de diseño del equipo, 9 dic 2026): cobre
+       #C8752D, 3,48:1 sobre blanco y 5,11:1 sobre grafito — pasa 3:1 en
+       ambos fondos, mejor que el azul anterior (2,65:1 sobre grafito). */
+    --focus: #c8752d;
   }
   * { box-sizing: border-box; }
   html {
@@ -279,10 +284,10 @@
   h1, h2, h3 { overflow-wrap: break-word; }
   h1 { font-size: var(--step-4); font-weight: 800; margin: 0.5rem 0 1rem; }
   /* H2 (decisión 14, rediseño v2; escala fluida frente 1): un paso menor
-     que el H1, --step-2 (23–28 px). Barra lateral izquierda naranja
-     #EA580C de 4 px en lugar del borde superior amarillo; unifica con el
+     que el H1, --step-2 (23–28 px). Barra lateral izquierda cobre
+     #C8752D de 4 px en lugar del borde superior amarillo; unifica con el
      borde de la respuesta corta. */
-  h2 { font-size: var(--step-2); margin-top: 2.5rem; border-left: 4px solid var(--accent-amber); padding-left: 0.75rem; }
+  h2 { font-size: var(--step-2); margin-top: 2.5rem; border-left: 4px solid var(--acento-cobre); padding-left: 0.75rem; }
   h3 { font-size: var(--step-1); margin-top: 2rem; }
   p { overflow-wrap: break-word; }
 
@@ -334,13 +339,14 @@
      flotante): fondo de superficie y borde izquierdo naranja de acento,
      misma paleta; las cifras van en negrita en el texto. */
   .nota-estacional {
-    border: 1px solid var(--border); border-left: 4px solid var(--accent-amber);
+    border: 1px solid var(--border); border-left: 4px solid var(--acento-cobre);
     border-radius: 8px; background: var(--surface); padding: 1rem 1.25rem;
   }
 
   /* Botón primario: grafito + amarillo de marca (frente 1, P2-1,
      8 dic 2026; antes azul #1D4ED8), 48 px de alto. Mismo modelo que
-     el botón con el resultado. */
+     «Copiar resultado» (el botón con el resultado se omitió el 9 dic
+     2026, decisión de diseño del equipo: sin prueba con personas). */
   .btn-primario, button[type="submit"], .btn {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 48px; padding: 0.75rem 1.5rem;
@@ -373,12 +379,12 @@
   legend { font-weight: 700; padding: 0 0.5rem; }
 
   /* Calculadora (rediseño v2, punto 7): contenedor superficie #F8FAFC,
-     borde superior naranja #EA580C de 4 px, padding 16 px móvil /
+     borde superior cobre #C8752D de 4 px, padding 16 px móvil /
      24 px escritorio, encabezado visible. Sin badge RIC (decisión 15:
      no verificado que aplique criterios RIC). */
   .calculadora {
     background: var(--surface); border: 1px solid var(--border);
-    border-top: 4px solid var(--accent-amber);
+    border-top: 4px solid var(--acento-cobre);
     border-radius: 8px; padding: 1rem; margin: 2rem 0;
   }
   @media (min-width: 720px) { .calculadora { padding: 1.5rem; } }
@@ -475,7 +481,12 @@
   .hero-secundario { margin-top: 0.75rem; font-size: 1rem; }
   /* Micro-leyenda del hero (ronda v4-opt, 6 dic 2026): visible sin bajar. */
   .hero-leyenda { margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-muted); font-weight: 600; }
-  .resultado a { color: #93c5fd; }
+  /* Enlaces dentro de la tarjeta oscura de resultado (9 dic 2026,
+     paleta final sin azul): amarillo de marca sobre grafito (12,41:1);
+     antes azul claro. El hover es ámbar claro #FBBF24
+     (10,64:1 sobre grafito), no el cobre oscuro del hover en fondo
+     claro, que en grafito no se vería. */
+  .resultado a { color: var(--marca-amarillo); }
   /* Aire en el resumen del resultado (8 dic 2026, lote diseño): los
      párrafos del resultado pasan de 0,5 a 0,75 rem de margen y los ítems
      de la lista a 0,5 rem; la zona densa se respira sin cambiar nada más. */
@@ -550,11 +561,12 @@
   /* Línea secundaria de la tarjeta (8 dic 2026, lote diseño): tiempo de
      lectura o frase de ejemplo; mismo gris de ayuda, un punto más chica. */
   .tarjeta-cuerpo p.tarjeta-meta { font-size: 0.875rem; margin-top: 0.25rem; }
-  /* Acento de color en tarjetas de categoría (8 dic 2026, lote diseño):
-     misma paleta (naranja de acento / azul de enlace), solo el borde
-     izquierdo; la franja visual sigue siendo grafito con icono amarillo. */
-  .tarjeta-acento-ambar { border-left: 4px solid var(--accent-amber); }
-  .tarjeta-acento-azul { border-left: 4px solid var(--link); }
+  /* Acento de color en tarjetas de categoría (8 dic 2026, lote diseño;
+     9 dic 2026, paleta final sin azul): cobre para Fallas, amarillo de
+     marca para Energía solar; solo el borde izquierdo; la franja visual
+     sigue siendo grafito con icono amarillo. */
+  .tarjeta-acento-cobre { border-left: 4px solid var(--acento-cobre); }
+  .tarjeta-acento-amarillo { border-left: 4px solid var(--marca-amarillo); }
   /* Zona táctil del título (8 dic 2026, lote diseño): el enlace del
      título mide al menos 44 px de alto en móvil y escritorio. */
   .tarjeta-cuerpo h3 a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -570,7 +582,7 @@
   .hero {
     display: grid; gap: 1rem; align-items: center;
     background: var(--surface); border: 1px solid var(--border);
-    border-top: 4px solid var(--accent-amber);
+    border-top: 4px solid var(--acento-cobre);
     border-radius: 12px; padding: 1.25rem 1.5rem; margin: 0.5rem 0 1.5rem;
   }
   .hero h1 { margin-top: 0; }
@@ -667,18 +679,14 @@
   .campo-fila input[type="number"] { flex: none; width: 100%; }
   .campo-fila input[type="range"] { flex: none; width: 100%; }
 
-  /* Botón con el resultado (F1.2, frente 2 P1-3: antes «Ver resultado»): navegación, NO cálculo. Grafito +
-     amarillo de marca (12,41:1); NUNCA verde (reservado al veredicto
-     «Cumple»). Ancho completo en móvil, altura mínima 48 px. */
-  .btn-ver-resultado {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 100%; min-height: 48px; padding: 0.75rem 1.5rem;
-    background: var(--marca-grafito); color: var(--marca-amarillo);
-    border: 2px solid var(--marca-grafito); border-radius: 8px;
-    font-weight: 700; font-size: 1rem; font-family: inherit; cursor: pointer;
-  }
-  .btn-ver-resultado:hover { background: #2a2c2f; color: var(--marca-amarillo); }
-  @media (min-width: 720px) { .btn-ver-resultado { width: auto; } }
+  /* Botón con el resultado (F1.2, frente 2 P1-3: antes «Ver resultado»):
+     navegación, NO cálculo. Grafito + amarillo de marca (12,41:1);
+     NUNCA verde (reservado al veredicto «Cumple»). Ancho completo en
+     móvil, altura mínima 48 px.
+     ELIMINADO 9 dic 2026 (decisión de diseño del equipo: el botón se
+     omite — F1.2 provisional, sin prueba con personas antes del
+     19 dic 2026; el cálculo es instantáneo al escribir y el resultado
+     queda a menos de media pantalla del final del formulario). */
 
   /* Botón «Copiar dirección» del feed (punto 14, auditoría continua
      6 dic 2026): mismo estilo de botón, tamaño contenido. */
@@ -827,7 +835,7 @@
   .tablero-palanca-fina { stroke: #334155; stroke-width: 2.5; stroke-linecap: round; }
   .tablero-test { fill: #ffd400; stroke: #92400e; stroke-width: 1; }
   .tablero-hilo-cafe { stroke: #92400e; stroke-width: 2.5; fill: none; }
-  .tablero-hilo-azul { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+  .tablero-hilo-cobre { stroke: #c8752d; stroke-width: 2.5; fill: none; }
   .tablero-hilo-tierra { stroke: #65a30d; stroke-width: 2.5; fill: none; }
   .tablero-barra { fill: #d97706; stroke: #b45309; stroke-width: 1; }
   .tablero-tornillo { fill: #92400e; }
@@ -839,8 +847,8 @@
   .bomba-aleta { stroke: #475569; stroke-width: 2; }
   .bomba-caja-bornes { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
   .bomba-acople { fill: #475569; }
-  .bomba-voluta { fill: #1d4ed8; stroke: #1e40af; stroke-width: 2.5; }
-  .bomba-buje { fill: #075985; stroke: #0c4a6e; stroke-width: 2; }
+  .bomba-voluta { fill: #c8752d; stroke: #8a4d12; stroke-width: 2.5; }
+  .bomba-buje { fill: #8a4d12; stroke: #5c341e; stroke-width: 2; }
   .bomba-eje { fill: #e2e8f0; }
   .bomba-tubo { fill: #94a3b8; stroke: #64748b; stroke-width: 1.5; }
   .bomba-brida { fill: #64748b; stroke: #475569; stroke-width: 1.5; }
@@ -862,13 +870,13 @@
   .diagrama-terminal { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
   .diagrama-cobre { fill: #d97706; }
   .diagrama-parte { cursor: pointer; }
-  /* Hover/foco/selección (consenso 2–0): halo azul #1D4ED8 + borde, más
+  /* Hover/foco/selección (consenso 2–0): halo cobre #C8752D + borde, más
      badge «Clic para editar» (nunca solo color). */
-  .diagrama-parte:hover, .diagrama-parte:focus, .diagrama-parte:focus-visible, .diagrama-parte.seleccionada { filter: drop-shadow(0 0 6px rgba(29, 78, 216, 0.55)); }
+  .diagrama-parte:hover, .diagrama-parte:focus, .diagrama-parte:focus-visible, .diagrama-parte.seleccionada { filter: drop-shadow(0 0 6px rgba(200, 117, 45, 0.55)); }
   /* Bug 5 dic 2026: el outline rectangular amarillo sobre el <g> SVG
      dibujaba un cuadro que englobaba la parte y se salía de sus formas
      (cortaba el cable, la línea de suelo y los rótulos). Sin outline: el
-     foco sigue siendo visible por el halo + el borde azul + el badge
+     foco sigue siendo visible por el halo + el borde cobre + el badge
      «Clic para editar» (nunca solo color). El outline: none neutraliza
      también la regla global :focus-visible de arriba. */
   .diagrama-parte:focus { outline: none; }
@@ -898,7 +906,7 @@
      overscroll-behavior: contain — la rueda sobre el popover no encadena
      al scroll de página (sin esto, el listener de ventana reposicionaba
      el popover y el scrollTop volvía a 0). */
-  .diagrama-popover { position: absolute; z-index: 5; width: min(19rem, calc(100% - 1rem)); background: var(--bg); border: 2px solid #1d4ed8; border-radius: 8px; padding: 0.5rem 1rem 0.75rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25); overscroll-behavior: contain; }
+  .diagrama-popover { position: absolute; z-index: 5; width: min(19rem, calc(100% - 1rem)); background: var(--bg); border: 2px solid #c8752d; border-radius: 8px; padding: 0.5rem 1rem 0.75rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25); overscroll-behavior: contain; }
   /* Popover API (sondeo §4.1): capa superior (no la recorta el visor),
      light-dismiss y Escape nativos; anclado a la parte con
      position-area (arriba, centrado; voltea abajo si no cabe). */
@@ -917,10 +925,10 @@
       width: 0; height: 0; border: 9px solid transparent;
     }
     .diagrama-popover.popover-api.ancla-izquierda::before {
-      left: 0; border-right-color: #1d4ed8; border-left: 0;
+      left: 0; border-right-color: #c8752d; border-left: 0;
     }
     .diagrama-popover.popover-api.ancla-derecha::before {
-      right: 0; border-left-color: #1d4ed8; border-right: 0;
+      right: 0; border-left-color: #c8752d; border-right: 0;
     }
   }
   /* Hoja inferior móvil (ronda v4-opt, D2): NO modal, altura máx. ~60 %
@@ -978,8 +986,8 @@
   .diagrama-popover-acciones .btn-primario, .diagrama-popover-acciones .btn-secundario { flex: 1 1 auto; }
   /* Valores del resultado cliqueables (aclaración 5 dic 2026): negrita +
      subrayado, nunca solo color; foco visible al llegar al campo. */
-  .resultado-enlace { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; color: var(--link); }
-  .resultado-enlace:hover { color: #1e40af; }
+  .resultado-enlace { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; color: var(--marca-amarillo); }
+  .resultado-enlace:hover { color: var(--acento-calido-claro); }
   /* Avisos informativos no bloqueantes (longitud >500 m, discrepancia). */
   .aviso-discrepancia, .aviso-largo { border: 1px solid #fcd34d; border-radius: 8px; padding: 0.75rem 1rem; background: #fffbeb; color: #92400e; margin-top: 0.5rem; }
   .aviso-ok { border: 1px solid #86efac; border-radius: 8px; padding: 0.75rem 1rem; background: #f0fdf4; color: #166534; margin-top: 0.5rem; }
@@ -987,8 +995,9 @@
   /* Casa solar v3 (decisión 6 + dibujos v3): dos vertientes, sol al
      norte, batería con bornes +/− e inversor. */
   .casa-solar { margin-top: 0.5rem; }
-  /* Paleta casa solar v3 (consenso 2–0): muros #F1E5D1, techo teja
-     #9A5B3D, paneles #1D4ED8 con celdas #60A5FA, ventanas #06B6D4. */
+  /* Paleta casa solar v3 (consenso 2–0; 9 dic 2026, paleta final sin
+     azul): muros #F1E5D1, techo teja #9A5B3D, paneles grafito #17181A
+     con celdas amarillas #FFD400, ventanas gris claro #E2E8F0. */
   .casa-suelo { fill: #e8f0e4; }
   .suelo-linea { stroke: #475569; stroke-width: 2; }
   .muro { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
@@ -1003,7 +1012,7 @@
   .chimenea-tapa { fill: #7c4527; }
   .puerta { fill: #7c4527; stroke: #5c341e; stroke-width: 1.5; }
   .pomo { fill: #e2e8f0; }
-  .ventana { fill: #06b6d4; stroke: #e2e8f0; stroke-width: 2; }
+  .ventana { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 2; }
   .reflejo { stroke: #ffffff; stroke-width: 2; opacity: 0.6; }
   .bateria { fill: #f8fafc; stroke: #334155; stroke-width: 2; }
   .borne { fill: #334155; }
@@ -1013,8 +1022,8 @@
   .inversor { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
   .inversor-simbolo { fill: #ffd400; font-size: 20px; font-weight: 700; }
   .cable-bateria { stroke: #334155; stroke-width: 2.5; fill: none; }
-  .sol { fill: #ffd400; stroke: #ea580c; stroke-width: 2; }
-  .rayo { stroke: #ea580c; stroke-width: 2; stroke-linecap: round; }
+  .sol { fill: #ffd400; stroke: #c8752d; stroke-width: 2; }
+  .rayo { stroke: #c8752d; stroke-width: 2; stroke-linecap: round; }
   .brujula { stroke: #0f172a; stroke-width: 3; fill: none; }
   /* Rótulos con llamada externa (ronda v4-opt, D5, 6 dic 2026): fuera de
      encima de los iconos, con línea guía fina (.etiqueta-guia) al
@@ -1023,18 +1032,18 @@
      2,7 px de hueco entre bboxes e ilegibles a 390 px. */
   .etiqueta-dibujo-chica { font-size: 16px; }
   .etiqueta-guia { stroke: #334155; stroke-width: 1.5; fill: none; }
-  .casa-panel { fill: #1d4ed8; stroke: #94a3b8; stroke-width: 1.5; cursor: pointer; }
+  .casa-panel { fill: #17181a; stroke: #94a3b8; stroke-width: 1.5; cursor: pointer; }
   .casa-panel:hover, .casa-panel:focus, .casa-panel:focus-visible { stroke: var(--marca-amarillo); stroke-width: 3; }
-  .casa-panel.seleccionado { stroke: var(--marca-amarillo); stroke-width: 3; fill: #1e40af; }
+  .casa-panel.seleccionado { stroke: var(--marca-amarillo); stroke-width: 3; fill: #c8752d; }
   /* Bug 5 dic 2026: igual que en .diagrama-parte, el outline rectangular
      sobre el <polygon> dibujaba un cuadro fuera de las formas del panel.
-     El foco sigue visible por el borde amarillo + el relleno más oscuro
+     El foco sigue visible por el borde amarillo + el relleno cobre
      del panel seleccionado. Ronda v4 (B1): la regla era solo
      :focus-visible y con clic de mouse :focus-visible NO se cumple, así
      que Chromium dibujaba su outline por defecto (auto 5px) sobre el
      panel clicado; la regla es :focus (cubre ratón y teclado). */
   .casa-panel:focus { outline: none; }
-  .casa-celda { stroke: #60a5fa; stroke-width: 1; fill: none; pointer-events: none; }
+  .casa-celda { stroke: #ffd400; stroke-width: 1; fill: none; pointer-events: none; }
   .ficha-detalle { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 1rem; }
   .ficha-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
   .solar-advertencias { margin: 0.75rem 0 0; padding-left: 1.25rem; }
@@ -1098,8 +1107,8 @@
 
   /* ===== Frente 2 de diseño (8 dic 2026) — contenido + UX =====
      Cambio puntual al CSS global, documentado: solo se agregan clases
-     nuevas (nada existente cambia de valor, salvo .btn-ver-resultado en
-     móvil, ver abajo). Tokens y escala del frente 1, sin tocar. */
+     nuevas (nada existente cambia de valor). Tokens y escala del
+     frente 1, sin tocar. */
   /* Sello clase A junto al titular de la home (P1-5): pastilla grafito +
      amarillo, mismo contraste 12,41:1 que los CTA. */
   .hero-sello { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--marca-grafito); color: var(--marca-amarillo); font-weight: 700; font-size: 0.875rem; padding: 0.375rem 0.75rem; border-radius: 999px; margin: 0.75rem 0 0; }
@@ -1192,8 +1201,5 @@
   @keyframes resultado-aparece { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
   .resultado.destello { animation: resultado-aparece 0.35s ease-out; }
   @media (prefers-reduced-motion: reduce) { .resultado.destello { animation: none; } }
-  /* Botón con el resultado (P1-3): estado pulsado visible. En móvil el
-     CTA es más grande (T14): 56 px de alto mínimo. */
-  .btn-ver-resultado:active { transform: scale(0.98); }
-  .btn-ver-resultado.pulsado { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
-  @media (max-width: 719px) { .btn-ver-resultado { min-height: 56px; font-size: 1.0625rem; } }
+  /* Estado pulsado del botón con el resultado: se fue con el botón,
+     omitido el 9 dic 2026 (decisión de diseño del equipo). */

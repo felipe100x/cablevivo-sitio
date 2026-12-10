@@ -107,15 +107,27 @@ test('T84c — La página solar existe y está enlazada desde el índice de calc
   assert.doesNotMatch(indice, /no construida todavía/);
 });
 
-test('T85 — «Ver resultado» abre la sección con el error y enfoca el campo (regla 12)', () => {
+test('T85 — «Ir al campo» y enlaces del resultado abren la sección con el error y enfocan el campo (regla 12)', () => {
+  // CAMBIO 9 dic 2026 (decisión de diseño del equipo: botón con el
+  // resultado omitido, F1.2 provisional sin prueba con personas): el
+  // botón era quien abría «Límites y ajustes avanzados» y enfocaba el
+  // primer campo con error. Esa conducta sobrevive en dos caminos sin
+  // botón: (1) la validación en vivo marca el <summary> de ajustes con
+  // la insignia de error, y (2) «Ir al campo» (simulación) y los enlaces
+  // del resultado abren el <details> que contiene el campo y lo enfocan.
   const ui = leerSrc('public/js/calculadora-ui.js');
-  // Errores en ajustes: abre el <details> de ajustes antes de enfocar.
-  assert.match(ui, /if \(primero\.enAjustes\) \{\s*const det = \$\('calc-ajustes'\);\s*if \(det\) det\.open = true;/);
-  // «Ir al campo» (simulación): abre el <details> que contiene el campo.
+  // (1) Insignia de error en ajustes, en la validación en vivo.
+  assert.match(ui, /badgeError\.hidden = !errores\.some\(\(e\) => e\.enAjustes\)/);
+  // (2) «Ir al campo» (simulación): abre el <details> que contiene el campo.
   assert.match(ui, /const detSim = \$\('calc-simulacion-detalle'\);/);
   assert.match(ui, /if \(detSim\) detSim\.open = true;/);
+  assert.match(ui, /const det = \$\('calc-ajustes'\);\s*if \(det\) det\.open = true;/);
+  assert.match(ui, /el\.focus\(\);/);
   const uiSolar = leerSrc('public/js/calculadora-solar-ui.js');
-  assert.match(uiSolar, /campo\.focus\(\);/);
+  // En solar, los enlaces del resultado abren el <details> del destino
+  // y lo enfocan (delegación en #resultado).
+  assert.match(uiSolar, /if \(det\) det\.open = true;/);
+  assert.match(uiSolar, /destino\.focus\(\{ preventScroll: false \}\);/);
 });
 
 test('T86 — Temperatura vacía: la UI la valida como error (condición 1)', () => {
@@ -261,7 +273,7 @@ test('T91 — Teclado del diagrama: Tab + Enter/Espacio en cada parte; foco visi
   // Bug 5 dic 2026 (usuario): el outline rectangular amarillo sobre el <g>
   // SVG dibujaba un cuadro que englobaba la parte y se salía de sus formas
   // (cortaba el cable, la línea de suelo y los rótulos). El foco sigue
-  // siendo visible — halo azul — sin rectángulo: el outline queda en none.
+  // siendo visible — halo cobre — sin rectángulo: el outline queda en none.
   // Ronda v4 (B1): la regla era solo :focus-visible y con clic de mouse
   // :focus-visible NO se cumple, así que Chromium dibujaba su outline por
   // defecto (auto 5px); la regla es :focus (cubre ratón y teclado).
@@ -269,7 +281,7 @@ test('T91 — Teclado del diagrama: Tab + Enter/Espacio en cada parte; foco visi
   // frontales/laterales, no isométricos) ni badge «Clic para editar»:
   // el halo es el único realce, y la ayuda vive bajo el dibujo.
   assert.match(css, /\.diagrama-parte:focus \{ outline: none; \}/);
-  assert.match(css, /\.diagrama-parte:hover, \.diagrama-parte:focus, \.diagrama-parte:focus-visible, \.diagrama-parte\.seleccionada \{ filter: drop-shadow\(0 0 6px rgba\(29, 78, 216, 0\.55\)\); \}/);
+  assert.match(css, /\.diagrama-parte:hover, \.diagrama-parte:focus, \.diagrama-parte:focus-visible, \.diagrama-parte\.seleccionada \{ filter: drop-shadow\(0 0 6px rgba\(200, 117, 45, 0\.55\)\); \}/);
   assert.doesNotMatch(css, /diagrama-cara-frente/);
   assert.doesNotMatch(comp, /diagrama-cara-frente/);
   assert.doesNotMatch(comp, /etiqueta-accion/);

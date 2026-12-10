@@ -4,8 +4,11 @@
 // respuesta corta) y en la página dedicada. Lógica: /js/calculadora-caida-tension.js v9 (motor) +
 // /js/calculadora-ui.js (UI, estado único) + /js/caida-diagrama.js
 // (diagrama interactivo) + /js/datos/medidas-caida.js (medidas estándar).
-// Cálculo instantáneo on-input, sin botón «Calcular»: «Calcular mi caída de tensión ↓»
-// solo valida, desplaza y enfoca.
+// Cálculo instantáneo on-input, sin botón «Calcular» y sin botón con
+// el resultado (omitido el 9 dic 2026, decisión de diseño del equipo:
+// F1.2 provisional, sin prueba con personas antes del 19 dic 2026;
+// la validación ya corre al escribir y el resultado queda a menos de
+// media pantalla del final del formulario).
 // Carga diferida (corrección auditoría continua 6 dic 2026, punto 6):
 // en el artículo el JS de la calculadora (166 KB) solo se carga al
 // acercarse a ella (IntersectionObserver, 600 px); en la página dedicada
@@ -181,15 +184,11 @@ const { comoHref, cargaDiferida = false, panelLateral = false } = Astro.props;
           <p class="campo-ayuda">Grosor del conductor (la sección), en mm². «Otro valor» usa el grosor manual de «Límites y ajustes avanzados». «No la conozco» usa la sección mínima que cumple como referencia orientativa, por confirmar: el resultado queda marcado como pendiente de confirmar.</p>
         </div>
 
-        <!-- Botón con el resultado (frente 2, 8 dic 2026, P1-3): «Calcular
-             mi caída de tensión ↓». Sigue siendo navegación, NO cálculo
-             (F1.2): el cálculo es instantáneo al cambiar un valor; el
-             botón solo lleva hasta el resultado, y la ayuda de abajo lo
-             dice. La etiqueta nombra el resultado, no el mecanismo. -->
-        <p>
-          <button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Calcular mi caída de tensión ↓</button>
-        </p>
-        <p class="campo-ayuda">El resultado se actualiza solo al cambiar un valor; este botón solo te lleva hasta él.</p>
+        <!-- Botón con el resultado OMITIDO el 9 dic 2026 (decisión de
+             diseño del equipo; F1.2 provisional, sin prueba con personas
+             antes del 19 dic 2026): el resultado se actualiza solo al
+             cambiar un valor y queda a menos de media pantalla del final
+             del formulario; la validación ya corre al escribir. -->
 
         <!-- Un solo <details> plegado (F1.1): límites, conductor y otro
              tramo. El límite activo se ve junto al veredicto aunque el
@@ -364,9 +363,8 @@ const { comoHref, cargaDiferida = false, panelLateral = false } = Astro.props;
 
         <!-- Jerarquía de acciones (8 dic 2026, lote diseño): «Copiar
              resultado» es la acción principal del resultado (btn-primario
-             azul); contactar (correo, WhatsApp) e imprimir quedan como
-             secundarias. «Calcular mi caída de tensión ↓» sigue siendo grafito/amarillo:
-             es navegación, no cálculo. -->
+             grafito+amarillo); contactar (correo, WhatsApp) e imprimir
+             quedan como secundarias. -->
         <p class="calc-acciones">
           <button type="button" class="btn-primario" id="calc-copiar">Copiar resultado</button>
           <button type="button" class="btn-secundario" id="calc-correo">Enviar por correo a contacto@cablevivo.cl</button>
@@ -745,11 +743,8 @@ const { comoHref, cargaDiferida = false, panelLateral = false } = Astro.props;
       void res.offsetWidth;
       res.classList.add('destello');
     });
-    var btn = document.getElementById('calc-ver-resultado');
-    if (btn) btn.addEventListener('click', function () {
-      btn.classList.add('pulsado');
-      setTimeout(function () { btn.classList.remove('pulsado'); }, 1500);
-    });
+    // (El estado pulsado del botón con el resultado se fue con el
+    // botón, omitido el 9 dic 2026.)
   })();
 </script>
 

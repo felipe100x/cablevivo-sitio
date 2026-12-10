@@ -25,16 +25,17 @@ interface Props {
   // («Ejemplo: bomba a 80 m»). Se calcula con la misma fórmula del
   // artículo ([...slug].astro: palabras / 240, mínimo 1 min).
   meta?: string;
-  // Acento de color en el borde izquierdo (8 dic 2026, lote diseño):
-  // solo para las tarjetas de categoría de /guias/; misma paleta,
-  // sin imágenes nuevas.
-  acento?: 'ambar' | 'azul';
+  // Acento de color en el borde izquierdo (8 dic 2026, lote diseño;
+  // 9 dic 2026, paleta final sin azul: cobre para Fallas, amarillo
+  // para Energía solar): solo para las tarjetas de categoría de
+  // /guias/; misma paleta, sin imágenes nuevas.
+  acento?: 'cobre' | 'amarillo';
 }
 const { href, titulo, descripcion, icono = 'guias', imagen, recorte, meta, acento } = Astro.props;
 const claseRecorte = recorte === 'tablero' ? ' tarjeta-recorte-tablero' : recorte === 'paneles' ? ' tarjeta-recorte-paneles' : '';
 const claseVisual = icono === 'chevron' && !imagen ? 'tarjeta-visual tarjeta-visual--chevron' : 'tarjeta-visual';
 ---
-<article class={`tarjeta${acento === 'ambar' ? ' tarjeta-acento-ambar' : acento === 'azul' ? ' tarjeta-acento-azul' : ''}`}>
+<article class={`tarjeta${acento === 'cobre' ? ' tarjeta-acento-cobre' : acento === 'amarillo' ? ' tarjeta-acento-amarillo' : ''}`}>
   <div class={claseVisual} aria-hidden="true">
     {imagen ? (
       <img src={imagen} alt="" loading="lazy" class={claseRecorte.trim() || undefined} />

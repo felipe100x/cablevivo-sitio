@@ -13,9 +13,10 @@ no inventa otro.
 | `--marca-amarillo` | `#FFD400` | Acento y texto sobre grafito | 12,41:1 sobre grafito |
 | `--marca-cobre` | `#C8752D` | **Decorativo solamente** (punto del logo) | 3,48:1 sobre blanco — **NO pasa AA para texto** |
 | `--marca-cobre-texto` / `--link-text` | `#8A4D12` | Enlaces de texto en cobre | 6,66:1 sobre blanco (AA) |
-| `--cta` / `--cta-text` | grafito / amarillo | Botones principales (modelo: «Calcular mi caída de tensión ↓») | 12,41:1 |
-| `--link` | `#1D4ED8` | Hover de enlaces de texto y acentos de diagrama (ya no es color de acción) | 5,9:1 sobre blanco (AA) |
-| `--accent-amber` | `#EA580C` | Barra de H2, borde superior de hero/calculadora (decorativo) | — |
+| `--cta` / `--cta-text` | grafito / amarillo | Botones principales (modelo: «Copiar resultado») | 12,41:1 |
+| `--link` | `#5C341E` | Hover de enlaces de texto (oscurece el cobre; 10,69:1) y acento de controles (`input[type=range]`) | 10,69:1 sobre blanco (AA) |
+| `--focus` | `#C8752D` | Anillo de foco visible | 3,48:1 sobre blanco y 5,11:1 sobre grafito (pasa 3:1 en ambos fondos) |
+| `--acento-cobre` | `#C8752D` | Barra de H2, borde superior de hero/calculadora, borde de popover, hilos y voluta de diagramas (decorativo, nunca texto) | 3,48:1 sobre blanco (no texto) |
 | `--text` / `--text-muted` | `#0F172A` / `#334155` | Texto / texto secundario | 18,9:1 / 10,35:1 (AAA) |
 | `--success` / `--danger` | `#15803D` / `#DC2626` | Veredicto cumple / no cumple | 5,02:1 / 4,83:1 con texto blanco |
 | `--surface` / `--surface-2` / `--border` | `#F8FAFC` / `#F1F5F9` / `#E2E8F0` | Fondos claros y bordes | — |
@@ -52,7 +53,40 @@ metería woff2 en `dist/` que el snapshot no subiría, así que no se usa.
 `--space-1` (0,25 rem) a `--space-8` (3 rem). Para márgenes y rellenos
 de componentes nuevos.
 
+## Paleta final (decisión de diseño del equipo, 9 dic 2026)
+
+Grafito `#17181A` + amarillo `#FFD400` + cobre `#C8752D` (guía de marca
+v2: taller, sin azul). **El azul `#1D4ED8`/`#1E40AF`/`#60A5FA`/`#06B6D4`
+y el naranja `#EA580C` quedan eliminados del sitio**: el hover de
+enlaces es cobre oscuro profundo `#5C341E`, el foco es cobre `#C8752D`,
+los hilos y la voluta de los diagramas son cobre, los paneles solares
+son grafito con celdas amarillas, las ventanas son gris claro y la
+barra de H2 / bordes superiores son cobre. Los marrones cálidos de los
+diagramas (`#92400E`, `#B45309`, `#D97706`, `#7C4527`, `#5C341E`) se
+conservan: son familia del cobre, no otro matiz. Verde `#15803D` y rojo
+`#DC2626` solo para veredictos; verde `#65A30D` solo para el hilo de
+tierra (color eléctrico estándar, no de marca). La paleta cubre también
+los SVG estáticos de `public/img/` (`diagrama-caida.svg` y
+`casa-solar.svg`, que son los que se ven en la home y en
+`/calculadoras/`) y la hoja XSL del RSS (`public/rss.xsl`, borde cobre
+y enlaces cobre oscuro): el inventario inicial solo cubrió `src/` y
+dejó azul vivo en el hero — lo detectó el voto GPT v1 (NO PASA, 9 dic
+2026) y se corrigió el mismo día con los tests D9-7 y D9-8, que fijan
+que ningún hex azul/naranja quede en ningún archivo servido.
+
 ## Lo que no cambia
 
 Sin Tailwind, sin daisyUI instalado, sin dependencias nuevas.
 Sin modo oscuro, sin glassmorphism, sin bento, sin 3D, sin autoplay.
+Sin scrollytelling: el veto del estudio del 5 dic 2026 se re-evaluó el
+9 dic 2026 con evidencia (LCP 32–288 ms y CLS ≤0,0142 en la línea base;
+sin Search Console ni analítica; tráfico 1.008 vistas 5–7 dic, casi
+todo lanzamiento/bots; sin 1.000 visitas reales no hay test A/B; la
+home con orden de landing pasó 3-0 el 8 dic; la Pieza 1 ya tiene
+diagrama de apertura + contadores) y **se mantiene**: el bento
+confunde la jerarquía lineal y con 2 calculadoras + 2 artículos
+privilegiaría una pieza sin datos; el scrollytelling duplica el
+sistema de contadores y el estudio de YouTube descarta el
+scroll-jacking y el movimiento decorativo. Revisit: cuando haya Search
+Console conectado + 1.000 visitas reales, se puede probar el bento en
+la home con test A/B de un elemento.

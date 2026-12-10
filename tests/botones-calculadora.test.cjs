@@ -497,16 +497,24 @@ test('F1.1: un solo <details> de ajustes con subtítulos Límites/Conductor/Otro
 // CAMBIO 8 dic 2026 (frente 2 de diseño, P1-3): el botón nombra el
 // resultado («Calcular mi caída de tensión ↓»); sigue siendo navegación
 // y la ayuda de abajo lo dice.
-test('F1.2: botón «Calcular mi caída de tensión ↓» (navegación, no cálculo) con frase de actualización automática; sin verde', () => {
+// CAMBIO 9 dic 2026 (decisión de diseño del equipo: F1.2 provisional
+// sin prueba con personas antes del 19 dic 2026 → el botón se omite):
+// no hay botón con el resultado en ninguna calculadora; el resultado
+// se actualiza solo al escribir y la validación ya corre en cada input.
+test('F1.2: botón con el resultado OMITIDO (decisión 9 dic 2026); el resultado sigue visible y la validación corre al escribir', () => {
   for (const rel of [ARTICULO, CALC]) {
     const html = leer(rel);
-    assert.match(html, /<button type="button" class="btn-ver-resultado" id="calc-ver-resultado">Calcular mi caída de tensión ↓<\/button>/, rel);
-    assert.match(html, /El resultado se actualiza solo al cambiar un valor; este botón solo te lleva hasta él/, rel);
+    assert.doesNotMatch(html, /btn-ver-resultado/, rel);
+    assert.doesNotMatch(html, /calc-ver-resultado/, rel);
+    assert.doesNotMatch(html, /Calcular mi caída de tensión ↓/, rel);
+    assert.doesNotMatch(html, /este botón solo te lleva hasta él/, rel);
+    assert.match(html, /id="calc-resultado"/, rel);
+    assert.match(html, /<button type="button" class="btn-primario" id="calc-copiar">Copiar resultado<\/button>/, rel);
   }
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /\.btn-ver-resultado \{[^}]*background: var\(--marca-grafito\); color: var\(--marca-amarillo\)/);
-  assert.doesNotMatch(css, /\.btn-ver-resultado \{[^}]*var\(--success\)/);
-  assert.doesNotMatch(css, /\.btn-ver-resultado \{[^}]*#15803d/);
+  assert.doesNotMatch(css, /\.btn-ver-resultado/, 'el CSS del botón omitido no debe quedar');
+  const ui = leerSrc('public/js/calculadora-ui.js');
+  assert.ok((ui.match(/mostrarErrores\(errores\)/g) || []).length >= 2, 'la validación sigue corriendo sin el botón');
 });
 
 test('F1.3: «Fórmula empleada» como <details> junto al resultado (NO <dialog>), con sustitución y límites del modelo', () => {

@@ -1,7 +1,7 @@
 /* Diagrama isométrico interactivo de la calculadora de caída de tensión.
    Plan orden+3D (5 dic 2026), decisiones 2–4, D3/D7, 11/15; dibujos v2
    (consenso 2–0, 5 dic 2026).
-   - Hover realza la parte (CSS: halo #1D4ED8 + badge «Clic para editar»);
+   - Hover realza la parte (CSS: halo #C8752D + badge «Clic para editar»);
      activarla (clic o Enter/Espacio) abre un popover NO modal anclado a
      la parte, con su campo en contexto y el foco en él (focus con
      preventScroll: no desplaza la página ni hace scroll). SIN zoom

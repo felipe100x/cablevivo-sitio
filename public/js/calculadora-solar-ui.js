@@ -1,7 +1,9 @@
 /* UI de la calculadora solar v7 (plan orden+3D, 5 dic 2026; decisiones
    11, 17–19). Motor v7 en window.CalculadoraSolar; datos en
-   window.MedidasSolar. Cálculo instantáneo on-input; «Ver resultado» solo
-   valida, desplaza y enfoca. El foco NUNCA se mueve mientras se escribe.
+   window.MedidasSolar. Cálculo instantáneo on-input; la validación
+   corre en cada input (sin botón con el resultado: omitido el 9 dic
+   2026, decisión de diseño del equipo, F1.2 provisional sin prueba).
+   El foco NUNCA se mueve mientras se escribe.
    «Otro valor» en potencia abre su campo manual; el valor manual se usa en
    el cálculo y queda marcado como «valor manual, sin verificar contra
    estándar». La comuna con preset llena la HSP; Concepción/Puerto Montt
@@ -957,28 +959,12 @@
     // popover con el último 'solar:actualizado'.
 
     // ---- Botones ----
-    const btnVer = $('solar-ver-resultado');
-    if (btnVer) {
-      btnVer.addEventListener('click', () => {
-        const errores = validar();
-        mostrarErrores(errores);
-        if (errores.length > 0) {
-          const primero = errores[0];
-          const campo = $(primero.inputId);
-          if (campo) {
-            campo.focus();
-            campo.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'center' });
-          }
-          anunciar('Error en ' + primero.etiqueta + ': ' + primero.mensaje, true);
-          return;
-        }
-        cancelarAnuncio();
-        calcular();
-        const res = $('solar-resultado-titulo');
-        if (res) res.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
-        if (res) res.focus();
-      });
-    }
+    // Botón con el resultado («Ver resultado» / «Calcular mis paneles
+    // solares ↓») OMITIDO el 9 dic 2026 (decisión de diseño del equipo;
+    // F1.2 provisional, sin prueba con personas antes del 19 dic 2026).
+    // La validación no se pierde: calcular() —que corre en cada input—
+    // ya llama a validar() + mostrarErrores(), así que los errores se
+    // ven junto al campo al escribir, sin botón que los dispare.
 
     const btnCopiar = $('solar-copiar');
     if (btnCopiar) {
