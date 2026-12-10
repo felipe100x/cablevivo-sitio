@@ -47,7 +47,7 @@ test('F2-1: H1 con la promesa (el síntoma, 7 palabras), sello clase A junto al 
   // Logo en el hero (chevron de marca, P2-4).
   assert.match(home, /<p class="hero-marca"><img src="\/favicon\.svg" alt="" width="32" height="32" ?\/?>CABLE VIVO<\/p>/);
   // Apertura con lo que SÍ hay; nada de vender escasez.
-  assert.match(home, /Hay dos calculadoras gratis, sin registro, y tres guías con la cuenta\s+completa/);
+  assert.match(home, /Hay dos calculadoras gratis, sin registro, y cinco guías con la cuenta\s+completa/);
   assert.doesNotMatch(home, /Por ahora hay un artículo/);
   assert.doesNotMatch(home, /están en preparación/);
 });
@@ -204,10 +204,10 @@ test('F2-10: bloque de autor al final de cada artículo (sin foto) + fecha + nor
   assert.match(leer(ART_SOLAR), /Normas citadas: Ley 20\.571 y Ley 21\.118 \(Net Billing\); DS N° 8/);
 });
 
-test('F2-11: ruta de aprendizaje — anterior/siguiente solo entre caída y solar; el contactor no lleva paso', () => {
+test('F2-11: ruta de aprendizaje — etiqueta de paso solo en caída y solar; anterior/siguiente por orden de la colección', () => {
   const caida = leer(ART_CAIDA);
   assert.match(caida, /Ruta de aprendizaje · Paso 1 de 2: empieza aquí/);
-  assert.match(caida, /<a href="\/guias\/energia-solar\/cuantos-paneles-solares-necesito-para-una-casa\/">Siguiente: ¿Cuántos paneles solares necesito\? →<\/a>/);
+  assert.match(caida, /<a href="\/guias\/energia-solar\/cuantos-paneles-solares-necesito-para-una-casa\/">Siguiente: ¿Cuántos paneles solares necesito para una casa en Chile\? →<\/a>/);
   assert.match(caida, /href="\/guias\/energia-solar\/cuantos-paneles-solares-necesito-para-una-casa\/"/);
   const solar = leer(ART_SOLAR);
   assert.match(solar, /Ruta de aprendizaje · Paso 2 de 2/);
@@ -215,12 +215,15 @@ test('F2-11: ruta de aprendizaje — anterior/siguiente solo entre caída y sola
   assert.doesNotMatch(caida, /Paso 3 de/);
   assert.doesNotMatch(solar, /Paso 3 de/);
   // El contactor (3.ª guía, fuera de la ruta caída → solar) no lleva
-  // etiqueta de paso, pero conserva anterior/siguiente como sugerencia.
+  // etiqueta de paso. Su anterior/siguiente sigue el orden real de la
+  // colección (corrección 10 dic 2026, defecto lote solar): anterior es
+  // cuántos paneles y siguiente es el diferencial, no «Todas las guías»
+  // ni el solar como antes.
   const contactor = leer(ART_CONTACTOR);
   assert.doesNotMatch(contactor, /Paso \d+ de/);
   assert.doesNotMatch(contactor, /ruta-etiqueta/);
-  assert.match(contactor, /<a href="\/guias\/">← Todas las guías<\/a>/);
-  assert.match(contactor, /<a href="\/guias\/energia-solar\/cuantos-paneles-solares-necesito-para-una-casa\/">Siguiente: ¿Cuántos paneles solares necesito\? →<\/a>/);
+  assert.match(contactor, /<a href="\/guias\/energia-solar\/cuantos-paneles-solares-necesito-para-una-casa\/">← Anterior: ¿Cuántos paneles solares necesito para una casa en Chile\?<\/a>/);
+  assert.match(contactor, /<a href="\/guias\/fallas\/diferencial-salta-cuando-llueve\/">Siguiente: El diferencial salta cuando llueve: cómo encontrar la fuga →<\/a>/);
 });
 
 test('F2-12: contadores que «cuentan» al hacer scroll (solar, cifras del gráfico junio/enero)', () => {
@@ -283,4 +286,50 @@ test('F2-15: beneficios en pesos solo con cifras verificadas; sin promesas de ah
   // La calculadora sigue gratis y sin registro, y el resultado no se bloquea.
   assert.match(home, /Gratis, sin registro/);
   assert.doesNotMatch(home, /deja tu WhatsApp para ver el resultado/i);
+});
+
+// ===== 6) Regresión 10 dic 2026: plantilla por slug, no por categoría =====
+test('F2-16: las 5 piezas nuevas no muestran ruta ni ideas clave ajenas; su anterior/siguiente sigue la colección', () => {
+  // Orden real de la colección: caída → cuántos paneles → contactor →
+  // diferencial → automático → bomba → cuánto cuesta → subsidios.
+  const nuevas = {
+    'guias/fallas/diferencial-salta-cuando-llueve/index.html': [
+      /← Anterior: El contactor zumba: la espira de sombra rota/,
+      /Siguiente: Por qué salta el automático: sobrecarga o cortocircuito →/,
+    ],
+    'guias/fallas/por-que-salta-el-automatico/index.html': [
+      /← Anterior: El diferencial salta cuando llueve: cómo encontrar la fuga/,
+      /Siguiente: La bomba no arranca: el condensador \(zumba pero no gira\) →/,
+    ],
+    'guias/fallas/bomba-no-arranca-condensador/index.html': [
+      /← Anterior: Por qué salta el automático: sobrecarga o cortocircuito/,
+      /Siguiente: Cuánto cuesta instalar paneles solares en Chile \(2026\) →/,
+    ],
+    'guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/index.html': [
+      /← Anterior: La bomba no arranca: el condensador \(zumba pero no gira\)/,
+      /Siguiente: Subsidios paneles solares en Chile: qué hay abierto →/,
+    ],
+    'guias/energia-solar/subsidios-paneles-solares-chile/index.html': [
+      /← Anterior: Cuánto cuesta instalar paneles solares en Chile \(2026\)/,
+      /<a href="\/guias\/">Todas las guías →<\/a>/,
+    ],
+  };
+  for (const [rel, enlaces] of Object.entries(nuevas)) {
+    const html = leer(rel);
+    // Sin ruta de aprendizaje ni ideas clave (las del solar eran falsas acá).
+    assert.doesNotMatch(html, /ruta-etiqueta/, rel);
+    assert.doesNotMatch(html, /Ruta de aprendizaje/, rel);
+    assert.doesNotMatch(html, /Ideas clave/, rel);
+    assert.doesNotMatch(html, /Para una casa de 300 kWh/, rel);
+    assert.doesNotMatch(html, /Lo inyectado vale cerca de la mitad/, rel);
+    // Sin «Anterior: Caída de tensión» hardcodeado.
+    assert.doesNotMatch(html, /Anterior: Caída de tensión/, rel);
+    for (const re of enlaces) assert.match(html, re, rel);
+  }
+  // Cuántos paneles SÍ sigue mostrando su ruta y sus ideas clave.
+  const solar = leer(ART_SOLAR);
+  assert.match(solar, /Ruta de aprendizaje · Paso 2 de 2/);
+  assert.match(solar, /Para una casa de 300 kWh al mes en Santiago/);
+  assert.match(solar, /Lo inyectado vale cerca de la mitad de lo consumido/);
+  assert.match(solar, /Siguiente: El contactor zumba: la espira de sombra rota →/);
 });
