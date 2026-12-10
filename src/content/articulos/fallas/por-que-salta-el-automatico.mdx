@@ -1,0 +1,175 @@
+---
+title: "Por qué salta el automático: sobrecarga o cortocircuito"
+description: "Las 6 causas por las que salta el automático en una casa chilena, en orden, y cómo distinguirlas por lo que se ve en el tablero: al instante o al rato."
+pubDate: 2026-12-10
+author: "Felipe, ingeniero eléctrico (CABLE VIVO)"
+category: "fallas"
+keywords: ["por qué salta el automático", "salta el automático de la casa", "automático salta sobrecarga cortocircuito", "diferencial vs automático"]
+draft: false
+humanApproved: true
+faq:
+  - q: "¿Cómo sé si saltó por sobrecarga o por cortocircuito?"
+    a: "Por el momento: si salta al instante, apenas lo subes o al enchufar algo, puede ser cortocircuito o una falla franca. Si salta después de un rato, con varios equipos funcionando, puede ser sobrecarga: el térmico se calienta y dispara con demora."
+  - q: "¿Puedo subir el automático si saltó una sola vez?"
+    a: "Una vez sí, después de desenchufar lo del circuito afectado. Si vuelve a saltar, no lo subas de nuevo: el tablero está avisando que la falla sigue ahí."
+  - q: "¿El automático que salta es el mismo que el diferencial?"
+    a: "No. El automático protege los cables de la sobrecarga y el cortocircuito; el diferencial protege a las personas de las fugas. Se ven distinto: el diferencial es más ancho y tiene botón TEST."
+  - q: "¿Subir el automático a uno de más amperios arregla el problema?"
+    a: "No: quita protección al cable. Un automático mayor deja pasar más corriente de la que el cable aguanta y el cable se calienta. Si el circuito se queda corto, la solución es repartir los equipos o revisar la instalación con un profesional."
+  - q: "¿Un automático viejo puede saltar sin que haya ninguna falla?"
+    a: "Sí: el mecanismo se desgasta y el térmico se vuelve sensible con los años. Pero es de las causas menos frecuentes: primero hay que descartar sobrecarga, artefacto en mal estado y cortocircuito."
+---
+
+import Toc from '../../../components/Toc.astro';
+
+# Por qué salta el automático: sobrecarga o cortocircuito
+
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> un automático salta por dos motivos y se distinguen por el momento: si salta al instante, puede ser un cortocircuito o una falla franca; si salta después de un rato, con varios equipos funcionando, puede ser una sobrecarga. Antes de buscar la causa hay que mirar cuál aparato bajó: si es el ancho con botón TEST, es el diferencial y el problema es una fuga, no esto. Las 6 causas de abajo van en orden de lo más común a lo menos común en una casa chilena, según las guías chilenas revisadas.</p>
+
+<p><a class="btn-primario" href="/calculadoras/caida-de-tension/">Si el circuito es largo, revisa la caída de tensión</a><br /><span class="meta">Sin registro</span></p>
+
+<Toc />
+
+<p class="meta">Verificado: 10 dic 2026. Fuentes: jotaelectric.cl, «¿Por qué salta el automático de la casa?» (actualizada hace ~10 días, las mismas 6 causas); jobbing.cl y palavicinoing.cl, guías chilenas del automático; RIC N° 10 puntos 5.1.3.4–5.1.3.6 (SEC, DS N° 8). Verifica la norma vigente antes de decidir.</p>
+
+## Primero: ¿automático o diferencial? La confusión n.º 1
+
+Muchas veces, cuando alguien dice «me salta el automático» lo que saltó es el diferencial. Se ven parecido y están juntos en el tablero, pero protegen cosas distintas y saltan por motivos distintos. Mirar cuál bajó es el primer dato del diagnóstico.
+
+| | Automático (termomagnético) | Diferencial |
+|---|---|---|
+| Cómo se reconoce | Angosto, sin botón | Más ancho, con botón T o TEST |
+| Qué protege | Los cables y la instalación | A las personas |
+| Por qué salta | Sobrecarga o cortocircuito | Fuga de corriente a tierra |
+| Qué hacer | Buscar qué circuito se pasó de corriente | Buscar la fuga (ver la guía del diferencial cuando llueve) |
+| Qué nunca hay que hacer | Subirlo de amperaje o puentearlo | Puentearlo o cambiarlo por uno menos sensible |
+
+El RIC N° 10 lo dice así: cada circuito debe estar protegido por un interruptor termomagnético de corriente adecuada al cable (punto 5.1.3.4), todo circuito de alumbrado y enchufes debe tener diferencial de no más de 30 mA (5.1.3.5) y cada diferencial debe estar protegido a su vez por un termomagnético (5.1.3.6). En un tablero bien hecho van juntos: cada diferencial está protegido por un termomagnético.
+
+Si el que está abajo es el diferencial, esta guía no es la tuya: el problema es una fuga y el procedimiento es el de la guía del diferencial cuando llueve. Si el que está abajo es un automático angosto, sigue leyendo.
+
+## Cómo distinguir sobrecarga de cortocircuito por lo que se ve
+
+El automático tiene dos mecanismos adentro: uno térmico, que se calienta con la corriente y dispara con demora, y uno magnético, que dispara al instante ante una corriente muy grande. Eso deja dos firmas distintas en el tablero:
+
+- **Salta al instante** —apenas lo subes, o en el segundo en que enchufas algo—: cortocircuito o falla franca. La corriente es tan grande que el magnético no espera.
+- **Salta después de un rato** —minutos con el hervidor, el horno y la estufa a la vez—: sobrecarga. La corriente no es enorme, pero es más de lo que el circuito aguanta y el térmico se calienta hasta disparar.
+- **Salta a veces, sin patrón claro**: artefacto en mal estado o automático deteriorado. Es el caso que más vueltas da.
+
+Esa diferencia de tiempo es lo que las guías chilenas revisadas no explican: listan las causas, pero no dicen cómo se ve cada una en el tablero. Esta guía agrega eso: el momento y el circuito.
+
+## Las 6 causas, en orden de probabilidad en una casa chilena
+
+El orden es editorial, armado a partir de las guías chilenas revisadas hoy —jotaelectric.cl, jobbing.cl, palavicinoing.cl—: no es una estadística medida, no existe un conteo público de cuántas veces salta cada causa en Chile. Léelo como «revisa primero esto».
+
+### 1. Sobrecarga: demasiados equipos en el mismo circuito
+
+La más común. Un circuito de enchufes de cocina suele llevar un automático de 16 A en Chile (cable de 2,5 mm²) y uno de alumbrado suele llevar 10 A (1,5 mm²): con el hervidor, el microondas, la estufa y la lavadora a la vez en la misma línea, la suma pasa el límite y el térmico dispara después de un rato.
+
+**Lo que se ve:** salta después de minutos, cuando se enciende el último equipo.
+
+**Qué hacer:** reparte los equipos de alto consumo en distintos circuitos.
+
+### 2. Un artefacto en mal estado
+
+Un hervidor con la resistencia dañada, una estufa con el cable pelado, un alargador viejo: el artefacto pide más corriente de lo normal o tiene una falla interna que el automático detecta.
+
+**Lo que se ve:** salta siempre al enchufar o encender ese artefacto concreto, y no salta con los demás. Conectar de a uno lo encuentra en minutos.
+
+**Qué hacer:** deja ese artefacto desenchufado y hazlo revisar. No lo sigas usando «a ver si pasa».
+
+### 3. Cortocircuito: fase con neutro, o fase con fase
+
+Dos conductores que se tocan donde no deben: en un enchufe, en una caja de derivación, en un cable mordido o pelado. La corriente se dispara y el magnético corta al instante.
+
+**Lo que se ve:** salta en el segundo, incluso con todo desenchufado. A veces hay olor a quemado, marcas negras o el enchufe caliente.
+
+**Qué hacer:** no lo subas más de una vez. Si salta con todo desenchufado, la falla está en el cableado o en un punto fijo: llama a un instalador autorizado. Un cortocircuito no se arregla repartiendo equipos.
+
+### 4. Humedad que provoca un cortocircuito
+
+A veces el que salta es el automático pero la causa es humedad: un enchufe exterior mojado o una filtración sobre una caja bajan el aislamiento hasta juntar los cables y provocar un cortocircuito. Si la humedad solo genera una fuga a tierra, el que salta es el diferencial, no el automático.
+
+**Lo que se ve:** coincide con lluvia, riego, limpieza con agua o una filtración. El circuito sospechoso es el de afuera o el de la zona mojada.
+
+**Qué hacer:** el descarte es el de la guía del diferencial cuando llueve: bajar circuitos de a uno y dejar bajado el de afuera hasta que se repare.
+
+### 5. Automático deteriorado o tablero antiguo
+
+El mecanismo se desgasta: después de años de disparos, calor y polvo, el térmico se vuelve sensible y dispara con menos corriente de la que debería. También pasa con automáticos de mala calidad o mal dimensionados desde el inicio.
+
+**Lo que se ve:** salta sin patrón, con poca carga, y cada vez con menos. Cambiar el artefacto no lo arregla y repartir los equipos tampoco.
+
+**Qué hacer:** es de las causas menos frecuentes y no es la primera que hay que suponer. La confirma un profesional midiendo la corriente real en el momento del disparo.
+
+### 6. Problema externo: la red o la acometida
+
+Un problema en la acometida, en el empalme o en la red de la distribuidora puede hacer saltar las protecciones de la casa.
+
+**Lo que se ve:** salta toda la casa a la vez, o saltan las protecciones de varias casas del sector al mismo tiempo.
+
+**Qué hacer:** pregunta a un vecino. Si es solo tu casa, probablemente no es la red. Si es el sector, el reclamo es a la distribuidora, no al tablero.
+
+## Qué hacer cuando salta: el procedimiento
+
+1. **Mira cuál bajó.** Ancho con TEST: diferencial. Angosto sin botón: automático. Si no hay nada abajo, pregunta a un vecino: puede ser corte de suministro.
+2. **Desenchufa los equipos del circuito afectado** —no basta con apagarlos con su botón— y apaga los equipos fijos de ese circuito (aire, calefacción, bomba).
+3. **Baja el automático del todo y súbelo con firmeza, una sola vez.** Algunos modelos necesitan ese recorrido completo para rearmarse.
+4. **Si se mantiene arriba, conecta los equipos de a uno**, esperando unos segundos entre cada uno. El que lo haga saltar es el sospechoso: déjalo desenchufado.
+5. **Si vuelve a saltar con todo desenchufado, no sigas probando.** La falla está en el cableado, en un enchufe, en una luminaria o en una caja de derivación. Llama a un instalador autorizado.
+6. **Si hay olor a quemado, humo, chispas o marcas negras, no rearmes nada.** Aléjate y llama a Bomberos si hay fuego.
+
+## Lo que nunca hay que hacer
+
+- **Cambiar el automático por uno de más amperios para que «aguante»:** el automático protege el cable, y uno mayor deja pasar más corriente de la que el cable aguanta. Es el error que convierte una sobrecarga en un incendio.
+- **Puentear el automático o trabarlo para que no baje:** lo mismo, sin disimulo.
+- **Subirlo una y otra vez esperando que se «acostumbre»:** cada disparo es el tablero avisando. Si insiste, la falla sigue ahí.
+- **Abrir el tablero para «ver qué pasa» sin calificación:** dentro del tablero hay partes con tensión aunque el automático esté abajo. Eso es trabajo de personal autorizado.
+
+## Si el circuito es largo, mira también el cable
+
+Un circuito largo y delgado pierde tensión en el camino: al equipo le llega menos de lo que necesita y el motor arranca mal. En bombas y equipos lejos del tablero es lo primero que hay que descartar con números. Haz la cuenta con la [calculadora de caída de tensión](/calculadoras/caida-de-tension/) y lee el caso de la bomba a 80 metros en [Caída de tensión: el cable es el culpable](/guias/fallas/caida-de-tension-cable-largo/).
+
+## Errores comunes
+
+- **Decir «salta el automático» sin mirar cuál bajó:** muchas veces es el diferencial y el diagnóstico es otro.
+- **Subir el automático sin desenchufar nada:** si la falla es un artefacto, vuelve a saltar y no se aprende nada.
+- **Culpar al automático viejo antes de descartar sobrecarga y artefacto:** el automático deteriorado es de las causas menos frecuentes.
+- **Cambiar el automático por uno mayor en vez de repartir los equipos:** quita protección al cable.
+- **Ignorar el patrón del momento:** al instante apunta a cortocircuito; al rato, a sobrecarga. Ese dato solo ya descarta varias causas.
+
+## Preguntas frecuentes
+
+**¿Cómo sé si saltó por sobrecarga o por cortocircuito?**
+Por el momento: si salta al instante, apenas lo subes o al enchufar algo, puede ser cortocircuito o una falla franca. Si salta después de un rato, con varios equipos funcionando, puede ser sobrecarga: el térmico se calienta y dispara con demora.
+
+**¿Puedo subir el automático si saltó una sola vez?**
+Una vez sí, después de desenchufar lo del circuito afectado. Si vuelve a saltar, no lo subas de nuevo: el tablero está avisando que la falla sigue ahí.
+
+**¿El automático que salta es el mismo que el diferencial?**
+No. El automático protege los cables de la sobrecarga y el cortocircuito; el diferencial protege a las personas de las fugas. Se ven distinto: el diferencial es más ancho y tiene botón TEST.
+
+**¿Subir el automático a uno de más amperios arregla el problema?**
+No: quita protección al cable. Un automático mayor deja pasar más corriente de la que el cable aguanta y el cable se calienta. Si el circuito se queda corto, la solución es repartir los equipos o revisar la instalación con un profesional.
+
+**¿Un automático viejo puede saltar sin que haya ninguna falla?**
+Sí: el mecanismo se desgasta y el térmico se vuelve sensible con los años y el calor. Pero es de las causas menos frecuentes: primero hay que descartar sobrecarga, artefacto en mal estado y cortocircuito.
+
+## Siguiente paso
+
+Si ya sabes qué circuito es y qué lo hace saltar, el siguiente paso es repartir los equipos o dejar desenchufado el artefacto culpable. Si salta con todo desenchufado, o si el circuito es largo y alimenta una bomba o un motor, haz la cuenta con la [calculadora de caída de tensión](/calculadoras/caida-de-tension/) y llama a un instalador autorizado por la SEC.
+
+## Disclaimer
+
+Contenido educativo. No reemplaza el proyecto eléctrico, la placa del equipo ni la norma de tu país. El trabajo con tensión presente y dentro del tablero solo lo hace personal autorizado.
+
+## Fuentes
+
+- jotaelectric.cl — «¿Por qué salta el automático de la casa? Causas comunes y soluciones profesionales» (actualizada hace ~10 días; lista las mismas 6 causas: sobrecarga, cortocircuito, falla a tierra, electrodoméstico en mal estado, disyuntor defectuoso, problemas externos), consultada el 10 dic 2026. Esta pieza la supera en profundidad: distingue cada causa por lo que se ve en el tablero y por el momento del disparo.
+- jobbing.cl — «Por qué salta el automático en casa: causas, riesgos y qué hacer», consultada el 10 dic 2026.
+- palavicinoing.cl — «¿Por qué salta el automático? 5 causas comunes y qué hacer», consultada el 10 dic 2026.
+- jdserviciotecnico.cl — «Qué hacer si salta automático en tu casa» (procedimiento de rearme de a uno), consultada el 10 dic 2026.
+- RIC N° 10, puntos 5.1.3.4 (termomagnético por circuito), 5.1.3.5 (diferencial ≤30 mA) y 5.1.3.6 (diferencial protegido por termomagnético) — SEC, DS N° 8; texto verificado el 10 dic 2026.
+- Secciones mínimas 1,5 mm² (10 A) alumbrado y 2,5 mm² (16 A) enchufes: RIC N° 04 punto 5.4 (SEC).
+- El orden de las 6 causas es editorial (el que se repite en las guías chilenas citadas), no una estadística medida: no existe conteo público de frecuencia por causa en Chile.
+- Enlaces internos verificados el 10 dic 2026: la calculadora de caída y el artículo de caída de tensión existen en el sitio.
