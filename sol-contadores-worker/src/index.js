@@ -3,9 +3,10 @@
 // Un solo objeto global («sol-contadores») reserva los cupos del chatbot
 // Sol de uno en uno, con consistencia fuerte. Es la corrección de R4-VSES
 // (8 dic 2026): con KV de consistencia eventual, una ráfaga paralela con la
-// misma sesión admitía las 11 llamadas (tope 10/h); en serie el tope sí se
-// aplicaba (10 admitidas, la 11.ª con 429). El DO serializa, así que la
-// ráfaga ya no puede admitir de más.
+// misma sesión admitía las 11 llamadas (tope 10/h); la revisión literal del
+// segundo agente (8 dic) demostró que el tope tampoco se aplica en serie
+// (11/11 con 200, dos corridas). El DO serializa, así que ni la serie ni la
+// ráfaga pueden admitir de más.
 //
 // $0: SQLite en Workers Free (100.000 req/día, 13.000 GB-s/día), sin tarjeta;
 // al superar el límite las operaciones fallan, no se cobra (página de
@@ -17,9 +18,22 @@
 // la Pages Function (functions/api/sol.js, reservarCupoDO).
 //
 // Semántica idéntica a reservarCupoKV en sol.js (mismos límites y mensajes):
-// sesión 10/h, IP 60/h, minuto 15, día 450. Si un límite cambia en sol.js,
-// cambiarlo aquí también. El proxy nunca cae a KV si el DO falla: si el DO
-// no responde, fail-closed (MSG_CAIDA), no se admite de más.
+// sesión 10/h, IP 60/h, minuto 15, día 450. Sesión e IP se agrupan por hora
+// UTC de calendario, no por ventana deslizante (igual en ambas vías: hasta
+// 10 antes y 10 después de un cambio de hora, sujetos a los demás límites).
+// Si un límite cambia en sol.js, cambiarlo aquí también. El proxy nunca cae
+// a KV si el DO falla: si el DO no responde, fail-closed (MSG_CAIDA), no se
+// admite de más.
+//
+// Reloj del DO, no del proxy (10 dic 2026, GPT r5): todas las ventanas se
+// miden con el instante en que el DO PROCESA la petición, nunca con el
+// `ahoraMs` que manda el proxy. Las marcas quedan en orden de
+// procesamiento y la ventana por minuto es exacta: ninguna petición
+// desordenada puede admitir de más, sin depender de ninguna cota de
+// reordenamiento ni del plazo de 5 s del proxy. El `ahoraMs` del cuerpo se
+// ignora (se sigue aceptando por compatibilidad). El reloj es inyectable
+// solo para las pruebas locales (`new SolContadores(state, () => reloj)`);
+// en producción el runtime llama con un solo argumento y vale Date.now.
 
 const LIMITES = {
   rpm: 15,
@@ -46,9 +60,35 @@ function horaUTC(fecha = new Date()) {
   return fecha.toISOString().slice(0, 13); // 'YYYY-MM-DDTHH'
 }
 
+// Segundos hasta la medianoche PT (misma idea que segundosHastaMedianochePT
+// en sol.js). El día PT dura 23, 24 o 25 h según el horario de verano: un
+// TTL fijo de 86400 s reiniciaría el contador diario en la última hora de
+// un día de 25 h (GPT r2, 10 dic 2026). Y el cálculo NO puede suponer que
+// ahora+24 h ya es el día siguiente: en un día de 25 h sigue siendo el
+// mismo día PT. Se avanza por horas hasta cambiar de día y se retrocede
+// por minutos hasta la medianoche. Se cachea por día PT: el TTL cacheado
+// es el calculado a la primera reserva del día, siempre mayor o igual al
+// restante, y la clave ya lleva la fecha PT, así que sobreestimar el TTL
+// nunca reinicia el conteo dentro del día.
+let cacheTtlDia = { dia: '', ttl: 0 };
+function ttlDiaPT(ahora = new Date()) {
+  const dia = diaPacifico(ahora);
+  if (cacheTtlDia.dia !== dia) {
+    const ahoraMs = ahora.getTime();
+    let candidato = new Date(ahoraMs);
+    while (diaPacifico(candidato) === dia) candidato = new Date(candidato.getTime() + 3600000);
+    while (diaPacifico(new Date(candidato.getTime() - 60000)) !== dia) {
+      candidato = new Date(candidato.getTime() - 60000);
+    }
+    cacheTtlDia = { dia, ttl: Math.max(60, Math.round((candidato.getTime() - ahoraMs) / 1000)) };
+  }
+  return cacheTtlDia.ttl;
+}
+
 export class SolContadores {
-  constructor(state) {
+  constructor(state, now = Date.now) {
     this.storage = state.storage;
+    this.now = now;
   }
 
   // Contador con expiración: se guarda { v, expiraMs }; vencido vale 0.
@@ -72,7 +112,8 @@ export class SolContadores {
     }
     const sesion = typeof body?.sesion === 'string' ? body.sesion : '';
     const ip = typeof body?.ip === 'string' ? body.ip : 'desconocida';
-    const ahoraMs = Number(body?.ahoraMs) || Date.now();
+    // Reloj del DO (ver cabecera): el ahoraMs del cuerpo se ignora.
+    const ahoraMs = this.now();
     const ahora = new Date(ahoraMs);
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(sesion)) {
       return Response.json({ error: 'Sesión inválida.' }, { status: 400 });
@@ -87,12 +128,16 @@ export class SolContadores {
 
     const crudoMin = (await this.storage.get('sol:min')) || { v: [], expiraMs: 0 };
     let ventana = ahoraMs > crudoMin.expiraMs ? [] : crudoMin.v;
+    // Ventana por minuto exacta: las marcas se guardan en orden de
+    // procesamiento con el reloj del DO (ver cabecera), así que el filtro
+    // es la ventana deslizante de siempre, sin retención especial ni
+    // supuestos de reordenamiento.
     ventana = ventana.filter((t) => ahoraMs - t < 60000);
     if (ventana.length >= LIMITES.rpm) return Response.json({ limite: MSG_LIMITE_MINUTO });
     ventana.push(ahoraMs);
     await this.storage.put('sol:min', { v: ventana, expiraMs: ahoraMs + 120000 });
 
-    const nDia = await this.contar(`sol:dia:${diaPacifico(ahora)}`, 86400, ahoraMs);
+    const nDia = await this.contar(`sol:dia:${diaPacifico(ahora)}`, ttlDiaPT(ahora), ahoraMs);
     if (nDia > LIMITES.topeDiarioProxy) return Response.json({ limite: MSG_DESCANSO });
     return Response.json({ limite: null });
   }

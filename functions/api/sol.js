@@ -10,7 +10,9 @@
 // (verificado en AI Studio con sesión, 7 dic 2026; uso máximo registrado
 // 11/min y 103/día). El proxy se apaga con mensaje al llegar al tope, no paga.
 //
-// Estado: EN COPIA, no desplegado. Revisión por 2.º agente pendiente.
+// Estado: DO ACTIVADO 9 dic 2026 (decisión del equipo); push a main
+// pendiente con cadena de revisión; el sitio en vivo sigue con KV hasta
+// el redespliegue por push.
 // Documentación y pruebas: chatbot-sol-proxy-2026-12-07.md
 // Prompt versionado: sol-prompt-v2.js (fuente de verdad:
 // adopcion-7-12/chatbot-sol-prompt-v2.md). Contexto por página:
@@ -20,9 +22,9 @@
 // prompt v5 (regla 11 con guion fijo de 3 pasos), normalización antes de
 // filtrar (NFKC + invisibles + ROT13 + leet), filtro de salida ampliado a
 // URLs y código, contadores de bloqueo en KV (sin texto del usuario), y vía
-// Durable Objects opcional para los cupos (R4-VSES; sin activar: el binding
-// SOL_CONTADORES no está en wrangler.toml y los topes siguen aproximados
-// bajo ráfaga, con RPM/RPD de Gemini como respaldo real).
+// Durable Objects para los cupos (R4-VSES; ACTIVADA 9 dic 2026 por decisión
+// del equipo: la revisión literal del 2.º agente del 8 dic midió que el
+// tope de sesión no se aplicó en serie con KV, no solo en ráfaga).
 
 import { SOL_PROMPT_V2 } from './sol-prompt-v2.js';
 import { bloquePagina } from './sol-paginas.js';
@@ -37,8 +39,8 @@ export const LIMITES = {
   rpm: 15, // peticiones/min a Gemini
   rpd: 500, // peticiones/día a Gemini
   topeDiarioProxy: 450, // margen de seguridad bajo el RPD 500
-  porSesionHora: 10, // mensajes por sesión anónima y hora
-  porIpHora: 60, // mensajes por IP y hora
+  porSesionHora: 10, // mensajes por sesión anónima y hora UTC de calendario
+  porIpHora: 60, // mensajes por IP y hora UTC de calendario
   maxMensaje: 500, // caracteres por mensaje
 };
 
@@ -270,15 +272,17 @@ function diaPacifico(fecha = new Date()) {
 }
 
 function segundosHastaMedianochePT(fecha = new Date()) {
-  // Próxima medianoche PT, calculada por aproximación con offsets de zona.
+  // Próxima medianoche PT. NO se puede suponer que ahora+24 h ya es el día
+  // siguiente: en un día PT de 25 h (fin del horario de verano) sigue
+  // siendo el mismo día, y el cálculo viejo devolvía la medianoche del
+  // COMIENZO del día (GPT r2, 10 dic 2026). Se avanza por horas hasta
+  // cambiar de día PT y se retrocede por minutos hasta la medianoche.
   const ahora = fecha.getTime();
-  // Medianoche PT del día siguiente: buscar el instante en que la fecha PT cambia.
-  let candidato = new Date(ahora + 24 * 3600 * 1000);
-  // Ajuste fino por pasos de 1 minuto hacia atrás hasta el cambio de día PT.
   const dia = (d) => diaPacifico(d);
-  const diaSiguiente = dia(new Date(ahora + 24 * 3600 * 1000));
-  while (dia(candidato) !== diaSiguiente) candidato = new Date(candidato.getTime() + 60000);
-  while (dia(new Date(candidato.getTime() - 60000)) === diaSiguiente) {
+  const diaHoy = dia(fecha);
+  let candidato = new Date(ahora);
+  while (dia(candidato) === diaHoy) candidato = new Date(candidato.getTime() + 3600000);
+  while (dia(new Date(candidato.getTime() - 60000)) !== diaHoy) {
     candidato = new Date(candidato.getTime() - 60000);
   }
   return Math.max(60, Math.round((candidato.getTime() - ahora) / 1000));
@@ -373,16 +377,17 @@ async function llamarGemini(apiKey, mensaje, fetchImpl = fetch, bloque = '') {
 // ---------------------------------------------------------------------------
 // Reserva de cupos: dos vías, misma semántica (sesión 10/h, IP 60/h, minuto
 // 15, día 450). Devuelven null si hay cupo o el mensaje de límite si no.
-// La vía KV es la activa hoy; la vía Durable Objects es la corrección de
-// R4-VSES (8 dic 2026, ver abajo) y solo se usa si el binding existe.
+// Con el binding, la vía Durable Objects es la activa; sin binding, la vía
+// KV es el respaldo (reversión documentada). La vía DO es la corrección de
+// R4-VSES (8 dic 2026, ver abajo).
 // ---------------------------------------------------------------------------
 
-// Vía KV (activa): lectura-modificación-escritura; se llama DENTRO del mutex
-// por isolate (conMutexCupos), que es lo que la hace correcta en serie y en
-// ráfaga dentro de un isolate. Entre isolates distintos, KV es de
-// consistencia eventual: bajo ráfaga paralela cada lectura puede ver un
-// contador obsoleto y admitir de más (R4-VSES, verificado en serie 8 dic
-// 2026: 10 admitidas y la 11.ª con 429; en paralelo las 11 pasaron).
+// Vía KV (respaldo si se quita el binding DO): lectura-modificación-
+// escritura; se llama DENTRO del mutex por isolate (conMutexCupos), que es
+// lo que la hace correcta en serie y en ráfaga dentro de un isolate. Entre
+// isolates distintos, KV es de consistencia eventual: la revisión literal
+// del 2.º agente (8 dic 2026) midió que el tope de sesión no se aplicó
+// ni en serie (11/11 con 200, dos corridas) ni en paralelo (las 11 pasaron).
 async function reservarCupoKV(almacen, sesion, ip, ahora) {
   // Rate limit por sesión (10/hora) y por IP (60/hora).
   const nSesion = await contar(almacen, `sol:sesion:${sesion}:${horaUTC(ahora)}`, 3600);
@@ -425,7 +430,7 @@ export function tieneDO(env) {
   );
 }
 
-// Vía Durable Objects (opt-in, corrección de R4-VSES, 8 dic 2026): un solo
+// Vía Durable Objects (activa con el binding, corrección de R4-VSES, 8 dic 2026): un solo
 // objeto global «sol-contadores» procesa las reservas de una en una, con
 // consistencia fuerte, así que la ráfaga paralela ya no puede admitir de
 // más. El objeto vive en un Worker aparte (Pages Functions NO puede alojar
@@ -436,6 +441,9 @@ export function tieneDO(env) {
 // /día), sin tarjeta; al superar el límite las operaciones fallan, no se
 // cobra. Si el DO falla o tarda más de 5 s, fail-closed (MSG_CAIDA) SIN
 // caer a KV: caer a KV admitiría de más justo cuando el DO no responde.
+// El ahoraMs que se manda es informativo: el DO mide todas las ventanas
+// con su propio reloj de procesamiento (10 dic 2026, GPT r5), así que el
+// desorden entre proxy y DO no puede admitir de más.
 export async function reservarCupoDO(env, sesion, ip, ahora) {
   const id = env.SOL_CONTADORES.idFromName('sol-contadores');
   const stub = env.SOL_CONTADORES.get(id);
@@ -450,7 +458,19 @@ export async function reservarCupoDO(env, sesion, ip, ahora) {
     });
     if (!res.ok) throw new Error('DO no ok');
     const data = await res.json();
-    return typeof data.limite === 'string' && data.limite ? data.limite : null;
+    // Validación estricta (10 dic 2026, GPT): una respuesta 200 con JSON
+    // malformado (sin `limite`, o `limite` que no es null ni texto no
+    // vacío) NO se admite como «sin límite»: se lanza y el núcleo hace
+    // fail-closed. Admitirla sería fail-open ante un DO desactualizado.
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      !('limite' in data) ||
+      (data.limite !== null && (typeof data.limite !== 'string' || data.limite === ''))
+    ) {
+      throw new Error('DO respuesta malformada');
+    }
+    return data.limite;
   } finally {
     clearTimeout(t);
   }
@@ -541,8 +561,10 @@ export async function handleSol(request, env, fetchImpl = fetch, almacenInyectad
   // ambas vías. O-N3 (7 dic 2026): el plazo vive dentro de conMutexCupos:
   // si un KV se cuelga, el turno vence a los 5 s, la cadena avanza y la
   // petición responde MSG_CAIDA (fail-closed, sin llamar a Gemini).
-  // Mientras no se active el DO, los topes son APROXIMADOS bajo ráfaga
-  // paralela (KV eventual): el respaldo real es el RPM 15/min y el RPD
+  // Sin DO (vía KV), los topes son APROXIMADOS: KV eventual no aplicó el
+  // tope de sesión ni en serie ni en ráfaga paralela en las corridas
+  // medidas (revisión literal del 2.º agente, 8 dic 2026: 11/11 con 200
+  // en serie, dos corridas); el respaldo real es el RPM 15/min y el RPD
   // 500/día de Gemini, más el tope diario 450 del proxy.
   let limite;
   try {
