@@ -130,7 +130,7 @@ const jsonLd = JSON.stringify({
 ---
 <!-- Punto 10 (auditoría continua 6 dic 2026): las palabras clave
      salen de la línea visible y pasan al <head> como meta (BaseHead). -->
-<Layout title={entry.data.title} description={entry.data.description} canonical={url} jsonLd={jsonLd} keywords={entry.data.keywords}>
+<Layout title={entry.data.title} description={entry.data.description} canonical={url} jsonLd={jsonLd} keywords={entry.data.keywords} ogType="article" publishedTime={entry.data.pubDate.toISOString()} modifiedTime={(entry.data.updatedDate ?? entry.data.pubDate).toISOString()}>
   <nav class="breadcrumbs" aria-label="Migas de pan">
     <a href="/">Inicio</a> › <a href="/guias/">Guías</a> ›
     <a href={categoriaHref}>{categoriaNombre}</a> › {entry.data.title.replace(' | CABLE VIVO', '')}

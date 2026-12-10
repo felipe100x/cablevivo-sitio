@@ -109,7 +109,14 @@ test('D1: el §2 v7 del artículo no cambió ni una palabra (md5)', () => {
 // (sobre el techo de 2.000 del PLAN §4; se anota, no se recorta
 // contenido aprobado). Nuevo md5 medido con el mismo método
 // (scripts/conteo-palabras.mjs).
-const MD5_SOLAR = '8e5c3dae2c48f95b6a40f86024a069db';
+// CAMBIO 10 dic 2026 (auditoría de páginas, hallazgo 3): en móvil la
+// última columna de las tablas quedaba cortada; las dos columnas que
+// importan van primero — en la tabla por comuna, Comuna + Paneles, y en
+// la tabla rápida, Consumo + Con margen. Solo cambia el orden de las
+// columnas; las cifras y las palabras son las mismas. Conteo canónico
+// 2.257, sin cambio. Nuevo md5 medido con el mismo método
+// (scripts/conteo-palabras.mjs). Tarifas ($203,49 neto / 54,3 %) intactas.
+const MD5_SOLAR = '57f3485134e39dfdf2a6fa6f7f2bbd9f';
 const textoVisibleSolar = () => {
   let src = fs.readFileSync(
     path.join(RAIZ, 'src/content/articulos/energia-solar/cuantos-paneles-solares-necesito-para-una-casa.mdx'),

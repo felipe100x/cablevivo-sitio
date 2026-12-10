@@ -104,11 +104,14 @@ test('W5: apertura sin JS (details/summary) y aviso genérico de no dimensionar'
   assert.ok(!widget.includes('certificada'), 'el widget menciona certificación en femenino');
 });
 
-test('W7: en móvil el panel es lámina inferior con su propio botón Cerrar', () => {
+test('W7: en móvil el panel es a pantalla completa con su propio botón Cerrar (rediseño 10 dic 2026)', () => {
   const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
   assert.ok(comp.includes('id="sol-cerrar"'), 'falta el botón Cerrar dentro del panel');
-  assert.ok(comp.includes('@media (max-width: 720px)'), 'falta la lámina inferior en móvil');
-  assert.ok(comp.includes('border-radius: 16px 16px 0 0'), 'la lámina no tiene el borde superior redondeado');
+  assert.ok(comp.includes('@media (max-width: 720px)'), 'falta la regla de móvil');
+  assert.ok(comp.includes('height: 100dvh'), 'el panel móvil no es a pantalla completa (100dvh)');
+  assert.ok(comp.includes('border-radius: 0'), 'el panel móvil no es a pantalla completa (sigue con radio)');
+  // La lámina inferior de 75vh quedó derogada por el rediseño.
+  assert.ok(!comp.includes('max-height: 75vh'), 'sigue la lámina inferior de 75vh');
 });
 
 test('W6: Layout monta el widget en todas las páginas; el slug ya no lo monta', () => {
@@ -159,14 +162,22 @@ test('W12: botón de contacto al pie del panel (7 dic 2026)', () => {
   assert.ok(comp.includes('Hablar con un instalador certificado clase A'), 'falta el texto del botón');
   assert.ok(comp.includes('target="_blank"'), 'WhatsApp no abre en pestaña nueva');
   assert.ok(comp.includes('rel="noopener"'), 'falta rel=noopener en el enlace externo');
-  // El bloque de contacto va en flujo normal dentro del panel (sin
-  // position fixed/absolute que pueda tapar el campo o el botón Enviar),
-  // después del formulario y del aviso.
+  // El bloque de contacto va en el pie fijo del panel (.sol-pie: aviso
+  // + contacto, fuera del área de scroll), después del aviso y antes
+  // del formulario, que queda fijo al pie (corrección del coordinador
+  // 10 dic 2026: antes iba dentro del cuerpo con scroll y la primera
+  // apertura dejaba 425 px de vacío en móvil entre el contacto y la
+  // entrada). Sin position fixed/absolute que pueda tapar el campo o
+  // el botón Enviar. Antes del rediseño el contacto iba después del
+  // formulario.
   const regla = comp.match(/\.sol-contacto \{[^}]*\}/);
   assert.ok(regla, 'falta la regla CSS .sol-contacto');
   assert.ok(!/position\s*:/.test(regla[0]), 'el bloque de contacto usa position y podría tapar el campo');
-  assert.ok(comp.indexOf('sol-form') < comp.indexOf('sol-contacto'), 'el contacto no va después del formulario');
+  assert.ok(comp.includes('class="sol-pie"'), 'falta el pie fijo del panel');
+  assert.ok(comp.includes('.sol-pie {'), 'falta la regla CSS .sol-pie');
+  assert.ok(comp.indexOf('sol-pie') < comp.indexOf('sol-aviso'), 'el aviso no va dentro del pie fijo');
   assert.ok(comp.indexOf('sol-aviso') < comp.indexOf('sol-contacto'), 'el contacto no va después del aviso');
+  assert.ok(comp.indexOf('sol-contacto') < comp.indexOf('sol-form'), 'el formulario no queda fijo al pie, después del cuerpo');
   // En el HTML construido: el botón y los dos enlaces están en las 12
   // páginas con widget, y el botón NO dice «Felipe» (el texto certificado
   // exacto es el único que menciona certificación).
@@ -184,27 +195,158 @@ test('W12: botón de contacto al pie del panel (7 dic 2026)', () => {
   assert.ok(!leer('404.html').includes('Hablar con un instalador certificado clase A'), 'el contacto se coló en la 404');
 });
 
-test('W11: el botón es compacto y visible, con pulso que respeta reduced-motion', () => {
+test('W11: el botón es píldora con «Pregúntale a Sol» visible en escritorio y círculo de 56 px en móvil, con pulso único que respeta reduced-motion (corrección coordinador 10 dic 2026)', () => {
   const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
   assert.ok(comp.includes('@keyframes sol-pulso'), 'falta el pulso de atención');
-  assert.ok(comp.includes('animation: sol-pulso'), 'el botón no usa el pulso');
+  assert.ok(comp.includes('animation: sol-pulso 2.6s ease-out 1'), 'el pulso no es único al cargar');
   assert.ok(comp.includes('prefers-reduced-motion: reduce'), 'el pulso no respeta reduced-motion');
-  // ACTUALIZACIÓN JUSTIFICADA (8 dic 2026, corrección Sol): el botón de
-  // escritorio es compacto («☀ Sol», padding 0.6rem 0.9rem, igual que en
-  // móvil). El texto largo «Pregúntale a Sol» (0.85rem 1.35rem, 227×62 px)
-  // tapaba el 17 % del ancho de los campos de la columna derecha en las
-  // calculadoras; medido antes/después, el tapa baja a 0 en escritorio.
-  assert.ok(comp.includes('padding: 0.6rem 0.9rem'), 'el botón no es compacto');
+  // CORRECCIÓN DEL COORDINADOR (10 dic 2026): el encargo fija el botón
+  // visible «☀ Pregúntale a Sol»; el círculo solo-sol del rediseño
+  // queda solo en móvil. En escritorio, panel cerrado, el botón es
+  // píldora de 60 px de alto con el texto visible (la clase .sol-sr se
+  // neutraliza solo ahí); la puerta de esquina libre sigue evitando
+  // que tape contenido.
+  assert.ok(comp.includes('width: 60px'), 'el botón flotante no mide 60 px');
+  assert.ok(comp.includes('height: 60px'), 'el botón flotante no mide 60 px de alto');
+  assert.ok(comp.includes('width: 56px'), 'el botón flotante no mide 56 px en móvil');
+  assert.ok(comp.includes('border-radius: 50%'), 'el botón flotante no es circular en móvil');
+  assert.ok(comp.includes('.sol-chat:not([open]) .sol-boton {'), 'falta la píldora de escritorio con el panel cerrado');
+  assert.ok(comp.includes('.sol-chat:not([open]) .sol-boton-texto {'), 'falta el texto visible del botón en escritorio');
   assert.ok(leer(HOME).includes('Pregúntale a Sol'), 'falta la etiqueta del botón en home');
+});
+
+test('W14: panel de 380×600 px en escritorio (rediseño 10 dic 2026)', () => {
+  const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
+  assert.ok(comp.includes('width: min(380px, calc(100vw - 32px))'), 'el panel no mide 380 px de ancho');
+  assert.ok(comp.includes('height: min(600px, calc(100dvh - 112px))'), 'el panel no mide 600 px de alto');
+  assert.ok(comp.includes('border-radius: 16px'), 'el panel no tiene radio 16 px');
+  assert.ok(comp.includes('display: flex'), 'el panel no es flex (cabecera y pie fijos)');
+  assert.ok(comp.includes('class="sol-cuerpo"'), 'falta el cuerpo con scroll del panel');
+  assert.ok(comp.includes('.sol-cuerpo {'), 'falta la regla CSS del cuerpo');
+  assert.ok(comp.includes('overscroll-behavior: contain'), 'el área de mensajes no contiene el scroll');
+});
+
+test('W15: texto de mensajes 15 px / 1,5, burbuja 75 % con radio 16/4 px y separación 8/12 px', () => {
+  const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
+  assert.ok(comp.includes('font-size: 15px'), 'el texto no es 15 px');
+  assert.ok(comp.includes('line-height: 1.5'), 'el interlineado no es 1,5');
+  assert.ok(comp.includes('max-width: 75%'), 'la burbuja no tiene máximo 75 %');
+  assert.ok(comp.includes('padding: 10px 14px'), 'la burbuja no tiene padding 10×14 px');
+  assert.ok(comp.includes('border-radius: 4px 16px 16px 16px'), 'la burbuja del bot no tiene radio 4/16');
+  assert.ok(comp.includes('border-radius: 16px 4px 16px 16px'), 'la burbuja del usuario no tiene radio 16/4');
+  assert.ok(comp.includes('gap: 8px'), 'la separación base no es 8 px');
+  assert.ok(comp.includes('margin-top: 4px'), 'el cambio de emisor no suma 4 px (8 + 4 = 12)');
+});
+
+test('W16: cabecera de 64 px con avatar de 40 px y «En línea» (rediseño 10 dic 2026)', () => {
+  const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
+  assert.ok(comp.includes('height: 64px'), 'la cabecera no mide 64 px');
+  assert.ok(comp.includes('class="sol-avatar"'), 'falta el avatar en la cabecera');
+  assert.ok(comp.includes('width: 40px'), 'el avatar no mide 40 px');
+  assert.ok(comp.includes('font-size: 16px'), 'el nombre no es 16 px');
+  assert.ok(comp.includes('font-size: 13px'), 'el subtítulo no es 13 px');
+  assert.ok(comp.includes('width: 10px'), 'el punto de estado no mide 10 px');
+  assert.ok(comp.includes('En línea'), 'falta el texto «En línea»');
+  assert.ok(leer(HOME).includes('En línea'), 'el «En línea» no llega al HTML construido');
+  assert.ok(comp.includes('min-height: 44px'), 'el botón Cerrar no tiene zona táctil de 44 px');
+});
+
+test('W17: entrada de 48 px con radio 24 px y botón enviar circular de 40 px con zona de 44 px', () => {
+  const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
+  assert.ok(comp.includes('height: 48px'), 'la entrada no mide 48 px');
+  assert.ok(comp.includes('border-radius: 24px'), 'la entrada no tiene radio 24 px');
+  assert.ok(comp.includes('width: 40px'), 'el círculo de enviar no mide 40 px');
+  assert.ok(comp.includes('height: 40px'), 'el círculo de enviar no mide 40 px de alto');
+  assert.ok(comp.includes('width: 44px'), 'el botón enviar no tiene zona táctil de 44 px');
+  assert.ok(comp.includes('aria-label="Enviar mensaje"'), 'falta el nombre accesible de Enviar');
+});
+
+test('W18: indicador «escribiendo» de 3 puntos animados, sin texto visible, con anuncio para lectores de pantalla', () => {
+  const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
+  assert.ok(!comp.includes("agregar('Sol está escribiendo…"), 'sigue el texto visible «Sol está escribiendo…»');
+  assert.strictEqual((comp.match(/<span class="sol-punto(?: |")/g) || []).length, 3, 'el indicador no tiene 3 puntos');
+  assert.ok(comp.includes('@keyframes sol-puntos'), 'faltan los fotogramas de los puntos');
+  assert.ok(comp.includes('animation: sol-puntos 1.2s ease-in-out infinite'), 'el ciclo no es 1,2 s');
+  assert.ok(comp.includes('animation-delay: 0.15s'), 'falta el retraso de 0,15 s');
+  assert.ok(comp.includes('animation-delay: 0.3s'), 'falta el retraso de 0,3 s');
+  assert.ok(comp.includes('role="status">Sol está escribiendo'), 'falta el anuncio del estado para lectores de pantalla');
+  // Con movimiento reducido los puntos quedan fijos, sin animar.
+  const rm = comp.indexOf('@media (prefers-reduced-motion: reduce)');
+  assert.ok(rm > 0, 'falta la regla de movimiento reducido');
+  assert.ok(comp.indexOf('.sol-punto', rm) > rm, 'los puntos no se apagan con movimiento reducido');
+});
+
+test('W19: foco visible de 2 px con offset de 2 px en todos los controles del widget', () => {
+  const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
+  for (const sel of ['.sol-boton:focus-visible', '.sol-cerrar-panel:focus-visible', '.sol-sugerida-chip:focus-visible', '.sol-form input:focus-visible', '.sol-enviar:focus-visible', '.sol-contacto-boton:focus-visible']) {
+    assert.ok(comp.includes(sel), `falta :focus-visible en ${sel}`);
+  }
+  assert.ok(comp.includes('outline: 2px solid'), 'el foco no es de 2 px');
+  assert.ok(comp.includes('outline-offset: 2px'), 'el foco no tiene offset de 2 px');
+  assert.ok(!comp.includes('outline: none'), 'hay un outline: none sin reemplazo');
+});
+
+test('W20: los mensajes creados por JS llevan el atributo de ámbito de Astro (si no, nacen sin burbuja)', () => {
+  const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
+  // Bug preexistente (capturas «antes» 10 dic 2026): Astro marca su CSS
+  // con data-astro-cid-* y solo los nodos del servidor lo traen; los
+  // mensajes que crea agregar() se veían como texto plano, sin burbuja.
+  assert.ok(comp.includes("startsWith('data-astro-cid')"), 'agregar() no copia el atributo de ámbito');
+  assert.ok(comp.includes('querySelectorAll(\'span\')'), 'los puntos del «escribiendo» no copian el atributo de ámbito');
+});
+
+test('W21: la puerta de esquina libre solo se cierra si el botón tapa un control accionable (corrección auditoría 10 dic 2026)', () => {
+  const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
+  // Antes la lista era todo el contenido (P, H1–H6, LI, TD, SPAN, STRONG,
+  // EM, IMG, CODE...): en móvil el botón solo aparecía en 3 de 16
+  // posiciones de la home y en la calculadora de caída recién con
+  // scrollY ≈ 9.938 de 10.782 px. Ahora solo accionables: un flotante
+  // de 56 px sobre texto no impide leer ni pulsar nada.
+  assert.ok(!comp.includes('ETIQUETAS_CONTENIDO_SOL'), 'sigue la lista vieja de todo el contenido');
+  const m = comp.match(/const ETIQUETAS_ACCIONABLES_SOL = new Set\(\[([^\]]*)\]\);/);
+  assert.ok(m, 'falta el conjunto de etiquetas accionables');
+  const lista = m[1];
+  for (const t of ['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY', 'LABEL']) {
+    assert.ok(lista.includes(`'${t}'`), `falta el accionable ${t} en la puerta`);
+  }
+  for (const t of ['P', 'H1', 'SPAN', 'STRONG', 'EM', 'IMG', 'CODE', 'LI', 'TD']) {
+    assert.ok(!lista.includes(`'${t}'`), `el contenido ${t} sigue cerrando la puerta`);
+  }
+  // Se conserva lo demás: oculto mientras se desplaza y arriba del todo
+  // en móvil (primer pantallazo limpio), nunca oculto con el panel abierto.
+  assert.ok(comp.includes('scrollY < 100'), 'se perdió el primer pantallazo limpio en móvil');
+  assert.ok(comp.includes('desplazandoSol'), 'se perdió el ocultado al desplazar');
+  assert.ok(comp.includes("if (chat.open) { chat.classList.remove('sol-oculto'); return; }"), 'el botón se oculta con el panel abierto');
+});
+
+test('W22: el panel colapsado no se dispone (corrección auditoría 10 dic 2026)', () => {
+  const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
+  // El `display: flex` de .sol-panel anulaba el `display: none` del UA
+  // para los hijos de un <details> cerrado: el panel colapsado se
+  // disponía con el ancho del botón (56 px) y sus hijos desbordaban el
+  // viewport hasta x=506 en 390 px (título 345–414, ✕ Cerrar 422–506,
+  // Enviar 345–424). Con el panel cerrado no se dispone nada.
+  assert.ok(comp.includes('.sol-chat:not([open]) .sol-panel {'), 'falta la regla del panel colapsado');
+  const regla = comp.match(/\.sol-chat:not\(\[open\]\) \.sol-panel \{[^}]*\}/);
+  assert.ok(regla, 'no se pudo aislar la regla del panel colapsado');
+  assert.ok(/display:\s*none/.test(regla[0]), 'el panel colapsado no tiene display: none');
+  // El panel abierto sigue siendo flex (rediseño 10 dic 2026): alguna
+  // de las reglas .sol-panel (base o móvil) trae display: flex, y la
+  // del colapsado es la única con display: none.
+  const reglas = [...comp.matchAll(/\.sol-panel \{[^}]*\}/g)].map((m) => m[0]);
+  assert.ok(reglas.length > 0, 'falta la regla base .sol-panel');
+  assert.ok(reglas.some((r) => /display:\s*flex/.test(r)), 'el panel abierto dejó de ser flex');
+  assert.strictEqual(reglas.filter((r) => /display:\s*none/.test(r)).length, 1, 'más de una regla .sol-panel esconde el panel');
 });
 
 test('W13: al llegar la respuesta de Sol el chat baja al final (B5, cacería de bugs 8 dic 2026)', () => {
   const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
-  // El scroll ya existía al agregar el mensaje; faltaba al reemplazar el
-  // «Sol está escribiendo…» por la respuesta, y el último mensaje quedaba
-  // cortado (había que desplazar a mano para leerlo entero).
-  assert.strictEqual((comp.match(/lista\.scrollTop = lista\.scrollHeight;/g) || []).length, 2, 'el scroll debe estar en agregar() y en el finally');
+  // Rediseño 10 dic 2026: el que desplaza es el cuerpo del panel
+  // (.sol-cuerpo), no la lista; la lista ya no tiene scroll propio.
+  // El scroll sigue estando al agregar el mensaje y en el finally.
+  assert.strictEqual((comp.match(/cuerpo\.scrollTop = cuerpo\.scrollHeight;/g) || []).length, 2, 'el scroll debe estar en agregar() y en el finally');
   const fin = comp.indexOf('} finally {');
   assert.ok(fin > 0, 'falta el finally');
-  assert.ok(comp.indexOf('lista.scrollTop = lista.scrollHeight;', fin) > fin, 'el finally no baja al final');
+  assert.ok(comp.indexOf('cuerpo.scrollTop = cuerpo.scrollHeight;', fin) > fin, 'el finally no baja al final');
+  assert.ok(comp.includes("getElementById('sol-cuerpo')"), 'falta el cuerpo del panel');
 });

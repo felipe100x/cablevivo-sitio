@@ -99,17 +99,20 @@ const jsonLd = JSON.stringify({
   <section aria-labelledby="relacionados-titulo">
     <h2 id="relacionados-titulo">Sigue leyendo</h2>
     <div class="relacionados">
+      <!-- Auditoría SEO 10 dic 2026 (hallazgo 14): la calculadora de
+           caída enlaza a su artículo y la solar no; se añade el enlace
+           al artículo solar, igual que en la de caída. -->
+      <TarjetaContenido
+        href="/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/"
+        titulo="¿Cuántos paneles solares necesito para una casa en Chile?"
+        descripcion="La cuenta con tu boleta en 3 pasos: qué es una hora sol pico, cuántos paneles caben en tu techo y qué exige la norma chilena."
+        icono="sol"
+      />
       <TarjetaContenido
         href="/calculadoras/caida-de-tension/"
         titulo="Calculadora de caída de tensión"
         descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
         icono="calculadora"
-      />
-      <TarjetaContenido
-        href="/guias/"
-        titulo="Todas las guías"
-        descripcion="Fallas, componentes y energía solar: cada guía responde un síntoma con mediciones, tablas y la norma chilena."
-        icono="guias"
       />
     </div>
   </section>

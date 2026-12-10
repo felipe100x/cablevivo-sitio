@@ -376,14 +376,24 @@
       // no) y cuántos paneles serían con el otro supuesto. La frase del
       // motor no se toca (tests S1–S10 la fijan exacta); esta línea es
       // solo presentación en la UI.
+      // Corrección 10 dic 2026 (auditoría S8): el motor devuelve
+      // hspEfectiva y kwhPorPanelConMargen «aplicados»: con el margen
+      // desactivado valen lo mismo que sin margen (HSP 5,73 y 75,6
+      // kWh/mes), así que la comparación «con margen» mostraba los
+      // valores sin margen (4 paneles). La comparación se calcula
+      // siempre con el margen aplicado, en ambas ramas, con la
+      // constante y la fórmula del motor (no se toca el motor, ni
+      // ninguna cifra ni fórmula de la casa).
+      const hspConMargen = d.hsp * api.MARGEN_HSP;
+      const kwhConMargen = api.generacionPorPanel(d.potenciaW, hspConMargen, d.pr);
       const sinMargen = Math.ceil(d.consumo / d.kwhPorPanelSinMargen);
-      const conMargen = Math.ceil(d.consumo / d.kwhPorPanelConMargen);
+      const conMargen = Math.ceil(d.consumo / kwhConMargen);
       // Frente 2 (8 dic 2026, residual «se necesitan 1.»): singular y
       // plural en los dos supuestos. «Se necesitan 1 panel», «sin margen
       // serían 1» y «con margen serían 1 panel» eran incorrectos. Se usa
       // api.textoPaneles (B3b) y el verbo concuerda.
       html += d.margen
-        ? '<p class="campo-ayuda">Supuesto aplicado: margen de seguridad activado (HSP × 0,92: ' + fmt1(d.hsp) + ' → ' + fmt1(d.hspEfectiva) + '). Con este supuesto ' + (conMargen === 1 ? 'se necesita ' + api.textoPaneles(conMargen) : 'se necesitan ' + api.textoPaneles(conMargen)) + '; sin margen ' + (sinMargen === 1 ? 'sería ' + api.textoPaneles(sinMargen) : 'serían ' + api.textoPaneles(sinMargen)) + '.</p>'
+        ? '<p class="campo-ayuda">Supuesto aplicado: margen de seguridad activado (HSP × 0,92: ' + fmt1(d.hsp) + ' → ' + fmt1(hspConMargen) + '). Con este supuesto ' + (conMargen === 1 ? 'se necesita ' + api.textoPaneles(conMargen) : 'se necesitan ' + api.textoPaneles(conMargen)) + '; sin margen ' + (sinMargen === 1 ? 'sería ' + api.textoPaneles(sinMargen) : 'serían ' + api.textoPaneles(sinMargen)) + '.</p>'
         : '<p class="campo-ayuda">Supuesto aplicado: sin margen de seguridad (HSP ' + fmt1(d.hsp) + '). Con margen ' + (conMargen === 1 ? 'sería ' + api.textoPaneles(conMargen) : 'serían ' + api.textoPaneles(conMargen)) + '.</p>';
       html += '<p>Para un consumo de ' + enlaceValor('#solar-consumo', fmtEntero(num(estado.consumo)) + ' kWh al mes', 'cambiar el consumo mensual') + ' en ' + enlaceValor('#solar-comuna', nombreComuna(estado.comuna), 'cambiar la comuna') + ', la estimación es:</p>';
       html += '<ul class="resultado-lista">';
@@ -404,9 +414,9 @@
       html += '</ul>';
       html += '<p class="campo-ayuda">Cada valor en negrita es un enlace a su campo: toca uno para corregirlo.</p>';
       if (d.margen) {
-        html += '<p>Generación por panel: <strong>' + fmt1(d.kwhPorPanelSinMargen) + ' kWh/mes</strong> sin margen; <strong>' + fmt1(d.kwhPorPanelConMargen) + ' kWh/mes</strong> con margen (HSP efectiva ' + fmt1(d.hspEfectiva) + ').</p>';
+        html += '<p>Generación por panel: <strong>' + fmt1(d.kwhPorPanelSinMargen) + ' kWh/mes</strong> sin margen; <strong>' + fmt1(kwhConMargen) + ' kWh/mes</strong> con margen (HSP efectiva ' + fmt1(hspConMargen) + ').</p>';
       } else {
-        html += '<p>Generación por panel: <strong>' + fmt1(d.kwhPorPanelSinMargen) + ' kWh/mes</strong> sin margen (con margen serían ' + fmt1(d.kwhPorPanelConMargen) + ' kWh/mes, HSP efectiva ' + fmt1(d.hspEfectiva) + ').</p>';
+        html += '<p>Generación por panel: <strong>' + fmt1(d.kwhPorPanelSinMargen) + ' kWh/mes</strong> sin margen (con margen serían ' + fmt1(kwhConMargen) + ' kWh/mes, HSP efectiva ' + fmt1(hspConMargen) + ').</p>';
       }
       html += '<p>Potencia instalada: ' + enlaceValor('#solar-formula-titulo', fmt2(d.potenciaKWp) + ' kWp', 'ver el cálculo de la potencia instalada') + '. Techo necesario: ' + enlaceValor('#solar-formula-titulo', d.techoNecesario + ' m²', 'ver el cálculo del techo') + '.</p>';
       const aclaracion = d.aclaracionGeneracion.charAt(0).toUpperCase() + d.aclaracionGeneracion.slice(1);

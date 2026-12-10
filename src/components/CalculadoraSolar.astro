@@ -48,6 +48,7 @@ const { panelLateral = false } = Astro.props;
       <section id="datos-calculo" aria-labelledby="titulo-datos-calculo">
         <h3 id="titulo-datos-calculo">Datos para calcular</h3>
         <p class="seccion-desc">Ingresa el consumo, el panel y las condiciones disponibles.</p>
+        <p class="campo-ayuda">Escribe un valor y el resultado se actualiza solo: no hay botón «Calcular».</p>
 
         <div>
           <label for="solar-consumo">Consumo mensual promedio (kWh/mes)</label>
@@ -637,6 +638,22 @@ const { panelLateral = false } = Astro.props;
     });
     // (El estado pulsado del botón con el resultado se fue con el
     // botón, omitido el 9 dic 2026.)
+  })();
+  // Auditoría de páginas 10 dic 2026: los input[type=number] dejan
+  // escribir el signo menos aunque tengan min="0". Se bloquea la tecla
+  // y se quita el signo al pegar; delegado en el formulario, así cubre
+  // también los campos que el JS genera después (artefactos,
+  // presupuesto, cantidad elegida). Sin tocar el motor ni la validación.
+  (function () {
+    var form = document.getElementById('solar-form');
+    if (!form) return;
+    form.addEventListener('keydown', function (e) {
+      if (e.target.matches('input[type="number"]') && e.key === '-') e.preventDefault();
+    });
+    form.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t.matches('input[type="number"]') && t.value.indexOf('-') !== -1) t.value = t.value.replace(/-/g, '');
+    });
   })();
 </script>
 

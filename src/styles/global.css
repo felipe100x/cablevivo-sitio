@@ -132,11 +132,16 @@
   @media (max-width: 719px) {
     .site-header { position: sticky; top: 0; z-index: 40; }
     /* El ancla del skip-link no queda bajo la cabecera fija. */
-    main { scroll-margin-top: 4.5rem; }
+    /* Auditoría de páginas 10 dic 2026 (hallazgo 5): aire al pie del
+       contenido para que el botón fijo «↑ Arriba» no tape el último
+       título ni el pie al llegar abajo. */
+    main { scroll-margin-top: 4.5rem; padding-bottom: 5rem; }
   }
   /* Botón «volver arriba» (frente 1, P3-4, 8 dic 2026): fijo abajo a la
-     izquierda (Sol vive a la derecha), oculto hasta bajar 600 px (lo
-     muestra el script de Layout.astro); 48 px táctil, grafito+amarillo.
+     izquierda (Sol vive a la derecha), oculto hasta bajar 600 px en
+     escritorio y 1.200 px en móvil (lo muestra el script de
+     Layout.astro; auditoría de páginas 10 dic 2026, hallazgo 5);
+     48 px táctil, grafito+amarillo.
      position:fixed no mueve el layout: CLS 0. */
   .volver-arriba {
     position: fixed; left: 1rem; bottom: 1rem; z-index: 45;
@@ -504,8 +509,10 @@
   .toc { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 0.75rem 1rem; margin: 1rem 0; }
   .toc summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; list-style: none; }
   /* Chevron propio: el summary es flex y el marcador nativo no se ve.
-     Gira al abrir, para que el estado plegado/desplegado se note. */
-  .toc summary::after { content: "▾"; margin-left: auto; font-size: 1.1rem; transition: transform 0.2s; }
+     Gira al abrir, para que el estado plegado/desplegado se note.
+     Auditoría de páginas 10 dic 2026 (hallazgo 4): sin aire entre el
+     texto y el chevron, la última palabra quedaba pegada a él. */
+  .toc summary::after { content: "▾"; margin-left: auto; padding-left: 0.5rem; font-size: 1.1rem; transition: transform 0.2s; }
   .toc[open] summary::after { transform: rotate(180deg); }
   .toc ul { margin: 0.5rem 0 0.25rem; padding-left: 1.25rem; }
   .toc li { margin: 0.35rem 0; }
@@ -646,7 +653,7 @@
      visible. Sin pestañas: la simulación guiada es un <details> más. */
   .seccion-desc { color: var(--text-muted); font-size: 1rem; margin: 0.25rem 0 1.25rem; }
   #datos-calculo > h3, #resultado > h3 { margin-top: 0; }
-  .calculadora summary .summary-cuerpo { display: flex; flex-direction: column; gap: 0.125rem; flex: 1; min-width: 0; }
+  .calculadora summary .summary-cuerpo { display: flex; flex-direction: column; gap: 0.125rem; flex: 1; min-width: 0; padding-right: 0.75rem; }
   .calculadora summary .summary-linea { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem; }
   .calculadora summary .summary-titulo { font-weight: 700; }
   .calculadora summary .summary-desc { font-weight: 400; font-size: 1rem; color: var(--text-muted); }

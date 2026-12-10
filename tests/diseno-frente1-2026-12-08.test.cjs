@@ -97,7 +97,11 @@ test('F1-6: cabecera fija solo en móvil + botón «volver arriba»', () => {
   assert.match(css, /\.volver-arriba \{[^}]*left: 1rem;/);
   const layout = leerSrc('src/layouts/Layout.astro');
   assert.match(layout, /<button type="button" class="volver-arriba" id="volver-arriba" aria-label="Volver arriba">↑ Arriba<\/button>/);
-  assert.match(layout, /window\.scrollY > 600/);
+  // Auditoría de páginas 10 dic 2026 (hallazgo 5): en móvil el botón
+  // aparece recién a los 1.200 px, para no tapar títulos a mitad de
+  // página; en escritorio sigue a los 600 px.
+  assert.match(layout, /max-width: 719px.*\? 1200 : 600/s);
+  assert.match(layout, /window\.scrollY > umbral\(\)/);
   assert.match(layout, /prefers-reduced-motion/);
   for (const rel of PAGINAS) {
     assert.match(leer(rel), /id="volver-arriba"/, rel);
@@ -138,16 +142,21 @@ test('F1-9: tarjetas — diagrama recortado a un detalle legible; artículos con
   assert.match(componente, /icono\?: 'rayo' \| 'sol' \| 'calculadora' \| 'guias' \| 'chevron'/);
 });
 
-test('F1-10: botón de Sol — compacto en móvil, con colores de marca, sin duplicado en escritorio', () => {
+test('F1-10: botón de Sol — píldora con texto visible en escritorio, círculo 56 px en móvil, con colores de marca, sin duplicado en escritorio (corrección coordinador 10 dic 2026)', () => {
   const comp = leerSrc('src/components/ChatSol.astro');
-  assert.match(comp, /<span class="sol-boton-texto-corto" aria-hidden="true">Sol<\/span>/);
+  assert.match(comp, /<span class="sol-boton-texto-corto sol-sr" aria-hidden="true">Sol<\/span>/);
   assert.match(comp, /\.sol-boton \{[^}]*background: #17181a;[^}]*color: #ffd400;/);
-  assert.match(comp, /\.sol-enviar \{[^}]*background: #17181a;[^}]*color: #ffd400;/);
+  assert.match(comp, /\.sol-enviar-circulo \{[^}]*background: #17181a;[^}]*color: #ffd400;/);
   assert.match(comp, /\.sol-user-msg \{[^}]*background: #17181a;/);
   assert.doesNotMatch(comp, /\.sol-boton \{[^}]*background: #1d4ed8;/);
-  // En móvil: texto corto y botón más chico.
-  assert.match(comp, /\.sol-boton-texto \{ display: none; \}/);
-  assert.match(comp, /\.sol-boton-texto-corto \{ display: inline; \}/);
+  // CORRECCIÓN DEL COORDINADOR (10 dic 2026): el encargo fija el botón
+  // visible «☀ Pregúntale a Sol» en escritorio (píldora con el texto
+  // visible, regla .sol-chat:not([open]) .sol-boton-texto); el círculo
+  // solo-sol queda solo en móvil (56 px). La base sigue siendo el
+  // círculo de 60 px.
+  assert.match(comp, /\.sol-boton \{[^}]*width: 60px;[^}]*height: 60px;/);
+  assert.match(comp, /\.sol-sr \{[^}]*position: absolute;/);
+  assert.match(comp, /\.sol-chat:not\(\[open\]\) \.sol-boton-texto \{[^}]*position: static;/);
   // En escritorio con el panel abierto el botón pasa a «Cerrar chat»
   // (no hay dos «Pregúntale a Sol»); sigue siendo el <summary> nativo,
   // así que el cierre funciona sin JS.

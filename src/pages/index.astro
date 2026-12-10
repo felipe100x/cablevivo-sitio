@@ -76,7 +76,7 @@ const jsonLd = JSON.stringify({
 ---
 <Layout
   title="CABLE VIVO | Electricidad y automatización"
-  description="Electricidad y automatización en simple: por qué falla un motor, cómo medir la caída de tensión y cuántos paneles solares necesita tu casa, con calculadoras y norma chilena."
+  description="Electricidad y automatización en simple: por qué falla un motor, caída de tensión y cuántos paneles solares necesita tu casa, con calculadoras y norma chilena."
   canonical={url}
   jsonLd={jsonLd}
 >
@@ -123,10 +123,11 @@ const jsonLd = JSON.stringify({
         </figcaption>
       </figure>
       <figure>
-        <p class="prueba-cifra">$203,49 neto por kWh</p>
+        <p class="prueba-cifra">$238 por kWh con IVA</p>
         <figcaption>
-          Lo que pagaba un hogar en Santiago por el kWh consumido (pliego
-          Enel, octubre de 2026); lo inyectado valía $110,46. Por eso generar
+          Lo que paga un hogar en Santiago por el kWh consumido en tarifa
+          BT1 (pliego Enel, diciembre de 2026; consumo de hasta 200 kWh
+          al mes); lo inyectado vale cerca de la mitad. Por eso generar
           no es lo mismo que dejar de pagar.
         </figcaption>
       </figure>
@@ -228,11 +229,9 @@ const jsonLd = JSON.stringify({
         icono="calculadora"
         imagen="/img/diagrama-caida.svg"
         recorte="tablero"
+        alt="Diagrama del cálculo: el tablero alimenta con 220 V, el cable de 80 metros y 2,5 mm² pierde 11,0 V y la bomba recibe 209,0 V."
         meta="Ejemplo: bomba a 80 m"
       />
-      <!-- 8 dic 2026, lote diseño (Entusiasta GPT, 2.ª pasada): quien
-           llega por el síntoma reconoce por dónde empezar. -->
-      <p><a href="/guias/fallas/caida-de-tension-cable-largo/">Mi bomba no arranca</a></p>
     </div>
     <TarjetaContenido
       href="/calculadoras/cuantos-paneles-solares/"
@@ -241,6 +240,7 @@ const jsonLd = JSON.stringify({
       icono="sol"
       imagen="/img/casa-solar.svg"
       recorte="paneles"
+      alt="Casa con 5 paneles solares en el techo."
       meta="Ejemplo: casa de 300 kWh/mes"
     />
   </div>

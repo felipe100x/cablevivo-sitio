@@ -39,11 +39,12 @@ test('Diseno-2: frase de ejemplo en cada tarjeta de calculadora y enlace «Mi bo
     assert.match(html, /Ejemplo: casa de 300 kWh\/mes/, rel);
   }
   const home = leer('index.html');
-  assert.match(home, /<a href="\/guias\/fallas\/caida-de-tension-cable-largo\/">Mi bomba no arranca<\/a>/);
-  // El enlace va bajo la tarjeta de caída, antes de la tarjeta solar.
-  const iEnlace = home.indexOf('Mi bomba no arranca');
-  const iSolar = home.indexOf('Calculadora solar: cuántos paneles necesitas');
-  assert.ok(iEnlace > 0 && iEnlace < iSolar, 'el enlace va bajo la tarjeta de caída');
+  // CAMBIO 10 dic 2026 (auditoría de páginas, hallazgo 6): el párrafo
+  // suelto «Mi bomba no arranca» bajo la tarjeta de caída era un enlace
+  // huérfano y se quita; el artículo sigue enlazado en la sección
+  // «Artículos» de la misma home, con su descripción.
+  assert.doesNotMatch(home, />Mi bomba no arranca<\/a>/);
+  assert.match(home, /href="\/guias\/fallas\/caida-de-tension-cable-largo\/"/);
 });
 
 test('Diseno-3: tarjetas visuales de categorías en /guias/ (color, jerarquía, sin imágenes nuevas)', () => {

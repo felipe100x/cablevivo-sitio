@@ -39,8 +39,13 @@ interface Props {
   // La 404 no lleva el widget (sinSol): el resto de páginas que usan
   // Layout sí, con la ruta actual como prop para la respuesta por página.
   sinSol?: boolean;
+  // Auditoría SEO 10 dic 2026 (hallazgo 9): og:type y fechas del
+  // artículo; solo las usa la ruta de artículos ([...slug].astro).
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
 }
-const { title, description, canonical, image, noindex, jsonLd, keywords, sinSol = false } = Astro.props;
+const { title, description, canonical, image, noindex, jsonLd, keywords, sinSol = false, ogType, publishedTime, modifiedTime } = Astro.props;
 const ruta = Astro.url.pathname;
 const enGuias = ruta.startsWith('/guias/');
 const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as const } : {});
@@ -48,7 +53,7 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
 <!doctype html>
 <html lang="es-CL">
   <head>
-    <BaseHead title={title} description={description} canonical={canonical} image={image} noindex={noindex} jsonLd={jsonLd} keywords={keywords} />
+    <BaseHead title={title} description={description} canonical={canonical} image={image} noindex={noindex} jsonLd={jsonLd} keywords={keywords} ogType={ogType} publishedTime={publishedTime} modifiedTime={modifiedTime} />
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -143,13 +148,17 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
     <button type="button" class="volver-arriba" id="volver-arriba" aria-label="Volver arriba">↑ Arriba</button>
     <script>
       // Volver arriba (frente 1, P3-4, 8 dic 2026): aparece al bajar
-      // 600 px; sin scroll-jacking (solo un salto al inicio, suave salvo
-      // prefers-reduced-motion). Vanilla, sin librerías.
+      // 600 px en escritorio y 1.200 px en móvil (auditoría de páginas
+      // 10 dic 2026, hallazgo 5: en móvil, con 600 px, el botón fijo
+      // tapaba títulos a mitad de página); sin scroll-jacking (solo un
+      // salto al inicio, suave salvo prefers-reduced-motion). Vanilla,
+      // sin librerías.
       (() => {
         const btn = document.getElementById('volver-arriba');
         if (!btn) return;
         const reducida = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const mostrar = () => { btn.classList.toggle('visible', window.scrollY > 600); };
+        const umbral = () => (window.matchMedia('(max-width: 719px)').matches ? 1200 : 600);
+        const mostrar = () => { btn.classList.toggle('visible', window.scrollY > umbral()); };
         window.addEventListener('scroll', mostrar, { passive: true });
         mostrar();
         btn.addEventListener('click', () => {

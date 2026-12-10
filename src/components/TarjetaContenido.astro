@@ -15,6 +15,10 @@ interface Props {
   icono?: 'rayo' | 'sol' | 'calculadora' | 'guias' | 'chevron';
   imagen?: string; // Miniatura (6 dic 2026, ronda v3): si se pasa, la
   // franja visual muestra la imagen en vez del icono SVG.
+  // Texto alternativo de la imagen (auditoría de páginas 10 dic 2026,
+  // hallazgo 9): el mismo alt descriptivo en todas las instancias del
+  // mismo diagrama; sin él, la imagen queda con alt="" en la tarjeta.
+  alt?: string;
   // Recorte del diagrama (frente 1, P2-2, 8 dic 2026): 'tablero' muestra
   // el tablero + arranque del cable; 'paneles', la casa + paneles del
   // techo. Solo tiene efecto con `imagen`. Sin él, cover recorta al
@@ -31,14 +35,14 @@ interface Props {
   // /guias/; misma paleta, sin imágenes nuevas.
   acento?: 'cobre' | 'amarillo';
 }
-const { href, titulo, descripcion, icono = 'guias', imagen, recorte, meta, acento } = Astro.props;
+const { href, titulo, descripcion, icono = 'guias', imagen, recorte, meta, acento, alt = '' } = Astro.props;
 const claseRecorte = recorte === 'tablero' ? ' tarjeta-recorte-tablero' : recorte === 'paneles' ? ' tarjeta-recorte-paneles' : '';
 const claseVisual = icono === 'chevron' && !imagen ? 'tarjeta-visual tarjeta-visual--chevron' : 'tarjeta-visual';
 ---
 <article class={`tarjeta${acento === 'cobre' ? ' tarjeta-acento-cobre' : acento === 'amarillo' ? ' tarjeta-acento-amarillo' : ''}`}>
   <div class={claseVisual} aria-hidden="true">
     {imagen ? (
-      <img src={imagen} alt="" loading="lazy" class={claseRecorte.trim() || undefined} />
+      <img src={imagen} alt={alt} loading="lazy" class={claseRecorte.trim() || undefined} />
     ) : (
     <>
     {

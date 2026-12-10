@@ -264,8 +264,14 @@ test('F2-14: ayuda de boletas con coma decimal (el separador ya es punto y coma)
 // ===== 5) Beneficios en pesos (T8) =====
 test('F2-15: beneficios en pesos solo con cifras verificadas; sin promesas de ahorro ni visitas', () => {
   const home = leer(HOME);
-  assert.match(home, /\$203,49 neto por kWh/);
-  assert.match(home, /pliego\s+Enel, octubre de 2026/);
+  // CAMBIO 10 dic 2026 (auditoría SEO, hallazgo 18): la cifra de octubre
+  // ($203,49 neto) queda desactualizada; el pliego vigente es el de
+  // diciembre de 2026: $238 por kWh con IVA (Enel BT1, Santiago, consumo
+  // de hasta 200 kWh al mes). La cifra del artículo solar sigue en
+  // octubre de 2026 con su fecha y su aviso de verificar el pliego
+  // vigente (D1b la pinnea).
+  assert.match(home, /\$238 por kWh con IVA/);
+  assert.match(home, /pliego\s+Enel, diciembre de 2026/);
   assert.doesNotMatch(home, /ahorra (hasta )?70%/i);
   assert.doesNotMatch(home, /Ahorra hasta/i);
   assert.doesNotMatch(home, /visita técnica gratuita/i);

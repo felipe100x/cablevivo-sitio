@@ -8,11 +8,7 @@ const url = new URL('/guias/energia-solar/', Astro.site).href;
 // Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo.
 const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
 ---
-<Layout
-  title="Energía solar | CABLE VIVO"
-  description="Energía solar en Chile: cuántos paneles necesita tu casa, Net Billing y qué exige la norma."
-  canonical={url}
->
+<Layout title="Energía solar Chile: paneles y Net Billing | CABLE VIVO" description="Energía solar en Chile: cuántos paneles necesita tu casa, cómo funciona el Net Billing y qué exige la norma chilena, con la cuenta hecha." canonical={url}>
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Energía solar' }]} />
   <h1>Energía solar</h1>
   <p>

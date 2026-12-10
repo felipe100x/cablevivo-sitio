@@ -8,14 +8,15 @@ const url = new URL('/guias/fallas/', Astro.site).href;
 // Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo.
 const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
 ---
-<Layout title="Fallas | CABLE VIVO" description="Síntomas eléctricos: por qué no arranca un motor, por qué salta el automático, caída de tensión en cables largos." canonical={url}>
+<Layout title="Fallas eléctricas: síntomas y causas | CABLE VIVO" description="Fallas eléctricas en casa: por qué no arranca un motor, por qué salta el automático y caída de tensión en cables largos, con mediciones y norma chilena." canonical={url}>
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Fallas' }]} />
   <h1>Fallas</h1>
   <p>
     Por ahora hay dos artículos publicados: el de la bomba que no arranca
     por la caída de tensión en un cable largo y el del contactor que zumba
-    por la espira de sombra. Las guías de «salta» y «se calienta» todavía
-    no existen.
+    por la espira de sombra. Próximamente: las guías de «salta» y
+    «se calienta». Mientras, revisa la guía de
+    <a href="/guias/fallas/caida-de-tension-cable-largo/">la bomba que no arranca por la caída de tensión</a>.
   </p>
   <p>
     Antes de leer, puedes probar tus números en la
