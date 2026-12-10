@@ -50,7 +50,7 @@ test('Diseno-3: tarjetas visuales de categorías en /guias/ (color, jerarquía, 
   const html = leer('guias/index.html');
   assert.match(html, /tarjeta-acento-ambar/);
   assert.match(html, /tarjeta-acento-azul/);
-  assert.match(html, /1 artículo publicado · 10 min de lectura/);
+  assert.match(html, /2 artículos publicados · 10 min de lectura/);
   assert.match(html, /1 artículo publicado · 11 min de lectura/);
   // Sin imágenes nuevas ni fotos: las tarjetas de categoría no reciben
   // prop `imagen` (la franja sigue siendo icono SVG sobre grafito). El

@@ -1,0 +1,144 @@
+---
+title: "El contactor zumba: la espira de sombra rota"
+description: "Por qué zumba un contactor: el flujo pasa por cero 100 veces por segundo y la espira de sombra lo mantiene cerrado. Las 3 causas y la prueba en A1-A2."
+pubDate: 2026-12-07
+author: "Felipe, ingeniero eléctrico (CABLE VIVO)"
+category: "fallas"
+keywords: ["por qué zumba un contactor", "contactor zumba", "espira de sombra rota", "contactor vibra", "medir tensión A1 A2"]
+draft: false
+humanApproved: true
+faq:
+  - q: "¿Un zumbido leve es normal?"
+    a: "Sí. Todo aparato con electroimán de corriente alterna produce un zumbido característico. Lo anormal es el zumbido fuerte, creciente o acompañado de calor y vibración."
+  - q: "¿Puedo empujar el contactor con un destornillador para que cierre?"
+    a: "No. Hay partes con corriente aunque la carga esté parada. Empujarlo no arregla la causa y te expone a un contacto con tensión."
+  - q: "¿La espira de sombra se repara?"
+    a: "En la práctica, no en terreno: si está rota o rajada, se cambia el contactor (o el conjunto magnético si el fabricante lo vende como repuesto). Limpiar las caras del núcleo sí se hace, siempre sin tensión y con bloqueo."
+  - q: "¿Qué tensión debo medir en A1-A2?"
+    a: "La tensión de mando con la orden dada: debe estar entre el 85 % y el 110 % de la tensión nominal de la bobina (Uc) para un cierre satisfactorio, según IEC 60947-4-1. Si está bajo el 85 %, eso sugiere que el problema está antes del contactor."
+  - q: "¿Por qué zumba más un contactor viejo?"
+    a: "Por desgaste acumulado: el núcleo acumula suciedad y óxido y el mecanismo sufre desgaste. Un contactor viejo que empieza a zumbar fuerte es un contactor que pide revisión, no solo limpieza."
+---
+
+import Toc from '../../../components/Toc.astro';
+
+# El contactor zumba: la espira de sombra rota
+
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> un contactor de corriente alterna zumba porque su electroimán pierde fuerza 100 veces por segundo (la red chilena es de 50 Hz) y la armadura tiende a separarse. Un anillo de cobre —la espira de sombra— mantiene el núcleo cerrado mientras eso ocurre. Cuando el zumbido es fuerte, la causa casi siempre es una de tres: suciedad entre las caras del núcleo, espira de sombra rota o tensión de mando baja. La primera prueba es medir la tensión en A1-A2 con la orden dada.</p>
+
+<p><a class="btn-primario" href="/guias/fallas/caida-de-tension-cable-largo/">Ver el caso del cable que pierde tensión</a><br /><span class="meta">Sin registro</span></p>
+
+<Toc items={[{ href: '#leve-o-fuerte', texto: 'Leve o fuerte: cuándo preocuparse' }, { href: '#por-que-zumba', texto: 'Por qué zumba: el flujo pasa por cero' }, { href: '#las-3-causas', texto: 'Las 3 causas del zumbido fuerte' }, { href: '#la-prueba-mide-en-a1-a2', texto: 'La prueba: mide en A1-A2' }, { href: '#que-hacer-segun-la-causa', texto: 'Qué hacer según la causa' }, { href: '#lo-que-nunca-hay-que-hacer', texto: 'Lo que nunca hay que hacer' }, { href: '#errores-comunes', texto: 'Errores comunes' }, { href: '#preguntas-frecuentes', texto: 'Preguntas frecuentes' }]} />
+
+<p class="meta">Verificado: 7 dic 2026. Fuentes primarias: Schneider Electric FAQ FA93442 (NEMA Size 5, mod. 12 may 2026) e IEC 60947-4-1 §8.2.1.2 (cierre 85–110 % Uc, desenganche 20–75 % Uc). Verifica la norma de tu país.</p>
+
+## Leve o fuerte: cuándo preocuparse
+
+Todo aparato con electroimán de corriente alterna produce un zumbido característico: la fuerza que mantiene cerrada la armadura cambia 100 veces por segundo y el metal vibra apenas. Un zumbido leve, parejo, que no cambia con los días, es normal.
+
+Lo que no es normal es el zumbido fuerte, el que crece, el que viene con vibración visible o con calor. Ese es el aviso: un contactor que zumba fuerte puede estar cerrando mal o no estar cerrando del todo; los contactos se desgastan, la bobina se calienta y el equipo que comanda puede quedar sin tensión en cualquier momento. Fuerte y con calor, se revisa hoy.
+
+## Por qué zumba: el flujo pasa por cero
+
+Un contactor es un interruptor que se mueve con un electroimán: cuando la bobina (bornes A1-A2) recibe tensión, el núcleo se magnetiza, atrae la armadura y los contactos cierran; al cortarse la tensión, un resorte los abre.
+
+El problema es la corriente alterna: en Chile la red es de 50 Hz, la corriente completa 50 ciclos por segundo y el flujo magnético pasa por cero 100 veces por segundo. Cada vez que el flujo principal llega a cero, la fuerza también llega a cero y la armadura tiende a separarse. Esa vibración, cien veces por segundo, es el zumbido.
+
+Para que eso no pase, el núcleo lleva una espira de sombra: un anillo de cobre (a veces de aluminio) incrustado en parte de su cara. El flujo principal induce en ese anillo una corriente que produce un segundo flujo, desfasado respecto del primero. Cuando el flujo principal pasa por cero, el de la espira no es cero: mantiene la fuerza de atracción y la armadura queda cerrada. La espira no evita que el flujo pase por cero —eso es imposible en corriente alterna—; lo que hace es mantener el núcleo cerrado mientras eso ocurre.
+
+En 60 Hz son 120 veces por segundo; en Chile, con 50 Hz, son 100.
+
+## Las 3 causas del zumbido fuerte
+
+Si el zumbido es fuerte, la causa suele estar en una de estas tres; si no, quedan cuatro más de la misma lista de Schneider. En la práctica se revisan en este orden: tensión, suciedad, espira.
+
+| Lo que ves | Qué pasó | Qué hacer |
+|---|---|---|
+| Zumba fuerte, vibra, a veces no cierra del todo | Tensión de mando baja en A1-A2 | Medir en A1-A2 con la orden dada; si está bajo el 85 % de Uc, buscar la caída antes del contactor |
+| Zumba fuerte, el núcleo se ve sucio o con óxido | Suciedad, polvo, óxido o virutas entre las caras: la armadura no asienta | Limpiar las caras sin tensión y con bloqueo; si están picadas, cambiar el contactor |
+| Zumba fuerte y chasquea, aunque la tensión esté bien y el núcleo limpio | Espira de sombra rota o rajada: ya no hay flujo desfasado | Cambiar el contactor (o el conjunto magnético si se vende como repuesto) |
+
+**Causa 1: tensión de mando baja.** La bobina necesita una tensión mínima para cerrar con fuerza. Si lo que llega a A1-A2 está bajo el 85 % de la nominal, la fuerza no alcanza, la armadura no asienta y el contactor zumba y vibra. La causa puede estar antes: cable de mando largo y delgado, transformador de mando chico, borne suelto o contacto de mando quemado. Por eso se mide en A1-A2, no en el tablero: la tensión puede estar bien en el origen y mal en el contactor.
+
+**Causa 2: suciedad entre las caras del núcleo.** Las caras del núcleo y de la armadura deben asentarse planas, metal con metal. Polvo, óxido, virutas o grasa entre ellas dejan un entrehierro: la armadura no cierra del todo, la fuerza cae y el contactor zumba. Es frecuente en tableros con años de servicio o en ambientes con polvo. Se limpia, siempre sin tensión y con bloqueo, con un paño sin pelusa. Nunca con lija ni con aceite: la lija raya las caras y el aceite atrae polvo.
+
+**Causa 3: espira de sombra rota.** La espira es un anillo macizo; no se ve a simple vista si está rajada. Una rajadura fina basta para que deje de cumplir su función: el flujo desfasado desaparece y la armadura vibra a 100 Hz. Muchas veces no se ve nada. Si la tensión está bien y el núcleo está limpio y el zumbido sigue, la espira es la sospechosa. No se repara en terreno: se cambia el contactor.
+
+Schneider Electric, en su FAQ FA93442 para contactores NEMA Size 5, lista las mismas causas y agrega cuatro más: bobina incorrecta (tensión o frecuencia que no corresponde), desalineación entre armadura y núcleo, atascamiento de partes móviles (contactos, resortes, guías) y montaje que amplifica la vibración (por ejemplo, el tablero montado sobre una plancha delgada que actúa como caja de resonancia). La lista completa sirve para no quedarse con las tres primeras si el problema persiste.
+
+## La prueba: mide en A1-A2
+
+Una sola medición ordena el diagnóstico. Con la orden de cierre dada (el contactor energizado y zumbando), mide la tensión entre A1 y A2 con un multímetro. Es trabajo para personal calificado: medir en vivo se hace con cuidado y con los elementos de protección adecuados.
+
+Tres palabras antes de leer el resultado: Uc es la tensión nominal de la bobina; la armadura es la pieza móvil que el electroimán atrae; el desenganche es el momento en que el contactor suelta.
+
+El resultado se lee contra la ventana de IEC 60947-4-1 §8.2.1.2:
+
+- **Cierre satisfactorio: 85–110 % de Uc.** Ejemplo: una bobina de 220 V debe medir entre 187 V y 242 V en A1-A2. Si mide menos de 187 V, corrige primero la tensión de mando: busca la caída en el circuito de mando (cable, transformador, contactos); eso no descarta otra falla del contactor.
+- **Desenganche: 20–75 % de Uc.** Si suelta sobre el 75 %, puede caerse ante bajones habituales. Si se queda pegado bajo el 20 %, hay riesgo de que no suelte cuando debe.
+
+La medición comprueba la tensión de mando (causa 1), no la suciedad: un núcleo sucio zumba aunque la tensión esté perfecta. Por eso el orden es medir primero y abrir después. Si la tensión está bien y el zumbido sigue, se corta la tensión, se bloquea y se revisa el núcleo y la espira.
+
+Un dato que confunde: al cerrar, la bobina consume típicamente 6 a 10 veces la corriente de mantenimiento, porque el entrehierro es grande y la impedancia baja. Si la armadura no cierra del todo —por tensión baja, suciedad o bloqueo—, la bobina queda consumiendo esa corriente todo el tiempo. Se calienta y puede quemarse. No hay un plazo universal respaldado: no hay un «se quema en minutos» respaldado. Lo respaldado es el mecanismo: cierre incompleto sostenido es bobina caliente.
+
+## Qué hacer según la causa
+
+**Tensión de mando baja:** no se cambia el contactor todavía: se busca dónde se pierde la tensión, midiendo en el origen del mando y en A1-A2 y comparando. Borne suelto, contacto auxiliar quemado o cable de mando demasiado largo y delgado son los culpables habituales. Al corregir eso, el zumbido suele irse.
+
+**Núcleo sucio:** corta la tensión, bloquea, verifica ausencia de tensión y limpia las caras con un paño sin pelusa. Si están picadas o deformadas, limpiar no basta: el entrehierro queda y el zumbido vuelve. Ahí se cambia el contactor.
+
+**Espira rota:** cambia el contactor. En algunos modelos NEMA el fabricante vende el conjunto magnético como repuesto; en la mayoría de los IEC chicos, cambiar el contactor completo es lo práctico. No intentes soldar ni pegar la espira: el mecanismo deja de ser confiable.
+
+**Bobina incorrecta:** revisa la etiqueta de la bobina contra la tensión que realmente llega. Una bobina de 220 V alimentada con 110 V zumba y no cierra; una de 110 V alimentada con 220 V se calienta y se quema. La frecuencia también importa: una bobina de 60 Hz en 50 Hz trabaja distinto.
+
+**Montaje que amplifica:** si el contactor, la tensión y el núcleo están bien, pero el tablero entero suena como caja de resonancia, revisa el montaje: plancha delgada, fijación floja o riel DIN suelto. A veces el zumbido no es del contactor, es del tablero que lo amplifica.
+
+## Lo que nunca hay que hacer
+
+Nunca empujes el contactor con un destornillador para «hacerlo arrancar». Hay partes con corriente aunque la carga esté parada, y empujar la armadura no arregla la causa: si cierra a la fuerza, queda cerrando mal, con los contactos apoyados a medias, calentándose.
+
+Tampoco limpies el núcleo con tensión, ni midas A1-A2 sin saber lo que haces: es trabajo para personal calificado. El resto del diagnóstico —escuchar, mirar, medir la tensión de mando— es lo que este artículo enseña.
+
+## Errores comunes
+
+- **Cambiar el contactor sin medir.** Si la causa es la tensión, el contactor nuevo zumba igual. Primero se mide en A1-A2.
+- **Decir «120 veces por segundo» en Chile.** Son 120 a 60 Hz; en Chile, con 50 Hz, son 100.
+- **Confundir cierre con mantenimiento.** El 85–110 % es el intervalo de CIERRE (pick-up): la bobina debe cerrar bien ahí. El desenganche (drop-out) es 20–75 %. No son lo mismo y no se mezclan.
+- **Lijar las caras del núcleo.** La lija raya el metal y el entrehierro queda peor. Paño sin pelusa y nada más.
+- **Creer que todo zumbido es falla.** Un zumbido leve es normal; se revisa el fuerte, el que crece o el que viene con calor.
+
+## Preguntas frecuentes
+
+### ¿Un zumbido leve es normal?
+
+Sí. Todo aparato con electroimán de corriente alterna produce un zumbido característico. Lo anormal es el zumbido fuerte, creciente o acompañado de calor y vibración.
+
+### ¿Puedo empujar el contactor con un destornillador para que cierre?
+
+No. Hay partes con corriente aunque la carga esté parada. Empujarlo no arregla la causa y te expone a un contacto con tensión.
+
+### ¿La espira de sombra se repara?
+
+En la práctica, no en terreno: si está rota o rajada, se cambia el contactor (o el conjunto magnético si el fabricante lo vende como repuesto). Limpiar las caras del núcleo sí se hace, siempre sin tensión y con bloqueo.
+
+### ¿Qué tensión debo medir en A1-A2?
+
+La tensión de mando con la orden dada: debe estar entre el 85 % y el 110 % de la tensión nominal de la bobina (Uc) para un cierre satisfactorio, según IEC 60947-4-1. Si está bajo el 85 %, eso sugiere que el problema está antes del contactor.
+
+### ¿Por qué zumba más un contactor viejo?
+
+Por desgaste acumulado: el núcleo acumula suciedad y óxido y el mecanismo sufre desgaste. Un contactor viejo que empieza a zumbar fuerte es un contactor que pide revisión, no solo limpieza.
+
+## Siguiente paso
+
+El contactor conecta; el guardamotor protege. Si el contactor zumba, el siguiente en la cadena es el guardamotor: qué hace, cuándo dispara y por qué no es lo mismo que un automático.
+
+## Disclaimer
+
+Educación, no reemplaza la norma ni la calificación. El trabajo en tableros con tensión es para personal calificado.
+
+## Fuentes
+
+- Schneider Electric, FAQ FA93442: "What can be done to eliminate noise or chattering on a 8502 / 8536 SG NEMA size 5 device?" (pub. 26 feb 2002, mod. 12 may 2026). Causas del zumbido excesivo y ventana NEMA 85–110 %.
+- IEC 60947-4-1 §8.2.1.2: límites de operación de la bobina — cierre satisfactorio 85–110 % de Uc, desenganche 20–75 % de Uc (CA).
+- Schneider Electric, FAQ FA174800: cierre incompleto de la armadura y subtensión como causas de falla de bobinas (sin plazo universal).

@@ -61,21 +61,39 @@ const faq = entry.data.faq ?? FAQ_PIEZA1;
 // Datos por categoría (migas, ideas clave, anterior/siguiente,
 // relacionados). La pieza 1 es 'fallas'; la solar, 'energia-solar'.
 const esSolar = entry.data.category === 'energia-solar';
+const esCaida = entry.slug === 'fallas/caida-de-tension-cable-largo';
+const esContactor = entry.slug === 'fallas/por-que-zumba-un-contactor';
+// Ruta de aprendizaje (2 pasos: caída → solar). Un artículo fuera de la
+// ruta (p. ej. el contactor) no lleva etiqueta de paso: mostrar «Paso 1
+// de 2» en la tercera guía sería falso.
+const rutaEtiqueta = esSolar
+  ? 'Ruta de aprendizaje · Paso 2 de 2'
+  : esCaida
+    ? 'Ruta de aprendizaje · Paso 1 de 2: empieza aquí'
+    : null;
 const categoriaNombre = esSolar ? 'Energía solar' : 'Fallas';
 const categoriaHref = `/guias/${entry.data.category}/`;
 const calculadoraHref = entry.data.calculator ?? '/calculadoras/caida-de-tension/';
 const calculadoraTitulo = esSolar ? 'Calculadora de paneles solares →' : 'Calculadora de caída de tensión →';
+// Ideas clave por artículo (no por categoría: el bloque de Fallas hablaba
+// solo de la caída y en el contactor sería falso). Textos del propio artículo.
 const ideasClave = esSolar
   ? [
       'Para una casa de 300 kWh al mes en Santiago, el dato oficial da 4 paneles de 550 W (5,73 horas sol pico); 5 con margen de seguridad.',
       'La cuenta se hace con el consumo en kWh de la boleta, no con el monto en pesos: hacen falta el consumo, la potencia del panel y las horas sol pico de tu comuna.',
       'Lo inyectado vale cerca de la mitad de lo consumido: en invierno compras energía y en verano inyectas el excedente.',
     ]
-  : [
-      'La caída crece con la corriente, el largo y el cable delgado; se corrige subiendo la sección, acortando el recorrido o subiendo la tensión.',
-      'El 3% del ramal es recomendación NEC y criterio de diseño; el 3%/5% del RIC N° 03 rige solo para alimentador y subalimentador.',
-      'Mide con carga: sin corriente, casi no hay caída. Y nunca subas el breaker para compensarla: no funciona y quita protección.',
-    ];
+  : esContactor
+    ? [
+        'El flujo pasa por cero 100 veces por segundo (50 Hz); la espira de sombra mantiene el núcleo cerrado mientras eso ocurre.',
+        'Zumbido fuerte: tensión de mando baja en A1-A2, suciedad entre las caras del núcleo o espira de sombra rota.',
+        'Primero se mide en A1-A2 con la orden dada: 85–110 % de Uc para un cierre satisfactorio; bajo el 85 %, eso sugiere que el problema está antes del contactor.',
+      ]
+    : [
+        'La caída crece con la corriente, el largo y el cable delgado; se corrige subiendo la sección, acortando el recorrido o subiendo la tensión.',
+        'El 3% del ramal es recomendación NEC y criterio de diseño; el 3%/5% del RIC N° 03 rige solo para alimentador y subalimentador.',
+        'Mide con carga: sin corriente, casi no hay caída. Y nunca subas el breaker para compensarla: no funciona y quita protección.',
+      ];
 
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -135,7 +153,9 @@ const jsonLd = JSON.stringify({
     <p>
       Última revisión: {fecha}. Normas citadas: {esSolar
         ? 'Ley 20.571 y Ley 21.118 (Net Billing); DS N° 8 y sus pliegos RIC; declaración TE4 ante la SEC.'
-        : 'DS N° 8 y sus pliegos RIC (RIC N° 03 y N° 10); NEC 2023, 210.19 y 215.2(A)(2), como referencia.'}
+        : esContactor
+          ? 'IEC 60947-4-1 §8.2.1.2; Schneider Electric FAQ FA93442 y FA174800.'
+          : 'DS N° 8 y sus pliegos RIC (RIC N° 03 y N° 10); NEC 2023, 210.19 y 215.2(A)(2), como referencia.'}
     </p>
     <p>
       ¿Viste un error en este cálculo?
@@ -155,9 +175,9 @@ const jsonLd = JSON.stringify({
 
   <!-- Ruta de aprendizaje (frente 2, 8 dic 2026, P3-5): secuencia
        «Empieza aquí…» con anterior/siguiente entre los dos artículos
-       que existen (caída → solar). Sin inventar artículos: el paso 1 es
-       la caída y el paso 2 es el solar. -->
-  <p class="ruta-etiqueta">Ruta de aprendizaje · {esSolar ? 'Paso 2 de 2' : 'Paso 1 de 2: empieza aquí'}</p>
+       de la ruta (caída → solar). Sin inventar artículos: el paso 1 es
+       la caída y el paso 2 es el solar. Fuera de la ruta no hay etiqueta. -->
+  {rutaEtiqueta && <p class="ruta-etiqueta">{rutaEtiqueta}</p>}
   <nav class="prev-next" aria-label="Seguir leyendo">
     {esSolar ? (
       <a href="/guias/fallas/caida-de-tension-cable-largo/">← Anterior: Caída de tensión: el cable es el culpable</a>

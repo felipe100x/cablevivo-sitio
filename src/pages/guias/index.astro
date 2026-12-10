@@ -6,8 +6,8 @@ import TarjetaContenido from '../../components/TarjetaContenido.astro';
 const url = new URL('/guias/', Astro.site).href;
 const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
 // Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo
-// ([...slug].astro: palabras / 240, mínimo 1 min). Cada categoría publica
-// un solo artículo: Fallas 10 min, Energía solar 11 min.
+// ([...slug].astro: palabras / 240, mínimo 1 min). Minutos del primer
+// artículo de cada categoría: Fallas 10 min, Energía solar 11 min.
 const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
 const minutosCategoria = (categoria) => {
   const a = articulos.find((x) => x.data.category === categoria);
@@ -16,7 +16,7 @@ const minutosCategoria = (categoria) => {
 const metaCategoria = (categoria) => {
   const n = articulos.filter((x) => x.data.category === categoria).length;
   const m = minutosCategoria(categoria);
-  return `${n} artículo publicado${m ? ` · ${m} min de lectura` : ''}`;
+  return `${n} artículo${n === 1 ? '' : 's'} publicado${n === 1 ? '' : 's'}${m ? ` · ${m} min de lectura` : ''}`;
 };
 ---
 <Layout title="Guías | CABLE VIVO" description="Guías de electricidad y automatización por categoría: fallas, componentes, PLC y energía solar." canonical={url}>
@@ -40,7 +40,7 @@ const metaCategoria = (categoria) => {
       titulo="Fallas"
       descripcion="Por qué no arranca un motor, con la cuenta hecha."
       icono="rayo"
-      acento="ambar"
+      acento="cobre"
       meta={metaCategoria('fallas')}
     />
     <TarjetaContenido
@@ -48,7 +48,7 @@ const metaCategoria = (categoria) => {
       titulo="Energía solar"
       descripcion="Cuántos paneles necesita tu casa y cómo se descuentan de tu boleta los excedentes que inyectas a la red (eso es el Net Billing)."
       icono="sol"
-      acento="azul"
+      acento="amarillo"
       meta={metaCategoria('energia-solar')}
     />
   </div>

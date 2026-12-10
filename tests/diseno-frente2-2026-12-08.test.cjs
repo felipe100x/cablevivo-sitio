@@ -27,6 +27,7 @@ const CALC_CAIDA = 'calculadoras/caida-de-tension/index.html';
 const CALC_SOLAR = 'calculadoras/cuantos-paneles-solares/index.html';
 const ART_CAIDA = 'guias/fallas/caida-de-tension-cable-largo/index.html';
 const ART_SOLAR = 'guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/index.html';
+const ART_CONTACTOR = 'guias/fallas/por-que-zumba-un-contactor/index.html';
 
 const respuestaCorta = (mdxRel) => {
   const mdx = leerSrc(mdxRel);
@@ -46,7 +47,7 @@ test('F2-1: H1 con la promesa (el síntoma, 7 palabras), sello clase A junto al 
   // Logo en el hero (chevron de marca, P2-4).
   assert.match(home, /<p class="hero-marca"><img src="\/favicon\.svg" alt="" width="32" height="32" ?\/?>CABLE VIVO<\/p>/);
   // Apertura con lo que SÍ hay; nada de vender escasez.
-  assert.match(home, /Hay dos calculadoras gratis, sin registro, y dos guías con la cuenta\s+completa/);
+  assert.match(home, /Hay dos calculadoras gratis, sin registro, y tres guías con la cuenta\s+completa/);
   assert.doesNotMatch(home, /Por ahora hay un artículo/);
   assert.doesNotMatch(home, /están en preparación/);
 });
@@ -201,7 +202,7 @@ test('F2-10: bloque de autor al final de cada artículo (sin foto) + fecha + nor
   assert.match(leer(ART_SOLAR), /Normas citadas: Ley 20\.571 y Ley 21\.118 \(Net Billing\); DS N° 8/);
 });
 
-test('F2-11: ruta de aprendizaje — anterior/siguiente entre los dos artículos que existen', () => {
+test('F2-11: ruta de aprendizaje — anterior/siguiente solo entre caída y solar; el contactor no lleva paso', () => {
   const caida = leer(ART_CAIDA);
   assert.match(caida, /Ruta de aprendizaje · Paso 1 de 2: empieza aquí/);
   assert.match(caida, /<a href="\/guias\/energia-solar\/cuantos-paneles-solares-necesito-para-una-casa\/">Siguiente: ¿Cuántos paneles solares necesito\? →<\/a>/);
@@ -211,6 +212,13 @@ test('F2-11: ruta de aprendizaje — anterior/siguiente entre los dos artículos
   assert.match(solar, /<a href="\/guias\/fallas\/caida-de-tension-cable-largo\/">← Anterior: Caída de tensión: el cable es el culpable<\/a>/);
   assert.doesNotMatch(caida, /Paso 3 de/);
   assert.doesNotMatch(solar, /Paso 3 de/);
+  // El contactor (3.ª guía, fuera de la ruta caída → solar) no lleva
+  // etiqueta de paso, pero conserva anterior/siguiente como sugerencia.
+  const contactor = leer(ART_CONTACTOR);
+  assert.doesNotMatch(contactor, /Paso \d+ de/);
+  assert.doesNotMatch(contactor, /ruta-etiqueta/);
+  assert.match(contactor, /<a href="\/guias\/">← Todas las guías<\/a>/);
+  assert.match(contactor, /<a href="\/guias\/energia-solar\/cuantos-paneles-solares-necesito-para-una-casa\/">Siguiente: ¿Cuántos paneles solares necesito\? →<\/a>/);
 });
 
 test('F2-12: contadores que «cuentan» al hacer scroll (solar, cifras del gráfico junio/enero)', () => {
