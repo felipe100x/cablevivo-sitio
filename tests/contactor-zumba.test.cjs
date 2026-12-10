@@ -92,10 +92,10 @@ test('C4: página renderizada — schema FAQPage, 10 min, sin ruta ni Video ni c
 
 test('C5: el contactor aparece en Fallas, home, RSS y sitemap', () => {
   assert.match(leer('guias/fallas/index.html'), /por-que-zumba-un-contactor/);
-  assert.match(leer('guias/fallas/index.html'), /dos artículos publicados/);
+  assert.match(leer('guias/fallas/index.html'), /cinco artículos publicados/);
   assert.match(leer('index.html'), /por-que-zumba-un-contactor/);
-  assert.match(leer('index.html'), /tres guías con la cuenta/);
+  assert.match(leer('index.html'), /cinco guías con la cuenta/);
   assert.match(leer('rss.xml'), /por-que-zumba-un-contactor/);
   assert.match(leer('sitemap-0.xml'), /por-que-zumba-un-contactor/);
-  assert.match(leer('guias/index.html'), /2 artículos publicados · 10 min de lectura/);
+  assert.match(leer('guias/index.html'), /5 artículos publicados · 10 min de lectura/);
 });

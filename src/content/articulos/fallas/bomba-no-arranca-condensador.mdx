@@ -1,0 +1,133 @@
+---
+title: "La bomba no arranca: el condensador (zumba pero no gira)"
+description: "La bomba zumba pero no gira: cómo saber si es el condensador sin desarmar, qué dato mirar en la placa y por qué no se cambia a ciegas."
+pubDate: 2026-12-10
+author: "Felipe, ingeniero eléctrico (CABLE VIVO)"
+category: "fallas"
+keywords: ["bomba no arranca condensador", "bomba zumba no gira", "condensador bomba agua", "motor monofásico no arranca"]
+draft: false
+humanApproved: true
+faq:
+  - q: "¿Cómo sé si el condensador de la bomba está malo?"
+    a: "El síntoma típico es el zumbido sin giro, a veces con un leve movimiento del eje. Puede verse hinchado o con aceite, pero muchas veces por fuera se ve normal. Se confirma midiendo su capacidad con un instrumento, con el condensador descargado: es tarea de un técnico."
+  - q: "¿Puedo cambiar el condensador yo mismo?"
+    a: "No. Un condensador puede conservar carga aunque la bomba esté desconectada, y el repuesto debe tener la misma capacidad y una tensión igual o mayor que la indicada en la placa. Su cambio le corresponde a un técnico."
+  - q: "¿Sirve cualquier condensador parecido?"
+    a: "No. Un valor distinto puede hacer partir el motor y dañarlo después. La capacidad en microfaradios y la tensión tienen que ser las que indica la placa del motor o el condensador original."
+  - q: "¿Por qué la bomba zumba pero no gira?"
+    a: "Porque el motor recibe corriente pero no logra partir: el condensador agotado es la causa más frecuente, y la otra es el eje trabado. Un motor que zumba sin girar consume mucha corriente y se calienta rápido, así que hay que apagarlo de inmediato."
+  - q: "¿Y si la bomba no hace ningún ruido?"
+    a: "Entonces es probable que la corriente no esté llegando: el problema suele estar antes del motor —timer, automático, diferencial, presostato o cable— y no es el condensador. El silencio y el zumbido son dos caminos distintos."
+---
+
+import Toc from '../../../components/Toc.astro';
+
+# La bomba no arranca: el condensador (zumba pero no gira)
+
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> si la bomba zumba pero no gira, el motor recibe corriente y algo le impide partir. La causa más frecuente es el condensador agotado —así lo dicen las guías chilenas revisadas— y la otra es el eje trabado. Se distingue sin desarmar: por el sonido, por si el eje gira libre y por lo que se ve en la placa. El condensador no se cambia a ciegas: el repuesto debe tener la misma capacidad y una tensión igual o mayor que la indicada en la placa, y el cambio lo hace un técnico porque el condensador puede conservar carga aunque la bomba esté desconectada.</p>
+
+<p><a class="btn-primario" href="/guias/fallas/caida-de-tension-cable-largo/">La bomba a 80 m: cuando el problema es el cable</a><br /><span class="meta">Sin registro</span></p>
+
+<Toc />
+
+<p class="meta">Verificado: 10 dic 2026. Fuentes: grupopisnero.cl, «Bomba de piscina no arranca: causas y qué hacer» («Es la causa más frecuente»); tecnicoyreparacion.cl, guías de bombas por comuna («Casi siempre es el condensador de partida vencido o el impulsor trabado»); RIC N° 11 (diferencial ≤30 mA en piscinas, vía grupopisnero.cl). La cifra «90% de los casos» que circulaba en el brief no tiene fuente verificada y no se usa en esta pieza. Verifica la norma vigente antes de decidir.</p>
+
+## Qué hace el condensador: por qué el motor lo necesita para partir
+
+La mayoría de las bombas de casa tienen motor monofásico: un motor que con una sola fase no sabe para qué lado partir. El condensador le da el empujón: crea un segundo campo magnético desfasado que produce el par de arranque, el giro inicial. Sin ese empujón, el motor queda vibrando en el mismo lugar: zumba, se calienta y no gira.
+
+Con los años el condensador pierde capacidad: es un componente que se agota. Por fuera a veces se nota —hinchado, con restos de aceite— y muchas veces no se nota nada: se ve normal y está malo por dentro. Por eso el síntoma manda más que la vista: zumbido sin giro es la firma del condensador agotado o del eje trabado, y hay que separar las dos antes de comprar nada.
+
+## Cómo saberlo sin desarmar
+
+Para escuchar y probar, la bomba debe estar energizada; para tocar el prefiltro o el eje, corta la energía en el tablero. Y una regla antes de empezar: si la bomba está zumbando, apágala de inmediato. Un motor que no gira consume mucha más corriente que en marcha normal y se calienta en poco tiempo; insistir puede convertir un problema de condensador en un bobinado quemado.
+
+1. **Escucha.** Zumba y vibra un poco, sin girar: el problema está en el motor (condensador o eje). Silencio total: es probable que el problema esté antes del motor y no sea el condensador (ver la tabla de abajo).
+2. **Revisa el prefiltro y la entrada.** Saca el canastillo del prefiltro y mira si hay piedras, hojas o algo atascado que llegue hasta el impulsor. Si ves algo y lo puedes sacar con la mano o una pinza sin forzar, sácalo.
+3. **Con la energía cortada, prueba si el eje gira libre.** En algunos motores, el extremo trasero del eje queda accesible bajo la tapa del ventilador y tiene una ranura para destornillador. Si gira con suavidad, el eje no está trabado y el sospechoso es el condensador. Si está duro o no se mueve, ese es el problema: sarro, suciedad seca después de semanas detenida o rodamientos gastados. Si tu motor no tiene ese acceso o no estás seguro de cómo llegar, no desarmes nada.
+4. **Mira el entorno.** Agua bajo el motor, humedad en la caja de conexiones o el motor muy caliente sin haber funcionado: anótalo para el técnico.
+5. **Prueba una sola vez.** Si encontraste y sacaste una obstrucción, puedes volver a probar una vez. Si sigue zumbando, apaga de inmediato y no insistas.
+
+Nunca empujes el eje con la bomba encendida: es una práctica que circula en videos y expone a contacto con partes en movimiento y a riesgo eléctrico.
+
+## Qué dato mirar en la placa
+
+La placa del motor dice lo que el repuesto debe ser. Busca dos datos y anótalos antes de llamar al técnico:
+
+| Dato en la placa | Qué dice | Por qué importa |
+|---|---|---|
+| Capacidad, en µF (microfaradios) | Cuánto «empujón» da el condensador | El repuesto debe tener la misma capacidad; uno distinto puede hacer partir el motor y dañarlo después |
+| Tensión, en V | La tensión que soporta el condensador | El repuesto debe tener igual o mayor tensión; nunca menor |
+| Tipo de motor (monofásico) | Si el motor es monofásico con condensador, este dato aplica | Los motores trifásicos no llevan condensador de arranque: si tu bomba es trifásica, el problema es otro |
+
+Si la placa no se lee —está borrada o quemada—, el dato está en el condensador original: su etiqueta trae la misma capacidad y tensión. Y si tampoco se lee, no se adivina: el técnico consulta la especificación del fabricante para el modelo. Comprar «uno parecido» es la forma más cara de arreglar una bomba barata.
+
+## Por qué no se cambia a ciegas
+
+Cambiar el condensador sin diagnosticar tiene tres problemas:
+
+- **Puede no ser el condensador.** El eje trabado da el mismo zumbido. La tensión baja por un cable largo y delgado también: el motor zumba y no parte porque no le llega lo suficiente al arrancar. Y el bobinado dañado también zumba. Cambiar el condensador sin descartar esas tres es apostar el repuesto.
+- **El valor importa.** Un condensador de distinta capacidad cambia el par de arranque y el consumo del motor. Puede partir y dañarse después. La regla es simple: misma capacidad, igual o mayor tensión, siempre.
+- **Guarda carga.** Un condensador puede conservar carga aunque la bomba esté desconectada. Tocarlo sin descargarlo es un riesgo eléctrico. Su cambio le corresponde a un técnico, con el condensador descargado y la energía cortada.
+
+El orden correcto es: escuchar, revisar eje y prefiltro, mirar la placa y llamar al técnico con los datos anotados. El técnico mide la capacidad del condensador con instrumento y confirma antes de cambiarlo. Eso es lo que separa un diagnóstico de una apuesta.
+
+## Tabla: qué significa cada síntoma
+
+Cada síntoma apunta a un problema distinto. Esta tabla es el atajo: busca tu síntoma y sabrás por dónde va.
+
+| Síntoma | Qué significa | Sospechoso primero | Qué hacer |
+|---|---|---|---|
+| Zumba, vibra, no gira | La corriente llega, el motor no logra partir | Condensador agotado o eje trabado | Apagar de inmediato; revisar prefiltro y giro del eje; técnico con los datos de la placa |
+| Silencio total | Es probable que la corriente no llegue al motor | Timer, automático, diferencial, presostato o cable cortado | Revisar timer y protecciones del tablero; subir el automático una sola vez; si vuelve a saltar, llamar |
+| Arranca y se apaga sola | La protección térmica actúa: el motor se recalienta | Motor tapado sin ventilación, rodamientos que frenan, poca agua o tensión baja | No insistir: cada partida desgasta; revisar ventilación y agua; técnico si se repite |
+| Gira pero no sube agua | El motor anda, la hidráulica no | Pérdida de cebado, válvula de pie, aire en la aspiración | Suele no ser problema eléctrico: revisar cebado y succión (otra guía) |
+| Hace clic y no parte | Algo intenta conectar y no pasa corriente | Timer, contactor, relé o protección térmica | Si después del clic no hay sonido del motor, el problema suele estar en el mando o la alimentación |
+
+El caso de «arranca y se apaga sola» merece una línea aparte: algunas bombas tienen una protección térmica que las apaga cuando se recalientan y las deja volver a partir cuando se enfrían. Que actúe es una señal de alarma, no la solución: algo está haciendo calentar el motor y hay que encontrarlo.
+
+## Cuando el culpable es el cable, no el condensador
+
+Hay un caso que se confunde con el condensador y no lo es: la bomba lejos del tablero, con cable largo y delgado. Al arrancar, el motor pide varias veces su corriente normal y la caída en el cable se multiplica: le llega tan poca tensión que zumba y no parte, igual que con el condensador malo. Es el caso de la bomba a 80 metros, contado con números en [Caída de tensión: el cable es el culpable](/guias/fallas/caida-de-tension-cable-largo/): en el tablero había 220 V y a la bomba le llegaban 165 V al arrancar.
+
+La pista es la distancia: si la bomba está lejos del tablero y el zumbido apareció desde que se instaló así, o empeora cuando arranca con el cable largo, haz la cuenta con la [calculadora de caída de tensión](/calculadoras/caida-de-tension/) antes de comprar un condensador. Si la bomba funcionaba bien y dejó de partir de un día para otro, el condensador es más probable.
+
+## Errores comunes
+
+- **Dejar la bomba zumbando «a ver si parte»:** un motor que no gira se calienta rápido y puede quemar el bobinado. Apagar de inmediato es la regla.
+- **Cambiar el condensador por uno «parecido»:** la capacidad tiene que ser la de la placa y la tensión igual o mayor. Un valor distinto puede hacer partir el motor y dañarlo después.
+- **Suponer que el motor se quemó:** el bobinado quemado es la causa menos deseada y no la primera que hay que suponer. Suele dejar olor a barniz quemado, hace saltar las protecciones o deja el motor muerto. Se confirma con mediciones, después de descartar condensador, eje y alimentación.
+- **Empujar el eje con la bomba encendida:** práctica que circula en videos; expone a partes en movimiento y a riesgo eléctrico.
+- **Reponer el diferencial una y otra vez si salta con la bomba:** si salta, puede estar detectando una fuga. En piscinas, el RIC N° 11 exige diferencial de 30 mA o menos para todos los equipos.
+
+## Preguntas frecuentes
+
+**¿Cómo sé si el condensador de la bomba está malo?**
+El síntoma típico es el zumbido sin giro, a veces con un leve movimiento del eje. Puede verse hinchado o con aceite, pero muchas veces por fuera se ve normal. Se confirma midiendo su capacidad con un instrumento, con el condensador descargado: es tarea de un técnico.
+
+**¿Puedo cambiar el condensador yo mismo?**
+No. Un condensador puede conservar carga aunque la bomba esté desconectada, y el repuesto debe tener la misma capacidad y una tensión igual o mayor que la indicada en la placa. Su cambio le corresponde a un técnico.
+
+**¿Sirve cualquier condensador parecido?**
+No. Un valor distinto puede hacer partir el motor y dañarlo después. La capacidad en microfaradios y la tensión tienen que ser las que indica la placa del motor o el condensador original.
+
+**¿Por qué la bomba zumba pero no gira?**
+Porque el motor recibe corriente pero no logra partir: el condensador agotado es la causa más frecuente, y la otra es el eje trabado. Un motor que zumba sin girar consume mucha corriente y se calienta rápido, así que hay que apagarlo de inmediato.
+
+**¿Y si la bomba no hace ningún ruido?**
+Entonces es probable que la corriente no esté llegando: el problema suele estar antes del motor —timer, automático, diferencial, presostato o cable— y no es el condensador. El silencio y el zumbido son dos caminos distintos.
+
+## Siguiente paso
+
+Anota los dos datos de la placa (µF y V) y el síntoma exacto —zumba, silencio o arranca y se apaga—, y llama a un técnico con esa información. Si la bomba está lejos del tablero, haz antes la cuenta con la [calculadora de caída de tensión](/calculadoras/caida-de-tension/): si el cable es el culpable, ningún condensador lo va a arreglar.
+
+## Disclaimer
+
+Contenido educativo. No reemplaza el proyecto eléctrico, la placa del equipo ni la norma de tu país. El trabajo con tensión presente, dentro del tablero y con el condensador solo lo hace personal autorizado.
+
+## Fuentes
+
+- grupopisnero.cl — «Bomba de piscina no arranca: causas y qué hacer» («Es la causa más frecuente» para el condensador agotado; eje trabado; tensión baja por cable largo; bobinado como última opción; RIC N° 11: diferencial ≤30 mA en piscinas), consultada el 10 dic 2026.
+- tecnicoyreparacion.cl — guías de reparación de bombas por comuna (Santa Cruz, Quilicura, Curicó, La Unión): «Casi siempre es el condensador de partida vencido o el impulsor trabado», consultadas el 10 dic 2026.
+- La cifra «en el 90% de los casos es el condensador» (brief 15, 21 nov 2026) no tiene fuente verificada: ninguna de las fuentes consultadas el 10 dic 2026 da un porcentaje. Se reemplaza por «la causa más frecuente» con las fuentes de arriba.
+- Enlaces internos verificados el 10 dic 2026: el artículo de caída de tensión (bomba a 80 m) y la calculadora de caída existen en el sitio.
