@@ -33,7 +33,8 @@
 // reordenamiento ni del plazo de 5 s del proxy. El `ahoraMs` del cuerpo se
 // ignora (se sigue aceptando por compatibilidad). El reloj es inyectable
 // solo para las pruebas locales (`new SolContadores(state, () => reloj)`);
-// en producción el runtime llama con un solo argumento y vale Date.now.
+// en producción el runtime llama con (state, env) y vale Date.now (el 2.º
+// argumento es el env del Worker, nunca un reloj: ver el constructor).
 
 const LIMITES = {
   rpm: 15,
@@ -86,9 +87,17 @@ function ttlDiaPT(ahora = new Date()) {
 }
 
 export class SolContadores {
-  constructor(state, now = Date.now) {
+  constructor(state, env) {
     this.storage = state.storage;
-    this.now = now;
+    // El runtime pasa (state, env): el 2.º argumento es el env del Worker
+    // (objeto con los bindings), NO un reloj. La versión anterior lo
+    // declaraba `now = Date.now` y en producción `this.now` quedaba siendo
+    // el objeto env → `this.now()` lanzaba TypeError y TODA reserva fallaba
+    // en fail-closed (diagnóstico 10 dic 2026, sonda sol-do-sonda:
+    // «TypeError: this.now is not a function»). Solo se acepta como reloj
+    // si es función (pruebas locales con `new SolContadores(state, () =>
+    // reloj)`); en producción vale Date.now.
+    this.now = typeof env === 'function' ? env : Date.now;
   }
 
   // Contador con expiración: se guarda { v, expiraMs }; vencido vale 0.

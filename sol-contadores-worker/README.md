@@ -51,9 +51,35 @@ El mismo cálculo de medianoche PT se corrigió también en
 `functions/api/sol.js` (`segundosHastaMedianochePT` suponía que ahora+24 h
 ya era el día siguiente; en un día de 25 h devolvía la medianoche del
 comienzo del día). Binding
-`SOL_CONTADORES` descomentado en `sitio/wrangler.toml`; falta redesplegar el
-sitio por snapshot (cadena 3-0) y verificar en vivo 11 en serie y 11 en
-paralelo.
+`SOL_CONTADORES` descomentado en `sitio/wrangler.toml`; sitio redesplegado
+por snapshot 10 dic 2026 03:26 UTC (deployment Pages `dc9da3c4`, commit
+`0a03a770`), pero la verificación en vivo NO PASÓ (11/11 con 200 en serie
+y en paralelo, y TODAS las respuestas fueron el mensaje de caída, sin
+`capa=modelo`): el DO fallaba en cada reserva, ver «Fallo del constructor»
+abajo. **Corrección 10 dic 2026 ~03:43 UTC: redespliegue del Worker
+(deployment `c97e1fe1761a4fdf807fa5e340759a91`, sin `migrations`), código
+vigente byte-idéntico al local (sha256
+`281a731ae3ae1f19e81d1b610fa526e9432a102da5f7dd3a06dadb8d4584a0ec`).
+Verificación en vivo tras la corrección: PASA (serie 10×200 + 429 y
+paralelo 10×200 + 429, con respuestas reales `capa=modelo`, 03:46–03:48Z).**
+
+## Fallo del constructor (10 dic 2026, diagnóstico con sonda)
+
+El código desplegado hasta las 03:43Z declaraba
+`constructor(state, now = Date.now)`. El runtime construye el DO con
+`(state, env)`: el 2.º argumento es el env del Worker (objeto), así que
+`this.now` quedaba siendo ese objeto y `this.now()` lanzaba
+`TypeError: this.now is not a function` ANTES de contar nada. El proxy
+hacía fail-closed en TODAS las peticiones (mensaje de caída, 0 llamadas a
+Gemini, ningún contador avanzaba): por eso nunca hubo un 429. El binding
+SÍ llegaba al `env` (la hipótesis «tieneDO falso» quedó refutada). Las
+pruebas locales no lo cazaron porque construían con
+`new SolContadores(state, () => reloj)` (2.º argumento función). Regla:
+**el 2.º argumento del constructor de un DO es siempre el env, nunca un
+reloj**; el reloj se inyecta solo si es función
+(`this.now = typeof env === 'function' ? env : Date.now`) y la prueba §F
+de `probar-worker-real.mjs` construye con forma de producción
+(`(state, env-objeto)`) para que no se repita.
 
 Nota de operación: la migración `v1` (`new_sqlite_classes`) solo se aplica
 una vez; un redespliegue posterior del Worker debe subir el código SIN el
@@ -69,7 +95,8 @@ migration to class already depended on by existing Durable Objects»).
    de `SOL_CONTADORES` (apunta a este Worker por `script_name`) — hecho 9 dic.
 3. Redesplegar el sitio y verificar en vivo: 11 llamadas paralelas con la
    misma sesión deben dar 10 con 200 y la 11.ª con 429; y 11 en serie igual.
-   — PENDIENTE: push por snapshot + cadena 3-0 + verificación en vivo.
+   — HECHO 10 dic 2026: tras corregir el constructor del DO, verificación
+   en vivo PASA (serie y paralelo 10×200 + 429, respuestas `capa=modelo`).
 4. Si el DO falla, el proxy hace fail-closed (mensaje de caída), nunca cae a
    KV. Para volver a KV, basta con quitar el binding del `wrangler.toml`
    del sitio y redesplegar.
