@@ -106,23 +106,30 @@ test('C3: sello «Instalador certificado SEC clase A» en las dos calculadoras, 
 });
 
 // ===== 3) Botón de Sol: compacto y encogido al bajar, cierre sin JS intacto =====
-test('C4: botón de Sol compacto en todos los anchos («☀ Sol», ~79×45 px)', () => {
+test('C4: botón de Sol píldora con «Pregúntale a Sol» visible en escritorio y círculo de 56 px en móvil, con «✕ Cerrar chat» al abrir (corrección coordinador 10 dic 2026)', () => {
   const sol = leerSrc('src/components/ChatSol.astro');
-  // Tamaño compacto en la regla base (ya no solo en móvil).
-  assert.match(sol, /\.sol-boton \{[\s\S]*?padding: 0\.6rem 0\.9rem;/);
-  assert.match(sol, /\.sol-boton \{[\s\S]*?font-size: 1rem;/);
-  // Texto corto visible y texto largo oculto por defecto.
-  assert.match(sol, /\.sol-boton-texto \{ display: none; \}/);
-  assert.match(sol, /\.sol-boton-texto-corto \{ display: inline; \}/);
+  // CORRECCIÓN DEL COORDINADOR (10 dic 2026): el encargo fija el botón
+  // visible «☀ Pregúntale a Sol»; el círculo solo-sol del rediseño
+  // queda solo en móvil. En escritorio, panel cerrado, el botón es
+  // píldora de 60 px de alto con el texto visible; la base sigue siendo
+  // el círculo de 60 px que en móvil pasa a 56 px.
+  assert.match(sol, /\.sol-boton \{[\s\S]*?width: 60px;[\s\S]*?height: 60px;/);
+  assert.match(sol, /\.sol-boton \{[\s\S]*?border-radius: 50%;/);
+  assert.match(sol, /\.sol-chat:not\(\[open\]\) \.sol-boton \{[\s\S]*?border-radius: 999px;/);
+  assert.match(sol, /\.sol-chat:not\(\[open\]\) \.sol-boton-texto \{[\s\S]*?position: static;/);
+  assert.match(sol, /<span class="sol-boton-texto sol-sr">Pregúntale a Sol<\/span>/);
+  assert.match(sol, /<span class="sol-boton-texto-corto sol-sr" aria-hidden="true">Sol<\/span>/);
   // Con el panel abierto en escritorio sigue siendo «✕ Cerrar chat».
   assert.match(sol, /\.sol-chat\[open\] \.sol-boton::after \{\s*content: "✕ Cerrar chat";/);
 });
 
-test('C5: al bajar, el botón se encoge a solo el sol (48 px); sin JS nunca se encoge', () => {
+test('C5: el botón es píldora en escritorio y círculo de 56 px en móvil; la clase .sol-compacto se sigue poniendo al bajar, sin JS nunca se encoge', () => {
   const sol = leerSrc('src/components/ChatSol.astro');
-  // CSS: solo con el panel cerrado, solo el sol, padding de 48 px.
-  assert.match(sol, /\.sol-chat:not\(\[open\]\)\.sol-compacto \.sol-boton \{ padding: 0\.9rem; \}/);
-  assert.match(sol, /\.sol-chat:not\(\[open\]\)\.sol-compacto \.sol-boton-texto-corto \{ display: none; \}/);
+  // CORRECCIÓN DEL COORDINADOR (10 dic 2026): en escritorio el botón
+  // es píldora con texto visible y en móvil círculo de 56 px, así que
+  // la regla CSS que lo encogía a 48 px al bajar (padding 0.9rem) ya no
+  // existe; la clase se sigue poniendo por JS pero no cambia nada visual.
+  assert.doesNotMatch(sol, /\.sol-chat:not\(\[open\]\)\.sol-compacto \.sol-boton \{ padding: 0\.9rem; \}/);
   // JS: la clase se pone al bajar de 600 px, con listener pasivo.
   assert.match(sol, /classList\.toggle\('sol-compacto', window\.scrollY > 600\)/);
   assert.match(sol, /window\.addEventListener\('scroll', compactar, \{ passive: true \}\)/);
