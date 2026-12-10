@@ -427,8 +427,12 @@ test('D12a: la página existe, con los dos enlaces Hotmart exactos y aviso de af
     assert.match(a, /target="_blank"/);
   }
   // Aviso claro de afiliado, sin montos de comisión publicados.
+  // CAMBIO 10 dic 2026 (NO PASA GPT): comisión en posible («puede
+  // recibir»), porque la tasa del taladro Bauker en Sodimac está sin
+  // confirmar; y «sin que pagues más» cubre curso y producto.
   assert.match(html, /Aviso de afiliado:/);
-  assert.match(html, /CABLE VIVO recibe\s+una comisión, sin que pagues más/);
+  assert.match(html, /CABLE VIVO puede\s+recibir una comisión, sin que pagues más por el curso o el producto/);
+  assert.doesNotMatch(html, /CABLE VIVO recibe una comisión/);
   assert.match(html, /única página\s+del sitio con enlaces de afiliado/);
   assert.doesNotMatch(html, /33,48|26,72/);
   // Precios de lista verificados; sin publicidad del vendedor.
@@ -464,4 +468,83 @@ test('D12c: ningún otro HTML del sitio lleva enlaces de afiliado', () => {
   recorrer(DIST, '');
   const conHotmart = paginas.filter((p) => leer(p).includes('go.hotmart.com'));
   assert.deepEqual(conHotmart, [HERR]);
+});
+
+// ===== D12d — Sección «Herramientas y materiales» Falabella (10 dic 2026) =====
+// 8 productos reales verificados en falabella.com el 10 dic 2026, con
+// enlaces Creators (campaña 16240, cuenta trabajo.felip3). Precios:
+// Bauker $38.990 (bajó de $48.990) y MOVI $14.990 (bajó de $29.990),
+// verificados en el panel el 10 dic 2026. Sin montos ni tasas de
+// comisión publicados en la página. Taladro Bauker: enlace Creators
+// generado, tasa sin confirmar en el panel para Sodimac; se incluye
+// porque la página no publica montos de comisión (decisión del equipo
+// 10 dic 2026; confirmar la tasa con soporte de Creators).
+const CREADORES = [
+  ['-6hWJ', 'Truper MUT-202', '$35.490'],
+  ['-6hWK', 'Yato YT-2254', '$15.990'],
+  ['-6hWL', 'Truper DTJ-7D', '$22.990'],
+  ['-6hWM', 'Bauker 12 V', '$38.990'],
+  ['-6hWN', 'Philco', '$11.990'],
+  ['-6hWO', 'BELUG', '$42.049'],
+  ['-6hWP', 'Kit Solar de Emergencia', '$13.990'],
+  ['-6hWQ', 'MOVI', '$14.990'],
+];
+
+test('D12d: los 8 enlaces Creators exactos, con precios verificados y sin tasas publicadas', () => {
+  const html = leer(HERR);
+  assert.match(html, /<h2>Herramientas y materiales<\/h2>/);
+  // La sección va después de Cursos y antes del disclaimer de norma.
+  const iCursos = html.indexOf('<h2>Cursos</h2>');
+  const iHerr = html.indexOf('<h2>Herramientas y materiales</h2>');
+  const iDisc = html.indexOf('class="disclaimer-norma"');
+  assert.ok(iCursos > -1 && iHerr > iCursos && iDisc > iHerr);
+  // Los 8 enlaces exactos, cada uno con rel="sponsored" y target="_blank".
+  const enlaces = html.match(/<a[^>]*href="https:\/\/creators\.falabella\.com\/-[0-9A-Za-z]+"[^>]*>/g) || [];
+  assert.equal(enlaces.length, 8);
+  for (const [codigo] of CREADORES) {
+    assert.match(html, new RegExp(`href="https://creators\\.falabella\\.com/${codigo}"`));
+  }
+  for (const a of enlaces) {
+    assert.match(a, /rel="sponsored noopener noreferrer"/);
+    assert.match(a, /target="_blank"/);
+  }
+  // Precios verificados el 10 dic 2026; el viejo de Bauker ya no está.
+  for (const [, , precio] of CREADORES) {
+    const rx = precio.replace(/\$/g, '\\$').replace(/\./g, '\\.');
+    assert.match(html, new RegExp(rx));
+  }
+  assert.doesNotMatch(html, /\$48\.990/);
+  assert.doesNotMatch(html, /\$29\.990/);
+  // Sin URLs públicas de falabella.com (todo pasa por Creators) y sin
+  // tasas ni montos de comisión publicados.
+  assert.doesNotMatch(html, /www\.falabella\.com/);
+  assert.doesNotMatch(html, /[0-9]+%/);
+  assert.doesNotMatch(html, /10%|15%|6%|5%/);
+  // CAMBIO 10 dic 2026 (NO PASA GPT): sin prometer que el aislamiento
+  // basta para trabajar con tensión presente, y sin afirmar que estas
+  // herramientas son las de los videos (sin verificar).
+  assert.doesNotMatch(html, /con más seguridad en tableros/);
+  assert.doesNotMatch(html, /las mismas que se usan en los videos/);
+  assert.match(html, /El trabajo con tensión\s+presente solo lo hace personal autorizado\./);
+  // jsonLd con los 10 ítems: 2 cursos + 8 herramientas con sus URLs.
+  for (const [codigo] of CREADORES) {
+    assert.match(html, new RegExp(`"url":"https://creators\\.falabella\\.com/${codigo}"`));
+  }
+  assert.match(html, /"position":10/);
+  // Meta description menciona las herramientas.
+  assert.match(html, /<meta name="description" content="Cursos y herramientas de electricidad que recomiendo/);
+});
+
+test('D12e: ningún otro HTML del sitio lleva enlaces de Falabella Creators', () => {
+  const paginas = [];
+  const recorrer = (dir, rel) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) recorrer(path.join(dir, e.name), r);
+      else if (e.name.endsWith('.html')) paginas.push(r);
+    }
+  };
+  recorrer(DIST, '');
+  const conCreadores = paginas.filter((p) => leer(p).includes('creators.falabella.com'));
+  assert.deepEqual(conCreadores, [HERR]);
 });

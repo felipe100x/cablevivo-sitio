@@ -12,6 +12,12 @@
 // «Herramientas y materiales» bajo los cursos, con el mismo patrón
 // (nombre, descripción corta verificada, enlace con rel="sponsored").
 // No inventar productos: solo enlaces verificados en la tienda.
+// APLICADO 10 dic 2026: sección con 8 productos reales, enlaces
+// Creators (campaña 16240, cuenta trabajo.felip3), precios verificados
+// el 10 dic 2026. Taladro Bauker: enlace Creators generado, tasa sin
+// confirmar en el panel para Sodimac; se incluye porque la página no
+// publica montos de comisión (decisión del equipo 10 dic 2026;
+// confirmar la tasa con soporte de Creators; si fuera 0%, se quita).
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 const url = new URL('/herramientas-que-recomiendo/', Astro.site).href;
@@ -34,12 +40,60 @@ const jsonLd = JSON.stringify({
       name: 'Electricista Experto de Cero a Cien',
       url: 'https://go.hotmart.com/M108842856N',
     },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: 'Tester Multímetro Digital Pinza Amperimétrica Truper MUT-202',
+      url: 'https://creators.falabella.com/-6hWJ',
+    },
+    {
+      '@type': 'ListItem',
+      position: 4,
+      name: 'Alicate Pelacable Yato YT-2254',
+      url: 'https://creators.falabella.com/-6hWK',
+    },
+    {
+      '@type': 'ListItem',
+      position: 5,
+      name: 'Juego de Destornilladores Dieléctricos Truper DTJ-7D',
+      url: 'https://creators.falabella.com/-6hWL',
+    },
+    {
+      '@type': 'ListItem',
+      position: 6,
+      name: 'Taladro Inalámbrico Percutor Bauker 12 V + 29 accesorios',
+      url: 'https://creators.falabella.com/-6hWM',
+    },
+    {
+      '@type': 'ListItem',
+      position: 7,
+      name: 'Foco Linterna LED Recargable Philco',
+      url: 'https://creators.falabella.com/-6hWN',
+    },
+    {
+      '@type': 'ListItem',
+      position: 8,
+      name: 'Set de 31 Piezas para Electricista BELUG + Maletín',
+      url: 'https://creators.falabella.com/-6hWO',
+    },
+    {
+      '@type': 'ListItem',
+      position: 9,
+      name: 'Kit Solar de Emergencia con 3 Ampolletas y Carga USB',
+      url: 'https://creators.falabella.com/-6hWP',
+    },
+    {
+      '@type': 'ListItem',
+      position: 10,
+      name: 'Linterna Recargable con Panel Solar y Cargador Portátil MOVI',
+      url: 'https://creators.falabella.com/-6hWQ',
+    },
   ],
 });
 ---
 <Layout
   title="Herramientas que recomiendo | CABLE VIVO"
-  description="Cursos de electricidad que recomiendo para aprender instalaciones domiciliarias: qué enseñan y cuánto cuestan, con aviso claro de enlaces de afiliado."
+  description="Cursos y herramientas de electricidad que recomiendo: qué enseñan, qué incluye cada herramienta y cuánto cuestan, con aviso claro de enlaces de afiliado."
   canonical={url}
   jsonLd={jsonLd}
 >
@@ -53,9 +107,9 @@ const jsonLd = JSON.stringify({
   </p>
   <p class="nota">
     <strong>Aviso de afiliado:</strong> los enlaces de esta página son
-    enlaces de afiliado. Si compras a través de ellos, CABLE VIVO recibe
-    una comisión, sin que pagues más por el curso. Esta es la única página
-    del sitio con enlaces de afiliado.
+    enlaces de afiliado. Si compras a través de ellos, CABLE VIVO puede
+    recibir una comisión, sin que pagues más por el curso o el producto.
+    Esta es la única página del sitio con enlaces de afiliado.
   </p>
 
   <h2>Cursos</h2>
@@ -110,6 +164,161 @@ const jsonLd = JSON.stringify({
         target="_blank"
         rel="sponsored noopener noreferrer"
       >Ver el curso en Hotmart <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
+    </p>
+  </section>
+
+  <h2>Herramientas y materiales</h2>
+  <p>
+    Herramientas básicas para trabajar en instalaciones domiciliarias.
+    Los precios se verificaron el 10 de diciembre de 2026 y pueden
+    cambiar: el precio vigente es el de falabella.com al momento de
+    comprar.
+  </p>
+
+  <section aria-labelledby="herramienta-multimetro-truper-mut-202">
+    <h3 id="herramienta-multimetro-truper-mut-202">Tester Multímetro Digital Pinza Amperimétrica Truper MUT-202</h3>
+    <p>
+      Pinza amperimétrica True RMS: mide corriente alterna hasta 1.000 A
+      sin cortar el circuito. También mide voltaje CA/CC, resistencia,
+      capacitancia, frecuencia, temperatura, continuidad y diodos, con
+      pantalla LCD retroiluminada. Incluye puntas de prueba, sonda
+      termopar, pila de 9 V y estuche.
+    </p>
+    <p>Precio verificado el 10 de diciembre de 2026: $35.490.</p>
+    <p>
+      <a
+        class="btn-primario"
+        href="https://creators.falabella.com/-6hWJ"
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+      >Ver en Falabella <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
+    </p>
+  </section>
+
+  <section aria-labelledby="herramienta-pelacables-yato-yt-2254">
+    <h3 id="herramienta-pelacables-yato-yt-2254">Alicate Pelacable Yato YT-2254</h3>
+    <p>
+      Pela conductores de 0,8 a 2,6 mm sin mellar el cobre, y además corta
+      y crimpa terminales. Acero al carbono, 250 mm. Una sola herramienta
+      para pelar, cortar y crimpar.
+    </p>
+    <p>Precio verificado el 10 de diciembre de 2026: $15.990.</p>
+    <p>
+      <a
+        class="btn-primario"
+        href="https://creators.falabella.com/-6hWK"
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+      >Ver en Falabella <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
+    </p>
+  </section>
+
+  <section aria-labelledby="herramienta-destornilladores-truper-dtj-7d">
+    <h3 id="herramienta-destornilladores-truper-dtj-7d">Juego de Destornilladores Dieléctricos Truper DTJ-7D</h3>
+    <p>
+      6 destornilladores con aislamiento certificado hasta 1.000 V, más
+      un probador de corriente, en estuche. El trabajo con tensión
+      presente solo lo hace personal autorizado.
+    </p>
+    <p>Precio verificado el 10 de diciembre de 2026: $22.990.</p>
+    <p>
+      <a
+        class="btn-primario"
+        href="https://creators.falabella.com/-6hWL"
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+      >Ver en Falabella <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
+    </p>
+  </section>
+
+  <section aria-labelledby="herramienta-taladro-bauker-12v">
+    <h3 id="herramienta-taladro-bauker-12v">Taladro Inalámbrico Percutor Bauker 12 V + 29 accesorios</h3>
+    <p>
+      Taladro percutor inalámbrico de 12 V, mandril de 10 mm, torque de
+      28 Nm y 1.400 RPM, con batería de litio y luz LED. Incluye 7 brocas,
+      21 puntas y soporte magnético. Para perforar y atornillar en
+      instalaciones domiciliarias.
+    </p>
+    <p>Precio verificado el 10 de diciembre de 2026: $38.990.</p>
+    <p>
+      <a
+        class="btn-primario"
+        href="https://creators.falabella.com/-6hWM"
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+      >Ver en Falabella <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
+    </p>
+  </section>
+
+  <section aria-labelledby="herramienta-linterna-philco">
+    <h3 id="herramienta-linterna-philco">Foco Linterna LED Recargable Philco</h3>
+    <p>
+      Linterna LED recargable con 4 modos: luz fuerte, suave, emergencia
+      y SOS. Batería de 2.000 mAh con hasta 5 horas en luz fuerte. Para
+      trabajar en tableros y lugares sin luz.
+    </p>
+    <p>Precio verificado el 10 de diciembre de 2026: $11.990.</p>
+    <p>
+      <a
+        class="btn-primario"
+        href="https://creators.falabella.com/-6hWN"
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+      >Ver en Falabella <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
+    </p>
+  </section>
+
+  <section aria-labelledby="herramienta-kit-electricista-belug">
+    <h3 id="herramienta-kit-electricista-belug">Set de 31 Piezas para Electricista BELUG + Maletín</h3>
+    <p>
+      Maletín con lo básico para empezar: linterna, destornilladores,
+      llaves Allen, huincha aisladora, alicate de punta fina, pelacables,
+      cautín y multímetro digital, entre otros. Todo ordenado en su lugar.
+    </p>
+    <p>Precio verificado el 10 de diciembre de 2026: $42.049.</p>
+    <p>
+      <a
+        class="btn-primario"
+        href="https://creators.falabella.com/-6hWO"
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+      >Ver en Falabella <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
+    </p>
+  </section>
+
+  <section aria-labelledby="herramienta-kit-solar-emergencia">
+    <h3 id="herramienta-kit-solar-emergencia">Kit Solar de Emergencia con 3 Ampolletas y Carga USB</h3>
+    <p>
+      Panel solar con batería de litio de 3.600 mAh y 3 ampolletas LED
+      para colgar. Mantiene la luz y carga el celular por USB durante un
+      corte de luz. Para la casa y para camping.
+    </p>
+    <p>Precio verificado el 10 de diciembre de 2026: $13.990.</p>
+    <p>
+      <a
+        class="btn-primario"
+        href="https://creators.falabella.com/-6hWP"
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+      >Ver en Falabella <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
+    </p>
+  </section>
+
+  <section aria-labelledby="herramienta-linterna-solar-movi">
+    <h3 id="herramienta-linterna-solar-movi">Linterna Recargable con Panel Solar y Cargador Portátil MOVI</h3>
+    <p>
+      Linterna LED que se carga por corriente o por sol, y funciona como
+      cargador portátil. Tres modos de luz: frontal, lateral y emergencia.
+      Para cortes de luz y salidas al aire libre.
+    </p>
+    <p>Precio verificado el 10 de diciembre de 2026: $14.990.</p>
+    <p>
+      <a
+        class="btn-primario"
+        href="https://creators.falabella.com/-6hWQ"
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+      >Ver en Falabella <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
     </p>
   </section>
 
