@@ -1205,7 +1205,19 @@
     .calculadora-lado { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.5rem; align-items: start; }
     .calculadora-lado > :not(form) { grid-column: 1; min-width: 0; }
     .calculadora-lado > form { grid-column: 2; grid-row: 1 / span 10; min-width: 0; }
-    .calculadora-lado > details.diagrama-detalle { position: sticky; top: 1rem; }
+    /* Más aire al dibujo (11 dic 2026, reporte del usuario: «la imagen
+       bien acotada y todo muy junto»; GPT y Gemini lo confirman: CAÍDA:
+       CAMBIO NECESARIO, SOLAR: ACEPTABLE pero se beneficia): la sección
+       ya se ensanchaba a 1020 px (regla .calculadora, más arriba); solo
+       el lateral sube a 1160 px, para que la columna del dibujo pase de
+       ~426 a ~490 px y el SVG crezca (~271 a ~305 px de alto en caída a
+       1280×800) sin estrechar el formulario (que pasa a ~589 px). Se
+       mantiene 5fr/6fr para no desincronizar el CSS crítico inline de
+       BaseHead.astro. Solo .calculadora-lado: la incrustada en el
+       artículo no se ensancha. El gap entre columnas se queda en
+       1,5 rem: apretarlo iría contra el «todo muy junto». */
+    .calculadora-lado { width: min(1160px, calc(100vw - 2rem)); }
+    .calculadora-lado > details.diagrama-detalle { position: sticky; top: 0.5rem; }
     /* Scroll independiente del dibujo (11 dic 2026, reporte del usuario):
        el dibujo ya era sticky y se quedaba fijo al bajar el formulario,
        pero NO tenía scroll propio: en caída mide 954 px y en un viewport
@@ -1228,22 +1240,33 @@
        popover (top-layer, position: fixed al abrirse), así que el
        overflow del <details> no lo recorta. */
     .calculadora-lado > details.diagrama-detalle {
-      max-height: calc(100vh - 2rem);
-      max-height: calc(100dvh - 2rem);
+      max-height: calc(100vh - 1rem);
+      max-height: calc(100dvh - 1rem);
       overflow-y: auto;
       scrollbar-gutter: stable;
+      /* Más aire (11 dic 2026): el relleno del panel sube de 0,75rem 1rem
+         a 1rem 1,25rem; el summary compensa con los mismos márgenes
+         negativos (ver abajo). Con top 0,5rem + max-height 100dvh - 1rem
+         el panel gana ~16 px de alto útil a 800 px de viewport. */
+      padding: 1rem 1.25rem;
     }
     .calculadora-lado > details.diagrama-detalle > summary {
-      /* top negativo = el margen superior (-0,75 rem): al quedar fijo, la
+      /* top negativo = el margen superior (-1 rem): al quedar fijo, la
          caja del summary arranca justo en el borde del scroll y su fondo
          tapa lo que baja por debajo. Con top: 0 quedaba una franja de
          12 px sin fondo y se veían los botones de vista/zoom cortados
          por la mitad en el borde superior (visto por Gemini 11 dic). */
-      position: sticky; top: -0.75rem; z-index: 1;
+      position: sticky; top: -1rem; z-index: 1;
       background: var(--bg);
-      margin: -0.75rem -1rem 0;
-      padding: 0.75rem 1rem;
+      margin: -1rem -1.25rem 0;
+      padding: 1rem 1.25rem;
     }
+    /* Aire interno del panel (11 dic 2026): más respiro entre el título
+       y la barra de controles, entre la barra y el veredicto/visor, y
+       alrededor del SVG. Solo lateral de escritorio. */
+    .calculadora-lado .diagrama-caida, .calculadora-lado .casa-solar { margin-top: 0.75rem; }
+    .calculadora-lado .diagrama-barra { margin-bottom: 1rem; }
+    .calculadora-lado .diagrama-visor { padding: 0.75rem; }
     /* En la columna estrecha, datos y resultado se apilan: dos columnas
        de ~250 px no dejan leer el formulario. */
     .calculadora-lado .calc-layout { grid-template-columns: minmax(0, 1fr); }
