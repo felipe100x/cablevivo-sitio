@@ -18,6 +18,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import TarjetaContenido from '../../components/TarjetaContenido.astro';
+import { ordenarArticulos } from '../../lib/orden-articulos';
 
 export async function getStaticPaths() {
   const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
@@ -106,7 +107,9 @@ const ideasClave = IDEAS_CLAVE[entry.slug] ?? null;
 // diferencial → automático → bomba → cuánto cuesta → subsidios. Sin
 // hardcodear: el primero enlaza «Todas las guías» y el último también.
 // La calculadora del artículo sigue enlazada en «Sigue leyendo».
-const todos = await getCollection('articulos', ({ data }) => data.draft === false);
+const todos = ordenarArticulos(
+  await getCollection('articulos', ({ data }) => data.draft === false),
+);
 const indice = todos.findIndex((a) => a.slug === entry.slug);
 const anterior = indice > 0 ? todos[indice - 1] : null;
 const siguiente = indice >= 0 && indice < todos.length - 1 ? todos[indice + 1] : null;
@@ -148,7 +151,7 @@ const jsonLd = JSON.stringify({
 ---
 <!-- Punto 10 (auditoría continua 6 dic 2026): las palabras clave
      salen de la línea visible y pasan al <head> como meta (BaseHead). -->
-<Layout title={entry.data.title} description={entry.data.description} canonical={url} jsonLd={jsonLd} keywords={entry.data.keywords} ogType="article" publishedTime={entry.data.pubDate.toISOString()} modifiedTime={(entry.data.updatedDate ?? entry.data.pubDate).toISOString()}>
+<Layout title={entry.data.title} description={entry.data.description} canonical={url} image={new URL(`/og/og-${entry.slug.split('/').pop()}.webp`, Astro.site).href} jsonLd={jsonLd} keywords={entry.data.keywords} ogType="article" publishedTime={entry.data.pubDate.toISOString()} modifiedTime={(entry.data.updatedDate ?? entry.data.pubDate).toISOString()}>
   <nav class="breadcrumbs" aria-label="Migas de pan">
     <a href="/">Inicio</a> › <a href="/guias/">Guías</a> ›
     <a href={categoriaHref}>{categoriaNombre}</a> › {entry.data.title.replace(' | CABLE VIVO', '')}

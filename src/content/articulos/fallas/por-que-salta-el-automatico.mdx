@@ -1,7 +1,8 @@
 ---
 title: "Por qué salta el automático: sobrecarga o cortocircuito"
-description: "Las 6 causas por las que salta el automático en una casa chilena, en orden, y cómo distinguirlas por lo que se ve en el tablero: al instante o al rato."
+description: "¿Por qué salta el automático de tu casa? Si salta al instante puede ser cortocircuito; si salta al rato, sobrecarga. Las 6 causas, en orden, en tu tablero."
 pubDate: 2026-12-10
+orden: 5
 author: "Felipe, ingeniero eléctrico (CABLE VIVO)"
 category: "fallas"
 keywords: ["por qué salta el automático", "salta el automático de la casa", "automático salta sobrecarga cortocircuito", "diferencial vs automático"]
@@ -28,7 +29,7 @@ import Toc from '../../../components/Toc.astro';
 
 <p><a class="btn-primario" href="/calculadoras/caida-de-tension/">Si el circuito es largo, revisa la caída de tensión</a><br /><span class="meta">Sin registro</span></p>
 
-<Toc />
+<Toc items={[{ href: "#primero-automático-o-diferencial-la-confusión-nº-1", texto: "Primero: ¿automático o diferencial? La confusión n.º 1" }, { href: "#cómo-distinguir-sobrecarga-de-cortocircuito-por-lo-que-se-ve", texto: "Cómo distinguir sobrecarga de cortocircuito por lo que se ve" }, { href: "#las-6-causas-en-orden-de-probabilidad-en-una-casa-chilena", texto: "Las 6 causas, en orden de probabilidad en una casa chilena" }, { href: "#qué-hacer-cuando-salta-el-procedimiento", texto: "Qué hacer cuando salta: el procedimiento" }, { href: "#lo-que-nunca-hay-que-hacer", texto: "Lo que nunca hay que hacer" }, { href: "#si-el-circuito-es-largo-mira-también-el-cable", texto: "Si el circuito es largo, mira también el cable" }, { href: "#errores-comunes", texto: "Errores comunes" }, { href: "#preguntas-frecuentes", texto: "Preguntas frecuentes" }]} />
 
 <p class="meta">Verificado: 10 dic 2026. Fuentes: jotaelectric.cl, «¿Por qué salta el automático de la casa?» (actualizada hace ~10 días, las mismas 6 causas); jobbing.cl y palavicinoing.cl, guías chilenas del automático; RIC N° 10 puntos 5.1.3.4–5.1.3.6 (SEC, DS N° 8). Verifica la norma vigente antes de decidir.</p>
 
@@ -41,12 +42,12 @@ Muchas veces, cuando alguien dice «me salta el automático» lo que saltó es e
 | Cómo se reconoce | Angosto, sin botón | Más ancho, con botón T o TEST |
 | Qué protege | Los cables y la instalación | A las personas |
 | Por qué salta | Sobrecarga o cortocircuito | Fuga de corriente a tierra |
-| Qué hacer | Buscar qué circuito se pasó de corriente | Buscar la fuga (ver la guía del diferencial cuando llueve) |
+| Qué hacer | Buscar qué circuito se pasó de corriente | Buscar la fuga (ver [la guía del diferencial cuando llueve](/guias/fallas/diferencial-salta-cuando-llueve/)) |
 | Qué nunca hay que hacer | Subirlo de amperaje o puentearlo | Puentearlo o cambiarlo por uno menos sensible |
 
 El RIC N° 10 lo dice así: cada circuito debe estar protegido por un interruptor termomagnético de corriente adecuada al cable (punto 5.1.3.4), todo circuito de alumbrado y enchufes debe tener diferencial de no más de 30 mA (5.1.3.5) y cada diferencial debe estar protegido a su vez por un termomagnético (5.1.3.6). En un tablero bien hecho van juntos: cada diferencial está protegido por un termomagnético.
 
-Si el que está abajo es el diferencial, esta guía no es la tuya: el problema es una fuga y el procedimiento es el de la guía del diferencial cuando llueve. Si el que está abajo es un automático angosto, sigue leyendo.
+Si el que está abajo es el diferencial, esta guía no es la tuya: el problema es una fuga y el procedimiento es el de [la guía del diferencial cuando llueve](/guias/fallas/diferencial-salta-cuando-llueve/). Si el que está abajo es un automático angosto, sigue leyendo.
 
 ## Cómo distinguir sobrecarga de cortocircuito por lo que se ve
 
@@ -100,7 +101,7 @@ El mecanismo se desgasta: después de años de disparos, calor y polvo, el térm
 
 **Lo que se ve:** salta sin patrón, con poca carga, y cada vez con menos. Cambiar el artefacto no lo arregla y repartir los equipos tampoco.
 
-**Qué hacer:** es de las causas menos frecuentes y no es la primera que hay que suponer. La confirma un profesional midiendo la corriente real en el momento del disparo.
+**Qué hacer:** es de las causas menos frecuentes y no es la primera que hay que suponer. La confirma un profesional [midiendo la corriente real](/herramientas-que-recomiendo/) en el momento del disparo.
 
 ### 6. Problema externo: la red o la acometida
 

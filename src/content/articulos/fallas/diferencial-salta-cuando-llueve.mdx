@@ -1,7 +1,8 @@
 ---
 title: "El diferencial salta cuando llueve: cómo encontrar la fuga"
-description: "Llueve y se corta la luz: cómo saber si es el diferencial o una fuga, y encontrar el circuito con agua sin abrir el tablero, circuito a circuito."
+description: "Tu diferencial salta cuando llueve: el agua en un punto exterior es la primera sospecha. Encuentra el circuito culpable uno por uno, sin abrir tu tablero."
 pubDate: 2026-12-10
+orden: 4
 author: "Felipe, ingeniero eléctrico (CABLE VIVO)"
 category: "fallas"
 keywords: ["diferencial salta cuando llueve", "diferencial salta lluvia", "se corta la luz cuando llueve", "fuga corriente lluvia"]
@@ -28,7 +29,7 @@ import Toc from '../../../components/Toc.astro';
 
 <p><a class="btn-primario" href="/calculadoras/caida-de-tension/">Si el tramo exterior es largo, revisa la caída de tensión</a><br /><span class="meta">Sin registro</span></p>
 
-<Toc />
+<Toc items={[{ href: "#primero-es-el-diferencial-o-es-el-automático", texto: "Primero: ¿es el diferencial o es el automático?" }, { href: "#por-qué-la-lluvia-hace-saltar-el-diferencial", texto: "Por qué la lluvia hace saltar el diferencial" }, { href: "#la-tabla-de-descarte-qué-mirar-en-cada-circuito", texto: "La tabla de descarte: qué mirar en cada circuito" }, { href: "#checklist-qué-bajar-primero", texto: "Checklist: qué bajar primero" }, { href: "#el-botón-test-la-prueba-del-propio-diferencial", texto: "El botón TEST: la prueba del propio diferencial" }, { href: "#si-el-tramo-exterior-es-largo-mira-también-el-cable", texto: "Si el tramo exterior es largo, mira también el cable" }, { href: "#errores-comunes", texto: "Errores comunes" }, { href: "#preguntas-frecuentes", texto: "Preguntas frecuentes" }]} />
 
 <p class="meta">Verificado: 10 dic 2026. Fuentes: RIC N° 10 puntos 5.1.3.5 y 5.1.3.7 (SEC, DS N° 8); mihogarlimpio.com, guía «Salta el diferencial»; averiasencasa.com, «El diferencial salta cuando llueve»; elparte.net, guía del diferencial (rev. 23 nov 2026). Verifica la norma vigente antes de decidir.</p>
 
@@ -44,7 +45,7 @@ Antes de culpar a la lluvia hay que mirar el tablero, porque el diferencial y el
 
 El diferencial compara la corriente que sale con la que vuelve: si falta aunque sea una parte pequeña, entiende que se está escapando a tierra —por el agua, por una persona o por un cable dañado— y corta. En Chile, el RIC N° 10 punto 5.1.3.5 exige que todo circuito de alumbrado (iluminación y enchufes) esté protegido por un diferencial de sensibilidad no superior a 30 mA. Treinta miliamperios es muy poco: basta una gotera en el lugar equivocado para que se alcance.
 
-El automático, en cambio, no mira fugas: mira cuánta corriente pasa. Salta por sobrecarga o por cortocircuito. Si llueve y lo que salta es el automático, el problema es otro —un equipo que se mojó y quedó en cortocircuito, por ejemplo— y el procedimiento es el de la guía de por qué salta el automático.
+El automático, en cambio, no mira fugas: mira cuánta corriente pasa. Salta por sobrecarga o por cortocircuito. Si llueve y lo que salta es el automático, el problema es otro —un equipo que se mojó y quedó en cortocircuito, por ejemplo— y el procedimiento es el de [la guía de por qué salta el automático](/guias/fallas/por-que-salta-el-automatico/).
 
 ## Por qué la lluvia hace saltar el diferencial
 
@@ -73,7 +74,7 @@ Si el tablero tiene un solo diferencial para toda la casa —en Chile el RIC N°
 
 Todo esto se hace sin abrir el tablero y sin tocar partes con tensión: solo se mueven las palancas de afuera y se desenchufan equipos.
 
-1. **Mira qué saltó.** Si es el diferencial (ancho, botón TEST), sigue. Si es un automático, este no es tu problema: ve a la guía del automático.
+1. **Mira qué saltó.** Si es el diferencial (ancho, botón TEST), sigue. Si es un automático, este no es tu problema: ve a [la guía del automático](/guias/fallas/por-que-salta-el-automatico/).
 2. **Baja todos los automáticos.** Deja el diferencial abajo también, un momento.
 3. **Sube solo el diferencial.** Si salta con todos los automáticos abajo, la fuga está antes de los circuitos o el diferencial mismo está fallando: no sigas, llama a un profesional.
 4. **Sube los automáticos de a uno.** Empieza por los de adentro (dormitorios, living) y deja los de afuera para el final: enchufes exteriores, luces de patio y bomba.
@@ -81,6 +82,8 @@ Todo esto se hace sin abrir el tablero y sin tocar partes con tensión: solo se 
 6. **Baja ese circuito y sube el diferencial y los demás.** La casa vuelve a tener luz salvo en ese circuito.
 7. **Desenchufa todo lo de ese circuito —solo lo que esté seco y puedas alcanzar sin tocar agua— y prueba una vez más.** Si con todo desenchufado sigue saltando, la fuga está en la instalación (un enchufe, una luz, una caja o un cable), no en un aparato. Si no salta, enchufa de a uno —solo equipos secos— hasta encontrar el aparato.
 8. **Deja ese circuito bajado hasta que se repare.** No lo uses «mientras se seca»: una fuga que se seca y vuelve con la próxima lluvia es una fuga que sigue ahí.
+
+El arreglo —cambiar el enchufe, la luminaria o la caja con agua— lo hace un instalador con sus herramientas: [las que se usan para estas revisiones](/herramientas-que-recomiendo/) están listadas ahí con su precio.
 
 Si hay olor a quemado, humo, chispas, agua visible sobre elementos eléctricos o alguien recibió una descarga, no hagas pruebas: corta y llama.
 

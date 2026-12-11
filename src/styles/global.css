@@ -993,8 +993,18 @@
   .diagrama-popover-acciones .btn-primario, .diagrama-popover-acciones .btn-secundario { flex: 1 1 auto; }
   /* Valores del resultado cliqueables (aclaración 5 dic 2026): negrita +
      subrayado, nunca solo color; foco visible al llegar al campo. */
+  /* Contraste (auditoría técnica, 10 dic 2026): los enlaces del aviso
+     van sobre fondo CLARO (#fef2f2), no sobre el panel oscuro del
+     resultado: el amarillo #ffd400 daba 1,37:1 (Lighthouse
+     color-contrast 0). En el aviso, cobre del sistema: #8a4d12 =
+     6,37:1 sobre #fef2f2; hover #5c341e = 10,21:1. La regla
+     `.resultado a` (amarillo, panel oscuro) tiene más especificidad
+     que `.resultado-enlace` solo, por eso el aviso necesita su
+     propio selector. Fuera del aviso el enlace sigue amarillo. */
   .resultado-enlace { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; color: var(--marca-amarillo); }
   .resultado-enlace:hover { color: var(--acento-calido-claro); }
+  .resultado .aviso .resultado-enlace { color: var(--link-text); }
+  .resultado .aviso .resultado-enlace:hover { color: var(--link); }
   /* Avisos informativos no bloqueantes (longitud >500 m, discrepancia). */
   .aviso-discrepancia, .aviso-largo { border: 1px solid #fcd34d; border-radius: 8px; padding: 0.75rem 1rem; background: #fffbeb; color: #92400e; margin-top: 0.5rem; }
   .aviso-ok { border: 1px solid #86efac; border-radius: 8px; padding: 0.75rem 1rem; background: #f0fdf4; color: #166534; margin-top: 0.5rem; }

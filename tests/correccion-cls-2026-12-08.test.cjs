@@ -135,7 +135,7 @@ test('C5: el botón es píldora en escritorio y círculo de 56 px en móvil; la 
   assert.match(sol, /window\.addEventListener\('scroll', compactar, \{ passive: true \}\)/);
   // El cierre sin JS sigue siendo el <summary> nativo: el botón es un
   // summary, no se oculta jamás con display:none.
-  assert.match(sol, /<summary class="sol-boton" aria-label="Abrir el chat con Sol/);
+  assert.match(sol, /<summary class="sol-boton" aria-label="Pregúntale a Sol: abrir el chat/);
   assert.doesNotMatch(sol, /\.sol-boton \{[^}]*display:\s*none/);
   assert.doesNotMatch(sol, /\.sol-chat \{[^}]*display:\s*none/);
 });

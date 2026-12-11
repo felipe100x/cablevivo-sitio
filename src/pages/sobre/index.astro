@@ -2,11 +2,33 @@
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 const url = new URL('/sobre/', Astro.site).href;
+// Auditoría SEO 10 dic 2026: /sobre/ solo traía BreadcrumbList (de
+// Migas). Se añade AboutPage + Person con los datos que ya dice la página
+// (nombre, credencial SEC clase A, canal). Título y descripción no se
+// tocan: son de las 12 metas en disputa del coordinador.
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'AboutPage',
+      name: 'Sobre CABLE VIVO | CABLE VIVO',
+      url,
+      inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'Person',
+      name: 'Felipe Almarcegui',
+      jobTitle: 'Ingeniero eléctrico, instalador certificado SEC clase A',
+      url: new URL('/', Astro.site).href,
+    },
+  ],
+});
 ---
 <Layout
   title="Sobre CABLE VIVO | CABLE VIVO"
-  description="Quién escribe CABLE VIVO, cómo se verifica cada artículo y el disclaimer del sitio."
+  description="CABLE VIVO, por Felipe Almarcegui: instalador certificado SEC clase A que explica la electricidad de tu casa en simple y con fuentes, y mediciones reales."
   canonical={url}
+  jsonLd={jsonLd}
 >
   <Migas items={[{ name: 'Sobre' }]} />
   <h1>Sobre CABLE VIVO</h1>

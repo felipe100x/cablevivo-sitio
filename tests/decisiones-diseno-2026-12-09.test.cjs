@@ -63,6 +63,11 @@ test('D9-3: diagramas en paleta de marca — hilos y voluta cobre, paneles grafi
   // claro #93C5FD; el hover es ámbar claro, visible sobre grafito.
   assert.match(css, /\.resultado a \{ color: var\(--marca-amarillo\); \}/);
   assert.match(css, /\.resultado-enlace:hover \{ color: var\(--acento-calido-claro\); \}/);
+  // PERO en el aviso (fondo claro #fef2f2) el amarillo daba 1,37:1
+  // (Lighthouse color-contrast 0, auditoría técnica 10 dic 2026):
+  // ahí manda el cobre del sistema de enlaces (6,37:1 / 10,21:1).
+  assert.match(css, /\.resultado \.aviso \.resultado-enlace \{ color: var\(--link-text\); \}/);
+  assert.match(css, /\.resultado \.aviso \.resultado-enlace:hover \{ color: var\(--link\); \}/);
   assert.doesNotMatch(css, /#93c5fd/i);
   // Foco cobre en el halo de las partes del diagrama (antes azul).
   assert.match(css, /drop-shadow\(0 0 6px rgba\(200, 117, 45, 0\.55\)\)/);

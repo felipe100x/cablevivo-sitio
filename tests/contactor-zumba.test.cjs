@@ -27,7 +27,11 @@ const leerSrc = (rel) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
 // publicar (extracción D1: sin frontmatter, sin imports, sin componentes
 // incrustados, sin tags HTML). Si cambia una palabra, este test cae.
 // Conteo canónico 1.991 palabras (scripts/conteo-palabras.mjs), ≤ 2.000.
-const MD5_CONTACTOR = '8b47837a4e167ef6852f636c1e265d71';
+// CAMBIO 11 dic 2026 (auditoría completa, B1): «multímetro» enlaza a
+// /herramientas-que-recomiendo/; la extracción incluye el destino del
+// enlace, por eso cambia el md5 sin cambiar el conteo. Nuevo md5 medido
+// con el mismo método.
+const MD5_CONTACTOR = 'add57e7ca41fbe9afbdb047826d4e36d';
 const textoVisibleContactor = () => {
   let src = leerSrc(MDX);
   let body = src.replace(/^---.*?---\n/s, '');
@@ -94,7 +98,9 @@ test('C5: el contactor aparece en Fallas, home, RSS y sitemap', () => {
   assert.match(leer('guias/fallas/index.html'), /por-que-zumba-un-contactor/);
   assert.match(leer('guias/fallas/index.html'), /cinco artículos publicados/);
   assert.match(leer('index.html'), /por-que-zumba-un-contactor/);
-  assert.match(leer('index.html'), /cinco guías con la cuenta/);
+  // CAMBIO 10 dic 2026 (diseño F1): el hero dice ocho guías, no cinco:
+  // el sitio tiene 8 artículos (5 piezas nuevas del 10 dic). Medido: 8 .mdx.
+  assert.match(leer('index.html'), /ocho guías con la cuenta/);
   assert.match(leer('rss.xml'), /por-que-zumba-un-contactor/);
   assert.match(leer('sitemap-0.xml'), /por-que-zumba-un-contactor/);
   assert.match(leer('guias/index.html'), /5 artículos publicados · 10 min de lectura/);

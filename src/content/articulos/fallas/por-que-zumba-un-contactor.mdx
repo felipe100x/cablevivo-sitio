@@ -1,7 +1,8 @@
 ---
 title: "El contactor zumba: la espira de sombra rota"
-description: "Por qué zumba un contactor: el flujo pasa por cero 100 veces por segundo y la espira de sombra lo mantiene cerrado. Las 3 causas y la prueba en A1-A2."
+description: "¿Por qué zumba un contactor? Si el zumbido es fuerte y crece, algo anda mal: las 3 causas y la primera prueba, sin abrir nada, y qué hacer según la causa."
 pubDate: 2026-12-07
+orden: 3
 author: "Felipe, ingeniero eléctrico (CABLE VIVO)"
 category: "fallas"
 keywords: ["por qué zumba un contactor", "contactor zumba", "espira de sombra rota", "contactor vibra", "medir tensión A1 A2"]
@@ -28,7 +29,7 @@ import Toc from '../../../components/Toc.astro';
 
 <p><a class="btn-primario" href="/guias/fallas/caida-de-tension-cable-largo/">Ver el caso del cable que pierde tensión</a><br /><span class="meta">Sin registro</span></p>
 
-<Toc items={[{ href: '#leve-o-fuerte', texto: 'Leve o fuerte: cuándo preocuparse' }, { href: '#por-que-zumba', texto: 'Por qué zumba: el flujo pasa por cero' }, { href: '#las-3-causas', texto: 'Las 3 causas del zumbido fuerte' }, { href: '#la-prueba-mide-en-a1-a2', texto: 'La prueba: mide en A1-A2' }, { href: '#que-hacer-segun-la-causa', texto: 'Qué hacer según la causa' }, { href: '#lo-que-nunca-hay-que-hacer', texto: 'Lo que nunca hay que hacer' }, { href: '#errores-comunes', texto: 'Errores comunes' }, { href: '#preguntas-frecuentes', texto: 'Preguntas frecuentes' }]} />
+<Toc items={[{ href: '#leve-o-fuerte-cuándo-preocuparse', texto: 'Leve o fuerte: cuándo preocuparse' }, { href: '#por-qué-zumba-el-flujo-pasa-por-cero', texto: 'Por qué zumba: el flujo pasa por cero' }, { href: '#las-3-causas-del-zumbido-fuerte', texto: 'Las 3 causas del zumbido fuerte' }, { href: '#la-prueba-mide-en-a1-a2', texto: 'La prueba: mide en A1-A2' }, { href: '#qué-hacer-según-la-causa', texto: 'Qué hacer según la causa' }, { href: '#lo-que-nunca-hay-que-hacer', texto: 'Lo que nunca hay que hacer' }, { href: '#errores-comunes', texto: 'Errores comunes' }, { href: '#preguntas-frecuentes', texto: 'Preguntas frecuentes' }]} />
 
 <p class="meta">Verificado: 7 dic 2026. Fuentes primarias: Schneider Electric FAQ FA93442 (NEMA Size 5, mod. 12 may 2026) e IEC 60947-4-1 §8.2.1.2 (cierre 85–110 % Uc, desenganche 20–75 % Uc). Verifica la norma de tu país.</p>
 
@@ -68,7 +69,7 @@ Schneider Electric, en su FAQ FA93442 para contactores NEMA Size 5, lista las mi
 
 ## La prueba: mide en A1-A2
 
-Una sola medición ordena el diagnóstico. Con la orden de cierre dada (el contactor energizado y zumbando), mide la tensión entre A1 y A2 con un multímetro. Es trabajo para personal calificado: medir en vivo se hace con cuidado y con los elementos de protección adecuados.
+Una sola medición ordena el diagnóstico. Con la orden de cierre dada (el contactor energizado y zumbando), mide la tensión entre A1 y A2 con un [multímetro](/herramientas-que-recomiendo/). Es trabajo para personal calificado: medir en vivo se hace con cuidado y con los elementos de protección adecuados.
 
 Tres palabras antes de leer el resultado: Uc es la tensión nominal de la bobina; la armadura es la pieza móvil que el electroimán atrae; el desenganche es el momento en que el contactor suelta.
 

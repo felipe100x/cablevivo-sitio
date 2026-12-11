@@ -1,7 +1,8 @@
 ---
 title: "La bomba no arranca: el condensador (zumba pero no gira)"
-description: "La bomba zumba pero no gira: cómo saber si es el condensador sin desarmar, qué dato mirar en la placa y por qué no se cambia a ciegas."
+description: "La bomba no arranca y solo zumba: el condensador puede estar agotado. Cómo distinguirlo del eje trabado sin desarmar, con la placa y sin gastar de más."
 pubDate: 2026-12-10
+orden: 6
 author: "Felipe, ingeniero eléctrico (CABLE VIVO)"
 category: "fallas"
 keywords: ["bomba no arranca condensador", "bomba zumba no gira", "condensador bomba agua", "motor monofásico no arranca"]
@@ -28,7 +29,7 @@ import Toc from '../../../components/Toc.astro';
 
 <p><a class="btn-primario" href="/guias/fallas/caida-de-tension-cable-largo/">La bomba a 80 m: cuando el problema es el cable</a><br /><span class="meta">Sin registro</span></p>
 
-<Toc />
+<Toc items={[{ href: "#qué-hace-el-condensador-por-qué-el-motor-lo-necesita-para-partir", texto: "Qué hace el condensador: por qué el motor lo necesita para partir" }, { href: "#cómo-saberlo-sin-desarmar", texto: "Cómo saberlo sin desarmar" }, { href: "#qué-dato-mirar-en-la-placa", texto: "Qué dato mirar en la placa" }, { href: "#por-qué-no-se-cambia-a-ciegas", texto: "Por qué no se cambia a ciegas" }, { href: "#tabla-qué-significa-cada-síntoma", texto: "Tabla: qué significa cada síntoma" }, { href: "#cuando-el-culpable-es-el-cable-no-el-condensador", texto: "Cuando el culpable es el cable, no el condensador" }, { href: "#errores-comunes", texto: "Errores comunes" }, { href: "#preguntas-frecuentes", texto: "Preguntas frecuentes" }]} />
 
 <p class="meta">Verificado: 10 dic 2026. Fuentes: grupopisnero.cl, «Bomba de piscina no arranca: causas y qué hacer» («Es la causa más frecuente»); tecnicoyreparacion.cl, guías de bombas por comuna («Casi siempre es el condensador de partida vencido o el impulsor trabado»); RIC N° 11 (diferencial ≤30 mA en piscinas, vía grupopisnero.cl). La cifra «90% de los casos» que circulaba en el brief no tiene fuente verificada y no se usa en esta pieza. Verifica la norma vigente antes de decidir.</p>
 
@@ -44,7 +45,7 @@ Para escuchar y probar, la bomba debe estar energizada; para tocar el prefiltro 
 
 1. **Escucha.** Zumba y vibra un poco, sin girar: el problema está en el motor (condensador o eje). Silencio total: es probable que el problema esté antes del motor y no sea el condensador (ver la tabla de abajo).
 2. **Revisa el prefiltro y la entrada.** Saca el canastillo del prefiltro y mira si hay piedras, hojas o algo atascado que llegue hasta el impulsor. Si ves algo y lo puedes sacar con la mano o una pinza sin forzar, sácalo.
-3. **Con la energía cortada, prueba si el eje gira libre.** En algunos motores, el extremo trasero del eje queda accesible bajo la tapa del ventilador y tiene una ranura para destornillador. Si gira con suavidad, el eje no está trabado y el sospechoso es el condensador. Si está duro o no se mueve, ese es el problema: sarro, suciedad seca después de semanas detenida o rodamientos gastados. Si tu motor no tiene ese acceso o no estás seguro de cómo llegar, no desarmes nada.
+3. **Con la energía cortada, prueba si el eje gira libre.** En algunos motores, el extremo trasero del eje queda accesible bajo la tapa del ventilador y tiene una ranura para [destornillador](/herramientas-que-recomiendo/). Si gira con suavidad, el eje no está trabado y el sospechoso es el condensador. Si está duro o no se mueve, ese es el problema: sarro, suciedad seca después de semanas detenida o rodamientos gastados. Si tu motor no tiene ese acceso o no estás seguro de cómo llegar, no desarmes nada.
 4. **Mira el entorno.** Agua bajo el motor, humedad en la caja de conexiones o el motor muy caliente sin haber funcionado: anótalo para el técnico.
 5. **Prueba una sola vez.** Si encontraste y sacaste una obstrucción, puedes volver a probar una vez. Si sigue zumbando, apaga de inmediato y no insistas.
 

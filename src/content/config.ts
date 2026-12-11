@@ -12,6 +12,13 @@ const articulos = defineCollection({
     description: z.string().max(155, 'meta ≤ 155 caracteres'),
     pubDate: z.date(),
     updatedDate: z.date().optional(),
+    // Orden de publicación (auditoría técnica, 10 dic 2026): 1 = pieza 1
+    // (caída de tensión), 2 = cuántos paneles, 3 = contactor, 4 =
+    // diferencial-lluvia, 5 = automático, 6 = bomba, 7 = cuánto cuesta,
+    // 8 = subsidios. Sin él, `getCollection` ordena por el sistema de
+    // archivos y el anterior/siguiente cambia entre builds. Opcional
+    // para no romper borradores viejos: sin `orden` va al final.
+    orden: z.number().int().min(1).optional(),
     author: z.string().default('Felipe, ingeniero eléctrico (CABLE VIVO)'),
     category: z.enum(['fallas', 'componentes', 'plc-automatizacion', 'energia-solar']),
     keywords: z.array(z.string()).default([]),

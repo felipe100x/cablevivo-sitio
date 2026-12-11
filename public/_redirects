@@ -1,0 +1,6 @@
+# Cloudflare Pages — redirects (auditoría técnica, 10 dic 2026).
+# /sitemap.xml era 404: Astro genera sitemap-index.xml + sitemap-0.xml,
+# no sitemap.xml, pero es la URL que todo el mundo escribe primero
+# (y la que pide la medición del PLAN §3). 301 al índice, sin tocar
+# robots.txt (que ya apunta al índice).
+/sitemap.xml /sitemap-index.xml 301

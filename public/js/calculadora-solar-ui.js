@@ -48,6 +48,22 @@
     // { tipo: 'artefactos' }. Se muestra en el resultado.
     let consumoProcedencia = null;
 
+    // Prefill por URL (frente B, 10 dic 2026; portado de pista 4, copia 7 dic):
+    // ?consumo=300 prellena el consumo desde la página de prueba de boleta.
+    // Solo se acepta un número mayor que 0; cualquier otro valor se ignora
+    // y queda el precargado (300 kWh, Santiago).
+    try {
+      const q = new URLSearchParams(window.location.search);
+      const c = Number(q.get('consumo'));
+      if (Number.isFinite(c) && c > 0) {
+        const consumoEl = $('solar-consumo');
+        if (consumoEl) {
+          consumoEl.value = String(Math.round(c));
+          consumoEl.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    } catch (e) { /* prefill opcional: sin él, queda el precargado */ }
+
     // ---- Comunas y HSP (spec v7 §1; medidas-solar.js cuando existe) ----
     const COMUNAS_FALLBACK = {
       santiago: { nombre: 'Santiago', hsp: 5.73 },
@@ -1049,6 +1065,44 @@
         }
         const texto = lineasMensajeSolar(ultimoResultado).join('\n');
         window.open('https://wa.me/56940338277?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+      });
+    }
+
+    // Camino de cotización (auditoría monetización, 10 dic 2026): mismo
+    // mensaje que los botones de arriba, con una primera línea que dice
+    // que es una cotización. Reusa lineasMensajeSolar: resultado, datos
+    // y síntoma; sin precios inventados y sin bloquear el resultado.
+    function lineasMensajeCotizacion(d) {
+      return [
+        'Quiero pedir una cotización para instalar paneles solares en mi casa.',
+        '',
+      ].concat(lineasMensajeSolar(d));
+    }
+
+    const btnCotizarWhatsapp = $('solar-cotizar-whatsapp');
+    if (btnCotizarWhatsapp) {
+      btnCotizarWhatsapp.addEventListener('click', () => {
+        if (!ultimoValido || !ultimoTexto || !ultimoResultado) {
+          btnCotizarWhatsapp.textContent = 'Nada que enviar: revisa los valores';
+          setTimeout(() => { btnCotizarWhatsapp.textContent = 'Pedir cotización por WhatsApp'; }, 3000);
+          return;
+        }
+        const texto = lineasMensajeCotizacion(ultimoResultado).join('\n');
+        window.open('https://wa.me/56940338277?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+      });
+    }
+
+    const btnCotizarCorreo = $('solar-cotizar-correo');
+    if (btnCotizarCorreo) {
+      btnCotizarCorreo.addEventListener('click', () => {
+        if (!ultimoValido || !ultimoTexto || !ultimoResultado) {
+          btnCotizarCorreo.textContent = 'Nada que enviar: revisa los valores';
+          setTimeout(() => { btnCotizarCorreo.textContent = 'Pedir cotización por correo'; }, 3000);
+          return;
+        }
+        const lineas = lineasMensajeCotizacion(ultimoResultado);
+        const asunto = 'Cotización de instalación solar — CABLE VIVO';
+        window.location.href = 'mailto:contacto@cablevivo.cl?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(lineas.join('\n'));
       });
     }
 

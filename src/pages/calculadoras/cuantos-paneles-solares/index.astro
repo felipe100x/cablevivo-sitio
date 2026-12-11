@@ -39,8 +39,9 @@ const jsonLd = JSON.stringify({
 ---
 <Layout
   title="Calculadora solar: ¿cuántos paneles necesito? | CABLE VIVO"
-  description="Cuántos paneles solares necesita una casa según su consumo mensual, la potencia del panel y las horas sol pico de su comuna. Cálculo orientativo."
+  description="¿Cuántos paneles solares necesito para bajar mi boleta? La cuenta con tu boleta y tu comuna, paso a paso y sin registro, con margen de seguridad incluido."
   canonical={url}
+  image={new URL('/og/og-calculadora-cuantos-paneles-solares.webp', Astro.site).href}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Migas de pan">
@@ -59,7 +60,7 @@ const jsonLd = JSON.stringify({
   <p>
     Cuántos paneles solares necesita una casa según su consumo mensual, la
     potencia del panel y las horas sol pico de su comuna, con y sin margen de
-    seguridad.
+    seguridad. El respaldo ante cortes no entra en esta cuenta: para eso hay <a href="/herramientas-que-recomiendo/">un kit solar de emergencia</a> con ampolletas y carga USB.
   </p>
 
   <div class="aviso" role="note" id="aviso-orientativo">

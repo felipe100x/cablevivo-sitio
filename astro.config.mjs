@@ -22,7 +22,9 @@ export default defineConfig({
       // lastmod = fecha real de cambio del contenido (updatedDate/pubDate),
       // no la fecha del build. Los borradores no entran: la solar vive en
       // drafts/ fuera de las colecciones y no se genera ninguna URL suya.
-      filter: (page) => !page.includes('/draft'),
+      // Frente B (10 dic 2026): /prueba-boleta/ y /prueba-scrolly/ son
+      // páginas de PRUEBA (noindex, sin enlaces) y nunca entran al sitemap.
+      filter: (page) => !page.includes('/draft') && !page.includes('/prueba-boleta/') && !page.includes('/prueba-scrolly'),
     }),
   ],
 });

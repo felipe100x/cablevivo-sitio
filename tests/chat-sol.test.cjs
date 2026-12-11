@@ -181,10 +181,26 @@ test('W12: botón de contacto al pie del panel (7 dic 2026)', () => {
   // En el HTML construido: el botón y los dos enlaces están en las 12
   // páginas con widget, y el botón NO dice «Felipe» (el texto certificado
   // exacto es el único que menciona certificación).
+  // ACTUALIZACIÓN auditoría monetización, 10 dic 2026: el WhatsApp ya
+  // no es el mismo texto genérico en todas las páginas; cada página con
+  // entrada en POR_PAGINA lleva su mensaje prellenado (de dónde viene
+  // el visitante y qué quiere: cotización en solar, consulta en fallas).
+  // La home y las páginas sin entrada siguen con el genérico exacto.
+  // El mapa de abajo fija el texto esperado por página; si una página
+  // cambia su mensaje, este test lo dice en vez de dejarlo pasar.
+  const WA_POR_PAGINA = {
+    [SOLAR]: 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20la%20gu%C3%ADa%20solar%20de%20CABLE%20VIVO',
+    'guias/energia-solar/index.html': 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20la%20gu%C3%ADa%20de%20energ%C3%ADa%20solar%20de%20CABLE%20VIVO',
+    [CAIDA]: 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20la%20gu%C3%ADa%20de%20ca%C3%ADda%20de%20tensi%C3%B3n%20de%20CABLE%20VIVO',
+    'guias/fallas/index.html': 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20las%20gu%C3%ADas%20de%20fallas%20de%20CABLE%20VIVO',
+    [CALC_SOLAR]: 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20la%20calculadora%20solar%20de%20CABLE%20VIVO',
+    [CALC_CAIDA]: 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20la%20calculadora%20de%20ca%C3%ADda%20de%20tensi%C3%B3n%20de%20CABLE%20VIVO',
+    'calculadoras/index.html': 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20las%20calculadoras%20de%20CABLE%20VIVO',
+  };
   for (const rel of CON_WIDGET) {
     const html = leer(rel);
     assert.ok(html.includes('Hablar con un instalador certificado clase A'), `falta el botón de contacto en ${rel}`);
-    assert.ok(html.includes(WA), `falta el enlace de WhatsApp en ${rel}`);
+    assert.ok(html.includes(WA_POR_PAGINA[rel] ?? WA), `falta el enlace de WhatsApp con su mensaje prellenado en ${rel}`);
     assert.ok(html.includes(MAIL), `falta el mailto en ${rel}`);
     const inicio = html.indexOf('<details class="sol-chat"');
     const widget = html.slice(inicio, html.indexOf('</details>', inicio));

@@ -1,14 +1,38 @@
 ---
 import { getCollection } from 'astro:content';
+import { ordenarArticulos } from '../../../lib/orden-articulos';
 import Layout from '../../../layouts/Layout.astro';
 import Migas from '../../../components/Migas.astro';
 import TarjetaContenido from '../../../components/TarjetaContenido.astro';
-const articulos = await getCollection('articulos', ({ data }) => data.draft === false && data.category === 'fallas');
+const articulos = ordenarArticulos(await getCollection('articulos', ({ data }) => data.draft === false && data.category === 'fallas'));
 const url = new URL('/guias/fallas/', Astro.site).href;
 // Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo.
 const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
+// Auditoría SEO 10 dic 2026: el índice solo traía BreadcrumbList (de
+// Migas). Se añade CollectionPage + ItemList con los 5 artículos de fallas.
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Fallas eléctricas: síntomas y causas | CABLE VIVO',
+      url,
+      inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'ItemList',
+      name: 'Guías de fallas eléctricas',
+      itemListElement: articulos.map((a, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: a.data.title.replace(' | CABLE VIVO', ''),
+        url: new URL(`/guias/${a.data.category}/${a.slug.split('/').pop()}/`, Astro.site).href,
+      })),
+    },
+  ],
+});
 ---
-<Layout title="Fallas eléctricas: síntomas y causas | CABLE VIVO" description="Fallas eléctricas en casa: por qué no arranca un motor, por qué salta el automático y caída de tensión en cables largos, con mediciones y norma chilena." canonical={url}>
+<Layout title="Fallas eléctricas: síntomas y causas | CABLE VIVO" description="Fallas eléctricas en casa: por qué no arranca un motor, por qué salta el automático y caída de tensión en cables largos, con mediciones y norma chilena." canonical={url} jsonLd={jsonLd}>
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Fallas' }]} />
   <h1>Fallas</h1>
   <p>

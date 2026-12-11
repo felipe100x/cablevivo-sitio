@@ -1,9 +1,12 @@
 // RSS — @astrojs/rss. Solo artículos no borradores.
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
+import { ordenarArticulos } from '../lib/orden-articulos';
 
 export async function GET(context) {
-  const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
+  const articulos = ordenarArticulos(
+    await getCollection('articulos', ({ data }) => data.draft === false),
+  );
   return rss({
     title: 'CABLE VIVO',
     description: 'Electricidad y automatización en simple, con calculadoras y norma chilena.',

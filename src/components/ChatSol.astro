@@ -31,42 +31,49 @@ const { pagina = '/' } = Astro.props;
 // preguntaSugerida (auditoría 7 dic 2026, ítem 16, opcional): chip
 // clicable que llena la pregunta en el chat, sin enviarla. Solo existe
 // en el artículo de caída de tensión; en las demás páginas no se muestra.
-const POR_PAGINA: Record<string, { subtitulo: string; saludo: string; ejemplo: string; preguntaSugerida?: string }> = {
+const POR_PAGINA: Record<string, { subtitulo: string; saludo: string; ejemplo: string; preguntaSugerida?: string; whatsapp?: string }> = {
   '/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/': {
     subtitulo: 'asistente solar',
     saludo: 'Hola, soy Sol. Pregúntame sobre paneles solares, Net Billing o la norma chilena, con los datos de esta guía.',
     ejemplo: 'Ej.: ¿cuánto genera un panel?',
+    whatsapp: 'Hola, vengo de la guía solar de CABLE VIVO y quiero pedir una cotización para instalar paneles solares.',
   },
   '/guias/energia-solar/': {
     subtitulo: 'asistente solar',
     saludo: 'Hola, soy Sol. Pregúntame sobre energía solar en Chile: paneles, Net Billing y la norma.',
     ejemplo: 'Ej.: ¿cuántos paneles necesito?',
+    whatsapp: 'Hola, vengo de la guía de energía solar de CABLE VIVO y quiero pedir una cotización.',
   },
   '/guias/fallas/caida-de-tension-cable-largo/': {
     subtitulo: 'asistente eléctrico',
     saludo: 'Hola, soy Sol. Pregúntame sobre caída de tensión, la regla del 3% o el RIC, con los datos de esta guía.',
     ejemplo: 'Ej.: ¿qué es la regla del 3%?',
     preguntaSugerida: '¿Qué datos de mi bomba debo reunir antes de consultar a un instalador?',
+    whatsapp: 'Hola, vengo de la guía de caída de tensión de CABLE VIVO y quiero consultar por una falla en mi instalación.',
   },
   '/guias/fallas/': {
     subtitulo: 'asistente eléctrico',
     saludo: 'Hola, soy Sol. Pregúntame sobre fallas eléctricas: caída de tensión, motores que no arrancan y la norma chilena.',
     ejemplo: 'Ej.: ¿por qué no arranca el motor?',
+    whatsapp: 'Hola, vengo de las guías de fallas de CABLE VIVO y quiero consultar por una falla eléctrica.',
   },
   '/calculadoras/cuantos-paneles-solares/': {
     subtitulo: 'asistente solar',
     saludo: 'Hola, soy Sol. Pregúntame sobre esta calculadora: consumo, horas sol pico de tu comuna y cuántos paneles salen.',
     ejemplo: 'Ej.: ¿qué HSP uso en Santiago?',
+    whatsapp: 'Hola, vengo de la calculadora solar de CABLE VIVO y quiero pedir una cotización con mi resultado.',
   },
   '/calculadoras/caida-de-tension/': {
     subtitulo: 'asistente eléctrico',
     saludo: 'Hola, soy Sol. Pregúntame sobre esta calculadora: largo, corriente, sección y el veredicto del 3%.',
     ejemplo: 'Ej.: ¿qué sección uso a 80 m?',
+    whatsapp: 'Hola, vengo de la calculadora de caída de tensión de CABLE VIVO y quiero consultar por mi resultado.',
   },
   '/calculadoras/': {
     subtitulo: 'asistente de CABLE VIVO',
     saludo: 'Hola, soy Sol. Pregúntame sobre las calculadoras: caída de tensión o paneles solares.',
     ejemplo: 'Ej.: ¿qué calcula cada una?',
+    whatsapp: 'Hola, vengo de las calculadoras de CABLE VIVO y quiero consultar por mi resultado.',
   },
 };
 const GENERICO = {
@@ -74,11 +81,21 @@ const GENERICO = {
   saludo:
     'Hola, soy Sol. Pregúntame sobre el contenido de CABLE VIVO: energía solar, caída de tensión y la norma chilena.',
   ejemplo: 'Ej.: ¿cuánto genera un panel?',
+  whatsapp: 'Hola, vengo del sitio CABLE VIVO',
 };
 const cfg = POR_PAGINA[pagina] ?? GENERICO;
+// WhatsApp por página (auditoría monetización, 10 dic 2026): el mensaje
+// prellenado dice de qué página viene el visitante y qué quiere
+// (cotización en solar, consulta por falla en caída). Sin `whatsapp`
+// en la página cae al genérico de siempre, con la URL exacta que exige
+// el test W12; por eso el literal queda guardado en WA_GENERICO.
+const WA_GENERICO = 'https://wa.me/56940338277?text=Hola%2C%20vengo%20del%20sitio%20CABLE%20VIVO';
+const WA_HREF = cfg.whatsapp
+  ? 'https://wa.me/56940338277?text=' + encodeURIComponent(cfg.whatsapp)
+  : WA_GENERICO;
 ---
 <details class="sol-chat" id="sol-chat" data-pagina={pagina}>
-  <summary class="sol-boton" aria-label="Abrir el chat con Sol, asistente de CABLE VIVO">
+  <summary class="sol-boton" aria-label="Pregúntale a Sol: abrir el chat con el asistente de CABLE VIVO">
     <span class="sol-sol" aria-hidden="true">☀</span>
     <span class="sol-boton-texto sol-sr">Pregúntale a Sol</span>
     <span class="sol-boton-texto-corto sol-sr" aria-hidden="true">Sol</span>
@@ -111,7 +128,7 @@ const cfg = POR_PAGINA[pagina] ?? GENERICO;
       <div class="sol-contacto">
         <a
           class="sol-contacto-boton sol-whatsapp"
-          href="https://wa.me/56940338277?text=Hola%2C%20vengo%20del%20sitio%20CABLE%20VIVO"
+          href={WA_HREF}
           target="_blank"
           rel="noopener"
         ><span aria-hidden="true">💬</span> Hablar con un instalador certificado clase A</a>

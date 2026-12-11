@@ -1,14 +1,38 @@
 ---
 import { getCollection } from 'astro:content';
+import { ordenarArticulos } from '../../../lib/orden-articulos';
 import Layout from '../../../layouts/Layout.astro';
 import Migas from '../../../components/Migas.astro';
 import TarjetaContenido from '../../../components/TarjetaContenido.astro';
-const articulos = await getCollection('articulos', ({ data }) => data.draft === false && data.category === 'energia-solar');
+const articulos = ordenarArticulos(await getCollection('articulos', ({ data }) => data.draft === false && data.category === 'energia-solar'));
 const url = new URL('/guias/energia-solar/', Astro.site).href;
 // Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo.
 const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
+// Auditoría SEO 10 dic 2026: el índice solo traía BreadcrumbList (de
+// Migas). Se añade CollectionPage + ItemList con las 3 guías solares.
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Energía solar Chile: paneles y Net Billing | CABLE VIVO',
+      url,
+      inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'ItemList',
+      name: 'Guías de energía solar',
+      itemListElement: articulos.map((a, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: a.data.title.replace(' | CABLE VIVO', ''),
+        url: new URL(`/guias/${a.data.category}/${a.slug.split('/').pop()}/`, Astro.site).href,
+      })),
+    },
+  ],
+});
 ---
-<Layout title="Energía solar Chile: paneles y Net Billing | CABLE VIVO" description="Energía solar en Chile: cuántos paneles necesita tu casa, cómo funciona el Net Billing y qué exige la norma chilena, con la cuenta hecha." canonical={url}>
+<Layout title="Energía solar Chile: paneles y Net Billing | CABLE VIVO" description="Energía solar en Chile: cuántos paneles necesita tu casa, cómo funciona el Net Billing y qué exige la norma chilena, con la cuenta hecha." canonical={url} jsonLd={jsonLd}>
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Energía solar' }]} />
   <h1>Energía solar</h1>
   <p>

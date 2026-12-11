@@ -40,8 +40,9 @@ const jsonLd = JSON.stringify({
 ---
 <Layout
   title="Calculadora de caída de tensión | CABLE VIVO"
-  description="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable. Cálculo orientativo con la recomendación del 3%."
+  description="¿Tu bomba no arranca lejos del tablero? Calcula la caída de tensión de tu cable con su largo y sección, y sabrás si aguanta antes de comprar otro cable."
   canonical={url}
+  image={new URL('/og/og-calculadora-caida-de-tension.webp', Astro.site).href}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Migas de pan">
@@ -60,7 +61,7 @@ const jsonLd = JSON.stringify({
   <p>
     Cuánta tensión se pierde en un tramo de cable según su largo y sección, y
     si esa pérdida es aceptable frente a la recomendación del 3% para el tramo
-    calculado. La explicación completa:
+    calculado. Para medir la tensión real en el tablero y en la bomba se usa un multímetro: <a href="/herramientas-que-recomiendo/">el que se recomienda</a>. La explicación completa:
     <a href="/guias/fallas/caida-de-tension-cable-largo/">Caída de tensión: el cable es el culpable</a>.
   </p>
 

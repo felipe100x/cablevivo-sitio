@@ -8,9 +8,10 @@
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import { getCollection } from 'astro:content';
+import { ordenarArticulos } from '../../lib/orden-articulos';
 const url = new URL('/feed/', Astro.site).href;
 const feedUrl = new URL('/rss.xml', Astro.site).href;
-const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
+const articulos = ordenarArticulos(await getCollection('articulos', ({ data }) => data.draft === false));
 // Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo.
 const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
 // Fecha en palabras, sin depender del formato local del servidor.
@@ -18,8 +19,8 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 const fecha = (d) => `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
 ---
 <Layout
-  title="Feed RSS | CABLE VIVO"
-  description="Suscríbete al feed RSS de CABLE VIVO y lee los artículos publicados: guías, fallas y energía solar."
+  title="Feed RSS de CABLE VIVO: guías y calculadoras"
+  description="Suscríbete al feed RSS de CABLE VIVO y lee cada guía nueva: fallas eléctricas, energía solar y calculadoras, gratis y sin registro."
   canonical={url}
 >
   <Migas items={[{ name: 'Feed RSS' }]} />

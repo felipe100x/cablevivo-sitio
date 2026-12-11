@@ -1,0 +1,180 @@
+---
+// Página de PRUEBA (pista 4, copia 7 dic 2026) — NO enlazada desde ningún
+// menú, noindex, solo en la copia. Flujo: sube tu boleta → OCR 100% en el
+// navegador (Tesseract.js autoalojado) → prellena la calculadora solar →
+// el email desbloquea el informe. El cálculo NO pide email; solo el
+// informe. Nada se sube ni se guarda: la boleta se procesa en el cliente.
+// Cifras chilenas (artículo solar PUBLICADO 6 dic 2026, corrección de
+// tarifas con fuente primaria): BT1 T6 Enel $204,48/kWh neto consumo,
+// $110,46/kWh neto inyección (pliego Enel de diciembre de 2026), Net Billing
+// Ley 21.118. La v7 decía $242,20 (46%): era la cifra con IVA mezclada con
+// la inyección neta; la publicada es $204,48 neto (54,0%). Sin garantía de
+// ahorro y sin ninguna cifra de España.
+import Layout from '../../layouts/Layout.astro';
+
+const url = new URL('/prueba-boleta/', Astro.site).href;
+---
+<Layout
+  title="Prueba: sube tu boleta y calcula tus paneles solares | CABLE VIVO"
+  description="Página de prueba: sube tu boleta de luz, el navegador lee tu consumo y prellena la calculadora solar. Tu boleta nunca se sube ni se guarda."
+  canonical={url}
+  noindex={true}
+>
+  <nav class="breadcrumbs" aria-label="Migas de pan">
+    <a href="/">Inicio</a> › Prueba: boleta solar
+  </nav>
+
+  <h1>Sube tu boleta y calcula tus paneles solares</h1>
+
+  <p class="aviso" role="note">
+    <strong>Página de prueba (no publicada).</strong> Esta página solo existe
+    en la copia de pruebas. Tu boleta se procesa en tu navegador y
+    <strong>nunca se sube ni se guarda</strong> en ningún servidor. El cálculo
+    es gratis y no pide tu correo: el correo solo desbloquea el informe.
+  </p>
+
+  <style>
+    .prueba-boleta .paso { border: 1px solid var(--hatch-widget-border, #cbd5e1); border-radius: 8px; padding: 1rem; margin: 1.25rem 0; }
+    .prueba-boleta .paso h2 { margin-top: 0; }
+    .prueba-boleta .campo { margin: 0.75rem 0; }
+    .prueba-boleta .campo label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+    .prueba-boleta .campo input[type="text"], .prueba-boleta .campo input[type="number"], .prueba-boleta .campo input[type="email"] { width: 100%; max-width: 28rem; padding: 0.5rem; font-size: 1rem; }
+    .prueba-boleta .campo input[readonly] { background: #f1f5f9; }
+    .prueba-boleta .estado-ocr { font-weight: 600; }
+    .prueba-boleta .informe { background: #f8fafc; border-left: 4px solid #1d4ed8; padding: 1rem; }
+    .prueba-boleta .ejemplos li { margin: 0.25rem 0; }
+    .prueba-boleta .btn-principal { background: #1d4ed8; color: #fff; border: none; border-radius: 6px; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
+    .prueba-boleta .btn-principal:disabled { opacity: 0.55; cursor: wait; }
+  </style>
+
+  <div class="prueba-boleta">
+    <section class="paso" id="paso-1" aria-labelledby="paso-1-titulo">
+      <h2 id="paso-1-titulo">Paso 1: sube tu boleta</h2>
+      <p>
+        Foto o PDF de tu boleta de luz. El texto se lee en tu navegador con
+        OCR (Tesseract.js, autoalojado): la imagen nunca sale de tu equipo.
+        Si prefieres no subir nada, escribe los datos a mano en el paso 2.
+      </p>
+      <div class="campo">
+        <label for="boleta-archivo">Boleta (imagen o PDF)</label>
+        <input id="boleta-archivo" type="file" accept="image/*,.pdf,application/pdf" />
+      </div>
+      <p class="campo-ayuda">
+        Para probar sin una boleta real, descarga una de ejemplo (datos
+        ficticios, marca de agua PRUEBA):
+      </p>
+      <ul class="ejemplos">
+        <li><a href="/prueba-boleta/boletas/boleta-180-enel.png" download>Boleta de ejemplo 1: Enel, 180 kWh/mes (PNG)</a></li>
+        <li><a href="/prueba-boleta/boletas/boleta-300-cge.png" download>Boleta de ejemplo 2: CGE, 300 kWh/mes (PNG)</a></li>
+        <li><a href="/prueba-boleta/boletas/boleta-450-chilquinta.png" download>Boleta de ejemplo 3: Chilquinta, 450 kWh/mes (PNG)</a></li>
+        <li><a href="/prueba-boleta/boletas/boleta-300-cge.pdf" download>Boleta de ejemplo 2 en PDF (prueba el lector de PDF)</a></li>
+      </ul>
+      <p class="estado-ocr" id="estado-ocr" aria-live="polite"></p>
+      <p class="campo-ayuda" id="peso-ocr"></p>
+      <details id="texto-ocr-detalle" hidden>
+        <summary>Texto leído por el OCR (revisar a mano)</summary>
+        <pre id="texto-ocr" style="white-space: pre-wrap;"></pre>
+      </details>
+    </section>
+
+    <section class="paso" id="paso-2" aria-labelledby="paso-2-titulo">
+      <h2 id="paso-2-titulo">Paso 2: revisa los datos de tu boleta</h2>
+      <p>
+        Corrige lo que el OCR haya leído mal. El consumo en kWh es el dato
+        que dimensiona los paneles: mira el consumo en kWh, no el monto en
+        pesos.
+      </p>
+      <div class="campo">
+        <label for="boleta-empresa">Comercializadora</label>
+        <input id="boleta-empresa" type="text" placeholder="Ej.: Enel, CGE, Chilquinta" autocomplete="off" />
+      </div>
+      <div class="campo">
+        <label for="boleta-consumo">Consumo (kWh/mes)</label>
+        <input id="boleta-consumo" type="number" min="1" step="1" placeholder="Ej.: 300" inputmode="decimal" />
+        <p class="campo-ayuda">Promedio de los últimos 12 meses. Si solo tienes esta boleta, úsala y anota que es un mes, no el promedio.</p>
+      </div>
+      <div class="campo">
+        <label for="boleta-monto">Monto total de la boleta (pesos chilenos)</label>
+        <input id="boleta-monto" type="number" min="0" step="1" placeholder="Ej.: 72660" inputmode="decimal" />
+      </div>
+      <p>
+        <button type="button" class="btn-principal" id="boleta-calcular">Calcular con estos datos</button>
+      </p>
+      <p class="error-campo" id="error-calculo" hidden></p>
+    </section>
+
+    <section class="paso" id="paso-3" aria-labelledby="paso-3-titulo" hidden>
+      <h2 id="paso-3-titulo">Paso 3: tu resultado (sin correo)</h2>
+      <p>Este cálculo es el mismo de la calculadora solar (Santiago, panel de 550 W, PR 0,80, margen activado). No pide correo.</p>
+      <div id="boleta-resultado"></div>
+      <p>
+        <a id="boleta-abrir-calculadora" href="/calculadoras/cuantos-paneles-solares/">Abrir en la calculadora completa</a>
+        (se abre con tu consumo ya puesto).
+      </p>
+    </section>
+
+    <section class="paso" id="paso-4" aria-labelledby="paso-4-titulo" hidden>
+      <h2 id="paso-4-titulo">Paso 4: desbloquea tu informe por correo</h2>
+      <p>
+        El informe explica tu resultado con la tarifa BT1 y el Net Billing
+        (Ley 21.118), en pesos y con los supuestos visibles. Para recibirlo
+        necesitamos tu correo: es un tratamiento de datos y va con tu
+        consentimiento, separado del cálculo (el cálculo ya lo viste arriba
+        sin dar ningún dato).
+      </p>
+      <form id="boleta-email-form">
+        <div class="campo">
+          <label for="boleta-email">Tu correo</label>
+          <input id="boleta-email" type="email" placeholder="tu@correo.cl" autocomplete="email" required />
+        </div>
+        <div class="campo">
+          <label>
+            <input id="boleta-consentimiento" type="checkbox" required />
+            Acepto que CABLE VIVO use mi correo solo para enviarme este informe.
+          </label>
+        </div>
+        <div class="campo">
+          <label>
+            <input id="boleta-contacto-comercial" type="checkbox" />
+            Acepto además que me contacten con ofertas de instaladores solares (opcional, separado del informe).
+          </label>
+        </div>
+        <p>
+          <button type="submit" class="btn-principal">Desbloquear informe</button>
+        </p>
+        <p class="error-campo" id="error-email" hidden></p>
+        <p id="aviso-envio" role="status" hidden></p>
+      </form>
+      <p class="campo-ayuda">
+        Frente B (10 dic 2026): el formulario registra tu correo en
+        <code>/api/lead-boleta</code> cuando el backend está configurado. Si
+        responde que el envío no está configurado, el informe aparece igual
+        en esta misma página y tu correo no queda guardado.
+      </p>
+    </section>
+
+    <section class="paso informe" id="paso-5" aria-labelledby="paso-5-titulo" hidden>
+      <h2 id="paso-5-titulo">Tu informe solar (desbloqueado)</h2>
+      <div id="boleta-informe"></div>
+      <p class="campo-ayuda">
+        Contenido educativo. No reemplaza el proyecto, la visita del
+        instalador ni la norma. La instalación solar la hace un instalador
+        autorizado SEC, con declaración TE4.
+      </p>
+    </section>
+
+    <section class="paso" aria-labelledby="privacidad-titulo">
+      <h2 id="privacidad-titulo">Privacidad: qué pasa con tu boleta y tu correo</h2>
+      <ul>
+        <li><strong>Tu boleta nunca se sube ni se guarda.</strong> La imagen o el PDF se lee en tu navegador (OCR en cliente, Tesseract.js autoalojado en este sitio). No sale de tu equipo; no queda copia en ningún servidor.</li>
+        <li><strong>El cálculo no necesita tu correo.</strong> El resultado del paso 3 se muestra sin pedir ningún dato personal.</li>
+        <li><strong>Tu correo es un tratamiento de datos aparte.</strong> Solo se usa para enviarte el informe si marcas el consentimiento del paso 4. El contacto comercial es un segundo consentimiento, opcional y separado: sin él, no hay ofertas.</li>
+        <li>En esta página de prueba no hay envío real: el informe se muestra en pantalla y el correo no se transmite ni se almacena.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script src="/js/calculadora-solar.js" defer></script>
+  <script src="/js/boleta-extractor.js" defer></script>
+  <script src="/js/prueba-boleta.js" defer></script>
+</Layout>

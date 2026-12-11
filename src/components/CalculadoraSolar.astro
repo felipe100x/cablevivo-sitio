@@ -106,7 +106,11 @@ const { panelLateral = false } = Astro.props;
           </summary>
           <!-- La tabla lleva scroll interno (tabla-scroll) para no romper
                la página a 390 px con texto al 200 %: el ancho lo ponen
-               los campos numéricos y la tabla no se puede estrechar más. -->
+               los campos numéricos y la tabla no se puede estrechar más.
+               Pista de deslizamiento (auditoría diseño 10 dic 2026): sin
+               ella, en móvil las dos últimas columnas quedan fuera de la
+               primera vista sin ninguna indicación. -->
+          <p class="pista-tabla solo-movil">Desliza → para ver todas las columnas</p>
           <div class="tabla-scroll">
           <table class="tabla-artefactos">
             <thead>
@@ -442,6 +446,22 @@ const { panelLateral = false } = Astro.props;
           <button type="button" class="btn-secundario" id="solar-correo">Enviar por correo a contacto@cablevivo.cl</button>
           <button type="button" class="btn-secundario" id="solar-whatsapp">Enviar por WhatsApp</button>
         </p>
+        <!-- Camino de cotización (auditoría monetización, 10 dic 2026):
+             CTA explícito calculadora → WhatsApp/correo como instalador
+             certificado SEC clase A. El resultado NO se bloquea: ya está
+             arriba y la calculadora sigue gratis y sin registro; estos
+             botones solo envían el resultado ya calculado para pedir
+             cotización. Sin precios inventados: el mensaje lleva el
+             resultado y los datos, nunca un precio de instalación. -->
+        <section class="solar-cotizacion" aria-labelledby="solar-cotizacion-titulo">
+          <h3 id="solar-cotizacion-titulo">Pide tu cotización</h3>
+          <p>La calculadora es gratis y sin registro, y el resultado ya lo tienes arriba. Si quieres que un instalador certificado SEC clase A te cotice la instalación con estos números, envíale el resultado por WhatsApp o por correo: el mensaje ya trae el consumo, la comuna, los paneles y la potencia.</p>
+          <p class="calc-acciones">
+            <button type="button" class="btn-primario" id="solar-cotizar-whatsapp">Pedir cotización por WhatsApp</button>
+            <button type="button" class="btn-secundario" id="solar-cotizar-correo">Pedir cotización por correo</button>
+          </p>
+          <p class="campo-ayuda">La cotización la define el instalador con visita y proyecto; la calculadora es una estimación educativa, no un precio.</p>
+        </section>
         <!-- La solar ya tiene partidas y totales: el resumen muestra el
              total de materiales del caso base (5 paneles, 2,75 kWp). -->
         <p id="solar-presupuesto-resumen" class="presupuesto-resumen">

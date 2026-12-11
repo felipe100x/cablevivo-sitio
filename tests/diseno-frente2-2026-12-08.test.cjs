@@ -47,7 +47,9 @@ test('F2-1: H1 con la promesa (el síntoma, 7 palabras), sello clase A junto al 
   // Logo en el hero (chevron de marca, P2-4).
   assert.match(home, /<p class="hero-marca"><img src="\/favicon\.svg" alt="" width="32" height="32" ?\/?>CABLE VIVO<\/p>/);
   // Apertura con lo que SÍ hay; nada de vender escasez.
-  assert.match(home, /Hay dos calculadoras gratis, sin registro, y cinco guías con la cuenta\s+completa/);
+  // CAMBIO 10 dic 2026 (diseño F1): ocho guías, no cinco (8 .mdx medidos;
+  // 5 piezas nuevas del 10 dic). La lista nombra las 8, con los 3 temas nuevos.
+  assert.match(home, /Hay dos calculadoras gratis, sin registro, y ocho guías con la cuenta\s+completa/);
   assert.doesNotMatch(home, /Por ahora hay un artículo/);
   assert.doesNotMatch(home, /están en preparación/);
 });
@@ -84,8 +86,13 @@ test('F2-2: orden de landing — hero → prueba → problema → solución → 
 });
 
 test('F2-3: sort explícito de artículos en home (caída 5 dic antes que solar 6 dic)', () => {
+  // Sort en el helper compartido (auditoría técnica 10 dic 2026:
+  // `orden` + pubDate, mismo orden en home, índices, RSS y
+  // anterior/siguiente; el sort inline por pubDate dejaba los
+  // empates del mismo día al orden del sistema de archivos).
   const src = leerSrc('src/pages/index.astro');
-  assert.match(src, /sort\(\s*\(a, b\) => a\.data\.pubDate\.valueOf\(\) - b\.data\.pubDate\.valueOf\(\)/);
+  assert.match(src, /ordenarArticulos\(articulos\)/);
+  assert.match(leerSrc('src/lib/orden-articulos.ts'), /a\.data\.orden/);
   const home = leer(HOME);
   const iCaida = home.indexOf('/guias/fallas/caida-de-tension-cable-largo/');
   const iSolar = home.indexOf('/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/');
@@ -270,9 +277,9 @@ test('F2-15: beneficios en pesos solo con cifras verificadas; sin promesas de ah
   // CAMBIO 10 dic 2026 (auditoría SEO, hallazgo 18): la cifra de octubre
   // ($203,49 neto) queda desactualizada; el pliego vigente es el de
   // diciembre de 2026: $238 por kWh con IVA (Enel BT1, Santiago, consumo
-  // de hasta 200 kWh al mes). La cifra del artículo solar sigue en
-  // octubre de 2026 con su fecha y su aviso de verificar el pliego
-  // vigente (D1b la pinnea).
+  // de hasta 200 kWh al mes). CORRECCIÓN 11 dic 2026 (fusión auditoría):
+  // el artículo solar ya lleva diciembre de 2026, $204,48 neto (D1b la
+  // pinnea), con su aviso de verificar el pliego vigente.
   assert.match(home, /\$238 por kWh con IVA/);
   assert.match(home, /pliego\s+Enel, diciembre de 2026/);
   assert.doesNotMatch(home, /ahorra (hasta )?70%/i);

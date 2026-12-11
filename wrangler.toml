@@ -22,3 +22,35 @@ id = "3a77a97578d748aea9397338750df504"
 name = "SOL_CONTADORES"
 class_name = "SolContadores"
 script_name = "cablevivo-sol-contadores"
+
+# (Copia auditoría monetización, 10 dic 2026: bloque copiado tal cual de
+# copia-videos-1-25-pruebas-2026-12-10/wrangler.toml. Sigue comentado:
+# sin el id real del namespace, /api/lead-boleta responde 503 honesto.)
+# Leads de boleta (frente B, 10 dic 2026; DECISIÓN CONFIRMADA ítem 6, 10 dic
+# 2026): vía KV. MailChannels como $0 sin cuenta NO existe desde el
+# 31 ago 2024 (envío gratuito sin cuenta terminado; hoy exige cuenta +
+# clave API + DNS). Ver informe videos-1-25-boleta-transporte-2026-12-10.md.
+#
+# PARA ESTAR EN VIVO (pasos exactos, nada hecho todavía — todo requiere
+# decisión del usuario por nombre exacto, nada se despliega desde aquí):
+#   1. Crear el namespace (dashboard de Cloudflare → Workers & Pages →
+#      KV, o por CLI):  wrangler kv namespace create LEADS_KV
+#      El comando devuelve el id real (32 hex). Anotarlo.
+#   2. Descomentar el bloque de abajo y poner el id real en lugar de
+#      PONER_ID_REAL_DEL_NAMESPACE_LEADS_KV. No poner un id inventado:
+#      un binding con id inexistente rompe el despliegue.
+#   3. Desplegar el sitio (el despliegue normal del proyecto; este cambio
+#      solo activa el binding, no cambia código).
+#   4. Verificar en vivo: POST real a https://cablevivo.cl/api/lead-boleta
+#      con un correo de prueba → 200 con id; luego comprobar el lead en el
+#      dashboard (KV → LEADS_KV) o con:
+#      wrangler kv key list --namespace-id <id-real>
+#      (sintaxis vigente desde wrangler 3.60.0; la forma con dos puntos
+#      «kv:key list» está obsoleta. Corrección 10 dic 2026, frente 5.)
+#   5. El lead queda GUARDADO pero el informe NO se envía por correo hasta
+#      tener envío real (Zoho SMTP o Resend): esa es la reserva conocida.
+# Mientras siga comentado, /api/lead-boleta responde 503 «envío no
+# configurado» y nunca finge éxito.
+# [[kv_namespaces]]
+# binding = "LEADS_KV"
+# id = "PONER_ID_REAL_DEL_NAMESPACE_LEADS_KV"

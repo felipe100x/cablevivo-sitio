@@ -48,9 +48,13 @@ const existe = (rel) => fs.existsSync(path.join(DIST, rel));
 // acorta a 2–3 líneas con la cifra clave (121 → 51 palabras) y el
 // diagrama de apertura sube antes del TOC. Conteo canónico 2.231 → 2.161
 // (sobre el techo de 2.000 del PLAN §4; se anota, no se recorta
-// contenido aprobado). Nuevo md5 medido con el mismo método
-// (scripts/conteo-palabras.mjs).
-const MD5_V7 = 'c847391d238d4e6806853a8c8c6bdf35';
+// contenido aprobado).
+// CAMBIO 11 dic 2026 (auditoría completa, lote fusión): badge 1a
+// «Sin registro · 30 segundos» → «Sin registro» (sin promesa de
+// tiempo) y enlace B1 «equipo adecuado» a herramientas. Conteo
+// canónico 2.161 → 2.158 (scripts/conteo-palabras.mjs). Nuevo md5
+// medido con el mismo método.
+const MD5_V7 = '421dbc5a6bd88bd37b5a11eafc283db6';
 const textoVisibleV7 = () => {
   let src = fs.readFileSync(
     path.join(RAIZ, 'src/content/articulos/fallas/caida-de-tension-cable-largo.mdx'),
@@ -115,8 +119,12 @@ test('D1: el §2 v7 del artículo no cambió ni una palabra (md5)', () => {
 // la tabla rápida, Consumo + Con margen. Solo cambia el orden de las
 // columnas; las cifras y las palabras son las mismas. Conteo canónico
 // 2.257, sin cambio. Nuevo md5 medido con el mismo método
-// (scripts/conteo-palabras.mjs). Tarifas ($203,49 neto / 54,3 %) intactas.
-const MD5_SOLAR = '57f3485134e39dfdf2a6fa6f7f2bbd9f';
+// (scripts/conteo-palabras.mjs).
+// CAMBIO 11 dic 2026 (auditoría completa, datos vivos): tarifa solar
+// $203,49 → $204,48 neto, distribución $25,02 → $26,01, «octubre» →
+// «diciembre de 2026», 54% → 54,0% (pliego Enel diciembre 2026).
+// Conteo canónico 2.257, sin cambio. Nuevo md5 medido con el mismo método.
+const MD5_SOLAR = '4c4b872d375c2e339d8e32708be00b84';
 const textoVisibleSolar = () => {
   let src = fs.readFileSync(
     path.join(RAIZ, 'src/content/articulos/energia-solar/cuantos-paneles-solares-necesito-para-una-casa.mdx'),
@@ -133,7 +141,7 @@ const textoVisibleSolar = () => {
 test('D1b: el §2 solar publicado no cambió ni una palabra (md5)', () => {
   const md5 = crypto.createHash('md5').update(textoVisibleSolar(), 'utf8').digest('hex');
   assert.equal(md5, MD5_SOLAR);
-  assert.match(textoVisibleSolar(), /203,49 neto/);
+  assert.match(textoVisibleSolar(), /204,48 neto/);
   assert.doesNotMatch(textoVisibleSolar(), /242,20/);
 });
 
@@ -283,12 +291,12 @@ test('D9: sin enlaces a páginas futuras ni a videos inventados', () => {
   }
 });
 
-test('D10a: artículo solar lleva la meta M9 adoptada (videos 7–12, pista 2); título T1 sin cambio', () => {
+test('D10a: artículo solar lleva la meta adoptada por consenso GPT+Gemini 10 dic 2026 (frente C, videos 1–25); título T1 sin cambio', () => {
   const html = leer('guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/index.html');
   // Ronda 2, ítem 7: la descripción ya no repite casi íntegro el título.
   assert.match(
     html,
-    /La cuenta con tu boleta en 3 pasos: qué es una hora sol pico, cuántos paneles caben en tu techo y qué exige la norma chilena\./,
+    /¿Cuántos paneles solares necesito para una casa en Chile\? Tu boleta, tu comuna y una estimación, con el techo y la norma, sin venderte nada, en simple\./,
   );
   assert.doesNotMatch(
     html,
@@ -400,9 +408,10 @@ test('D11i (r2 #9): mapa del sitio con títulos de artículo sin sufijo « | CAB
   assert.doesNotMatch(html, /Caída de tensión: el cable es el culpable \| CABLE VIVO/);
 });
 
-test('D11j (r2 #11, decisión): «Sin registro» solar sin «30 segundos» es deliberado — el artículo solar no incrusta calculadora; el de caída sí', () => {
+test('D11j (r2 #11, decisión; corrección 11 dic 2026: sin promesa de tiempo en ningún badge): «Sin registro» en ambos artículos — el de caída ya no promete «30 segundos»', () => {
   assert.match(leer(ART_SOLAR), /<span class="meta">Sin registro<\/span>/);
-  assert.match(leer(ART_CAIDA), /<span class="meta">Sin registro · 30 segundos<\/span>/);
+  assert.match(leer(ART_CAIDA), /<span class="meta">Sin registro<\/span>/);
+  assert.doesNotMatch(leer(ART_CAIDA), /30 segundos/);
 });
 
 // ===== D12 — Página «Herramientas que recomiendo» (8 dic 2026) =====
@@ -473,17 +482,20 @@ test('D12c: ningún otro HTML del sitio lleva enlaces de afiliado', () => {
 // ===== D12d — Sección «Herramientas y materiales» Falabella (10 dic 2026) =====
 // 8 productos reales verificados en falabella.com el 10 dic 2026, con
 // enlaces Creators (campaña 16240, cuenta trabajo.felip3). Precios:
-// Bauker $38.990 (bajó de $48.990) y MOVI $14.990 (bajó de $29.990),
-// verificados en el panel el 10 dic 2026. Sin montos ni tasas de
-// comisión publicados en la página. Taladro Bauker: enlace Creators
-// generado, tasa sin confirmar en el panel para Sodimac; se incluye
-// porque la página no publica montos de comisión (decisión del equipo
-// 10 dic 2026; confirmar la tasa con soporte de Creators).
+// Bauker $48.990 (re-verificado 10 dic 2026, 23:49 hora de Chile: el
+// panel lo tenía a $38.990 al desplegar y falabella.com volvió a
+// $48.990 el mismo día; corrección auditoría monetización) y MOVI
+// $14.990 (bajó de $29.990), verificados en el panel el 10 dic 2026.
+// Sin montos ni tasas de comisión publicados en la página. Taladro
+// Bauker: enlace Creators generado, tasa sin confirmar en el panel
+// para Sodimac; se incluye porque la página no publica montos de
+// comisión (decisión del equipo 10 dic 2026; confirmar la tasa con
+// soporte de Creators).
 const CREADORES = [
   ['-6hWJ', 'Truper MUT-202', '$35.490'],
   ['-6hWK', 'Yato YT-2254', '$15.990'],
   ['-6hWL', 'Truper DTJ-7D', '$22.990'],
-  ['-6hWM', 'Bauker 12 V', '$38.990'],
+  ['-6hWM', 'Bauker 12 V', '$48.990'],
   ['-6hWN', 'Philco', '$11.990'],
   ['-6hWO', 'BELUG', '$42.049'],
   ['-6hWP', 'Kit Solar de Emergencia', '$13.990'],
@@ -508,12 +520,13 @@ test('D12d: los 8 enlaces Creators exactos, con precios verificados y sin tasas 
     assert.match(a, /rel="sponsored noopener noreferrer"/);
     assert.match(a, /target="_blank"/);
   }
-  // Precios verificados el 10 dic 2026; el viejo de Bauker ya no está.
+  // Precios verificados el 10 dic 2026; el precio del panel ($38.990)
+  // ya no está: falabella.com lo volvió a $48.990 el mismo día.
   for (const [, , precio] of CREADORES) {
     const rx = precio.replace(/\$/g, '\\$').replace(/\./g, '\\.');
     assert.match(html, new RegExp(rx));
   }
-  assert.doesNotMatch(html, /\$48\.990/);
+  assert.doesNotMatch(html, /\$38\.990/);
   assert.doesNotMatch(html, /\$29\.990/);
   // Sin URLs públicas de falabella.com (todo pasa por Creators) y sin
   // tasas ni montos de comisión publicados.

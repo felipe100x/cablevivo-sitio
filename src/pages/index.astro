@@ -17,15 +17,14 @@
 // Sort explícito por fecha de publicación (auditoría 7 dic 2026: en vivo
 // el orden salía invertido porque getCollection va sin sort).
 import { getCollection } from 'astro:content';
+import { ordenarArticulos } from '../lib/orden-articulos';
 import Layout from '../layouts/Layout.astro';
 import TarjetaContenido from '../components/TarjetaContenido.astro';
 
 const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
 // Orden de publicación (caída 5 dic 2026, solar 6 dic 2026): explícito,
 // para que el orden no dependa del orden interno de la colección.
-const articulosOrdenados = [...articulos].sort(
-  (a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf(),
-);
+const articulosOrdenados = ordenarArticulos(articulos);
 // Tiempo de lectura (8 dic 2026, lote diseño): la misma fórmula del
 // artículo ([...slug].astro: palabras / 240, mínimo 1 min), para que la
 // tarjeta muestre lo mismo que declara el artículo (caída 10 min,
@@ -76,8 +75,9 @@ const jsonLd = JSON.stringify({
 ---
 <Layout
   title="CABLE VIVO | Electricidad y automatización"
-  description="Electricidad y automatización en simple: por qué falla un motor, caída de tensión y cuántos paneles solares necesita tu casa, con calculadoras y norma chilena."
+  description="Tu bomba no arranca y no sabes si es el cable o el motor: guías y calculadoras gratis para encontrar la falla antes de gastar en repuestos. Sin registro."
   canonical={url}
+  image={new URL('/og/og-home.webp', Astro.site).href}
   jsonLd={jsonLd}
 >
   <section class="hero" aria-labelledby="titulo-home">
@@ -86,11 +86,13 @@ const jsonLd = JSON.stringify({
       <h1 id="titulo-home">Tu bomba no arranca: revisa el cable</h1>
       <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
       <p>
-        Hay dos calculadoras gratis, sin registro, y cinco guías con la cuenta
+        Hay dos calculadoras gratis, sin registro, y ocho guías con la cuenta
         completa: por qué no arranca una bomba lejos del tablero, cuántos
         paneles solares necesita una casa, por qué zumba un contactor, por
-        qué la bomba zumba pero no gira y cuánto cuesta instalar paneles
-        solares. Con mediciones, tablas y la norma chilena.
+        qué la bomba zumba pero no gira, cuánto cuesta instalar paneles
+        solares, por qué salta el diferencial cuando llueve, por qué salta
+        el automático y qué subsidios hay para los paneles solares. Con
+        mediciones, tablas y la norma chilena.
       </p>
       <p class="hero-accesos">
         <a class="btn-primario" href="/calculadoras/caida-de-tension/">Calcula la caída de tensión de tu cable</a>

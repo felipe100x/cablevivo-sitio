@@ -1,10 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
+import { ordenarArticulos } from '../../lib/orden-articulos';
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import TarjetaContenido from '../../components/TarjetaContenido.astro';
 const url = new URL('/guias/', Astro.site).href;
-const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
+const articulos = ordenarArticulos(await getCollection('articulos', ({ data }) => data.draft === false));
 // Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo
 // ([...slug].astro: palabras / 240, mínimo 1 min). Minutos del primer
 // artículo de cada categoría: Fallas 10 min, Energía solar 11 min.
@@ -18,8 +19,33 @@ const metaCategoria = (categoria) => {
   const m = minutosCategoria(categoria);
   return `${n} artículo${n === 1 ? '' : 's'} publicado${n === 1 ? '' : 's'}${m ? ` · ${m} min de lectura` : ''}`;
 };
+// Auditoría SEO 10 dic 2026: los índices solo traían BreadcrumbList (de
+// Migas). Se añade CollectionPage + ItemList con las 8 guías publicadas.
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Guías | CABLE VIVO',
+      description:
+        'Guías de electricidad para tu casa: fallas que se diagnostican por el síntoma y energía solar con la cuenta hecha.',
+      url,
+      inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'ItemList',
+      name: 'Guías de CABLE VIVO',
+      itemListElement: articulos.map((a, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: a.data.title.replace(' | CABLE VIVO', ''),
+        url: new URL(`/guias/${a.data.category}/${a.slug.split('/').pop()}/`, Astro.site).href,
+      })),
+    },
+  ],
+});
 ---
-<Layout title="Guías | CABLE VIVO" description="Guías de electricidad y automatización por categoría: fallas, componentes, PLC y energía solar." canonical={url}>
+<Layout title="Guías de electricidad y automatización | CABLE VIVO" description="Guías de electricidad para tu casa: fallas que se diagnostican por el síntoma y energía solar con la cuenta hecha, con mediciones y norma chilena." canonical={url} jsonLd={jsonLd}>
   <Migas items={[{ name: 'Guías' }]} />
   <h1>Guías</h1>
   <p>

@@ -7,15 +7,16 @@
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import { getCollection } from 'astro:content';
+import { ordenarArticulos } from '../../lib/orden-articulos';
 const url = new URL('/mapa-del-sitio/', Astro.site).href;
-const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
+const articulos = ordenarArticulos(await getCollection('articulos', ({ data }) => data.draft === false));
 // Tiempo de lectura (8 dic 2026, lote diseño): misma fórmula del artículo.
 const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
 const categoriaNombre = (c) => (c === 'energia-solar' ? 'Energía solar' : 'Fallas');
 ---
 <Layout
-  title="Mapa del sitio | CABLE VIVO"
-  description="Todas las páginas de CABLE VIVO: guías, calculadoras y artículos publicados."
+  title="Mapa del sitio: todas las páginas | CABLE VIVO"
+  description="Todas las páginas de CABLE VIVO en un lugar: guías de fallas y energía solar, calculadoras gratis y herramientas que se recomiendan."
   canonical={url}
 >
   <Migas items={[{ name: 'Mapa del sitio' }]} />
@@ -26,7 +27,7 @@ const categoriaNombre = (c) => (c === 'energia-solar' ? 'Energía solar' : 'Fall
   <ul>
     <li><a href="/">Inicio</a> — guías, calculadoras y artículos.</li>
     <li><a href="/sobre/">Sobre CABLE VIVO</a> — quién escribe y cómo se verifica.</li>
-    <li><a href="/herramientas-que-recomiendo/">Herramientas que recomiendo</a> — cursos de electricidad, con aviso de afiliado.</li>
+    <li><a href="/herramientas-que-recomiendo/">Herramientas que recomiendo</a> — cursos y herramientas de electricidad, con aviso de afiliado.</li>
   </ul>
 
   <h2>Guías</h2>
@@ -53,7 +54,7 @@ const categoriaNombre = (c) => (c === 'energia-solar' ? 'Energía solar' : 'Fall
   <ul>
     <li><a href="/calculadoras/">Calculadoras</a> — todas las calculadoras del sitio.</li>
     <li><a href="/calculadoras/caida-de-tension/">Calculadora de caída de tensión</a> — sección orientativa según caída de tensión y cuánta tensión llega.</li>
-    <li><a href="/calculadoras/cuantos-paneles-solares/">¿Cuántos paneles solares necesito?</a> — paneles, inversor y baterías.</li>
+    <li><a href="/calculadoras/cuantos-paneles-solares/">¿Cuántos paneles solares necesito?</a> — cuántos paneles según tu consumo mensual y tu comuna.</li>
   </ul>
 
   <details>

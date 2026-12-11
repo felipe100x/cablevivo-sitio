@@ -18,6 +18,10 @@
 // confirmar en el panel para Sodimac; se incluye porque la página no
 // publica montos de comisión (decisión del equipo 10 dic 2026;
 // confirmar la tasa con soporte de Creators; si fuera 0%, se quita).
+// CORRECCIÓN auditoría monetización 10 dic 2026, 23:49: el precio del
+// Bauker en falabella.com volvió a $48.990 (el panel lo tenía a $38.990
+// al desplegar; el 10 dic en la mañana estaba a $48.990). Precio
+// corregido en esta copia; los otros 7 siguen iguales ese día.
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 const url = new URL('/herramientas-que-recomiendo/', Astro.site).href;
@@ -239,7 +243,7 @@ const jsonLd = JSON.stringify({
       21 puntas y soporte magnético. Para perforar y atornillar en
       instalaciones domiciliarias.
     </p>
-    <p>Precio verificado el 10 de diciembre de 2026: $38.990.</p>
+    <p>Precio verificado el 10 de diciembre de 2026: $48.990.</p>
     <p>
       <a
         class="btn-primario"

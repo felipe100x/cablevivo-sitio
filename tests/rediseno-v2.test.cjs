@@ -46,8 +46,13 @@ const leerSrc = (rel) => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
 // acorta a 2–3 líneas con la cifra clave (121 → 51 palabras) y el
 // diagrama de apertura sube antes del TOC. Conteo canónico 2.231 → 2.161
 // (sobre el techo de 2.000 del PLAN §4; se anota, no se recorta
-// contenido aprobado). Nuevo md5 medido con el mismo método.
-const MD5_V7 = 'c847391d238d4e6806853a8c8c6bdf35';
+// contenido aprobado).
+// CAMBIO 11 dic 2026 (auditoría completa, lote fusión): badge 1a
+// «Sin registro · 30 segundos» → «Sin registro» (sin promesa de
+// tiempo) y enlace B1 «equipo adecuado» a herramientas. Conteo
+// canónico 2.161 → 2.158 (scripts/conteo-palabras.mjs). Nuevo md5
+// medido con el mismo método.
+const MD5_V7 = '421dbc5a6bd88bd37b5a11eafc283db6';
 
 const textoVisibleV7 = () => {
   let src = leerSrc('src/content/articulos/fallas/caida-de-tension-cable-largo.mdx');
