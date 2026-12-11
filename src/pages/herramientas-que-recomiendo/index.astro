@@ -22,6 +22,12 @@
 // Bauker en falabella.com volvió a $48.990 (el panel lo tenía a $38.990
 // al desplegar; el 10 dic en la mañana estaba a $48.990). Precio
 // corregido en esta copia; los otros 7 siguen iguales ese día.
+// APLICADO 11 dic 2026 (autorización usuario «sigue adelante pese a la
+// revisión de riesgo en el clon»): intro ampliada a cursos +
+// herramientas; intro de «Herramientas y materiales» con la frase del
+// set; reorden Falabella BELUG 7 / Philco 8 en cuerpo y JSON-LD; tipo
+// de alimentación en las fichas Philco y MOVI (verificado en
+// falabella.com 11 dic); Bauker re-verificado 11 dic: $48.990, en stock.
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 const url = new URL('/herramientas-que-recomiendo/', Astro.site).href;
@@ -71,14 +77,14 @@ const jsonLd = JSON.stringify({
     {
       '@type': 'ListItem',
       position: 7,
-      name: 'Foco Linterna LED Recargable Philco',
-      url: 'https://creators.falabella.com/-6hWN',
+      name: 'Set de 31 Piezas para Electricista BELUG + Maletín',
+      url: 'https://creators.falabella.com/-6hWO',
     },
     {
       '@type': 'ListItem',
       position: 8,
-      name: 'Set de 31 Piezas para Electricista BELUG + Maletín',
-      url: 'https://creators.falabella.com/-6hWO',
+      name: 'Foco Linterna LED Recargable Philco',
+      url: 'https://creators.falabella.com/-6hWN',
     },
     {
       '@type': 'ListItem',
@@ -104,10 +110,10 @@ const jsonLd = JSON.stringify({
   <Migas items={[{ name: 'Herramientas que recomiendo' }]} />
   <h1>Herramientas que recomiendo</h1>
   <p>
-    Cursos para aprender electricidad domiciliaria, recomendados desde lo
-    que se enseña en CABLE VIVO. Son cursos de sus autores, no de CABLE
-    VIVO: el contenido y el precio son los que muestra la página del
-    vendedor al momento de comprar.
+    Aquí encuentras cursos para aprender electricidad domiciliaria y
+    herramientas, materiales y opciones de iluminación de emergencia
+    relacionados con los temas de CABLE VIVO. Los cursos son de sus
+    respectivos autores.
   </p>
   <p class="nota">
     <strong>Aviso de afiliado:</strong> los enlaces de esta página son
@@ -173,7 +179,11 @@ const jsonLd = JSON.stringify({
 
   <h2>Herramientas y materiales</h2>
   <p>
-    Herramientas básicas para trabajar en instalaciones domiciliarias.
+    Herramientas para medir, preparar conductores y montar, más opciones
+    de iluminación para cortes de luz. Si ya tienes herramientas sueltas,
+    revisa qué piezas del set usarías.
+  </p>
+  <p>
     Los precios se verificaron el 10 de diciembre de 2026 y pueden
     cambiar: el precio vigente es el de falabella.com al momento de
     comprar.
@@ -254,24 +264,6 @@ const jsonLd = JSON.stringify({
     </p>
   </section>
 
-  <section aria-labelledby="herramienta-linterna-philco">
-    <h3 id="herramienta-linterna-philco">Foco Linterna LED Recargable Philco</h3>
-    <p>
-      Linterna LED recargable con 4 modos: luz fuerte, suave, emergencia
-      y SOS. Batería de 2.000 mAh con hasta 5 horas en luz fuerte. Para
-      trabajar en tableros y lugares sin luz.
-    </p>
-    <p>Precio verificado el 10 de diciembre de 2026: $11.990.</p>
-    <p>
-      <a
-        class="btn-primario"
-        href="https://creators.falabella.com/-6hWN"
-        target="_blank"
-        rel="sponsored noopener noreferrer"
-      >Ver en Falabella <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
-    </p>
-  </section>
-
   <section aria-labelledby="herramienta-kit-electricista-belug">
     <h3 id="herramienta-kit-electricista-belug">Set de 31 Piezas para Electricista BELUG + Maletín</h3>
     <p>
@@ -284,6 +276,25 @@ const jsonLd = JSON.stringify({
       <a
         class="btn-primario"
         href="https://creators.falabella.com/-6hWO"
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+      >Ver en Falabella <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
+    </p>
+  </section>
+
+  <section aria-labelledby="herramienta-linterna-philco">
+    <h3 id="herramienta-linterna-philco">Foco Linterna LED Recargable Philco</h3>
+    <p>
+      Linterna LED recargable con 4 modos: luz fuerte, suave, emergencia
+      y SOS. Funciona con batería recargable de 2.000 mAh (incluye
+      cargador), con hasta 5 horas en luz fuerte. Para trabajar en
+      tableros y lugares sin luz.
+    </p>
+    <p>Precio verificado el 10 de diciembre de 2026: $11.990.</p>
+    <p>
+      <a
+        class="btn-primario"
+        href="https://creators.falabella.com/-6hWN"
         target="_blank"
         rel="sponsored noopener noreferrer"
       >Ver en Falabella <span class="sr-only">(enlace de afiliado, abre en pestaña nueva)</span></a>
@@ -311,9 +322,10 @@ const jsonLd = JSON.stringify({
   <section aria-labelledby="herramienta-linterna-solar-movi">
     <h3 id="herramienta-linterna-solar-movi">Linterna Recargable con Panel Solar y Cargador Portátil MOVI</h3>
     <p>
-      Linterna LED que se carga por corriente o por sol, y funciona como
-      cargador portátil. Tres modos de luz: frontal, lateral y emergencia.
-      Para cortes de luz y salidas al aire libre.
+      Linterna LED que se carga por corriente o mediante su panel solar
+      incorporado, y funciona como cargador portátil. Tres modos de luz:
+      frontal, lateral y emergencia. Para cortes de luz y salidas al aire
+      libre.
     </p>
     <p>Precio verificado el 10 de diciembre de 2026: $14.990.</p>
     <p>
