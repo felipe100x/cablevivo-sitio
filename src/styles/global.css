@@ -1206,6 +1206,44 @@
     .calculadora-lado > :not(form) { grid-column: 1; min-width: 0; }
     .calculadora-lado > form { grid-column: 2; grid-row: 1 / span 10; min-width: 0; }
     .calculadora-lado > details.diagrama-detalle { position: sticky; top: 1rem; }
+    /* Scroll independiente del dibujo (11 dic 2026, reporte del usuario):
+       el dibujo ya era sticky y se quedaba fijo al bajar el formulario,
+       pero NO tenía scroll propio: en caída mide 954 px y en un viewport
+       de 800 px solo se veía el 82% — su parte de abajo no se alcanzaba
+       nunca, porque la rueda sobre el dibujo bajaba la página entera
+       (scrollY 1200→1800, scrollTop del dibujo 0→0, medido 11 dic) y en
+       móvil el dibujo queda tras ~6.400 px de formulario. Con
+       max-height + overflow-y el dibujo baja por su cuenta cuando es más
+       alto que la pantalla (la rueda sobre él mueve solo el dibujo
+       mientras le quede recorrido); el
+       formulario sigue bajando con la página, así el ejemplo y el método
+       de abajo se alcanzan igual que antes y no hay scroll atrapado.
+       Sin overscroll-behavior: contain a propósito: al llegar el dibujo
+       a su tope, la rueda sigue a la página (encadenamiento estándar);
+       mientras al dibujo le quede recorrido, la página no se mueve.
+       El summary queda fijo arriba del scroll propio (si no, al bajar el
+       dibujo se perdería el título y el cierre del desplegable). Solo
+       escritorio (≥1100 px): en móvil van apilados, con el scroll único
+       de la página, sin cambios. El popover de edición usa la API
+       popover (top-layer, position: fixed al abrirse), así que el
+       overflow del <details> no lo recorta. */
+    .calculadora-lado > details.diagrama-detalle {
+      max-height: calc(100vh - 2rem);
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+    }
+    .calculadora-lado > details.diagrama-detalle > summary {
+      /* top negativo = el margen superior (-0,75 rem): al quedar fijo, la
+         caja del summary arranca justo en el borde del scroll y su fondo
+         tapa lo que baja por debajo. Con top: 0 quedaba una franja de
+         12 px sin fondo y se veían los botones de vista/zoom cortados
+         por la mitad en el borde superior (visto por Gemini 11 dic). */
+      position: sticky; top: -0.75rem; z-index: 1;
+      background: var(--bg);
+      margin: -0.75rem -1rem 0;
+      padding: 0.75rem 1rem;
+    }
     /* En la columna estrecha, datos y resultado se apilan: dos columnas
        de ~250 px no dejan leer el formulario. */
     .calculadora-lado .calc-layout { grid-template-columns: minmax(0, 1fr); }
