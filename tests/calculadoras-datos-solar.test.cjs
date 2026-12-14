@@ -151,7 +151,7 @@ test('S10 — Panel de otra potencia sin área de ficha', () => {
   assert.equal(r.techoNecesario, 11);
   assert.equal(r.areaEstimada, true);
   assert.equal(r.areaPanel, 2.58);
-  assert.ok(r.advertencias.includes(solar.TEXTO_TECHO_ESTIMADO));
+  assert.ok(r.advertencias.some((a) => a.includes('no con la de tu panel de 600 W')));
   // Con área de ficha ingresada, el techo es exacto y no hay advertencia.
   const conArea = solar.estimarSolar({ consumo: 300, potenciaW: 600, hsp: 5.73, pr: 0.80, margen: false, areaPanel: 2.9 });
   assert.equal(conArea.areaEstimada, false);

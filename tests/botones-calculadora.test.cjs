@@ -336,7 +336,7 @@ test('F2.2 v2: precio borrado = sin precio (no vuelve a la referencia); precio e
   assert.equal(fase.estado, 'sin-precio');
   assert.equal(borrado.estimate.total, null);
   assert.equal(borrado.estimate.faltanPrecios, 1);
-  assert.equal(borrado.estimate.totalTexto, 'Total incompleto: faltan 1 precio');
+  assert.equal(borrado.estimate.totalTexto, 'Total incompleto: falta 1 precio');
   const editado = calc.calcularPresupuesto({ version: 2, sistema: 'monofasico', L: 80, S: 2.5, material: 'cobre', precios: { fase: 500 } });
   const faseEd = editado.estimate.partidas.find((x) => x.id === 'fase');
   assert.equal(faseEd.precioUnitario, 500);

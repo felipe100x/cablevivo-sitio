@@ -242,7 +242,14 @@ function estimarSolar(args) {
   const generacionMensual = generacionSistema(paneles, kwhPorPanel);
 
   const advertencias = [];
-  if (areaEstimada) advertencias.push(TEXTO_TECHO_ESTIMADO);
+  if (areaEstimada) {
+    // La nota nombra la potencia elegida (14 dic 2026): con otro panel
+    // no basta decir «referencia de 550 W», hay que decir que el área
+    // supuesta no es la de tu panel.
+    advertencias.push(potenciaW === POTENCIA_REFERENCIA_W
+      ? TEXTO_TECHO_ESTIMADO
+      : 'techo estimado con el área del panel de referencia de 550 W (2,58 m²), no con la de tu panel de ' + String(potenciaW).replace('.', ',') + ' W; usa el área de la ficha de tu modelo para un techo exacto');
+  }
 
   let caben = null;
   let energiaCubiertaTecho = null;
@@ -818,7 +825,7 @@ function calcularPresupuestoSolar(entradas) {
       preciosEnCero: preciosEnCero,
       total: total,
       totalTexto: total === null
-        ? 'Total incompleto: faltan ' + faltan + ' precio' + (faltan === 1 ? '' : 's') + (pendientes > 0 ? ' (' + pendientes + ' con cantidad pendiente)' : '')
+        ? 'Total incompleto: ' + (faltan === 1 ? 'falta 1 precio' : 'faltan ' + faltan + ' precios') + (pendientes > 0 ? ' (' + pendientes + ' con cantidad pendiente)' : '')
         : 'Total estimado de materiales: $' + total.toLocaleString('es-CL'),
       avisos: AVISOS_PRESUPUESTO_SOLAR.slice(),
       disclaimer: DISCLAIMER_PRESUPUESTO_SOLAR,

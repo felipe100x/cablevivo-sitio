@@ -68,7 +68,7 @@ test('P2 — Caída: editar un precio lo marca usuario y recalcula; borrarlo lo 
   const borrado = caida.calcularPresupuesto(Object.assign({}, CASO_CAIDA, { precios: { conduit: '' } }));
   assert.equal(borrado.estimate.partidas.find((x) => x.id === 'conduit').estado, 'sin-precio');
   assert.equal(borrado.estimate.total, null);
-  assert.equal(borrado.estimate.totalTexto, 'Total incompleto: faltan 1 precio');
+  assert.equal(borrado.estimate.totalTexto, 'Total incompleto: falta 1 precio');
   const invalido = caida.calcularPresupuesto(Object.assign({}, CASO_CAIDA, { precios: { fase: -5 } }));
   assert.equal(invalido.estimate.partidas.find((x) => x.id === 'fase').estado, 'precio-invalido');
   assert.equal(invalido.estimate.total, null);
@@ -183,7 +183,7 @@ test('P5 — Solar: escalón de inversor sin precio verificado queda sin precio 
   assert.ok(inv.motivoSinPrecio.includes('Solo los escalones de 2,5 kW'));
   assert.equal(p.estimate.total, null);
   assert.equal(p.estimate.faltanPrecios, 1);
-  assert.equal(p.estimate.totalTexto, 'Total incompleto: faltan 1 precio');
+  assert.equal(p.estimate.totalTexto, 'Total incompleto: falta 1 precio');
   // 8 paneles → 4,4 kWp → motor: 4,4 ÷ 1,2 = 3,67 → escalón 4 kW: también sin precio.
   const p5 = solar.calcularPresupuestoSolar({ version: 2, paneles: 8, potenciaKWp: 4.4, potenciaW: 550 });
   assert.equal(p5.calculatorResult.escalonKw, 4);

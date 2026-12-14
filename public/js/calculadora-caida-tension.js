@@ -960,7 +960,7 @@ function calcularPresupuesto(entradas) {
       preciosEnCero: preciosEnCero,
       total: total,
       totalTexto: total === null
-        ? 'Total incompleto: faltan ' + faltan + ' precio' + (faltan === 1 ? '' : 's') + (pendientes > 0 ? ' (' + pendientes + ' con cantidad pendiente)' : '')
+        ? 'Total incompleto: ' + (faltan === 1 ? 'falta 1 precio' : 'faltan ' + faltan + ' precios') + (pendientes > 0 ? ' (' + pendientes + ' con cantidad pendiente)' : '')
         : 'Total estimado: $' + total.toLocaleString('es-CL'),
       rollos: rollos,
       disclaimer: DISCLAIMER_PRESUPUESTO,

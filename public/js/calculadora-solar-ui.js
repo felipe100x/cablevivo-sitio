@@ -819,6 +819,16 @@
       calcular();
     });
     form.addEventListener('submit', (ev) => { ev.preventDefault(); calcular(); });
+    // Rueda del mouse sobre un campo numérico enfocado (14 dic 2026):
+    // Chrome cambia el valor al desplazar la página con el cursor sobre
+    // el campo (verificado: consumo 300→284 con 16 pasos de rueda, sin
+    // aviso). Se suelta el foco para que la página se desplace y el
+    // valor escrito no se mueva solo.
+    form.addEventListener('wheel', (ev) => {
+      const el = ev.target;
+      if (el && el.matches && el.matches('input[type="number"]') && document.activeElement === el) el.blur();
+    }, { passive: true });
+
 
     // Enlaces de los valores del resultado (delegación): cada dato enlaza
     // a su campo de origen (o a su paso del método, si es calculado). Con
