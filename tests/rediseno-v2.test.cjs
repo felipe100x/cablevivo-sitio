@@ -119,13 +119,16 @@ test('V4 (revisado 6 dic 2026, ronda v3; frente 2, 8 dic 2026, P1-1/P3-1): hero 
   assert.doesNotMatch(home, /<a class="btn-secundario" href="\/guias\/">Guías<\/a>/);
   assert.doesNotMatch(home, /<a class="btn-primario" href="\/calculadoras\/">Calculadoras<\/a>/);
   // La solar es un enlace en texto plano, no un segundo botón.
-  assert.match(home, /O <a href="\/calculadoras\/cuantos-paneles-solares\/">calcula cuántos paneles solares necesita tu casa<\/a>/);
-  // Imagen real (diagrama v3) en vez del esquema unifilar abstracto.
+  assert.match(home, /¿Paneles solares\? <a href="\/calculadoras\/cuantos-paneles-solares\/">Calcula cuántos necesita tu casa<\/a>/);
+  // Innovación ronda 1 (14 dic 2026): el diagrama estático del hero se
+  // reemplaza por una vista previa interactiva con la misma cuenta; la
+  // imagen del diagrama sigue en la tarjeta de la calculadora.
+  assert.match(home, /data-vista-previa/);
   assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg"/);
   assert.doesNotMatch(home, /Esquema unifilar simplificado/);
   assert.doesNotMatch(home, /MAGNÉTICO/);
-  // En móvil la imagen va después de los accesos (orden del DOM).
-  assert.ok(home.indexOf('hero-accesos') < home.indexOf('diagrama-caida.svg'));
+  // En móvil la vista previa va después de los accesos (orden del DOM).
+  assert.ok(home.indexOf('hero-accesos') < home.indexOf('data-vista-previa'));
   // Las calculadoras van por encima de los artículos (el blog baja).
   assert.ok(home.indexOf('<h2>Calculadoras</h2>') < home.indexOf('<h2>Artículos</h2>'), 'Calculadoras antes que Artículos');
   assert.match(home, /href="\/calculadoras\/cuantos-paneles-solares\/"/);

@@ -1281,3 +1281,259 @@
   @media (prefers-reduced-motion: reduce) { .resultado.destello { animation: none; } }
   /* Estado pulsado del botón con el resultado: se fue con el botón,
      omitido el 9 dic 2026 (decisión de diseño del equipo). */
+
+  /* ===== Innovación ronda 1 (14 dic 2026) =====
+     Orden de Felipe: la página seguía demasiado simple. Respuesta sin
+     librerías ni binarios nuevos: el hero pasa a ser un tablero vivo
+     (grafito + retícula técnica + vista previa interactiva de la
+     calculadora), la prueba con fuente gana una banda oscura, las
+     tarjetas responden al tacto/foco y las guías muestran un conductor
+     de progreso. Se mantienen los vetos de bento y scrollytelling.
+     Todo el movimiento es transform/opacity o trazo SVG y se apaga con
+     prefers-reduced-motion. */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    color: #fafaf9;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      radial-gradient(circle at 88% 8%, rgba(255, 212, 0, 0.16), transparent 34%),
+      var(--marca-grafito);
+    background-size: 28px 28px, 28px 28px, auto, auto;
+    border-color: rgba(255, 212, 0, 0.38);
+    border-top-color: var(--marca-amarillo);
+    border-radius: 18px;
+    box-shadow: 0 22px 50px rgba(23, 24, 26, 0.22);
+    padding: 1.25rem;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: linear-gradient(var(--marca-amarillo), var(--acento-cobre));
+  }
+  .hero h1 { color: #ffffff; letter-spacing: -0.025em; }
+  .hero p { color: #e7e5e4; }
+  .hero .hero-marca { color: var(--marca-amarillo); }
+  .hero .hero-sello {
+    background: rgba(255, 212, 0, 0.1);
+    border: 1px solid rgba(255, 212, 0, 0.55);
+    color: var(--marca-amarillo);
+  }
+  .hero .hero-promesa {
+    color: var(--marca-amarillo);
+    font-size: var(--step-2);
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 1rem 0 0.5rem;
+    text-wrap: balance;
+  }
+  .hero .btn-primario {
+    background: var(--marca-amarillo);
+    border-color: var(--marca-amarillo);
+    color: var(--marca-grafito);
+    box-shadow: 0 10px 24px rgba(255, 212, 0, 0.18);
+  }
+  .hero .btn-primario:hover { background: #ffffff; border-color: #ffffff; color: var(--marca-grafito); }
+  .hero a:not(.btn-primario) { color: var(--marca-amarillo); }
+  .hero a:not(.btn-primario):hover { color: #ffffff; }
+  .hero .hero-leyenda { color: #d6d3d1; }
+  @media (min-width: 720px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+  @media (min-width: 900px) {
+    .hero { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 1.5rem; padding: 1.75rem; }
+  }
+
+  .vista-previa {
+    --vp-grosor: 4.5px;
+    --vp-ritmo: 1.8s;
+    align-self: stretch;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 212, 0, 0.34);
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .vista-previa-cabecera { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+  .hero .vista-previa-titulo { color: #ffffff; font-weight: 800; margin: 0; }
+  .hero .vista-previa-supuesto { color: #d6d3d1; font-size: 0.875rem; margin: 0; }
+  .vista-previa-circuito { display: block; width: 100%; height: auto; margin: 0.5rem 0 0.25rem; }
+  .vp-caja { fill: #22252a; stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.5; }
+  .vp-caja-bomba { stroke: rgba(255, 212, 0, 0.65); }
+  .vp-etiqueta { fill: #d6d3d1; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
+  .vp-voltaje { fill: var(--marca-amarillo); font-size: 25px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .vp-cable { fill: #fafaf9; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .vp-conductor { fill: none; stroke-linecap: round; }
+  .vp-conductor-fondo { stroke: #57534e; stroke-width: var(--vp-grosor); }
+  .vp-corriente {
+    stroke: url(#vp-cobre);
+    stroke-width: calc(var(--vp-grosor) + 1px);
+    stroke-dasharray: 2 16;
+    animation: vp-flujo var(--vp-ritmo) linear infinite;
+  }
+  .vp-corriente-vuelta { animation-direction: reverse; }
+  @keyframes vp-flujo { to { stroke-dashoffset: -18; } }
+  .vp-pulso { fill: var(--marca-amarillo); filter: drop-shadow(0 0 5px rgba(255, 212, 0, 0.85)); animation: vp-pulso var(--vp-ritmo) linear infinite; }
+  .vp-pulso-vuelta { animation-direction: reverse; }
+  @keyframes vp-pulso {
+    from { transform: translateX(-142px); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    to { transform: translateX(142px); opacity: 0; }
+  }
+  .vista-previa-controles label,
+  .vista-previa-seccion-titulo { color: #fafaf9; font-weight: 700; margin: 0.75rem 0 0; }
+  .vista-previa-controles output { color: var(--marca-amarillo); font-variant-numeric: tabular-nums; }
+  .vista-previa-controles input[type="range"] { accent-color: var(--marca-amarillo); margin: 0; }
+  .vista-previa-secciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+  .vista-previa-secciones button {
+    min-height: 44px;
+    padding: 0.5rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fafaf9;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+  .vista-previa-secciones button:hover { border-color: var(--marca-amarillo); transform: translateY(-1px); }
+  .vista-previa-secciones button:active { transform: scale(0.97); }
+  .vista-previa-secciones button[aria-pressed="true"] {
+    background: var(--marca-amarillo);
+    border-color: var(--marca-amarillo);
+    color: var(--marca-grafito);
+  }
+  .hero .vista-previa-resultado { color: #ffffff; margin: 1rem 0 0.25rem; font-variant-numeric: tabular-nums; }
+  .vista-previa-resultado strong { color: var(--marca-amarillo); }
+  .vista-previa-resultado span { display: block; color: #fca5a5; font-weight: 700; }
+  .vista-previa[data-estado="cumple"] .vista-previa-resultado span { color: #86efac; }
+  .hero .vista-previa-formula { color: #d6d3d1; font-size: 0.8125rem; margin: 0.25rem 0 0.75rem; }
+  .hero .vista-previa-enlace { font-weight: 800; text-underline-offset: 3px; }
+
+  .prueba-ancha {
+    background: var(--marca-grafito);
+    border-radius: 18px;
+    padding: 1.25rem;
+    margin-top: 1.5rem;
+    box-shadow: 0 18px 42px rgba(23, 24, 26, 0.18);
+  }
+  .prueba-ancha h2 { color: #ffffff; margin-top: 0; }
+  .prueba-ancha .prueba { margin-bottom: 0; }
+  .prueba-ancha .prueba figure {
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(255, 255, 255, 0.16);
+    border-left-color: var(--marca-amarillo);
+    color: #fafaf9;
+  }
+  .prueba-ancha .prueba-cifra { color: var(--marca-amarillo); }
+  .prueba-ancha .prueba figcaption { color: #e7e5e4; }
+  @media (min-width: 1100px) { .prueba-ancha { padding: 1.75rem; } }
+
+  .btn-primario, .btn-secundario, button[type="submit"], .btn {
+    transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .btn-primario:active, .btn-secundario:active, button[type="submit"]:active, .btn:active { transform: scale(0.98); }
+
+  .tarjeta {
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .tarjeta:hover, .tarjeta:focus-within {
+    border-color: var(--acento-cobre);
+    box-shadow: 0 14px 32px rgba(23, 24, 26, 0.13);
+    transform: translateY(-3px);
+  }
+  .tarjeta-visual svg, .tarjeta-visual img { transition: transform 0.22s ease; }
+  .tarjeta:hover .tarjeta-visual svg, .tarjeta:focus-within .tarjeta-visual svg { transform: scale(1.08) rotate(-2deg); }
+  .tarjeta:hover .tarjeta-visual img, .tarjeta:focus-within .tarjeta-visual img { transform: scale(1.04); }
+  .tarjeta-cuerpo h3 a { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+  .pasos li { position: relative; overflow: hidden; }
+  .pasos li::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: linear-gradient(90deg, var(--marca-amarillo), var(--acento-cobre));
+  }
+  .faq-home details { transition: border-color 0.16s ease, background-color 0.16s ease; }
+  .faq-home details[open] { border-color: var(--acento-cobre); background: #fffbeb; }
+  .cta-final {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(255, 212, 0, 0.18), transparent 55%),
+      var(--marca-grafito);
+    border-color: rgba(255, 212, 0, 0.42);
+    color: #fafaf9;
+    box-shadow: 0 18px 42px rgba(23, 24, 26, 0.18);
+  }
+  .cta-final h2 { color: #ffffff; border-left: 0; padding-left: 0; }
+  .cta-final p { color: #e7e5e4; }
+  .cta-final .btn-primario { background: var(--marca-amarillo); border-color: var(--marca-amarillo); color: var(--marca-grafito); }
+  .cta-final .btn-primario:hover { background: #ffffff; border-color: #ffffff; color: var(--marca-grafito); }
+
+  .progreso-lectura {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 4px;
+    z-index: 60;
+    pointer-events: none;
+  }
+  .progreso-lectura span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--acento-cobre), var(--marca-amarillo));
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .respuesta-corta {
+    background: linear-gradient(135deg, #fffbeb, var(--surface) 58%);
+    box-shadow: 0 12px 30px rgba(23, 24, 26, 0.08);
+  }
+  .diagrama { border-top: 4px solid var(--acento-cobre); box-shadow: 0 12px 30px rgba(23, 24, 26, 0.08); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vp-corriente, .vp-pulso { animation: none !important; }
+    .tarjeta:hover, .tarjeta:focus-within,
+    .tarjeta:hover .tarjeta-visual svg, .tarjeta:focus-within .tarjeta-visual svg,
+    .tarjeta:hover .tarjeta-visual img, .tarjeta:focus-within .tarjeta-visual img,
+    .vista-previa-secciones button:hover { transform: none; }
+  }
+
+  /* Corrección voto visual Gemini (14 dic 2026): en móvil la vista
+     previa no puede quedar enterrada tras el enlace solar y la leyenda.
+     El contenedor de texto se vuelve transparente para el grid y la
+     tarjeta interactiva entra justo después del CTA principal, con una
+     primera franja visible en el pantallazo inicial. */
+  @media (max-width: 899px) {
+    .hero > div:first-child { display: contents; }
+    .hero .hero-marca { order: 1; }
+    .hero h1 { order: 2; }
+    .hero .hero-sello { order: 3; justify-self: start; }
+    .hero .hero-promesa { order: 4; }
+    .hero > div:first-child > p:not(.hero-marca):not(.hero-sello):not(.hero-promesa):not(.hero-accesos):not(.hero-secundario):not(.hero-leyenda) { order: 5; }
+    .hero .hero-accesos { order: 6; }
+    .hero .vista-previa { order: 7; }
+    .hero .hero-secundario { order: 8; }
+    .hero .hero-leyenda { order: 9; }
+  }
+  /* Contraste reforzado de textos de apoyo sobre grafito: #E2E8F0 sobre
+     #17181A supera AA con holgura; el cobre queda decorativo. */
+  .hero .vista-previa-supuesto,
+  .hero .vista-previa-formula { color: #e7e5e4; }
+
+  /* Correcciones voto visual GPT (14 dic 2026): resultado con jerarquía,
+     panel sin vacío forzado y diagrama de guía legible en móvil mediante
+     desplazamiento horizontal con pista explícita. */
+  .vista-previa { align-self: center; }
+  .vista-previa-resultado strong { display: block; font-size: var(--step-1); line-height: 1.25; }
+  .vista-previa-resultado span { margin-top: 0.25rem; }
+  .hero .vista-previa-formula { border-top: 1px solid rgba(255, 255, 255, 0.16); padding-top: 0.6rem; }
+  .diagrama-pista { color: var(--text-muted); font-size: 0.875rem; font-weight: 700; margin: 0 0 0.5rem; }
+  @media (max-width: 719px) {
+    .diagrama { overflow-x: auto; overscroll-behavior-x: contain; }
+    .diagrama svg { min-width: 560px; }
+    .diagrama figcaption { min-width: 300px; }
+    .respuesta-corta { padding: 1.1rem 1rem; }
+  }

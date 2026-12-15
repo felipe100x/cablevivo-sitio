@@ -1,0 +1,107 @@
+---
+// Vista previa viva de la calculadora de caída de tensión (innovación
+// ronda 1, 14 dic 2026). No reemplaza la calculadora completa: muestra
+// en el hero el mecanismo central del sitio —mover un dato y ver la
+// cuenta— con la misma fórmula y supuestos declarados del ejemplo
+// (220 V, 10 A en marcha, cobre ρ = 0,0172 Ω·mm²/m a 20 °C).
+// Sin librerías: SVG propio + un script mínimo. Sin JS, el estado
+// inicial ya es correcto (80 m, 2,5 mm² → caen 11,0 V, llegan 209,0 V).
+---
+
+<div class="vista-previa" data-vista-previa>
+  <div class="vista-previa-cabecera">
+    <p class="vista-previa-titulo">Pruébala aquí mismo</p>
+    <p class="vista-previa-supuesto">Ejemplo: bomba de 10 A en marcha, tablero a 220 V.</p>
+  </div>
+
+  <svg class="vista-previa-circuito" viewBox="0 0 520 150" role="img" aria-labelledby="vp-svg-titulo vp-svg-desc">
+    <title id="vp-svg-titulo">Circuito de ejemplo entre el tablero y la bomba</title>
+    <desc id="vp-svg-desc">El tablero entrega 220 V. Al mover la distancia o cambiar la sección del cable, cambia la tensión que llega a la bomba.</desc>
+    <defs>
+      <linearGradient id="vp-cobre" x1="0" x2="1">
+        <stop offset="0" stop-color="#C8752D" />
+        <stop offset="0.55" stop-color="#FFD400" />
+        <stop offset="1" stop-color="#C8752D" />
+      </linearGradient>
+    </defs>
+    <rect x="8" y="28" width="104" height="94" rx="10" class="vp-caja" />
+    <text x="60" y="62" text-anchor="middle" class="vp-etiqueta">TABLERO</text>
+    <text x="60" y="94" text-anchor="middle" class="vp-voltaje">220 V</text>
+    <path d="M112 58 H408" class="vp-conductor vp-conductor-fondo" />
+    <path d="M112 92 H408" class="vp-conductor vp-conductor-fondo" />
+    <path d="M112 58 H408" class="vp-conductor vp-corriente" />
+    <path d="M112 92 H408" class="vp-conductor vp-corriente vp-corriente-vuelta" />
+    <circle cx="260" cy="58" r="5" class="vp-pulso" />
+    <circle cx="260" cy="92" r="5" class="vp-pulso vp-pulso-vuelta" />
+    <text x="260" y="42" text-anchor="middle" class="vp-cable" data-vp-cable>Cable de 80 m · 2,5 mm²</text>
+    <rect x="408" y="28" width="104" height="94" rx="10" class="vp-caja vp-caja-bomba" />
+    <text x="460" y="62" text-anchor="middle" class="vp-etiqueta">BOMBA</text>
+    <text x="460" y="94" text-anchor="middle" class="vp-voltaje" data-vp-final-svg>209,0 V</text>
+  </svg>
+
+  <div class="vista-previa-controles">
+    <label for="vp-distancia">
+      Distancia al tablero: <output for="vp-distancia" data-vp-distancia-salida>80 m</output>
+    </label>
+    <input id="vp-distancia" type="range" min="10" max="150" step="5" value="80" data-vp-distancia />
+
+    <p class="vista-previa-seccion-titulo" id="vp-seccion-titulo">Sección del cable</p>
+    <div class="vista-previa-secciones" role="group" aria-labelledby="vp-seccion-titulo">
+      <button type="button" data-vp-seccion="1.5" aria-pressed="false">1,5 mm²</button>
+      <button type="button" data-vp-seccion="2.5" aria-pressed="true">2,5 mm²</button>
+      <button type="button" data-vp-seccion="4" aria-pressed="false">4 mm²</button>
+      <button type="button" data-vp-seccion="6" aria-pressed="false">6 mm²</button>
+    </div>
+  </div>
+
+  <p class="vista-previa-resultado">
+    <strong data-vp-resultado>Caen 11,0 V (5,0 %): llegan 209,0 V.</strong>
+    <span data-vp-veredicto>Supera el criterio de diseño del 3&nbsp;%.</span>
+  </p>
+  <p class="vista-previa-formula">ΔU = 2 × largo × 0,0172 × 10 A ÷ sección. El 3&nbsp;% es criterio de diseño, no una exigencia chilena para este circuito.</p>
+  <a class="vista-previa-enlace" href="/calculadoras/caida-de-tension/">Abrir la calculadora completa con tus datos</a>
+</div>
+
+<script>
+  (() => {
+    const raiz = document.querySelector('[data-vista-previa]');
+    if (!raiz) return;
+    const distancia = raiz.querySelector('[data-vp-distancia]');
+    const salidaDistancia = raiz.querySelector('[data-vp-distancia-salida]');
+    const botones = [...raiz.querySelectorAll('[data-vp-seccion]')];
+    const cable = raiz.querySelector('[data-vp-cable]');
+    const finalSvg = raiz.querySelector('[data-vp-final-svg]');
+    const resultado = raiz.querySelector('[data-vp-resultado]');
+    const veredicto = raiz.querySelector('[data-vp-veredicto]');
+    let seccion = 2.5;
+    const fmt = (n) => n.toFixed(1).replace('.', ',');
+    const fmtSeccion = (n) => String(n).replace('.', ',');
+
+    function actualizar() {
+      const largo = Number(distancia.value);
+      const caida = (2 * largo * 0.0172 * 10) / seccion;
+      const porcentaje = (caida / 220) * 100;
+      const final = 220 - caida;
+      salidaDistancia.textContent = `${largo} m`;
+      cable.textContent = `Cable de ${largo} m · ${fmtSeccion(seccion)} mm²`;
+      finalSvg.textContent = `${fmt(final)} V`;
+      resultado.textContent = `Caen ${fmt(caida)} V (${fmt(porcentaje)} %): llegan ${fmt(final)} V.`;
+      veredicto.textContent = porcentaje <= 3
+        ? 'Queda dentro del criterio de diseño del 3\u00a0%.'
+        : 'Supera el criterio de diseño del 3\u00a0%.';
+      raiz.style.setProperty('--vp-grosor', `${2 + seccion}px`);
+      raiz.style.setProperty('--vp-ritmo', `${Math.max(0.9, 2.4 - porcentaje / 8)}s`);
+      raiz.dataset.estado = porcentaje <= 3 ? 'cumple' : 'supera';
+    }
+
+    distancia.addEventListener('input', actualizar);
+    botones.forEach((boton) => {
+      boton.addEventListener('click', () => {
+        seccion = Number(boton.dataset.vpSeccion);
+        botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+        actualizar();
+      });
+    });
+    actualizar();
+  })();
+</script>

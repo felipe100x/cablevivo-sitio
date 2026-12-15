@@ -152,6 +152,7 @@ const jsonLd = JSON.stringify({
 <!-- Punto 10 (auditoría continua 6 dic 2026): las palabras clave
      salen de la línea visible y pasan al <head> como meta (BaseHead). -->
 <Layout title={entry.data.title} description={entry.data.description} canonical={url} image={new URL(`/og/og-${entry.slug.split('/').pop()}.webp`, Astro.site).href} jsonLd={jsonLd} keywords={entry.data.keywords} ogType="article" publishedTime={entry.data.pubDate.toISOString()} modifiedTime={(entry.data.updatedDate ?? entry.data.pubDate).toISOString()}>
+  <div class="progreso-lectura" aria-hidden="true"><span data-progreso-lectura></span></div>
   <nav class="breadcrumbs" aria-label="Migas de pan">
     <a href="/">Inicio</a> › <a href="/guias/">Guías</a> ›
     <a href={categoriaHref}>{categoriaNombre}</a> › {entry.data.title.replace(' | CABLE VIVO', '')}
@@ -297,6 +298,29 @@ const jsonLd = JSON.stringify({
         });
       }, { threshold: 0.5 });
       els.forEach(function (el) { ob.observe(el); });
+    })();
+
+    // Innovación ronda 1 (14 dic 2026): conductor de progreso de lectura.
+    // Solo transforma una barra fija; no mueve contenido ni bloquea el
+    // desplazamiento. Sin transición con prefers-reduced-motion (CSS).
+    (function () {
+      var barra = document.querySelector('[data-progreso-lectura]');
+      if (!barra) return;
+      var pendiente = false;
+      function pintar() {
+        pendiente = false;
+        var maximo = document.documentElement.scrollHeight - window.innerHeight;
+        var avance = maximo > 0 ? Math.min(window.scrollY / maximo, 1) : 0;
+        barra.style.transform = 'scaleX(' + avance + ')';
+      }
+      function pedir() {
+        if (pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(pintar);
+      }
+      window.addEventListener('scroll', pedir, { passive: true });
+      window.addEventListener('resize', pedir);
+      pintar();
     })();
   </script>
 </Layout>
