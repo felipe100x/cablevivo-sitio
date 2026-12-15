@@ -456,6 +456,17 @@ const { panelLateral = false } = Astro.props;
         <section class="solar-cotizacion" aria-labelledby="solar-cotizacion-titulo">
           <h3 id="solar-cotizacion-titulo">Pide tu cotización</h3>
           <p>La calculadora es gratis y sin registro, y el resultado ya lo tienes arriba. Si quieres que un instalador certificado SEC clase A te cotice la instalación con estos números, envíale el resultado por WhatsApp o por correo: el mensaje ya trae el consumo, la comuna, los paneles y la potencia.</p>
+          <!-- Consentimiento explícito del embudo de leads (15 dic 2026):
+               sin marcar la casilla no se envía la cotización. El mensaje
+               lleva un código CV-XXXXXX generado en el navegador para
+               rastrear el lead hasta el cierre. -->
+          <p class="campo-ayuda">
+            <label>
+              <input type="checkbox" id="solar-cotizar-consentimiento" />
+              Al enviar, aceptas que CABLE VIVO comparta tu comuna, consumo y resultado con un instalador de tu zona para cotizarte. Sin spam; puedes pedir que borremos tus datos cuando quieras.
+            </label>
+          </p>
+          <p id="solar-cotizar-aviso" class="campo-ayuda" role="alert" hidden></p>
           <p class="calc-acciones">
             <button type="button" class="btn-primario" id="solar-cotizar-whatsapp">Pedir cotización por WhatsApp</button>
             <button type="button" class="btn-secundario" id="solar-cotizar-correo">Pedir cotización por correo</button>

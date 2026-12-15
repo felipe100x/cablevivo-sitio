@@ -1082,9 +1082,46 @@
     // mensaje que los botones de arriba, con una primera línea que dice
     // que es una cotización. Reusa lineasMensajeSolar: resultado, datos
     // y síntoma; sin precios inventados y sin bloquear el resultado.
+    // Embudo de leads (15 dic 2026): consentimiento explícito antes de
+    // enviar y código de atribución CV-XXXXXX generado en el navegador
+    // (uno por visita, para que WhatsApp y correo lleven el mismo).
+    let codigoCotizacion = null;
+    function obtenerCodigoCotizacion() {
+      if (!codigoCotizacion) {
+        const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        let sufijo = '';
+        const buf = new Uint8Array(6);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(buf);
+          for (let i = 0; i < 6; i++) sufijo += chars[buf[i] % chars.length];
+        } else {
+          for (let i = 0; i < 6; i++) sufijo += chars[Math.floor(Math.random() * chars.length)];
+        }
+        codigoCotizacion = 'CV-' + sufijo;
+      }
+      return codigoCotizacion;
+    }
+
+    function consentimientoCotizacionOk() {
+      const casilla = $('solar-cotizar-consentimiento');
+      const aviso = $('solar-cotizar-aviso');
+      if (casilla && !casilla.checked) {
+        if (aviso) {
+          aviso.textContent = 'Marca la casilla de consentimiento para enviar tu cotización: así autorizas que compartamos tu comuna, consumo y resultado con un instalador de tu zona.';
+          aviso.hidden = false;
+        }
+        casilla.focus();
+        return false;
+      }
+      if (aviso) aviso.hidden = true;
+      return true;
+    }
+
     function lineasMensajeCotizacion(d) {
       return [
         'Quiero pedir una cotización para instalar paneles solares en mi casa.',
+        'Código de cotización: ' + obtenerCodigoCotizacion(),
+        'Acepto que CABLE VIVO comparta mi comuna, consumo y resultado con un instalador de mi zona para cotizarme.',
         '',
       ].concat(lineasMensajeSolar(d));
     }
@@ -1092,6 +1129,7 @@
     const btnCotizarWhatsapp = $('solar-cotizar-whatsapp');
     if (btnCotizarWhatsapp) {
       btnCotizarWhatsapp.addEventListener('click', () => {
+        if (!consentimientoCotizacionOk()) return;
         if (!ultimoValido || !ultimoTexto || !ultimoResultado) {
           btnCotizarWhatsapp.textContent = 'Nada que enviar: revisa los valores';
           setTimeout(() => { btnCotizarWhatsapp.textContent = 'Pedir cotización por WhatsApp'; }, 3000);
@@ -1105,6 +1143,7 @@
     const btnCotizarCorreo = $('solar-cotizar-correo');
     if (btnCotizarCorreo) {
       btnCotizarCorreo.addEventListener('click', () => {
+        if (!consentimientoCotizacionOk()) return;
         if (!ultimoValido || !ultimoTexto || !ultimoResultado) {
           btnCotizarCorreo.textContent = 'Nada que enviar: revisa los valores';
           setTimeout(() => { btnCotizarCorreo.textContent = 'Pedir cotización por correo'; }, 3000);
