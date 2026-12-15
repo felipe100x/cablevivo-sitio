@@ -242,6 +242,26 @@
       if (porGrupoDibujo.bomba && porGrupoDibujo.bomba[1])
         porGrupoDibujo.bomba[1].textContent =
           'U final = ' + fmt(Math.max(0, est.Ufinal), 1) + ' V';
+      // Etiqueta vieja (13 dic 2026): los nombres accesibles (aria-label
+      // del SVG y de cada parte) eran texto estático del HTML y quedaban
+      // con los valores del ejemplo (80 m, 11,0 V, 209,0 V) aunque el
+      // texto visible y el resultado ya mostraran los nuevos. Se
+      // actualizan aquí, desde el mismo estado que el resto.
+      svg.setAttribute('aria-label', 'Diagrama del circuito: tablero, cable de ' +
+        fmt(est.L, 0) + ' metros y bomba');
+      partes.forEach(function (g) {
+        var parte = g.getAttribute('data-parte');
+        if (parte === 'tablero')
+          g.setAttribute('aria-label', 'Tablero, U = ' + fmt(est.U, 0) +
+            ' V: tensión de alimentación');
+        else if (parte === 'cable')
+          g.setAttribute('aria-label', 'Cable · ' + fmt(est.L, 0) + ' m, ΔU ' +
+            fmt(est.dU, 1) + ' V (' + fmt(est.dU_pct, 1) +
+            ' %): longitud, sección y resistividad');
+        else if (parte === 'bomba')
+          g.setAttribute('aria-label', 'Bomba, U final = ' +
+            fmt(Math.max(0, est.Ufinal), 1) + ' V: carga, tensión que llega');
+      });
       var desc = svg.querySelector('desc');
       if (desc) desc.textContent = 'El tablero alimenta con ' + fmt(est.U, 0) +
         ' V; el cable de ' + fmt(est.L, 0) + ' metros y ' + fmt(est.S, 1) +
@@ -309,6 +329,20 @@
         fichaTitulo.textContent = t.titulo;
         fichaCuerpo.textContent = t.cuerpo;
         if (popoverAbierto) sincronizarPopover(est);
+      } else if (!modoNumeros) {
+        // Sin parte seleccionada, el resumen bajo «Selecciona una parte
+        // del dibujo» muestra los valores ACTUALES (13 dic 2026): antes
+        // era texto genérico y el único resumen con cifras era el
+        // nombre accesible viejo, que contradecía al resultado.
+        fichaTitulo.textContent = 'Selecciona una parte del dibujo';
+        fichaCuerpo.textContent = est.valido
+          ? 'Ahora: cable de ' + fmt(est.L, 0) + ' m, caída ' + fmt(est.dU, 1) +
+            ' V (' + fmt(est.dU_pct, 1) + ' %); llegan ' +
+            textoUfinal(est.Ufinal) + '. Selecciona el tablero, el cable o ' +
+            'la bomba para ver sus datos. Al activarla, el campo aparece ' +
+            'junto al dibujo, sin desplazar la página.'
+          : 'Revisa los valores de la calculadora. Selecciona el tablero, ' +
+            'el cable o la bomba para ver sus datos.';
       }
       // Punto 7 (r2): en Vista números no hay dibujo visible; la ficha
       // no puede decir «activa la bomba para editar junto al dibujo».
@@ -829,11 +863,9 @@
         cerrarZoom(false);
         refrescar();
       } else if (!seleccionada) {
-        // Sin parte seleccionada, la ficha vuelve a su texto inicial (en
-        // números se pisó con el texto estático; con parte seleccionada
-        // refrescar() ya la reescribe con sus datos).
-        fichaTitulo.textContent = 'Selecciona una parte del dibujo';
-        fichaCuerpo.textContent = 'Selecciona el tablero, el cable o la bomba para ver sus datos. Al activarla, el campo aparece junto al dibujo, sin desplazar la página.';
+        // Sin parte seleccionada, refrescar() reescribe el resumen con
+        // los valores actuales (no el texto inicial del HTML).
+        refrescar();
       } else {
         refrescar();
       }
