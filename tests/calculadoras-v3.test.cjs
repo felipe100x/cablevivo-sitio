@@ -47,13 +47,13 @@ test('V3-11: home — una sola acción principal + imagen real del diagrama v3; 
   const home = leer(HOME);
   assert.match(home, /<a class="btn-primario" href="\/calculadoras\/caida-de-tension\/">Calcula la caída de tensión de tu cable<\/a>/);
   assert.doesNotMatch(home, /btn-secundario/);
-  assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg"/);
-  assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg"/);
+  assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg\?v=[0-9a-f]+"/);
+  assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg\?v=[0-9a-f]+"/);
   assert.ok(home.indexOf('<h2>Calculadoras</h2>') < home.indexOf('<h2>Artículos</h2>'));
   // Las miniaturas también están en el índice de calculadoras.
   const indice = leer('calculadoras/index.html');
-  assert.match(indice, /<img[^>]*src="\/img\/diagrama-caida\.svg"/);
-  assert.match(indice, /<img[^>]*src="\/img\/casa-solar\.svg"/);
+  assert.match(indice, /<img[^>]*src="\/img\/diagrama-caida\.svg\?v=[0-9a-f]+"/);
+  assert.match(indice, /<img[^>]*src="\/img\/casa-solar\.svg\?v=[0-9a-f]+"/);
 });
 
 test('V3-12: batería con +/−, símbolo e inversor con línea (ítem 2 Gemini)', () => {

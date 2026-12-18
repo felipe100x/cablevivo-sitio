@@ -1,0 +1,6 @@
+# Caché corta para imágenes sin huella en el nombre (18 dic 2026):
+# los SVG de /img se redibujan con la misma URL y el navegador de
+# Felipe sirvió la versión vieja por la caché de 4 h por defecto.
+# Las tarjetas además llevan ?v=<hash> para saltar la caché ya guardada.
+/img/*
+  Cache-Control: public, max-age=3600, must-revalidate

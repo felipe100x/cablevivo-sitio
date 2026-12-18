@@ -124,7 +124,7 @@ test('V4 (revisado 6 dic 2026, ronda v3; frente 2, 8 dic 2026, P1-1/P3-1): hero 
   // reemplaza por una vista previa interactiva con la misma cuenta; la
   // imagen del diagrama sigue en la tarjeta de la calculadora.
   assert.match(home, /data-vista-previa/);
-  assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg"/);
+  assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg\?v=[0-9a-f]+"/);
   assert.doesNotMatch(home, /Esquema unifilar simplificado/);
   assert.doesNotMatch(home, /MAGNÉTICO/);
   // En móvil la vista previa va después de los accesos (orden del DOM).
@@ -132,7 +132,7 @@ test('V4 (revisado 6 dic 2026, ronda v3; frente 2, 8 dic 2026, P1-1/P3-1): hero 
   // Las calculadoras van por encima de los artículos (el blog baja).
   assert.ok(home.indexOf('<h2>Calculadoras</h2>') < home.indexOf('<h2>Artículos</h2>'), 'Calculadoras antes que Artículos');
   assert.match(home, /href="\/calculadoras\/cuantos-paneles-solares\/"/);
-  assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg"/);
+  assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg\?v=[0-9a-f]+"/);
 });
 
 test('V5: tarjetas ilustradas por tema (rediseño 18 dic 2026), solo páginas publicadas', () => {

@@ -134,8 +134,8 @@ test('F1-9: tarjetas ilustradas por tema (rediseño 18 dic 2026, orden de Felipe
   assert.match(css, /\.tarjeta--contactor \.tarjeta-visual/);
   assert.match(css, /\.tarjeta--paneles \.tarjeta-visual/);
   const home = leer('index.html');
-  assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg"[^>]*class="tarjeta-recorte-tablero"/);
-  assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg"[^>]*class="tarjeta-recorte-paneles"/);
+  assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg\?v=[0-9a-f]+"[^>]*class="tarjeta-recorte-tablero"/);
+  assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg\?v=[0-9a-f]+"[^>]*class="tarjeta-recorte-paneles"/);
   // Cada guía lleva su ilustración por tema, no el icono repetido.
   assert.match(home, /<article class="tarjeta tarjeta--contactor">/);
   assert.match(home, /<article class="tarjeta tarjeta--diferencial">/);
