@@ -537,9 +537,9 @@ test('B4 — Casa v3: dos vertientes, paneles en fila sobre la pendiente frontal
   const comp = leerSrc('src/components/CasaSolar.astro');
   const techo = comp.match(/<polygon points="([^"]+)" class="techo" \/>/)[1]
     .trim().split(/\s+/).map((s) => s.split(',').map(Number));
-  assert.deepEqual(techo, [[130, 310], [190, 200], [480, 200], [400, 310]]);
+  assert.deepEqual(techo, [[130, 300], [175, 215], [465, 215], [400, 300]]); // redibujo 18 dic 2026: techo/muro 0,61 (orden de Felipe, estudio GPT)
   // El alero (y=310) coincide con el borde superior del muro.
-  assert.match(comp, /<rect x="150" y="310" width="250" height="120" class="muro" \/>/);
+  assert.match(comp, /<rect x="150" y="300" width="250" height="140" class="muro" \/>/);
   const dentro = (px, py, poly) => {
     let c = false;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -563,8 +563,8 @@ test('B4 — Casa v3: dos vertientes, paneles en fila sobre la pendiente frontal
   // geometría v3): se recalculan con la fórmula de solar-diagrama.js y se
   // comparan vértice a vértice.
   const js = leerSrc('public/js/solar-diagrama.js');
-  assert.match(js, /return \[130 \+ 60 \* u \+ 270 \* v, 310 - 110 \* u\];/);
-  const punto = (u, v) => [130 + 60 * u + 270 * v, 310 - 110 * u];
+  assert.match(js, /return \[130 \+ 45 \* u \+ 270 \* v, 300 - 85 \* u\];/);
+  const punto = (u, v) => [130 + 45 * u + 270 * v, 300 - 85 * u];
   const esquinas = (indice, mostrar) => {
     const cols = Math.min(5, mostrar), rows = Math.ceil(mostrar / cols);
     const dv = 0.90 / cols, du = 0.80 / rows;
@@ -582,10 +582,10 @@ test('B4 — Casa v3: dos vertientes, paneles en fila sobre la pendiente frontal
   // la pendiente y la tapa sobresale por arriba (emerge, no flota).
   const lado = comp.match(/<polygon points="([^"]+)" class="techo-lado" \/>/)[1]
     .trim().split(/\s+/).map((s) => s.split(',').map(Number));
-  assert.deepEqual(lado, [[400, 310], [480, 200], [540, 240], [460, 340]]);
+  assert.deepEqual(lado, [[400, 300], [465, 215], [510, 241], [445, 326]]);
   const chim = comp.match(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" class="chimenea" \/>/);
   const [cx, cy, cw, ch] = chim.slice(1).map(Number);
-  assert.deepEqual([cx, cy, cw, ch], [494, 206, 22, 46]);
+  assert.deepEqual([cx, cy, cw, ch], [472, 196, 18, 38]);
   assert.ok(dentro(cx, cy + ch, lado) && dentro(cx + cw, cy + ch, lado),
     'la base de la chimenea no nace dentro de la vertiente opuesta');
   const solapa = paneles.some((pts) => {
@@ -603,12 +603,12 @@ test('B4 — Casa v3: dos vertientes, paneles en fila sobre la pendiente frontal
   // vertical; cada rótulo va a la derecha de su aparato, con su guía.
   // (Corrección 6 dic 2026: el grupo con escala 1,2 cortaba el
   // «Inversor»; todo el grupo se movió 8 px a la izquierda.)
-  assert.match(comp, /<text x="416" y="382" text-anchor="middle" class="borne-simbolo">\+<\/text>/);
-  assert.match(comp, /<text x="430" y="382" text-anchor="middle" class="borne-simbolo">−<\/text>/);
-  assert.match(comp, /<line x1="420" y1="404" x2="420" y2="420" class="bateria-simbolo-largo" \/>/);
-  assert.match(comp, /<line x1="430" y1="409" x2="430" y2="415" class="bateria-simbolo-corto" \/>/);
-  assert.match(comp, /<rect x="406" y="330" width="30" height="40"[^>]*class="inversor" \/>/);
-  assert.match(comp, /<line x1="421" y1="370" x2="421" y2="382" class="cable-bateria" \/>/);
+  assert.match(comp, /<text x="414" y="382" text-anchor="middle" class="borne-simbolo">\+<\/text>/);
+  assert.match(comp, /<text x="428" y="382" text-anchor="middle" class="borne-simbolo">−<\/text>/);
+  assert.match(comp, /<line x1="418" y1="405" x2="418" y2="423" class="bateria-simbolo-largo" \/>/);
+  assert.match(comp, /<line x1="428" y1="410" x2="428" y2="418" class="bateria-simbolo-corto" \/>/);
+  assert.match(comp, /<rect x="404" y="330" width="30" height="40"[^>]*class="inversor" \/>/);
+  assert.match(comp, /<line x1="419" y1="370" x2="419" y2="382" class="cable-bateria" \/>/);
   assert.match(comp, />Inversor<\/text>/);
   // C2 (6 dic 2026) + ronda v4 B3 + v4-opt D5: los dos rótulos van a 16 px
   // (.etiqueta-dibujo-chica), como LLAMADAS EXTERNAS con línea guía, fuera

@@ -47,7 +47,19 @@
     <svg id="diagrama-svg" viewBox="0 0 560 430" role="group" aria-label="Diagrama del circuito: tablero, cable de 80 metros y bomba">
 <title>Esquema del circuito: tablero, cable y bomba</title>
   <desc>El tablero alimenta con 220 V; el cable de 80 metros y 2,5 mm² pierde 11,0 V; a la bomba llegan 209,0 V. Esquema no a escala.</desc>
+  <!-- Redibujo 18 dic 2026 (orden de Felipe: dibujo desproporcionado;
+       estudio GPT sobre capturas): fondo suave, cable fino (22→13),
+       bomba sin anillo amarillo tipo blanco, colores petróleo/cobre
+       sobrios. Geometría e interactividad intactas. -->
+  <defs>
+    <linearGradient id="diagrama-fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3f1" />
+      <stop offset="1" stop-color="#f7f2e6" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="560" height="430" fill="url(#diagrama-fondo)" />
   <!-- Suelo -->
+  <rect x="16" y="340" width="528" height="10" class="diagrama-suelo-banda" />
   <line x1="16" y1="340" x2="544" y2="340" class="diagrama-suelo" />
   <ellipse cx="80" cy="342" rx="62" ry="6" class="diagrama-sombra" />
   <ellipse cx="442" cy="342" rx="88" ry="6" class="diagrama-sombra" />
@@ -117,7 +129,7 @@
   </g>
   <!-- Bomba centrífuga de superficie, vista lateral: motor con aletas + voluta con descarga arriba y succión al costado -->
   <g class="diagrama-parte" data-parte="bomba" tabindex="0" role="button" aria-label="Bomba, U final = 209,0 V: carga, tensión que llega">
-    <rect x="344" y="322" width="196" height="10" rx="2" class="bomba-base" />
+    <rect x="348" y="324" width="188" height="7" rx="2" class="bomba-base" />
     <rect x="356" y="310" width="12" height="12" class="bomba-pata" />
     <rect x="470" y="310" width="12" height="12" class="bomba-pata" />
     <circle cx="362" cy="327" r="2" class="bomba-perno" />
@@ -133,7 +145,7 @@
     <rect x="454" y="196" width="16" height="44" class="bomba-tubo" />
     <rect x="448" y="188" width="28" height="10" rx="2" class="bomba-brida" />
     <circle cx="462" cy="272" r="36" class="bomba-voluta" />
-    <circle cx="462" cy="272" r="20" fill="none" stroke="#ffd400" stroke-width="2.5" opacity="0.8" />
+    <circle cx="462" cy="272" r="21" class="bomba-voluta-interior" />
     <circle cx="462" cy="272" r="10" class="bomba-buje" />
     <circle cx="462" cy="272" r="3.5" class="bomba-eje" />
     <rect x="494" y="262" width="34" height="20" class="bomba-tubo" />

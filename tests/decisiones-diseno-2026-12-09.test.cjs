@@ -50,14 +50,14 @@ test('D9-3: diagramas en paleta de marca — hilos y voluta cobre, paneles grafi
   const css = leerSrc('src/styles/global.css');
   assert.match(css, /\.tablero-hilo-cobre \{ stroke: #c8752d;/);
   assert.doesNotMatch(css, /\.tablero-hilo-azul/);
-  assert.match(css, /\.bomba-voluta \{ fill: #c8752d; stroke: #8a4d12;/);
+  assert.match(css, /\.bomba-voluta \{ fill: #b85f3c; stroke: #8a4d12;/); // redibujo 18 dic 2026: cobre sobrio, paleta anterior derogada por Felipe
   assert.match(css, /\.diagrama-popover \{[^}]*border: 2px solid #c8752d;/);
   assert.match(css, /\.sol \{ fill: #ffd400; stroke: #c8752d;/);
   assert.match(css, /\.rayo \{ stroke: #c8752d;/);
-  assert.match(css, /\.casa-panel \{ fill: #17181a;/);
-  assert.match(css, /\.casa-panel\.seleccionado \{[^}]*fill: #c8752d;/);
-  assert.match(css, /\.casa-celda \{ stroke: #ffd400;/);
-  assert.match(css, /\.ventana \{ fill: #e7e2d9; stroke: #a39a8f;/);
+  assert.match(css, /\.casa-panel \{ fill: #243f49;/); // redibujo 18 dic 2026: panel petróleo (estudio GPT)
+  assert.match(css, /\.casa-panel\.seleccionado \{[^}]*fill: #2e5563;/); // redibujo 18 dic 2026: seleccionado sin bloque naranja
+  assert.match(css, /\.casa-celda \{ stroke: #779098;/); // redibujo 18 dic 2026: celdas sutiles
+  assert.match(css, /\.ventana \{ fill: #cfdde2; stroke: #7a8a90;/); // redibujo 18 dic 2026: vidrio celeste suave
   assert.match(css, /\.resultado-enlace \{[^}]*color: var\(--marca-amarillo\);/);
   // Enlaces del resultado (panel oscuro): amarillo de marca, no azul
   // claro #93C5FD; el hover es ámbar claro, visible sobre grafito.

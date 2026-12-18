@@ -58,12 +58,13 @@
     return 'Se muestran ' + mostrar + ' paneles';
   }
 
-  // Plano del techo v3 (pendiente frontal norte, dos vertientes):
-  // A(130,310) B(190,200) C(480,200) D(400,310).
+  // Plano del techo (redibujo 18 dic 2026, orden de Felipe + estudio GPT:
+  // muro más alto, techo menos dominante): pendiente frontal norte,
+  // A(130,300) B(175,215) C(465,215) D(400,300).
   // point(u,v) = A + u*(B-A) + v*(D-A): u sube la pendiente, v va por
   // el alero (horizontal). La chimenea vive en la vertiente opuesta.
   function punto(u, v) {
-    return [130 + 60 * u + 270 * v, 310 - 110 * u];
+    return [130 + 45 * u + 270 * v, 300 - 85 * u];
   }
   function esquinasPanel(indice, mostrar) {
     // Retícula v3: du y dv desacoplados. El min() acoplado de v2 dejaba
