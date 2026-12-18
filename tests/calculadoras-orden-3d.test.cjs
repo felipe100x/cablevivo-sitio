@@ -616,13 +616,13 @@ test('B4 — Casa v3: dos vertientes, paneles en fila sobre la pendiente frontal
   // (x=444, y=354, con guía 436→442); «Batería» a la derecha del banco
   // (x=450, y=416, con guía 442→448). La «Batería» sigue con el texto
   // corto (el largo del banco vive en el pie HTML #casa-bateria-pie).
-  assert.match(comp, /<text x="444" y="354" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor<\/text>/);
-  assert.match(comp, /<line x1="436" y1="350" x2="442" y2="350" class="etiqueta-guia" \/>/);
-  const bat = comp.match(/<text x="(\d+)" y="(\d+)" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería<\/text>/);
+  assert.match(comp, /<text x="394" y="356" text-anchor="end" class="etiqueta-dibujo etiqueta-dibujo-chica"[^>]*>Inversor<\/text>/);
+  assert.match(comp, /<line x1="402" y1="350" x2="396" y2="350" class="etiqueta-guia" \/>/);
+  const bat = comp.match(/<text x="(\d+)" y="(\d+)" text-anchor="end" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto"[^>]*>Batería<\/text>/);
   assert.ok(bat, 'etiqueta Batería: corta, 16 px, a la derecha del banco');
   const batX = Number(bat[1]);
   const batY = Number(bat[2]);
-  assert.equal(batX, 450, 'etiqueta Batería en x=' + batX + ', debe ir en 450 (a la derecha del banco)');
+  assert.equal(batX, 394, 'etiqueta Batería en x=' + batX + ', debe ir en 394 (a la izquierda del banco, voto GPT 18 dic)');
   assert.ok(batY > 400 && batY < 430, 'etiqueta Batería en y=' + batY + ', debe ir a media altura del banco');
 });
 

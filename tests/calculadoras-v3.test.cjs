@@ -377,8 +377,8 @@ test('V3-25: condiciones C1–C3 del equipo (6 dic 2026) — Norte centrado, Inv
   // Corrección 6 dic 2026 (verificación con captura): el grupo con
   // escala 1,2 cortaba el «Inversor» (terminaba en 565,8 del viewBox de
   // 560); todo el grupo se movió 8 px a la izquierda (444/450).
-  assert.match(casa, /<text x="444" y="354" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor<\/text>/);
-  assert.match(casa, /<text x="450" y="416" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería<\/text>/);
+  assert.match(casa, /<text x="394" y="356" text-anchor="end" class="etiqueta-dibujo etiqueta-dibujo-chica"[^>]*>Inversor<\/text>/);
+  assert.match(casa, /<text x="394" y="418" text-anchor="end" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto"[^>]*>Batería<\/text>/);
   // C3: plural condicional en el déficit (techo 6×4, 5 elegidos → déficit 1).
   const ui = leerSrc('public/js/calculadora-solar-ui.js');
   assert.match(ui, /Quedaría 1 panel sin espacio estimado/);

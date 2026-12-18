@@ -67,6 +67,11 @@ En Santiago, junio tiene 3,45 horas sol pico y enero 7,68; el mismo panel genera
 
 <figure class="diagrama">
   <svg viewBox="0 0 640 340" role="img" aria-label="Gráfico: un panel de 550 W en Santiago genera 45,5 kWh en junio y 101,4 kWh en enero; la casa consume 300 kWh al mes.">
+    <defs>
+      <linearGradient id="barra-solar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#355663" /><stop offset="1" stop-color="#17343c" />
+      </linearGradient>
+    </defs>
     <line x1="48" y1="280" x2="608" y2="280" stroke="#17181a" stroke-width="2" />
     <line x1="48" y1="200" x2="608" y2="200" stroke="#e7e2d9" stroke-width="1" />
     <line x1="48" y1="120" x2="608" y2="120" stroke="#e7e2d9" stroke-width="1" />
@@ -77,10 +82,18 @@ En Santiago, junio tiene 3,45 horas sol pico y enero 7,68; el mismo panel genera
     <text x="40" y="46" text-anchor="end" font-size="16" fill="#3d3a36">300</text>
     <line x1="48" y1="40" x2="608" y2="40" stroke="#c8752d" stroke-width="2.5" stroke-dasharray="8 6" />
     <text x="48" y="30" font-size="20" font-weight="700" fill="#b45309">Consumo de la casa: 300 kWh/mes</text>
-    <rect x="150" y="243.6" width="110" height="36.4" fill="#17181a" />
+    <ellipse cx="205" cy="283" rx="66" ry="5" fill="#17343c" opacity="0.16" />
+    <polygon points="260,243.6 270,236.6 270,273 260,280" fill="#0f2229" />
+    <polygon points="150,243.6 160,236.6 270,236.6 260,243.6" fill="#4b6a75" />
+    <rect x="150" y="243.6" width="110" height="36.4" fill="url(#barra-solar)" />
+    <path d="M157 248 v27" stroke="#ffffff" stroke-width="3" opacity="0.25" stroke-linecap="round" />
     <text x="205" y="234" text-anchor="middle" font-size="20" font-weight="700" fill="#17181a" data-contar="45.5" data-sufijo=" kWh">45,5 kWh</text>
     <text x="205" y="306" text-anchor="middle" font-size="20" fill="#17181a">junio</text>
-    <rect x="380" y="198.9" width="110" height="81.1" fill="#17181a" />
+    <ellipse cx="435" cy="283" rx="66" ry="5" fill="#17343c" opacity="0.16" />
+    <polygon points="490,198.9 500,191.9 500,273 490,280" fill="#0f2229" />
+    <polygon points="380,198.9 390,191.9 500,191.9 490,198.9" fill="#4b6a75" />
+    <rect x="380" y="198.9" width="110" height="81.1" fill="url(#barra-solar)" />
+    <path d="M387 204 v70" stroke="#ffffff" stroke-width="3" opacity="0.25" stroke-linecap="round" />
     <text x="435" y="189" text-anchor="middle" font-size="20" font-weight="700" fill="#17181a" data-contar="101.4" data-sufijo=" kWh">101,4 kWh</text>
     <text x="435" y="306" text-anchor="middle" font-size="20" fill="#17181a">enero</text>
   </svg>

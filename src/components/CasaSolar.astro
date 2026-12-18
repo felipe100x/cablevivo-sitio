@@ -139,8 +139,8 @@
   <rect x="404" y="330" width="30" height="40" rx="3" class="inversor" />
   <text x="419" y="357" text-anchor="middle" class="inversor-simbolo">~</text>
   <line x1="419" y1="370" x2="419" y2="382" class="cable-bateria" />
-  <line x1="436" y1="350" x2="442" y2="350" class="etiqueta-guia" />
-  <text x="444" y="354" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor</text>
+  <line x1="402" y1="350" x2="396" y2="350" class="etiqueta-guia" />
+  <text x="394" y="356" text-anchor="end" class="etiqueta-dibujo etiqueta-dibujo-chica" stroke="#f7f3e8" stroke-width="4" paint-order="stroke">Inversor</text>
   <text x="414" y="382" text-anchor="middle" class="borne-simbolo">+</text>
   <text x="428" y="382" text-anchor="middle" class="borne-simbolo">−</text>
   <rect x="410" y="386" width="8" height="8" class="borne" />
@@ -148,8 +148,8 @@
   <rect x="404" y="394" width="36" height="40" rx="4" class="bateria" />
   <line x1="418" y1="405" x2="418" y2="423" class="bateria-simbolo-largo" />
   <line x1="428" y1="410" x2="428" y2="418" class="bateria-simbolo-corto" />
-  <line x1="442" y1="412" x2="448" y2="412" class="etiqueta-guia" />
-  <text x="450" y="416" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería</text>
+  <line x1="402" y1="412" x2="396" y2="412" class="etiqueta-guia" />
+  <text x="394" y="418" text-anchor="end" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto" stroke="#f7f3e8" stroke-width="4" paint-order="stroke">Batería</text>
   </g>
 
   <!-- Paneles -->
@@ -176,6 +176,17 @@
     <line class="casa-celda" x1="359.2" y1="267.0" x2="400.1" y2="267.0" />
     <line class="casa-celda" x1="369.3" y1="248.0" x2="410.2" y2="248.0" />
     <line class="casa-celda" x1="369.6" y1="286.1" x2="399.8" y2="228.9" />
+  </g>
+  <!-- Relieve 18 dic 2026 (orden de Felipe): sombra de alero, luz de
+       muro y brillo de ventana. Sin brillo estático sobre los paneles:
+       se desalinearía al cambiar la cantidad. Sin eventos. -->
+  <g pointer-events="none" aria-hidden="true">
+    <polygon points="130,300 400,300 400,310 138,310" fill="#17343c" opacity="0.14" />
+    <path d="M156 308 v126" stroke="#ffffff" stroke-width="4" opacity="0.45" stroke-linecap="round" />
+    <path d="M404 306 L441 330" stroke="#ffffff" stroke-width="3" opacity="0.3" stroke-linecap="round" />
+    <path d="M218 336 L186 374" stroke="#ffffff" stroke-width="5" opacity="0.35" stroke-linecap="round" />
+    <path d="M258 362 v74" stroke="#ffe1b8" stroke-width="3" opacity="0.45" stroke-linecap="round" />
+    <ellipse cx="300" cy="448" rx="215" ry="7" fill="#17343c" opacity="0.1" />
   </g>
   </g>
 </svg>

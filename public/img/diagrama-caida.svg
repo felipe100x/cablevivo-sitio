@@ -1,140 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 430" role="group" aria-label="Diagrama del circuito: tablero, cable de 80 metros y bomba">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" width="320" height="140" role="img" aria-label="Diagrama del circuito: tablero, cable de 80 metros y bomba">
   <title>Esquema del circuito: tablero, cable y bomba</title>
   <desc>El tablero alimenta con 220 V; el cable de 80 metros y 2,5 mm² pierde 11,0 V; a la bomba llegan 209,0 V. Esquema no a escala.</desc>
-  <style>
-    .suelo { stroke: #57534e; stroke-width: 2; }
-    .sombra { fill: #17181a; opacity: 0.12; }
-    .tablero-cuerpo { fill: #3d3a36; stroke: #26282b; stroke-width: 2.5; }
-    .tablero-puerta { fill: #6b665f; stroke: #26282b; stroke-width: 2; }
-    .tablero-interior { fill: #e7e2d9; stroke: #a39a8f; stroke-width: 1.5; }
-    .riel { fill: #a39a8f; }
-    .modulo { fill: #faf8f3; stroke: #3d3a36; stroke-width: 1.5; }
-    .palanca { stroke: #3d3a36; stroke-width: 3; stroke-linecap: round; }
-    .palanca-fina { stroke: #3d3a36; stroke-width: 2.5; stroke-linecap: round; }
-    .test { fill: #ffd400; stroke: #92400e; stroke-width: 1; }
-    .hilo-cafe { stroke: #92400e; stroke-width: 2.5; fill: none; }
-    .hilo-cobre { stroke: #c8752d; stroke-width: 2.5; fill: none; }
-    .hilo-tierra { stroke: #65a30d; stroke-width: 2.5; fill: none; }
-    .barra { fill: #d97706; stroke: #b45309; stroke-width: 1; }
-    .tornillo { fill: #92400e; }
-    .cable-cubierta { stroke: #3d3a36; stroke-width: 22; fill: none; stroke-linecap: round; }
-    .cable-luz { stroke: #6b665f; stroke-width: 3; fill: none; stroke-linecap: round; opacity: 0.9; }
-    .cable-hitbox { stroke: transparent; stroke-width: 44; fill: none; stroke-linecap: round; pointer-events: stroke; }
-    .terminal { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
-    .flujo { fill: none; stroke: #ffd400; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.04 0.08; }
-    .flujo-activo .flujo { animation: flujo-corriente 1s linear infinite; }
-    @keyframes flujo-corriente { to { stroke-dashoffset: -0.24; } }
-    .motor-cuerpo { fill: #6b665f; stroke: #57534e; stroke-width: 2; }
-    .aleta { stroke: #57534e; stroke-width: 2; }
-    .tapa-ventilador { fill: #57534e; stroke: #57534e; stroke-width: 2; }
-    .caja-bornes { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
-    .acople { fill: #57534e; }
-    .voluta { fill: #c8752d; stroke: #8a4d12; stroke-width: 2.5; }
-    .espiral { stroke: #ffd400; stroke-width: 3; fill: none; }
-    .buje { fill: #8a4d12; stroke: #5c341e; stroke-width: 2; }
-    .eje { fill: #e7e2d9; }
-    .tubo { fill: #a39a8f; stroke: #6b665f; stroke-width: 1.5; }
-    .brida { fill: #6b665f; stroke: #57534e; stroke-width: 1.5; }
-    .base { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
-    .pata { fill: #57534e; }
-    .perno { fill: #26282b; }
-    .etiqueta { font-family: Inter, system-ui, sans-serif; fill: #17181a; text-anchor: middle; }
-    .etiqueta-nombre { font-size: 24px; font-weight: 700; }
-    .etiqueta-valor { font-size: 22px; font-weight: 400; }
-    .etiqueta-estado { font-size: 22px; font-weight: 700; fill: #dc2626; }
-    .diagrama-parte { cursor: pointer; }
-    .diagrama-parte:hover, .diagrama-parte:focus-visible { filter: drop-shadow(0 0 6px rgba(200, 117, 45, 0.55)); }
-  </style>
-  <!-- Suelo -->
-  <line x1="16" y1="340" x2="544" y2="340" class="suelo" />
-  <ellipse cx="80" cy="342" rx="62" ry="6" class="sombra" />
-  <ellipse cx="442" cy="342" rx="88" ry="6" class="sombra" />
-
-  <!-- Tablero: gabinete frontal abierto, riel DIN, general 2P + diferencial con TEST, 4 termomagnéticos, barras -->
-  <g class="diagrama-parte" data-parte="tablero" tabindex="0" role="button" aria-label="Tablero: tensión de alimentación">
-    <rect x="8" y="118" width="20" height="200" rx="4" class="tablero-puerta" />
-    <rect x="28" y="108" width="104" height="212" rx="8" class="tablero-cuerpo" />
-    <rect x="36" y="116" width="88" height="196" class="tablero-interior" />
-    <rect x="42" y="134" width="76" height="6" class="riel" />
-    <rect x="44" y="122" width="34" height="30" rx="2" class="modulo" />
-    <line x1="61" y1="130" x2="61" y2="144" class="palanca" />
-    <rect x="82" y="122" width="34" height="30" rx="2" class="modulo" />
-    <line x1="99" y1="130" x2="99" y2="144" class="palanca" />
-    <circle cx="110" cy="128" r="3.5" class="test" />
-    <rect x="42" y="196" width="76" height="6" class="riel" />
-    <rect x="44" y="184" width="16" height="30" rx="2" class="modulo" />
-    <line x1="52" y1="192" x2="52" y2="206" class="palanca-fina" />
-    <rect x="63" y="184" width="16" height="30" rx="2" class="modulo" />
-    <line x1="71" y1="192" x2="71" y2="206" class="palanca-fina" />
-    <rect x="82" y="184" width="16" height="30" rx="2" class="modulo" />
-    <line x1="90" y1="192" x2="90" y2="206" class="palanca-fina" />
-    <rect x="101" y="184" width="16" height="30" rx="2" class="modulo" />
-    <line x1="109" y1="192" x2="109" y2="206" class="palanca-fina" />
-    <path d="M52,214 L52,262" class="hilo-cafe" />
-    <path d="M78,214 L78,262" class="hilo-cobre" />
-    <path d="M104,214 L104,262" class="hilo-tierra" />
-    <rect x="42" y="266" width="76" height="6" class="barra" />
-    <rect x="42" y="278" width="76" height="6" class="barra" />
-    <circle cx="48" cy="269" r="1.5" class="tornillo" />
-    <circle cx="64" cy="269" r="1.5" class="tornillo" />
-    <circle cx="80" cy="269" r="1.5" class="tornillo" />
-    <circle cx="96" cy="269" r="1.5" class="tornillo" />
-    <circle cx="112" cy="269" r="1.5" class="tornillo" />
-    <circle cx="48" cy="281" r="1.5" class="tornillo" />
-    <circle cx="64" cy="281" r="1.5" class="tornillo" />
-    <circle cx="80" cy="281" r="1.5" class="tornillo" />
-    <circle cx="96" cy="281" r="1.5" class="tornillo" />
-    <circle cx="112" cy="281" r="1.5" class="tornillo" />
-    <text x="80" y="92" class="etiqueta etiqueta-valor">220 V</text>
-    <text x="80" y="366" class="etiqueta etiqueta-nombre">Tablero</text>
+  <defs>
+    <linearGradient id="tablero" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#355663"/><stop offset=".55" stop-color="#223f4a"/><stop offset="1" stop-color="#17343c"/>
+    </linearGradient>
+    <linearGradient id="motor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#829296"/><stop offset=".52" stop-color="#607276"/><stop offset="1" stop-color="#41565b"/>
+    </linearGradient>
+    <radialGradient id="voluta" cx=".35" cy=".3" r=".85">
+      <stop offset="0" stop-color="#e59b50"/><stop offset=".55" stop-color="#bd6c2b"/><stop offset="1" stop-color="#854319"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="52" cy="126" rx="42" ry="5" fill="#17343c" opacity=".14"/>
+  <ellipse cx="258" cy="126" rx="52" ry="5" fill="#17343c" opacity=".14"/>
+  <path d="M10 126 H310" stroke="#8fa3ab" stroke-width="2" stroke-linecap="round"/>
+  <path d="M78 88 C126 104 174 104 220 92" fill="none" stroke="#17343c" stroke-width="11" stroke-linecap="round" opacity=".18" transform="translate(0 3)"/>
+  <path d="M78 86 C126 102 174 102 220 90" fill="none" stroke="#33424a" stroke-width="10" stroke-linecap="round"/>
+  <path d="M82 82 C128 97 172 97 216 87" fill="none" stroke="#a9bcc2" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+  <path d="M88 88 C130 101 172 101 212 91" fill="none" stroke="#ffd400" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 9"/>
+  <g>
+    <polygon points="76,28 86,20 86,112 76,120" fill="#12262e"/>
+    <polygon points="22,28 32,20 86,20 76,28" fill="#4b6a75"/>
+    <rect x="20" y="26" width="58" height="96" rx="6" fill="url(#tablero)" stroke="#12262e" stroke-width="2"/>
+    <rect x="27" y="34" width="44" height="80" rx="3" fill="#eef0e8" stroke="#a9bcc2"/>
+    <path d="M31 52 H67 M31 84 H67" stroke="#8fa3ab" stroke-width="4"/>
+    <g fill="#fffdf4" stroke="#607276">
+      <rect x="32" y="39" width="15" height="22" rx="2"/><rect x="51" y="39" width="15" height="22" rx="2"/>
+      <rect x="32" y="71" width="9" height="22" rx="2"/><rect x="44" y="71" width="9" height="22" rx="2"/><rect x="56" y="71" width="9" height="22" rx="2"/>
+    </g>
+    <path d="M39 45 v9 M58 45 v9 M36 77 v9 M48 77 v9 M60 77 v9" stroke="#33424a" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="63" cy="43" r="3" fill="#ffd400" stroke="#854319"/>
+    <path d="M36 93 v12 M49 93 v12 M62 93 v12" stroke="#bd6c2b" stroke-width="2"/>
+    <path d="M32 108 H66" stroke="#d99a20" stroke-width="3"/>
+    <rect x="72" y="76" width="12" height="20" rx="3" fill="#223f4a" stroke="#12262e"/>
+    <circle cx="78" cy="86" r="3" fill="#e59b50"/>
   </g>
-
-  <!-- Cable: UNA cubierta continua con dos conductores dentro; flujo animado en ambos -->
-  <g class="diagrama-parte flujo-activo" data-parte="cable" tabindex="0" role="button" aria-label="Cable: longitud, sección y resistividad">
-    <path d="M136,248 C200,268 270,268 340,272" class="cable-hitbox" />
-    <path d="M136,248 C200,268 270,268 340,272" class="cable-cubierta" />
-    <path d="M136,242 C200,262 270,262 340,266" class="cable-luz" />
-    <path d="M136,248 C200,268 270,268 340,272" pathLength="1" class="flujo" />
-    <rect x="128" y="236" width="12" height="26" rx="2" class="terminal" />
-    <circle cx="134" cy="244" r="2.5" fill="#d97706" />
-    <circle cx="134" cy="254" r="2.5" fill="#d97706" />
-    <rect x="336" y="260" width="12" height="26" rx="2" class="terminal" />
-    <circle cx="342" cy="268" r="2.5" fill="#d97706" />
-    <circle cx="342" cy="278" r="2.5" fill="#d97706" />
-    <!-- Corrección auditoría continua 6 dic 2026, punto 8: el rótulo largo
-         «Cable · 80 m (solo ida)» se montaba sobre el tablero en móvil
-         (empieza en x=123, el tablero termina en x=132). Rótulo corto
-         centrado en el tramo (x=250), igual que en el diagrama
-         interactivo; «solo ida» sigue en la vista números y el formulario. -->
-    <text x="250" y="222" class="etiqueta etiqueta-valor">Cable · 80 m</text>
-    <text x="250" y="306" class="etiqueta etiqueta-valor">ΔU 11,0 V (5,0 %)</text>
+  <g>
+    <rect x="214" y="116" width="88" height="7" rx="2" fill="#33424a"/>
+    <path d="M224 108 v9 M286 108 v9" stroke="#607276" stroke-width="6"/>
+    <rect x="216" y="68" width="42" height="42" rx="8" fill="url(#motor)" stroke="#33424a" stroke-width="2"/>
+    <path d="M226 72 v34 M236 72 v34 M246 72 v34" stroke="#33424a" stroke-width="2" opacity=".55"/>
+    <rect x="228" y="58" width="20" height="12" rx="3" fill="#33424a"/>
+    <rect x="258" y="82" width="12" height="14" fill="#607276"/>
+    <path d="M282 48 v22" stroke="#829296" stroke-width="13"/>
+    <path d="M270 48 h24" stroke="#607276" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="282" cy="89" r="27" fill="url(#voluta)" stroke="#854319" stroke-width="2.5"/>
+    <circle cx="282" cy="89" r="17" fill="none" stroke="#854319" stroke-width="2" opacity=".55"/>
+    <path d="M266 72 a21 21 0 0 1 18-8" fill="none" stroke="#ffe1b8" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <circle cx="282" cy="89" r="7" fill="#854319"/><circle cx="282" cy="89" r="2.6" fill="#fff3d6"/>
+    <rect x="210" y="80" width="12" height="20" rx="3" fill="#33424a" stroke="#12262e"/>
+    <circle cx="216" cy="90" r="3" fill="#e59b50"/>
   </g>
-
-  <!-- Bomba centrífuga de superficie, vista lateral: motor con aletas + voluta con descarga arriba y succión al costado -->
-  <g class="diagrama-parte" data-parte="bomba" tabindex="0" role="button" aria-label="Bomba: carga, tensión que llega">
-    <rect x="344" y="322" width="196" height="10" rx="2" class="base" />
-    <rect x="356" y="310" width="12" height="12" class="pata" />
-    <rect x="470" y="310" width="12" height="12" class="pata" />
-    <circle cx="362" cy="327" r="2" class="perno" />
-    <circle cx="476" cy="327" r="2" class="perno" />
-    <rect x="346" y="248" width="14" height="52" rx="7" class="tapa-ventilador" />
-    <rect x="356" y="238" width="64" height="72" rx="10" class="motor-cuerpo" />
-    <line x1="366" y1="242" x2="366" y2="306" class="aleta" />
-    <line x1="378" y1="242" x2="378" y2="306" class="aleta" />
-    <line x1="390" y1="242" x2="390" y2="306" class="aleta" />
-    <line x1="402" y1="242" x2="402" y2="306" class="aleta" />
-    <rect x="370" y="220" width="32" height="18" rx="3" class="caja-bornes" />
-    <rect x="420" y="262" width="12" height="20" class="acople" />
-    <rect x="454" y="196" width="16" height="44" class="tubo" />
-    <rect x="448" y="188" width="28" height="10" rx="2" class="brida" />
-    <circle cx="462" cy="272" r="36" class="voluta" />
-    <circle cx="462" cy="272" r="20" fill="none" stroke="#ffd400" stroke-width="2.5" opacity="0.8" />
-    <circle cx="462" cy="272" r="10" class="buje" />
-    <circle cx="462" cy="272" r="3.5" class="eje" />
-    <rect x="494" y="262" width="34" height="20" class="tubo" />
-    <rect x="524" y="256" width="8" height="32" rx="2" class="brida" />
-    <text x="442" y="366" class="etiqueta etiqueta-nombre">Bomba</text>
-    <text x="442" y="392" class="etiqueta etiqueta-valor">U final = 209,0 V</text>
-    <text x="442" y="418" class="etiqueta etiqueta-estado">✕ Supera el límite</text>
+  <g font-family="Inter, system-ui, sans-serif" text-anchor="middle" style="paint-order:stroke" stroke="#e8eff0" stroke-width="4" stroke-linejoin="round">
+    <text x="49" y="15" font-size="14" font-weight="800" fill="#17343c" stroke="none">220 V</text>
+    <text x="149" y="58" font-size="14" font-weight="700" fill="#17343c">Cable · 80 m</text>
+    <rect x="100" y="107" width="98" height="19" rx="9.5" fill="#ffffff" opacity="0.88" stroke="#d9c6a5" />
+    <text x="149" y="121" font-size="13" font-weight="700" fill="#854319" stroke="none">ΔU 11,0 V (5,0 %)</text>
+    <text x="278" y="34" font-size="14" font-weight="800" fill="#854319">209,0 V</text>
   </g>
 </svg>

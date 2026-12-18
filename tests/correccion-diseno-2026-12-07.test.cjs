@@ -114,8 +114,10 @@ test('Diseno-7: gráfico junio vs. enero en el artículo solar (solo 45,5 / 101,
   // cifras nuevas.
   assert.match(html, /stroke="#c8752d" stroke-width="2\.5" stroke-dasharray="8 6"/);
   // Astro emite el <rect> sin `/>` en el HTML construido.
-  assert.match(html, /<rect x="150" y="243\.6" width="110" height="36\.4" fill="#17181a">/);
-  assert.match(html, /<rect x="380" y="198\.9" width="110" height="81\.1" fill="#17181a">/);
+  // Relieve 18 dic 2026 (orden de Felipe): barras con gradiente
+  // petróleo, cara superior y sombra; mismas cifras y geometría.
+  assert.match(html, /<rect x="150" y="243\.6" width="110" height="36\.4" fill="url\(#barra-solar\)">/);
+  assert.match(html, /<rect x="380" y="198\.9" width="110" height="81\.1" fill="url\(#barra-solar\)">/);
   assert.doesNotMatch(html, /<animate/, 'sin animación');
 });
 

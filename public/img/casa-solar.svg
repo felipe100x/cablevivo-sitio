@@ -1,107 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" role="group" aria-label="Casa con paneles solares en el techo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" width="320" height="140" role="img" aria-label="Casa con 5 paneles solares en el techo">
   <title>Casa con 5 paneles solares en el techo</title>
   <desc>Distribución ilustrativa; no representa el techo ni la instalación real.</desc>
-  <style>
-    .casa-suelo { fill: #e8f0e4; }
-    .suelo-linea { stroke: #57534e; stroke-width: 2; }
-    .muro { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
-    .muro-lado { fill: #e3d2b4; stroke: #c9b79a; stroke-width: 2; }
-    .gablete { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
-    .techo { fill: #9a5b3d; stroke: #7c4527; stroke-width: 2; }
-    .techo-lado { fill: #8a4e33; stroke: #7c4527; stroke-width: 2; }
-    .cumbrera { stroke: #5c341e; stroke-width: 3; fill: none; }
-    .alero { stroke: #5c341e; stroke-width: 3; fill: none; }
-    .teja { stroke: #7c4527; stroke-width: 1; opacity: 0.5; fill: none; }
-    .chimenea { fill: #9a5b3d; stroke: #7c4527; stroke-width: 1.5; }
-    .chimenea-tapa { fill: #7c4527; }
-    .puerta { fill: #7c4527; stroke: #5c341e; stroke-width: 1.5; }
-    .pomo { fill: #e7e2d9; }
-    .ventana { fill: #e7e2d9; stroke: #a39a8f; stroke-width: 2; }
-    .reflejo { stroke: #ffffff; stroke-width: 2; opacity: 0.6; }
-    .bateria { fill: #faf8f3; stroke: #3d3a36; stroke-width: 2; }
-    .borne { fill: #3d3a36; }
-    .panel { fill: #17181a; stroke: #a39a8f; stroke-width: 1.5; cursor: pointer; }
-    .panel.seleccionado { stroke: #ffd400; stroke-width: 3; fill: #c8752d; }
-    .celda { stroke: #ffd400; stroke-width: 1; }
-    .sol { fill: #ffd400; stroke: #c8752d; stroke-width: 2; }
-    .rayo { stroke: #c8752d; stroke-width: 2; stroke-linecap: round; }
-    .brujula { stroke: #17181a; stroke-width: 3; fill: none; }
-    .etiqueta { font-family: Inter, system-ui, sans-serif; fill: #17181a; text-anchor: middle; }
-    .etiqueta-guia { stroke: #3d3a36; stroke-width: 1.5; fill: none; }
-    .etiqueta-nombre { font-size: 22px; font-weight: 700; }
-    .etiqueta-aviso { font-size: 22px; font-weight: 700; fill: #dc2626; }
-    .panel { cursor: pointer; }
-  </style>
-  <!-- Sol al norte (hemisferio sur: el sol recorre el norte) y brújula -->
-  <circle cx="300" cy="58" r="16" class="sol" />
-  <line x1="300" y1="34" x2="300" y2="26" class="rayo" />
-  <line x1="300" y1="90" x2="300" y2="82" class="rayo" />
-  <line x1="276" y1="58" x2="268" y2="58" class="rayo" />
-  <line x1="324" y1="58" x2="332" y2="58" class="rayo" />
-  <line x1="283" y1="41" x2="277" y2="35" class="rayo" />
-  <line x1="317" y1="41" x2="323" y2="35" class="rayo" />
-  <line x1="283" y1="75" x2="277" y2="81" class="rayo" />
-  <line x1="317" y1="75" x2="323" y2="81" class="rayo" />
-  <polygon points="505,38 497,54 513,54" fill="#17181a" />
-  <line x1="505" y1="54" x2="505" y2="80" class="brujula" />
-  <text x="505" y="100" class="etiqueta etiqueta-nombre">Norte</text>
-  <!-- Suelo -->
-  <rect x="40" y="430" width="500" height="8" class="casa-suelo" />
-  <line x1="40" y1="430" x2="540" y2="430" class="suelo-linea" />
-  <!-- Muros: frente + costado (volumen) -->
-  <rect x="150" y="310" width="250" height="120" class="muro" />
-  <polygon points="400,310 460,340 460,430 400,430" class="muro-lado" />
-  <polygon points="130,310 190,200 150,310" class="gablete" />
-  <!-- Techo: dos vertientes con cumbrera común; paneles en la frontal (norte) -->
-  <polygon points="400,310 480,200 540,240 460,340" class="techo-lado" />
-  <polygon points="130,310 190,200 480,200 400,310" class="techo" />
-  <line x1="190" y1="200" x2="480" y2="200" class="cumbrera" />
-  <line x1="130" y1="310" x2="400" y2="310" class="alero" />
-  <!-- Tejas de la vertiente frontal -->
-  <line x1="197.5" y1="310" x2="262.5" y2="200" class="teja" />
-  <line x1="265" y1="310" x2="335" y2="200" class="teja" />
-  <line x1="332.5" y1="310" x2="407.5" y2="200" class="teja" />
-  <line x1="149.8" y1="273.7" x2="426.4" y2="273.7" class="teja" />
-  <line x1="169.6" y1="237.3" x2="452.8" y2="237.3" class="teja" />
-  <!-- Chimenea en la vertiente opuesta (sur), lejos de los paneles -->
-  <rect x="494" y="206" width="22" height="46" class="chimenea" />
-  <rect x="490" y="198" width="30" height="8" class="chimenea-tapa" />
-  <!-- Puerta, ventana y batería adosada al muro -->
-  <rect x="255" y="350" width="50" height="80" class="puerta" />
-  <circle cx="297" cy="392" r="3" class="pomo" />
-  <rect x="175" y="335" width="40" height="35" class="ventana" />
-  <line x1="207" y1="337" x2="177" y2="368" class="reflejo" />
-  <rect x="360" y="340" width="8" height="8" class="borne" />
-  <rect x="374" y="340" width="8" height="8" class="borne" />
-  <rect x="352" y="348" width="38" height="62" rx="4" class="bateria" />
-  <!-- Rótulo con llamada externa (ronda v4-opt, D5): en el muro lateral,
-       con guía fina al banco; no encima del icono. -->
-  <line x1="390" y1="380" x2="403" y2="381" class="etiqueta-guia" />
-  <text x="404" y="384" class="etiqueta etiqueta-nombre" style="text-anchor: start">Batería</text>
-
-  <!-- Paneles -->
-  <g id="casa-paneles">
-    <polygon class="panel seleccionado" data-panel="1" tabindex="0" role="button" aria-label="Panel 1 de 5" points="157.2,292.0 197.5,218.0 238.4,218.0 198.1,292.0" />
-    <polygon class="panel" data-panel="2" tabindex="-1" role="button" aria-label="Panel 2 de 5" points="205.8,292.0 246.1,218.0 287.0,218.0 246.7,292.0" />
-    <polygon class="panel" data-panel="3" tabindex="-1" role="button" aria-label="Panel 3 de 5" points="254.4,292.0 294.7,218.0 335.6,218.0 295.3,292.0" />
-    <polygon class="panel" data-panel="4" tabindex="-1" role="button" aria-label="Panel 4 de 5" points="303.0,292.0 343.3,218.0 384.2,218.0 343.9,292.0" />
-    <polygon class="panel" data-panel="5" tabindex="-1" role="button" aria-label="Panel 5 de 5" points="351.6,292.0 391.9,218.0 432.8,218.0 392.5,292.0" />
+  <defs>
+    <linearGradient id="muro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8e8"/><stop offset="1" stop-color="#eadfc9"/>
+    </linearGradient>
+    <linearGradient id="techo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b07a57"/><stop offset="1" stop-color="#8a563d"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#315866"/><stop offset=".55" stop-color="#243f49"/><stop offset="1" stop-color="#17343c"/>
+    </linearGradient>
+    <linearGradient id="vidrio" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8f2f2"/><stop offset="1" stop-color="#b9d5d7"/>
+    </linearGradient>
+  </defs>
+  <!-- Sol y suelo -->
+  <circle cx="286" cy="24" r="17" fill="#ffd400" opacity=".22"/>
+  <circle cx="286" cy="24" r="10" fill="#ffd400" stroke="#d99a20" stroke-width="2"/>
+  <path d="M286 6 v5 M268 24 h5 M299 24 h5 M274 12 l4 4 M298 12 l-4 4" stroke="#d99a20" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="154" cy="128" rx="122" ry="6" fill="#17343c" opacity=".14"/>
+  <path d="M14 128 H306" stroke="#7d9b76" stroke-width="3" stroke-linecap="round"/>
+  <path d="M116 128 L142 128 L154 137 H104 Z" fill="#ddd2bd"/>
+  <!-- Casa: muro lateral detrás, fachada y techo con espesor -->
+  <polygon points="204,82 230,96 230,128 204,128" fill="#d9c6a5" stroke="#b9a37f" stroke-width="1.5"/>
+  <rect x="54" y="80" width="150" height="48" fill="url(#muro)" stroke="#c9b79a" stroke-width="1.5"/>
+  <polygon points="204,82 238,40 264,56 230,96" fill="#80513f" stroke="#6f4433" stroke-width="1.5"/>
+  <polygon points="42,84 82,38 238,38 204,84" fill="url(#techo)" stroke="#6f4433" stroke-width="2"/>
+  <path d="M42 84 L204 84 L204 89 L48 89 Z" fill="#6f4433" opacity=".55"/>
+  <path d="M82 38 H238" stroke="#5c341e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M70 72 L218 72 M84 55 L230 55" stroke="#7c4527" stroke-width="1" opacity=".35"/>
+  <rect x="240" y="42" width="13" height="24" fill="#9a6547" stroke="#6f4433"/>
+  <rect x="237" y="38" width="19" height="5" fill="#6f4433"/>
+  <!-- Paneles apoyados sobre la vertiente, con marco y celdas -->
+  <g stroke="#12262e" stroke-width="1.6">
+    <polygon points="66,76 88,47 116,47 94,76" fill="url(#panel)"/>
+    <polygon points="100,76 122,47 150,47 128,76" fill="url(#panel)"/>
+    <polygon points="134,76 156,47 184,47 162,76" fill="url(#panel)"/>
+    <polygon points="168,76 190,47 218,47 196,76" fill="url(#panel)"/>
   </g>
-  <g id="casa-celdas">
-    <line class="celda" x1="170.7" y1="267.3" x2="211.5" y2="267.3" />
-    <line class="celda" x1="184.1" y1="242.7" x2="224.9" y2="242.7" />
-    <line class="celda" x1="177.6" y1="292.0" x2="218.0" y2="218.0" />
-    <line class="celda" x1="219.3" y1="267.3" x2="260.1" y2="267.3" />
-    <line class="celda" x1="232.7" y1="242.7" x2="273.5" y2="242.7" />
-    <line class="celda" x1="226.2" y1="292.0" x2="266.6" y2="218.0" />
-    <line class="celda" x1="267.9" y1="267.3" x2="308.7" y2="267.3" />
-    <line class="celda" x1="281.3" y1="242.7" x2="322.1" y2="242.7" />
-    <line class="celda" x1="274.8" y1="292.0" x2="315.2" y2="218.0" />
-    <line class="celda" x1="316.5" y1="267.3" x2="357.3" y2="267.3" />
-    <line class="celda" x1="329.9" y1="242.7" x2="370.7" y2="242.7" />
-    <line class="celda" x1="323.4" y1="292.0" x2="363.8" y2="218.0" />
-    <line class="celda" x1="365.1" y1="267.3" x2="405.9" y2="267.3" />
-    <line class="celda" x1="378.5" y1="242.7" x2="419.3" y2="242.7" />
-    <line class="celda" x1="372.0" y1="292.0" x2="412.4" y2="218.0" />
+  <g stroke="#9fc0c4" stroke-width="1" opacity=".75">
+    <path d="M77 61 H105 M111 61 H139 M145 61 H173 M179 61 H207"/>
+    <path d="M91 47 L69 76 M125 47 L103 76 M159 47 L137 76 M193 47 L171 76"/>
   </g>
+  <path d="M74 73 L96 50 M108 73 L130 50 M142 73 L164 50 M176 73 L198 50" stroke="#ffffff" stroke-width="2" opacity=".18"/>
+  <!-- Ventana, puerta y equipos con orden de capas claro -->
+  <rect x="72" y="94" width="38" height="25" fill="url(#vidrio)" stroke="#7a8a90" stroke-width="2"/>
+  <path d="M91 94 v25 M72 106 h38 M104 96 L78 117" stroke="#7a8a90" stroke-width="1.6"/>
+  <rect x="68" y="119" width="46" height="4" fill="#c9b79a"/>
+  <rect x="132" y="92" width="34" height="36" fill="#e3d2b4" stroke="#c9b79a"/>
+  <rect x="137" y="96" width="24" height="32" fill="#7c4527" stroke="#5c341e"/>
+  <rect x="142" y="101" width="14" height="12" fill="none" stroke="#5c341e" opacity=".55"/>
+  <circle cx="157" cy="114" r="2" fill="#fff3d6"/>
+  <rect x="128" y="126" width="42" height="4" fill="#c9b79a"/>
+  <ellipse cx="66" cy="124" rx="18" ry="7" fill="#7d9b76"/>
+  <ellipse cx="188" cy="124" rx="16" ry="6" fill="#93b18a"/>
+  <rect x="210" y="98" width="15" height="18" rx="2" fill="#33424a" stroke="#12262e"/>
+  <text x="217.5" y="112" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="800" fill="#ffd400">~</text>
+  <path d="M217 116 v5" stroke="#33424a" stroke-width="2"/>
+  <rect x="208" y="121" width="19" height="8" rx="1.5" fill="#fffdf4" stroke="#607276"/>
+  <path d="M214 123 v4 M220 124.5 v1.5" stroke="#33424a" stroke-width="1.6"/>
 </svg>

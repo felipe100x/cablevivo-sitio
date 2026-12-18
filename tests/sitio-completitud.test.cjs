@@ -124,7 +124,11 @@ test('D1: el §2 v7 del artículo no cambió ni una palabra (md5)', () => {
 // $203,49 → $204,48 neto, distribución $25,02 → $26,01, «octubre» →
 // «diciembre de 2026», 54% → 54,0% (pliego Enel diciembre 2026).
 // Conteo canónico 2.257, sin cambio. Nuevo md5 medido con el mismo método.
-const MD5_SOLAR = '4c4b872d375c2e339d8e32708be00b84';
+// CAMBIO 18 dic 2026 (orden de Felipe: dibujos con relieve): el gráfico
+// junio/enero gana gradiente, cara superior y sombra (solo tags SVG,
+// sin palabras ni cifras nuevas; el md5 cambia por los saltos de línea
+// que deja la extracción al quitar tags). Nuevo md5, mismo método.
+const MD5_SOLAR = '7aa048722b00b603805f8c0152effb7d';
 const textoVisibleSolar = () => {
   let src = fs.readFileSync(
     path.join(RAIZ, 'src/content/articulos/energia-solar/cuantos-paneles-solares-necesito-para-una-casa.mdx'),

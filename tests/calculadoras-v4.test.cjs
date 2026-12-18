@@ -105,8 +105,8 @@ test('V4-3 (B3): el rótulo del SVG es siempre el corto «Batería»; el texto l
   // auditoría continua 6 dic 2026) va a la derecha del banco (x=450,
   // y=416), con línea guía al banco (442→448, y=412). (El grupo se movió
   // 8 px a la izquierda porque la escala 1,2 cortaba el «Inversor».)
-  assert.match(casa, /<text x="450" y="416" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto">Batería<\/text>/);
-  assert.match(casa, /<line x1="442" y1="412" x2="448" y2="412" class="etiqueta-guia" \/>/);
+  assert.match(casa, /<text x="394" y="418" text-anchor="end" class="etiqueta-dibujo etiqueta-dibujo-chica" id="casa-bateria-texto"[^>]*>Batería<\/text>/);
+  assert.match(casa, /<line x1="402" y1="412" x2="396" y2="412" class="etiqueta-guia" \/>/);
   // Ronda 2, ítem 11d: el pie HTML bajo el visor ya NO trae texto
   // concreto antes de que el visitante indique que quiere baterías: el
   // JS (actualizarBateria) lo llena solo cuando la UI dimensiona un
@@ -138,8 +138,8 @@ test('V4-4 (B3): «Inversor» y «Batería» caben en el viewBox sin solaparse �
   // La verificación de que los bboxes medidos con getBBox() no se solapan
   // entre sí ni con la puerta y quedan dentro del viewBox es Playwright,
   // en verificacion-orden-3d/verificar-optimizacion-v4.py.
-  assert.match(casa, /<text x="444" y="354" class="etiqueta-dibujo etiqueta-dibujo-chica">Inversor<\/text>/);
-  assert.match(casa, /<line x1="436" y1="350" x2="442" y2="350" class="etiqueta-guia" \/>/);
+  assert.match(casa, /<text x="394" y="356" text-anchor="end" class="etiqueta-dibujo etiqueta-dibujo-chica"[^>]*>Inversor<\/text>/);
+  assert.match(casa, /<line x1="402" y1="350" x2="396" y2="350" class="etiqueta-guia" \/>/);
   const css = leerSrc('src/styles/global.css');
   assert.match(css, /\.etiqueta-dibujo-chica \{ font-size: 16px; \}/);
 });

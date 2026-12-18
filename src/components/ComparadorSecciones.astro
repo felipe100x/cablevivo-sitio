@@ -39,7 +39,16 @@ const filas = [
             <td>{f.diametroMm} mm</td>
             <td>
               <svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label={`Círculo de ${f.px} píxeles que representa un conductor de ${f.seccion} milímetros cuadrados`}>
-                <circle cx="16" cy="16" r={f.px / 2} fill="#c8752d" stroke="#8a4d12" stroke-width="1" />
+                <defs>
+                  <radialGradient id={`cobre-${f.valor}`} cx="0.35" cy="0.3" r="0.9">
+                    <stop offset="0" stop-color="#e59b50" />
+                    <stop offset="0.55" stop-color="#c8752d" />
+                    <stop offset="1" stop-color="#8a4d12" />
+                  </radialGradient>
+                </defs>
+                <ellipse cx="16" cy="29" rx={f.px / 2} ry="2" fill="#17343c" opacity="0.16" />
+                <circle cx="16" cy="16" r={f.px / 2} fill={`url(#cobre-${f.valor})`} stroke="#8a4d12" stroke-width="1" />
+                <circle cx={16 - f.px / 5} cy={16 - f.px / 5} r={Math.max(1.2, f.px / 9)} fill="#ffe1b8" opacity="0.85" />
               </svg>
             </td>
           </tr>

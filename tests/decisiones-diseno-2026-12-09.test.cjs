@@ -73,8 +73,9 @@ test('D9-3: diagramas en paleta de marca — hilos y voluta cobre, paneles grafi
   assert.match(css, /drop-shadow\(0 0 6px rgba\(200, 117, 45, 0\.55\)\)/);
   // Gráfico junio vs. enero del artículo solar: barras grafito, línea cobre.
   const solar = leerSrc('src/content/articulos/energia-solar/cuantos-paneles-solares-necesito-para-una-casa.mdx');
-  assert.match(solar, /<rect x="150" y="243\.6" width="110" height="36\.4" fill="#17181a" \/>/);
-  assert.match(solar, /<rect x="380" y="198\.9" width="110" height="81\.1" fill="#17181a" \/>/);
+  // Relieve 18 dic 2026: gradiente petróleo en vez de grafito plano.
+  assert.match(solar, /<rect x="150" y="243\.6" width="110" height="36\.4" fill="url\(#barra-solar\)" \/>/);
+  assert.match(solar, /<rect x="380" y="198\.9" width="110" height="81\.1" fill="url\(#barra-solar\)" \/>/);
   assert.match(solar, /<line x1="48" y1="40" x2="608" y2="40" stroke="#c8752d"/);
   assert.doesNotMatch(solar, /#1d4ed8|#ea580c/i);
 });
@@ -145,18 +146,18 @@ test('D9-7: SVG estáticos de public/img/ en paleta final (sin azul ni naranja)'
     assert.doesNotMatch(svg, /rgba\(29, 78, 216/, rel + ': queda halo azul');
     assert.doesNotMatch(svg, /hilo-azul/, rel + ': queda la clase hilo-azul');
   }
+  // CAMBIO 18 dic 2026 (orden de Felipe: miniaturas pequeñas y sin
+  // relieve; regla de paleta sin azul derogada el mismo día): los SVG
+  // son lienzos horizontales 320×140 propios con gradientes petróleo/
+  // cobre, sombra de apoyo y terminales; sin bloque naranja.
   const diagrama = leerSrc('public/img/diagrama-caida.svg');
-  assert.match(diagrama, /\.hilo-cobre \{ stroke: #c8752d;/);
-  assert.match(diagrama, /\.voluta \{ fill: #c8752d; stroke: #8a4d12;/);
-  assert.match(diagrama, /\.buje \{ fill: #8a4d12; stroke: #5c341e;/);
-  assert.match(diagrama, /drop-shadow\(0 0 6px rgba\(200, 117, 45, 0\.55\)\)/);
+  assert.match(diagrama, /viewBox="0 0 320 140" width="320" height="140"/);
+  assert.match(diagrama, /radialGradient id="voluta"/);
+  assert.match(diagrama, /ΔU 11,0 V \(5,0 %\)/);
   const casa = leerSrc('public/img/casa-solar.svg');
-  assert.match(casa, /\.panel \{ fill: #17181a;/);
-  assert.match(casa, /\.panel\.seleccionado \{[^}]*fill: #c8752d;/);
-  assert.match(casa, /\.celda \{ stroke: #ffd400;/);
-  assert.match(casa, /\.ventana \{ fill: #e7e2d9; stroke: #a39a8f;/);
-  assert.match(casa, /\.sol \{ fill: #ffd400; stroke: #c8752d;/);
-  assert.match(casa, /\.rayo \{ stroke: #c8752d;/);
+  assert.match(casa, /viewBox="0 0 320 140" width="320" height="140"/);
+  assert.match(casa, /linearGradient id="panel"/);
+  assert.doesNotMatch(casa, /#ea580c|seleccionado/i);
   // Los SVG estáticos son los que se sirven en la home y /calculadoras/.
   assert.match(leer('index.html'), /\/img\/diagrama-caida\.svg/);
   assert.match(leer('index.html'), /\/img\/casa-solar\.svg/);

@@ -1895,10 +1895,14 @@
      soporte parcial el contenido quedaba lavado (opacidad 0,25) y la
      banda ancha se desplazaba. Las transiciones vivas son hover,
      foco y despliegues; el contenido siempre se ve completo. */
-  .tarjeta-visual img { filter: saturate(1.5) contrast(1.18); }
+  .tarjeta-visual { overflow: hidden; }
+  .tarjeta--net-billing .tarjeta-visual { background: linear-gradient(135deg, #e9f1ee, #fdf6df); }
+  .tarjeta--generica .tarjeta-visual { background: linear-gradient(135deg, #e8eff0, #f7f2e6); }
   @media (prefers-reduced-motion: reduce) {
     .tarjeta:hover, .pasos li:hover, .btn-primario:hover, .btn-secundario:hover { transform: none; }
   }
-  /* Tarjetas de calculadora: el diagrama entero, sin recorte que lo
-     borre en el formato ancho nuevo. */
-  .tarjeta-visual img { object-fit: contain; padding: 0.6rem 1rem; }
+  /* Tarjetas de calculadora (18 dic 2026, orden de Felipe: se veían
+     pequeños y desproporcionados al recuadro): los diagramas son ahora
+     lienzos horizontales 320×140 propios, así que llenan el recuadro
+     con un margen mínimo, sin recorte ni deformación. */
+  .tarjeta-visual img { object-fit: contain; padding: 0.25rem 0.35rem; box-sizing: border-box; }
