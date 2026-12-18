@@ -23,13 +23,13 @@
      grafito encima (12,41:1); nunca amarillo sobre blanco (1,43:1). */
   :root {
     --bg: #ffffff;
-    --surface: #f8fafc;
-    --surface-2: #f1f5f9;
-    --text: #0f172a;
+    --surface: #faf8f3;
+    --surface-2: #f4f1ea;
+    --text: #17181a;
     /* Decisión 18 (auditoría continua 6 dic 2026; Gemini + 2.º agente):
-       sin colores nuevos; el gris de ayuda se oscurece un punto, #475569
-       → #334155 (Slate 700; contraste 10,35:1 sobre blanco, antes 7,58:1). */
-    --text-muted: #334155;
+       sin colores nuevos; el gris de ayuda se oscurece un punto, #57534e
+       → #3d3a36 (gris cálido, auditoría 17 dic 2026; contraste 11,31:1 sobre blanco). */
+    --text-muted: #3d3a36;
     --link: #5c341e;
     --link-text: #8a4d12;
     /* CTA con colores de marca (frente 1, P2-1, 8 dic 2026): grafito +
@@ -57,10 +57,10 @@
        y texto apagado ya existen arriba como --surface/--border/
        --text-muted; aquí quedan con nombre de marca para usarlos en
        componentes nuevos. */
-    --marca-gris-100: #f1f5f9;
-    --marca-gris-200: #e2e8f0;
-    --marca-gris-500: #64748b;
-    --marca-gris-700: #334155;
+    --marca-gris-100: #f4f1ea;
+    --marca-gris-200: #e7e2d9;
+    --marca-gris-500: #6b665f;
+    --marca-gris-700: #3d3a36;
     /* Escala tipográfica fluida Utopia (frente 1, 8 dic 2026): base
        16 px → 18 px, ratio 1,2 → 1,25, viewport 320 → 1280 px, sin
        breakpoints por tamaño. Cuerpo = --step-0; H1 = --step-4;
@@ -89,7 +89,7 @@
     --fuente-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
     --success: #15803d;
     --danger: #dc2626;
-    --border: #e2e8f0;
+    --border: #e7e2d9;
     /* Foco visible (decisión de diseño del equipo, 9 dic 2026): cobre
        #C8752D, 3,48:1 sobre blanco y 5,11:1 sobre grafito — pasa 3:1 en
        ambos fondos, mejor que el azul anterior (2,65:1 sobre grafito). */
@@ -150,7 +150,7 @@
     background: var(--marca-grafito); color: var(--marca-amarillo);
     border: 2px solid var(--marca-grafito); border-radius: 999px;
     font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3);
+    box-shadow: 0 4px 16px rgba(23, 24, 26, 0.3);
     opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0.2s;
   }
   .volver-arriba.visible { opacity: 1; visibility: visible; }
@@ -197,7 +197,7 @@
     position: absolute; top: calc(100% + 0.5rem); right: 0; z-index: 30;
     min-width: 220px; flex-direction: column; align-items: stretch;
     background: var(--marca-grafito); border: 2px solid var(--marca-amarillo);
-    border-radius: 8px; padding: 0.5rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+    border-radius: 8px; padding: 0.5rem; box-shadow: 0 8px 24px rgba(23, 24, 26, 0.35);
   }
   /* El menú móvil solo se muestra con [open] (y solo <720 px: en
      escritorio el <details> está oculto y no se puede abrir). */
@@ -249,7 +249,7 @@
     .nav-grupo .menu {
       position: absolute; top: 100%; left: 0; z-index: 20; min-width: 220px;
       background: var(--marca-grafito); border: 2px solid var(--marca-amarillo);
-      border-radius: 8px; padding: 0.5rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+      border-radius: 8px; padding: 0.5rem; box-shadow: 0 8px 24px rgba(23, 24, 26, 0.35);
     }
   }
 
@@ -305,7 +305,7 @@
      punto 2): a 390 px la última columna queda fuera de la primera vista
      sin ninguna indicación. El párrafo .pista-tabla va justo antes de la
      tabla y solo se muestra en móvil (.solo-movil). */
-  .pista-tabla { font-size: 0.875rem; color: #334155; margin: 0.5rem 0 0.25rem; }
+  .pista-tabla { font-size: 0.875rem; color: #3d3a36; margin: 0.5rem 0 0.25rem; }
   .pista-tabla + table { margin-top: 0.25rem; }
   .solo-movil { display: none; }
   @media (max-width: 640px) {
@@ -319,7 +319,7 @@
   pre { overflow-x: auto; padding: 1rem; background: var(--surface); border-radius: 8px; }
   blockquote { border-left: 4px solid var(--marca-amarillo); margin: 1rem 0; padding: 0.25rem 1rem; background: #fffbe6; }
 
-  /* Respuesta corta (rediseño v2, punto 9): fondo #F8FAFC, borde izquierdo
+  /* Respuesta corta (rediseño v2, punto 9): fondo #FAF8F3, borde izquierdo
      cobre oscuro #8A4D12 de 4 px (6,66:1 AA); no parece alerta. */
   .respuesta-corta {
     background: var(--surface); border: 1px solid var(--border);
@@ -376,14 +376,14 @@
   input, select {
     width: 100%; min-height: 48px; padding: 0.5rem 0.75rem; margin-top: 0.5rem;
     font-size: 1rem; font-family: inherit; font-variant-numeric: tabular-nums;
-    border: 1px solid #94a3b8; border-radius: 8px; background: var(--bg); color: var(--text);
+    border: 1px solid #a39a8f; border-radius: 8px; background: var(--bg); color: var(--text);
   }
   input[type="radio"], input[type="checkbox"] { width: auto; min-height: auto; }
   input[type="range"] { min-height: 48px; padding: 0; border: none; accent-color: var(--link); }
   fieldset { border: 1px solid var(--border); border-radius: 8px; margin-top: 1.5rem; padding: 1rem; }
   legend { font-weight: 700; padding: 0 0.5rem; }
 
-  /* Calculadora (rediseño v2, punto 7): contenedor superficie #F8FAFC,
+  /* Calculadora (rediseño v2, punto 7): contenedor superficie #FAF8F3,
      borde superior cobre #C8752D de 4 px, padding 16 px móvil /
      24 px escritorio, encabezado visible. Sin badge RIC (decisión 15:
      no verificado que aplique criterios RIC). */
@@ -420,7 +420,7 @@
 
   /* Tarjeta de resultado: panel marino, número grande blanco/amarillo (§10, bloque 6). */
   .resultado {
-    background: var(--text); color: #f1f5f9;
+    background: var(--text); color: #f4f1ea;
     border-radius: 12px; padding: 1.25rem 1.5rem; margin-top: 1rem;
     /* A texto 200 % las palabras largas («aproximadamente.», «Generación»)
        superan el ancho del contenido y no se parten: sin esto, la página
@@ -434,7 +434,7 @@
   }
   /* Barra de veredicto (decisión 16, rediseño v2): bajo la tarjeta
      grafito, a lo ancho, verde #15803D / rojo #DC2626 con texto blanco
-     (AA 5,02:1 y 4,83:1); gris #475569 cuando aún no hay veredicto. */
+     (AA 5,02:1 y 4,83:1); gris #57534e cuando aún no hay veredicto. */
   .barra-veredicto {
     border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem;
     color: #ffffff; font-weight: 800; text-transform: uppercase;
@@ -453,7 +453,7 @@
   .stepper { display: inline-flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
   .stepper button { min-height: 48px; min-width: 48px; padding: 0.5rem 0.75rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
   .stepper input[type="number"] { width: 3.5rem; min-height: 48px; text-align: center; margin-top: 0; }
-  .cobertura, .cabida { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; }
+  .cobertura, .cabida { background: #faf8f3; border: 1px solid #e7e2d9; border-radius: 8px; padding: 0.75rem 1rem; }
   /* Ronda 2, ítem 12: indicador visual cuando la cabida por geometría
      es menor que los paneles elegidos (reusa los colores de .aviso). */
   .cabida-insuficiente { border-color: #fca5a5; background: #fef2f2; color: #991b1b; font-weight: 700; }
@@ -498,9 +498,9 @@
   .resultado p { margin: 0.75rem 0; }
   .resultado-lista li { margin: 0.5rem 0; }
   /* La ayuda dentro de la tarjeta oscura usa gris claro: el gris
-     apagado (#475569) no pasa contraste AA sobre el fondo marino
+     apagado (#57534e) no pasa contraste AA sobre el fondo marino
      (Lighthouse a11y 97 → 100, 5 dic 2026). */
-  .resultado .campo-ayuda { color: #cbd5e1; }
+  .resultado .campo-ayuda { color: #d6d0c7; }
 
   /* TOC: plegable en móvil y escritorio, siempre en flujo. NUNCA sticky:
      el TOC vive dentro de la columna del artículo (68ch), no en una barra
@@ -829,38 +829,38 @@
     .casa-solar.con-editor .diagrama-visor svg { width: calc(100% - 23rem); margin-left: 0; margin-right: auto; }
   }
   .diagrama-suelo { stroke: var(--text-muted); stroke-width: 2; }
-  .diagrama-sombra { fill: #0f172a; opacity: 0.12; }
+  .diagrama-sombra { fill: #17181a; opacity: 0.12; }
   /* Paleta dibujos v3 (consenso 2–0, 5 dic 2026): tablero frontal
      abierto con riel DIN, cable de cubierta única grafito, bomba
      centrífuga lateral con voluta. Sin caras isométricas ni LED suelto. */
-  .tablero-puerta { fill: #64748b; stroke: #1e293b; stroke-width: 2; }
-  .tablero-cuerpo { fill: #334155; stroke: #1e293b; stroke-width: 2.5; }
-  .tablero-interior { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; }
-  .tablero-riel { fill: #94a3b8; }
-  .tablero-modulo { fill: #f8fafc; stroke: #334155; stroke-width: 1.5; }
-  .tablero-palanca { stroke: #334155; stroke-width: 3; stroke-linecap: round; }
-  .tablero-palanca-fina { stroke: #334155; stroke-width: 2.5; stroke-linecap: round; }
+  .tablero-puerta { fill: #6b665f; stroke: #26282b; stroke-width: 2; }
+  .tablero-cuerpo { fill: #3d3a36; stroke: #26282b; stroke-width: 2.5; }
+  .tablero-interior { fill: #e7e2d9; stroke: #a39a8f; stroke-width: 1.5; }
+  .tablero-riel { fill: #a39a8f; }
+  .tablero-modulo { fill: #faf8f3; stroke: #3d3a36; stroke-width: 1.5; }
+  .tablero-palanca { stroke: #3d3a36; stroke-width: 3; stroke-linecap: round; }
+  .tablero-palanca-fina { stroke: #3d3a36; stroke-width: 2.5; stroke-linecap: round; }
   .tablero-test { fill: #ffd400; stroke: #92400e; stroke-width: 1; }
   .tablero-hilo-cafe { stroke: #92400e; stroke-width: 2.5; fill: none; }
   .tablero-hilo-cobre { stroke: #c8752d; stroke-width: 2.5; fill: none; }
   .tablero-hilo-tierra { stroke: #65a30d; stroke-width: 2.5; fill: none; }
   .tablero-barra { fill: #d97706; stroke: #b45309; stroke-width: 1; }
   .tablero-tornillo { fill: #92400e; }
-  .bomba-base { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
-  .bomba-pata { fill: #475569; }
-  .bomba-perno { fill: #1e293b; }
-  .bomba-tapa-ventilador { fill: #475569; stroke: #475569; stroke-width: 2; }
-  .bomba-motor { fill: #64748b; stroke: #475569; stroke-width: 2; }
-  .bomba-aleta { stroke: #475569; stroke-width: 2; }
-  .bomba-caja-bornes { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
-  .bomba-acople { fill: #475569; }
+  .bomba-base { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
+  .bomba-pata { fill: #57534e; }
+  .bomba-perno { fill: #26282b; }
+  .bomba-tapa-ventilador { fill: #57534e; stroke: #57534e; stroke-width: 2; }
+  .bomba-motor { fill: #6b665f; stroke: #57534e; stroke-width: 2; }
+  .bomba-aleta { stroke: #57534e; stroke-width: 2; }
+  .bomba-caja-bornes { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
+  .bomba-acople { fill: #57534e; }
   .bomba-voluta { fill: #c8752d; stroke: #8a4d12; stroke-width: 2.5; }
   .bomba-buje { fill: #8a4d12; stroke: #5c341e; stroke-width: 2; }
-  .bomba-eje { fill: #e2e8f0; }
-  .bomba-tubo { fill: #94a3b8; stroke: #64748b; stroke-width: 1.5; }
-  .bomba-brida { fill: #64748b; stroke: #475569; stroke-width: 1.5; }
-  .diagrama-cable { stroke: #334155; stroke-width: 22; fill: none; stroke-linecap: round; }
-  .diagrama-cable-brillo { stroke: #64748b; stroke-width: 3; fill: none; stroke-linecap: round; opacity: 0.9; }
+  .bomba-eje { fill: #e7e2d9; }
+  .bomba-tubo { fill: #a39a8f; stroke: #6b665f; stroke-width: 1.5; }
+  .bomba-brida { fill: #6b665f; stroke: #57534e; stroke-width: 1.5; }
+  .diagrama-cable { stroke: #3d3a36; stroke-width: 22; fill: none; stroke-linecap: round; }
+  .diagrama-cable-brillo { stroke: #6b665f; stroke-width: 3; fill: none; stroke-linecap: round; opacity: 0.9; }
   /* Flujo de corriente (sondeo §3 cambio 5, skill iart-svg-animation):
      puntos amarillos (marca #FFD400) que recorren el cable; la velocidad
      la pone JS con --flujo-duracion según la corriente; en rojo si la
@@ -874,7 +874,7 @@
     .flujo-activo .diagrama-flujo { animation: none; }
   }
   .diagrama-cable-hitbox { stroke: transparent; stroke-width: 44; fill: none; stroke-linecap: round; pointer-events: stroke; }
-  .diagrama-terminal { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
+  .diagrama-terminal { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
   .diagrama-cobre { fill: #d97706; }
   .diagrama-parte { cursor: pointer; }
   /* Hover/foco/selección (consenso 2–0): halo cobre #C8752D + borde, más
@@ -913,7 +913,7 @@
      overscroll-behavior: contain — la rueda sobre el popover no encadena
      al scroll de página (sin esto, el listener de ventana reposicionaba
      el popover y el scrollTop volvía a 0). */
-  .diagrama-popover { position: absolute; z-index: 5; width: min(19rem, calc(100% - 1rem)); background: var(--bg); border: 2px solid #c8752d; border-radius: 8px; padding: 0.5rem 1rem 0.75rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25); overscroll-behavior: contain; }
+  .diagrama-popover { position: absolute; z-index: 5; width: min(19rem, calc(100% - 1rem)); background: var(--bg); border: 2px solid #c8752d; border-radius: 8px; padding: 0.5rem 1rem 0.75rem; box-shadow: 0 8px 24px rgba(23, 24, 26, 0.25); overscroll-behavior: contain; }
   /* Popover API (sondeo §4.1): capa superior (no la recorta el visor),
      light-dismiss y Escape nativos; anclado a la parte con
      position-area (arriba, centrado; voltea abajo si no cabe). */
@@ -989,7 +989,7 @@
      filas y la barra pasa de 100 a 127 px, tapando más ficha). La pista
      ocupa su propia fila; la barra fija mide ~100 px y el contenido
      debe caber sobre ella. */
-  .popover-scroll-hint { flex: 1 1 100%; font-size: 0.875rem; font-weight: 700; text-align: center; color: #334155; }
+  .popover-scroll-hint { flex: 1 1 100%; font-size: 0.875rem; font-weight: 700; text-align: center; color: #3d3a36; }
   .diagrama-popover-acciones .btn-primario, .diagrama-popover-acciones .btn-secundario { flex: 1 1 auto; }
   /* Valores del resultado cliqueables (aclaración 5 dic 2026): negrita +
      subrayado, nunca solo color; foco visible al llegar al campo. */
@@ -1014,9 +1014,9 @@
   .casa-solar { margin-top: 0.5rem; }
   /* Paleta casa solar v3 (consenso 2–0; 9 dic 2026, paleta final sin
      azul): muros #F1E5D1, techo teja #9A5B3D, paneles grafito #17181A
-     con celdas amarillas #FFD400, ventanas gris claro #E2E8F0. */
+     con celdas amarillas #FFD400, ventanas gris claro #E7E2D9. */
   .casa-suelo { fill: #e8f0e4; }
-  .suelo-linea { stroke: #475569; stroke-width: 2; }
+  .suelo-linea { stroke: #57534e; stroke-width: 2; }
   .muro { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
   .muro-lado { fill: #e3d2b4; stroke: #c9b79a; stroke-width: 2; }
   .gablete { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
@@ -1028,28 +1028,28 @@
   .chimenea { fill: #9a5b3d; stroke: #7c4527; stroke-width: 1.5; }
   .chimenea-tapa { fill: #7c4527; }
   .puerta { fill: #7c4527; stroke: #5c341e; stroke-width: 1.5; }
-  .pomo { fill: #e2e8f0; }
-  .ventana { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 2; }
+  .pomo { fill: #e7e2d9; }
+  .ventana { fill: #e7e2d9; stroke: #a39a8f; stroke-width: 2; }
   .reflejo { stroke: #ffffff; stroke-width: 2; opacity: 0.6; }
-  .bateria { fill: #f8fafc; stroke: #334155; stroke-width: 2; }
-  .borne { fill: #334155; }
-  .borne-simbolo { font-size: 16px; font-weight: 700; fill: #334155; }
-  .bateria-simbolo-largo { stroke: #334155; stroke-width: 2; }
-  .bateria-simbolo-corto { stroke: #334155; stroke-width: 5; }
-  .inversor { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
+  .bateria { fill: #faf8f3; stroke: #3d3a36; stroke-width: 2; }
+  .borne { fill: #3d3a36; }
+  .borne-simbolo { font-size: 16px; font-weight: 700; fill: #3d3a36; }
+  .bateria-simbolo-largo { stroke: #3d3a36; stroke-width: 2; }
+  .bateria-simbolo-corto { stroke: #3d3a36; stroke-width: 5; }
+  .inversor { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
   .inversor-simbolo { fill: #ffd400; font-size: 20px; font-weight: 700; }
-  .cable-bateria { stroke: #334155; stroke-width: 2.5; fill: none; }
+  .cable-bateria { stroke: #3d3a36; stroke-width: 2.5; fill: none; }
   .sol { fill: #ffd400; stroke: #c8752d; stroke-width: 2; }
   .rayo { stroke: #c8752d; stroke-width: 2; stroke-linecap: round; }
-  .brujula { stroke: #0f172a; stroke-width: 3; fill: none; }
+  .brujula { stroke: #17181a; stroke-width: 3; fill: none; }
   /* Rótulos con llamada externa (ronda v4-opt, D5, 6 dic 2026): fuera de
      encima de los iconos, con línea guía fina (.etiqueta-guia) al
      componente. «Inversor» sobre el inversor (y=344); «Batería» en el
      muro lateral (x=404, y=384). Antes iban bajo los iconos a 16 px con
      2,7 px de hueco entre bboxes e ilegibles a 390 px. */
   .etiqueta-dibujo-chica { font-size: 16px; }
-  .etiqueta-guia { stroke: #334155; stroke-width: 1.5; fill: none; }
-  .casa-panel { fill: #17181a; stroke: #94a3b8; stroke-width: 1.5; cursor: pointer; }
+  .etiqueta-guia { stroke: #3d3a36; stroke-width: 1.5; fill: none; }
+  .casa-panel { fill: #17181a; stroke: #a39a8f; stroke-width: 1.5; cursor: pointer; }
   .casa-panel:hover, .casa-panel:focus, .casa-panel:focus-visible { stroke: var(--marca-amarillo); stroke-width: 3; }
   .casa-panel.seleccionado { stroke: var(--marca-amarillo); stroke-width: 3; fill: #c8752d; }
   /* Bug 5 dic 2026: igual que en .diagrama-parte, el outline rectangular
@@ -1107,19 +1107,19 @@
   input[type="radio"], input[type="checkbox"] { width: 24px; height: 24px; min-height: 24px; flex: none; }
 
   /* Ficha de impresión (F1.4): oculta en pantalla; al imprimir, solo ella. */
-  #calc-impresion { display: none; }
+  #calc-impresion, #solar-impresion { display: none; }
   @media print {
     /* Solo la ficha: el resto colapsa con display:none (visibility:hidden
        dejaba las páginas en blanco del artículo: 15 páginas en el PDF). */
     .calculadora { width: auto; margin: 0; transform: none; }
     body * { display: none !important; }
-    main, #calculadora, #calc-form, #datos-calculo, #resultado, .calc-layout, #calc-impresion { display: block !important; }
-    #calc-impresion, #calc-impresion * { display: block !important; }
-    #calc-impresion {
+    main, #calculadora, #calc-form, #solar-form, #datos-calculo, #resultado, .calc-layout, #calc-impresion, #solar-impresion { display: block !important; }
+    #calc-impresion, #calc-impresion *, #solar-impresion, #solar-impresion * { display: block !important; }
+    #calc-impresion, #solar-impresion {
       position: static; width: 100%;
       background: #ffffff; color: #000000; font-size: 12pt; padding: 0;
     }
-    #calc-impresion h2 { border-left: none; padding-left: 0; margin-top: 0; }
+    #calc-impresion h2, #solar-impresion h2 { border-left: none; padding-left: 0; margin-top: 0; }
   }
 
   /* ===== Frente 2 de diseño (8 dic 2026) — contenido + UX =====
@@ -1518,7 +1518,7 @@
     .hero .hero-secundario { order: 8; }
     .hero .hero-leyenda { order: 9; }
   }
-  /* Contraste reforzado de textos de apoyo sobre grafito: #E2E8F0 sobre
+  /* Contraste reforzado de textos de apoyo sobre grafito: #E7E2D9 sobre
      #17181A supera AA con holgura; el cobre queda decorativo. */
   .hero .vista-previa-supuesto,
   .hero .vista-previa-formula { color: #e7e5e4; }
@@ -1536,4 +1536,72 @@
     .diagrama svg { min-width: 560px; }
     .diagrama figcaption { min-width: 300px; }
     .respuesta-corta { padding: 1.1rem 1rem; }
+  }
+
+  /* ===== Lote auditoría total (17 dic 2026) ===== */
+  /* B3: enlaces largos (MINVU) y celdas no empujan la página en móvil. */
+  main a, main li { overflow-wrap: anywhere; }
+  table { max-width: 100%; }
+  th, td { overflow-wrap: anywhere; }
+  img, svg { max-width: 100%; }
+
+  /* Hub solar: entradas accionables antes del muro de texto. */
+  .hub-acciones { display: grid; gap: 0.75rem; margin: 1.25rem 0; }
+  @media (min-width: 720px) { .hub-acciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .hub-accion {
+    display: block; background: var(--surface); border: 1px solid var(--border);
+    border-top: 4px solid var(--acento-cobre); border-radius: 10px;
+    padding: 1rem 1.1rem; text-decoration: none; color: var(--text);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .hub-accion:hover, .hub-accion:focus-visible {
+    transform: translateY(-3px); border-color: var(--acento-cobre);
+    box-shadow: 0 14px 32px rgba(23, 24, 26, 0.13); color: var(--text);
+  }
+  .hub-accion strong { display: block; font-size: var(--step-1); line-height: 1.3; margin-bottom: 0.3rem; }
+  .hub-accion span { color: var(--text-muted); }
+  .hub-accion--principal { background: var(--marca-grafito); border-color: var(--marca-grafito); border-top-color: var(--marca-amarillo); color: #fafaf9; }
+  .hub-accion--principal strong { color: var(--marca-amarillo); }
+  .hub-accion--principal span { color: #e7e5e4; }
+  .hub-accion--principal:hover, .hub-accion--principal:focus-visible { color: #fafaf9; }
+
+  /* Resultado compartible + guardado local (ambas calculadoras). */
+  .resultado-acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+  .resultado-acciones .btn-primario, .resultado-acciones .btn-secundario { min-height: 48px; }
+  .guardado-estado { font-size: 0.875rem; color: var(--text-muted); margin: 0.5rem 0 0; }
+  .resultado .guardado-estado { color: #e7e5e4; }
+
+  /* FAQ visible en calculadoras (mismo patrón que la home). */
+  .faq-calculadora details { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 0.75rem 1rem; margin: 0.75rem 0; }
+  .faq-calculadora summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; list-style: none; }
+  .faq-calculadora summary::-webkit-details-marker { display: none; }
+  .faq-calculadora summary::after { content: "▾"; margin-left: auto; padding-left: 0.5rem; font-size: 1.1rem; transition: transform 0.2s; }
+  .faq-calculadora details[open] summary::after { transform: rotate(180deg); }
+
+  /* Enlaces relacionados a guías de fallas (rebalanceo interno). */
+  .guias-relacionadas { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--marca-amarillo); border-radius: 8px; padding: 1rem 1.25rem; margin: 2rem 0; }
+  .guias-relacionadas h2 { margin-top: 0; font-size: var(--step-1); }
+  .guias-relacionadas ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+
+  /* Home móvil: la vista previa interactiva entra en el primer
+     pantallazo (auditoría 17 dic: solo se veía su título). Se comprime
+     el hero sin quitar contenido: marca duplicada fuera (ya está en la
+     cabecera fija), titulares y espacios más chicos. */
+  @media (max-width: 719px) {
+    .hero { padding: 0.9rem; gap: 0.35rem; }
+    .hero .hero-marca { display: none; }
+    .hero h1 { font-size: 1.95rem; margin: 0.15rem 0 0.35rem; }
+    .hero .hero-sello { margin-top: 0.15rem; }
+    .hero .hero-promesa { font-size: var(--step-1); margin: 0.55rem 0 0.3rem; }
+    .hero > div:first-child > p:not(.hero-marca):not(.hero-sello):not(.hero-promesa):not(.hero-accesos):not(.hero-secundario):not(.hero-leyenda) {
+      font-size: 0.95rem; line-height: 1.45; margin: 0.3rem 0;
+    }
+    .hero .hero-accesos { margin: 0.55rem 0 0.35rem; }
+    .hero .hero-accesos .btn-primario { width: 100%; padding: 0.65rem 1rem; }
+    .vista-previa { padding: 0.75rem; }
+    .vista-previa-circuito { margin-top: 0.15rem; }
+    .vista-previa-controles label { margin-top: 0.35rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hub-accion:hover, .hub-accion:focus-visible { transform: none; }
   }

@@ -8,7 +8,7 @@
 // base64…), se ignora por completo y el modelo responde sin bloque de
 // página (ver sol.js: bloquePagina).
 //
-// 13 rutas: todas las páginas que usan Layout menos la 404. La 404 no
+// 19 rutas: todas las páginas que usan Layout menos la 404. La 404 no
 // lleva widget y no está en la lista.
 
 export const SOL_PAGINAS = {
@@ -16,29 +16,29 @@ export const SOL_PAGINAS = {
     titulo: 'Inicio — CABLE VIVO',
     contexto: [
       'CABLE VIVO: electricidad y automatización en simple, con calculadoras y norma chilena.',
-      'Artículos publicados: «Caída de tensión: el cable es el culpable» (una bomba a 80 m del tablero que a veces no arranca) y «¿Cuántos paneles solares necesito para una casa en Chile?» (300 kWh al mes en Santiago: 5 paneles de 550 W con margen).',
+      'Guías publicadas: caída de tensión, contactor que zumba, diferencial que salta cuando llueve, automático que salta, bomba que zumba y no gira, cuántos paneles necesita una casa, cuánto cuesta instalarlos y subsidios solares en Chile.',
       'Calculadoras del sitio: caída de tensión y paneles solares. Canal de YouTube: @cablevivo.',
     ].join('\n'),
   },
   '/guias/': {
     titulo: 'Guías — CABLE VIVO',
     contexto: [
-      'Índice de todas las guías de electricidad y automatización por categoría: fallas, componentes, PLC y energía solar.',
+      'Índice de todas las guías de electricidad por categoría: fallas eléctricas y energía solar.',
       'Cada guía responde un síntoma con mediciones, tablas y la norma chilena.',
     ].join('\n'),
   },
   '/guias/fallas/': {
     titulo: 'Fallas — CABLE VIVO',
     contexto: [
-      'Índice de guías de fallas: síntomas eléctricos — por qué no arranca un motor, por qué salta el automático, caída de tensión en cables largos.',
-      'Artículo publicado en esta sección: «Caída de tensión: el cable es el culpable».',
+      'Índice de guías de fallas: caída de tensión en cable largo, contactor que zumba, diferencial que salta cuando llueve, automático que salta y bomba que zumba pero no gira.',
+      'Cada guía distingue el síntoma, la causa probable y qué no hay que hacer; el trabajo con tensión lo hace personal autorizado.',
     ].join('\n'),
   },
   '/guias/energia-solar/': {
     titulo: 'Energía solar — CABLE VIVO',
     contexto: [
-      'Índice de guías de energía solar: dimensionamiento y Net Billing en Chile.',
-      'Artículo publicado en esta sección: «¿Cuántos paneles solares necesito para una casa en Chile?» (300 kWh al mes en Santiago: 5 paneles de 550 W con margen).',
+      'Índice de guías de energía solar: cuántos paneles necesita una casa, cuánto cuesta instalarlos, subsidios y Net Billing en Chile.',
+      'Inyectar no vale lo mismo que consumir: Enel dic 2026, inyección $110,46 neto/kWh frente a consumo BT1 $204,48 neto/kWh (cerca del 54,0%).',
     ].join('\n'),
   },
   '/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/': {
@@ -47,7 +47,7 @@ export const SOL_PAGINAS = {
       'Fórmula: kWh al mes por panel = potencia (kW) × horas sol pico (HSP) × 30 × 0,80.',
       'Santiago: 5,73 HSP de promedio anual (Explorador Solar, plano inclinado 28° al norte). Panel de 550 W: 75,6 kWh al mes; con margen de seguridad (HSP × 0,92): 69,6 kWh.',
       'Caso central, 300 kWh al mes en Santiago: 4 paneles sin margen, 5 con margen (2,75 kWp, 13 m²). Tabla por comuna: Calama 3, Arica 4, Antofagasta 4, Santiago 4 (5 con margen), Concepción 6, Puerto Montt 6–8.',
-      'Net Billing (Ley 20.571, mod. Ley 21.118): tope 300 kW por inmueble. En Santiago, Enel BT1 tramo T6: consumido $203,49 neto, inyectado $110,46 neto (pliego Enel BT1 oct 2026): el inyectado vale el 54,3% del consumido.',
+      'Net Billing (Ley 20.571, mod. Ley 21.118): tope 300 kW por inmueble. En Santiago, Enel BT1 tramo T6: consumido $204,48 neto, inyectado $110,46 neto (pliego Enel BT1 dic 2026): el inyectado vale cerca del 54,0% del consumido.',
     ].join('\n'),
   },
   '/guias/fallas/caida-de-tension-cable-largo/': {
@@ -57,6 +57,60 @@ export const SOL_PAGINAS = {
       'Fórmulas (aproximación resistiva): monofásico ΔU = 2 · L · I · ρ / S; trifásico ΔU = √3 · L · I · ρ · cos φ / S.',
       'Ilustración: bomba a 80 m del tablero, 10 A en marcha y 50 A al arrancar. Con 2,5 mm² llegan 209 V en marcha y 165 V al arrancar; con 6 mm², 215,4 V y 197,1 V.',
       'Regla del 3% y el 5%: recomendación del NEC (3% en el ramal, 5% en total), no exigencia. En Chile rige el DS N° 8 y sus pliegos RIC: el RIC N° 03 punto 5.1.3 regula alimentador y subalimentador; el cable hasta la bomba es un circuito (ramal) y se rige por el RIC N° 10.',
+    ].join('\n'),
+  },
+  '/guias/fallas/por-que-zumba-un-contactor/': {
+    titulo: 'El contactor zumba: la espira de sombra rota',
+    contexto: [
+      'Un contactor de corriente alterna zumba porque su electroimán pierde fuerza 100 veces por segundo (red chilena de 50 Hz); la espira de sombra, un anillo de cobre, mantiene el núcleo cerrado.',
+      'Zumbido leve y parejo es normal. Zumbido fuerte, creciente, con vibración o calor: suciedad entre las caras del núcleo, espira de sombra rota o tensión de mando baja.',
+      'Primera prueba: medir la tensión de mando en A1-A2 con la orden dada; debe estar entre el 85% y el 110% de la tensión nominal de la bobina (Uc) según IEC 60947-4-1. Medir es trabajo con tensión: personal autorizado.',
+      'Nunca empujar el contactor con un destornillador. La espira rota no se repara en terreno: se cambia el contactor o el conjunto magnético.',
+    ].join('\n'),
+  },
+  '/guias/fallas/diferencial-salta-cuando-llueve/': {
+    titulo: 'El diferencial salta cuando llueve: cómo encontrar la fuga',
+    contexto: [
+      'Cuando llueve y se corta la luz, casi siempre es el diferencial (aparato ancho con botón T o TEST) por agua en un punto exterior: enchufe de terraza, luz de patio, caja o bomba. El automático (angosto, sin botón) salta por sobrecarga o cortocircuito.',
+      'Descarte sin abrir el tablero: bajar todos los automáticos, subir el diferencial y subirlos de a uno; el circuito que lo vuelve a hacer saltar es el sospechoso. Ese circuito queda bajado y se llama a un profesional.',
+      'El botón TEST simula una fuga: el diferencial debe saltar de inmediato; si no salta, no está protegiendo y hay que cambiarlo.',
+      'No es normal que salte con lluvia, aunque sea frecuente: la fuga hay que repararla, no forzar el rearme.',
+    ].join('\n'),
+  },
+  '/guias/fallas/por-que-salta-el-automatico/': {
+    titulo: 'Por qué salta el automático: sobrecarga o cortocircuito',
+    contexto: [
+      'Un automático salta por dos motivos y se distinguen por el momento: al instante puede ser cortocircuito o falla franca; después de un rato, con varios equipos funcionando, puede ser sobrecarga (el térmico se calienta y dispara con demora).',
+      'Automático y diferencial no son lo mismo: el automático (angosto, sin botón) protege los cables de sobrecarga y cortocircuito; el diferencial (ancho, con botón TEST) protege a las personas de las fugas.',
+      'Subir el automático a uno de más amperios no arregla nada: quita protección al cable, que se calienta. La solución es repartir los equipos o revisar la instalación con un profesional.',
+      'Si saltó una vez, se puede subir tras desenchufar lo del circuito; si vuelve a saltar, no se sube de nuevo: la falla sigue ahí.',
+    ].join('\n'),
+  },
+  '/guias/fallas/bomba-no-arranca-condensador/': {
+    titulo: 'La bomba no arranca: el condensador (zumba pero no gira)',
+    contexto: [
+      'Si la bomba zumba pero no gira, el motor recibe corriente y algo le impide partir: la causa más frecuente es el condensador agotado y la otra es el eje trabado. Un motor que zumba sin girar se calienta rápido: apagarlo de inmediato.',
+      'El condensador crea el campo desfasado que da el par de arranque al motor monofásico. Al agotarse pierde capacidad; a veces se ve hinchado o con aceite y muchas veces se ve normal.',
+      'El repuesto debe tener la misma capacidad (microfaradios) y tensión igual o mayor que la de la placa; el cambio lo hace un técnico porque el condensador puede conservar carga aunque la bomba esté desconectada.',
+      'Si la bomba no hace ningún ruido, la corriente probablemente no llega: timer, automático, diferencial, presostato o cable, no el condensador.',
+    ].join('\n'),
+  },
+  '/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/': {
+    titulo: 'Cuánto cuesta instalar paneles solares en Chile (2026)',
+    contexto: [
+      'Rangos de mercado 2026 con fuente y fecha, no un precio de CABLE VIVO: sistema de 3 kWp entre $2.500.000 y $3.800.000 sin IVA, o desde $4.990.000 con IVA; 5 kWp entre $3.800.000 y $5.800.000 sin IVA, o desde $6.100.000 con IVA; 8 kWp desde $8.300.000 con IVA.',
+      'Comparar siempre en la misma base: un precio sin IVA de $3.000.000 es $3.570.000 con IVA. El precio se mueve con techo, región, marca de equipos, distancia y si incluye trámites.',
+      'Trámites: algunos paquetes incluyen TE-4 y medidor bidireccional y otros los cobran aparte (estimaciones de $100.000 a $200.000 cada uno según la fuente citada); pedir el desglose por escrito.',
+      'Baterías: para bajar la boleta no suelen hacer falta; son respaldo ante cortes y encarecen el sistema. El valor de una casa sale de una cotización con su boleta.',
+    ].join('\n'),
+  },
+  '/guias/energia-solar/subsidios-paneles-solares-chile/': {
+    titulo: 'Subsidios paneles solares en Chile: qué hay abierto',
+    contexto: [
+      'Al 10 de diciembre de 2026 no hay subsidio abierto para poner paneles en cualquier casa de Chile: Casa Solar no tuvo convocatoria nacional en 2026 y el llamado 2026 del MINVU DS 27 Cap. IV (hasta 75 UF fotovoltaico, 59 UF solar térmico) cerró el 31 de agosto de 2026, con calificación hasta el 18 de diciembre de 2026.',
+      'El Subsidio Eléctrico (6.ª convocatoria, 7 al 23 de diciembre de 2026) es un descuento en la boleta para hogares vulnerables: no financia paneles.',
+      'El net billing no es un subsidio: es el mecanismo permanente de la Ley 20.571 (mod. Ley 21.118) para valorizar excedentes inyectados. Inyección Enel dic 2026: $110,46 neto/kWh frente a consumo BT1 $204,48 neto/kWh, cerca del 54,0%.',
+      'Sin fecha publicada para el próximo llamado de Casa Solar o MINVU al 10 de diciembre de 2026; confirmar siempre el estado vigente en el sitio oficial citado.',
     ].join('\n'),
   },
   '/calculadoras/': {
@@ -84,6 +138,14 @@ export const SOL_PAGINAS = {
       'Cálculo orientativo para aprender y estimar. No reemplaza el proyecto, la visita del instalador ni la norma. No es dimensionamiento de la instalación, del inversor, de la estructura ni de las protecciones.',
     ].join('\n'),
   },
+  '/herramientas-que-recomiendo/': {
+    titulo: 'Herramientas que recomiendo',
+    contexto: [
+      'Página de herramientas y cursos recomendados con enlaces de afiliado declarados: si compras por esos enlaces, CABLE VIVO puede recibir una comisión sin costo extra para ti.',
+      'Es el único lugar del sitio con enlaces de afiliado; las guías y calculadoras son educativas y no venden productos.',
+      'Precios y disponibilidad cambian: confirmar siempre en la tienda antes de comprar.',
+    ].join('\n'),
+  },
   '/feed/': {
     titulo: 'Feed RSS — CABLE VIVO',
     contexto: [
@@ -94,7 +156,7 @@ export const SOL_PAGINAS = {
   '/mapa-del-sitio/': {
     titulo: 'Mapa del sitio — CABLE VIVO',
     contexto: [
-      'Todas las páginas publicadas de CABLE VIVO en un solo lugar: inicio, sobre, guías (fallas y energía solar), los 2 artículos y las calculadoras.',
+      'Todas las páginas publicadas de CABLE VIVO en un solo lugar: inicio, sobre, guías de fallas y energía solar, y las calculadoras.',
       'El mapa para buscadores (XML) está en /sitemap-index.xml y el feed de artículos en /feed/ (archivo XML: /rss.xml).',
     ].join('\n'),
   },
@@ -115,8 +177,8 @@ export const RUTAS_SOL = Object.keys(SOL_PAGINAS);
 // desconocida o manipulada se ignora.
 export function contextoPagina(pagina) {
   if (typeof pagina !== 'string') return null;
-  const p = SOL_PAGINAS[pagina];
-  return p ? p : null;
+  if (!Object.prototype.hasOwnProperty.call(SOL_PAGINAS, pagina)) return null;
+  return SOL_PAGINAS[pagina];
 }
 
 // Bloque que el proxy antepone al prompt, o '' si la página no es válida.

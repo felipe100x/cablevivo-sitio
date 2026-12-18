@@ -303,7 +303,7 @@ test('B18 — Resultado sin scroll horizontal a 390 px con texto 200 %: la tarje
   // La lista del resultado no roba ancho con el padding por defecto del <ul>.
   assert.match(css, /\.resultado-lista \{ padding-left: 1\.25rem; \}/);
   // La ayuda dentro de la tarjeta oscura usa gris claro (contraste AA).
-  assert.match(css, /\.resultado \.campo-ayuda \{ color: #cbd5e1; \}/);
+  assert.match(css, /\.resultado \.campo-ayuda \{ color: #d6d0c7; \}/);
 });
 
 test('B17 — Longitud hasta 500 m (dibujos v2): deslizador 1–500 m paso 1; aviso no bloqueante si L>500 m', () => {

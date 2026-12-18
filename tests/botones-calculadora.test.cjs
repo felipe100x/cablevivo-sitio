@@ -514,7 +514,7 @@ test('F1.2: botón con el resultado OMITIDO (decisión 9 dic 2026); el resultado
     assert.doesNotMatch(html, /Calcular mi caída de tensión ↓/, rel);
     assert.doesNotMatch(html, /este botón solo te lleva hasta él/, rel);
     assert.match(html, /id="calc-resultado"/, rel);
-    assert.match(html, /<button type="button" class="btn-primario" id="calc-copiar">Copiar resultado<\/button>/, rel);
+    assert.match(html, /<button type="button" class="btn-primario" id="calc-copiar">Copiar mi resultado<\/button>/, rel);
   }
   const css = leerSrc('src/styles/global.css');
   assert.doesNotMatch(css, /\.btn-ver-resultado/, 'el CSS del botón omitido no debe quedar');
@@ -546,12 +546,12 @@ test('F1.4: botón de impresión/PDF y ficha oculta en pantalla; sin PNG por can
     assert.doesNotMatch(html, /html2pdf|jsPDF|toDataURL/, rel);
   }
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /#calc-impresion \{ display: none; \}/);
+  assert.match(css, /#calc-impresion, #solar-impresion \{ display: none; \}/);
   assert.match(css, /@media print \{/);
   // En impresión el resto colapsa (display:none) y solo la ficha se re-muestra:
   // visibility:hidden dejaba las páginas en blanco del artículo (PDF de 15 págs).
   assert.match(css, /body \* \{ display: none !important; \}/);
-  assert.match(css, /#calc-impresion, #calc-impresion \* \{ display: block !important; \}/);
+  assert.match(css, /#calc-impresion, #calc-impresion \*, #solar-impresion, #solar-impresion \* \{ display: block !important; \}/);
   assert.doesNotMatch(css, /body \* \{ visibility: hidden; \}/);
 });
 

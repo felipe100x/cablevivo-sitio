@@ -26,7 +26,7 @@ const jsonLd = JSON.stringify({
   '@graph': [
     {
       '@type': 'CollectionPage',
-      name: 'Guías | CABLE VIVO',
+      name: 'Guías de electricidad y automatización | CABLE VIVO',
       description:
         'Guías de electricidad para tu casa: fallas que se diagnostican por el síntoma y energía solar con la cuenta hecha.',
       url,
@@ -47,7 +47,7 @@ const jsonLd = JSON.stringify({
 ---
 <Layout title="Guías de electricidad y automatización | CABLE VIVO" description="Guías de electricidad para tu casa: fallas que se diagnostican por el síntoma y energía solar con la cuenta hecha, con mediciones y norma chilena." canonical={url} jsonLd={jsonLd}>
   <Migas items={[{ name: 'Guías' }]} />
-  <h1>Guías</h1>
+  <h1>Guías de electricidad y automatización</h1>
   <p>
     Aquí están las guías por tema. En Fallas hay cinco guías: por qué no
     arranca un motor, por qué zumba un contactor, por qué salta el
@@ -89,6 +89,22 @@ const jsonLd = JSON.stringify({
     <li>
       «Mi bomba está lejos y a veces no arranca» →
       <a href="/guias/fallas/caida-de-tension-cable-largo/">Caída de tensión: el cable es el culpable</a>.
+    </li>
+    <li>
+      «Se baja el automático de la casa» →
+      <a href="/guias/fallas/por-que-salta-el-automatico/">Por qué salta el automático: sobrecarga o cortocircuito</a>.
+    </li>
+    <li>
+      «Salta la luz cuando llueve» →
+      <a href="/guias/fallas/diferencial-salta-cuando-llueve/">El diferencial salta cuando llueve: dónde está la fuga</a>.
+    </li>
+    <li>
+      «La bomba zumba pero no gira» →
+      <a href="/guias/fallas/bomba-no-arranca-condensador/">La bomba zumba y no arranca: el condensador</a>.
+    </li>
+    <li>
+      «El contactor zumba» →
+      <a href="/guias/fallas/por-que-zumba-un-contactor/">Por qué zumba un contactor: la espira de sombra</a>.
     </li>
     <li>
       «Mi casa gasta unos 300 kWh al mes, ¿cuántos paneles necesito?» →

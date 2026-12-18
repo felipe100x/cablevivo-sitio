@@ -17,9 +17,9 @@ no inventa otro.
 | `--link` | `#5C341E` | Hover de enlaces de texto (oscurece el cobre; 10,69:1) y acento de controles (`input[type=range]`) | 10,69:1 sobre blanco (AA) |
 | `--focus` | `#C8752D` | Anillo de foco visible | 3,48:1 sobre blanco y 5,11:1 sobre grafito (pasa 3:1 en ambos fondos) |
 | `--acento-cobre` | `#C8752D` | Barra de H2, borde superior de hero/calculadora, borde de popover, hilos y voluta de diagramas (decorativo, nunca texto) | 3,48:1 sobre blanco (no texto) |
-| `--text` / `--text-muted` | `#0F172A` / `#334155` | Texto / texto secundario | 18,9:1 / 10,35:1 (AAA) |
+| `--text` / `--text-muted` | `#17181A` / `#3d3a36` | Texto / texto secundario | 17,77:1 / 11,31:1 (AAA) |
 | `--success` / `--danger` | `#15803D` / `#DC2626` | Veredicto cumple / no cumple | 5,02:1 / 4,83:1 con texto blanco |
-| `--surface` / `--surface-2` / `--border` | `#F8FAFC` / `#F1F5F9` / `#E2E8F0` | Fondos claros y bordes | — |
+| `--surface` / `--surface-2` / `--border` | `#FAF8F3` / `#F4F1EA` / `#E7E2D9` | Fondos claros y bordes | — |
 
 Regla del cobre (P2-1): el cobre `#C8752D` es decorativo, nunca texto.
 El cobre que se lee es el oscuro `#8A4D12`.

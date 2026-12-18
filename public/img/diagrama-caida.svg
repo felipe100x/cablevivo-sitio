@@ -2,43 +2,43 @@
   <title>Esquema del circuito: tablero, cable y bomba</title>
   <desc>El tablero alimenta con 220 V; el cable de 80 metros y 2,5 mm² pierde 11,0 V; a la bomba llegan 209,0 V. Esquema no a escala.</desc>
   <style>
-    .suelo { stroke: #475569; stroke-width: 2; }
-    .sombra { fill: #0f172a; opacity: 0.12; }
-    .tablero-cuerpo { fill: #334155; stroke: #1e293b; stroke-width: 2.5; }
-    .tablero-puerta { fill: #64748b; stroke: #1e293b; stroke-width: 2; }
-    .tablero-interior { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; }
-    .riel { fill: #94a3b8; }
-    .modulo { fill: #f8fafc; stroke: #334155; stroke-width: 1.5; }
-    .palanca { stroke: #334155; stroke-width: 3; stroke-linecap: round; }
-    .palanca-fina { stroke: #334155; stroke-width: 2.5; stroke-linecap: round; }
+    .suelo { stroke: #57534e; stroke-width: 2; }
+    .sombra { fill: #17181a; opacity: 0.12; }
+    .tablero-cuerpo { fill: #3d3a36; stroke: #26282b; stroke-width: 2.5; }
+    .tablero-puerta { fill: #6b665f; stroke: #26282b; stroke-width: 2; }
+    .tablero-interior { fill: #e7e2d9; stroke: #a39a8f; stroke-width: 1.5; }
+    .riel { fill: #a39a8f; }
+    .modulo { fill: #faf8f3; stroke: #3d3a36; stroke-width: 1.5; }
+    .palanca { stroke: #3d3a36; stroke-width: 3; stroke-linecap: round; }
+    .palanca-fina { stroke: #3d3a36; stroke-width: 2.5; stroke-linecap: round; }
     .test { fill: #ffd400; stroke: #92400e; stroke-width: 1; }
     .hilo-cafe { stroke: #92400e; stroke-width: 2.5; fill: none; }
     .hilo-cobre { stroke: #c8752d; stroke-width: 2.5; fill: none; }
     .hilo-tierra { stroke: #65a30d; stroke-width: 2.5; fill: none; }
     .barra { fill: #d97706; stroke: #b45309; stroke-width: 1; }
     .tornillo { fill: #92400e; }
-    .cable-cubierta { stroke: #334155; stroke-width: 22; fill: none; stroke-linecap: round; }
-    .cable-luz { stroke: #64748b; stroke-width: 3; fill: none; stroke-linecap: round; opacity: 0.9; }
+    .cable-cubierta { stroke: #3d3a36; stroke-width: 22; fill: none; stroke-linecap: round; }
+    .cable-luz { stroke: #6b665f; stroke-width: 3; fill: none; stroke-linecap: round; opacity: 0.9; }
     .cable-hitbox { stroke: transparent; stroke-width: 44; fill: none; stroke-linecap: round; pointer-events: stroke; }
-    .terminal { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
+    .terminal { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
     .flujo { fill: none; stroke: #ffd400; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.04 0.08; }
     .flujo-activo .flujo { animation: flujo-corriente 1s linear infinite; }
     @keyframes flujo-corriente { to { stroke-dashoffset: -0.24; } }
-    .motor-cuerpo { fill: #64748b; stroke: #475569; stroke-width: 2; }
-    .aleta { stroke: #475569; stroke-width: 2; }
-    .tapa-ventilador { fill: #475569; stroke: #475569; stroke-width: 2; }
-    .caja-bornes { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
-    .acople { fill: #475569; }
+    .motor-cuerpo { fill: #6b665f; stroke: #57534e; stroke-width: 2; }
+    .aleta { stroke: #57534e; stroke-width: 2; }
+    .tapa-ventilador { fill: #57534e; stroke: #57534e; stroke-width: 2; }
+    .caja-bornes { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
+    .acople { fill: #57534e; }
     .voluta { fill: #c8752d; stroke: #8a4d12; stroke-width: 2.5; }
     .espiral { stroke: #ffd400; stroke-width: 3; fill: none; }
     .buje { fill: #8a4d12; stroke: #5c341e; stroke-width: 2; }
-    .eje { fill: #e2e8f0; }
-    .tubo { fill: #94a3b8; stroke: #64748b; stroke-width: 1.5; }
-    .brida { fill: #64748b; stroke: #475569; stroke-width: 1.5; }
-    .base { fill: #334155; stroke: #1e293b; stroke-width: 1.5; }
-    .pata { fill: #475569; }
-    .perno { fill: #1e293b; }
-    .etiqueta { font-family: Inter, system-ui, sans-serif; fill: #0f172a; text-anchor: middle; }
+    .eje { fill: #e7e2d9; }
+    .tubo { fill: #a39a8f; stroke: #6b665f; stroke-width: 1.5; }
+    .brida { fill: #6b665f; stroke: #57534e; stroke-width: 1.5; }
+    .base { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
+    .pata { fill: #57534e; }
+    .perno { fill: #26282b; }
+    .etiqueta { font-family: Inter, system-ui, sans-serif; fill: #17181a; text-anchor: middle; }
     .etiqueta-nombre { font-size: 24px; font-weight: 700; }
     .etiqueta-valor { font-size: 22px; font-weight: 400; }
     .etiqueta-estado { font-size: 22px; font-weight: 700; fill: #dc2626; }

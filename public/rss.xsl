@@ -12,14 +12,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title><xsl:value-of select="rss/channel/title"/> — Feed RSS</title>
         <style>
-          body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #0f172a; background: #fff; max-width: 68ch; margin: 0 auto; padding: 1rem; line-height: 1.6; }
+          body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #17181a; background: #fff; max-width: 68ch; margin: 0 auto; padding: 1rem; line-height: 1.6; }
           h1 { border-left: 4px solid #c8752d; padding-left: 0.75rem; }
-          .aviso { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; }
-          .aviso code { background: #e2e8f0; padding: 0.1rem 0.3rem; border-radius: 4px; }
+          .aviso { background: #faf8f3; border: 1px solid #e7e2d9; border-radius: 8px; padding: 0.75rem 1rem; }
+          .aviso code { background: #e7e2d9; padding: 0.1rem 0.3rem; border-radius: 4px; }
           ul { list-style: none; padding: 0; }
-          li { border-top: 1px solid #e2e8f0; padding: 1rem 0; }
+          li { border-top: 1px solid #e7e2d9; padding: 1rem 0; }
           a { color: #5c341e; }
-          .fecha { color: #475569; font-size: 0.875rem; }
+          .fecha { color: #57534e; font-size: 0.875rem; }
         </style>
       </head>
       <body>

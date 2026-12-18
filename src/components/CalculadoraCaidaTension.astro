@@ -338,7 +338,7 @@ const { comoHref, cargaDiferida = false, panelLateral = false } = Astro.props;
              Corrección auditoría continua 6 dic 2026, punto 2: cada campo
              tiene su propio id y renderNorma los actualiza por textContent
              (nunca reescribe el innerHTML de #calc-norma), así el
-             <details id="calc-norma-detalle"> sobrevive a cada cálculo.
+             <details> de norma sobrevive a cada cálculo.
              La fuente, el alcance y la verificación viven DENTRO del
              desplegable; arriba quedan título, país, criterio y estado. -->
         <div id="calc-norma" class="norma-card">
@@ -367,11 +367,16 @@ const { comoHref, cargaDiferida = false, panelLateral = false } = Astro.props;
              grafito+amarillo); contactar (correo, WhatsApp) e imprimir
              quedan como secundarias. -->
         <p class="calc-acciones">
-          <button type="button" class="btn-primario" id="calc-copiar">Copiar resultado</button>
+          <button type="button" class="btn-primario" id="calc-copiar">Copiar mi resultado</button>
           <button type="button" class="btn-secundario" id="calc-correo">Enviar por correo a contacto@cablevivo.cl</button>
           <button type="button" class="btn-secundario" id="calc-whatsapp">Enviar por WhatsApp</button>
           <button type="button" class="btn-secundario" id="calc-imprimir">Imprimir o guardar como PDF</button>
           {comoHref && <a class="btn-secundario" href={comoHref}>Ver cómo se calcula ↓</a>}
+        </p>
+        <p class="resultado-acciones">
+          <button type="button" class="btn-secundario" id="calc-guardar">Guardar mis valores en este dispositivo</button>
+          <button type="button" class="btn-secundario" id="calc-borrar-guardado" hidden>Borrar valores guardados</button>
+          <span class="guardado-estado" id="calc-guardado-estado" role="status"></span>
         </p>
         <p id="calc-imprimir-aviso" class="error-campo" hidden></p>
 
@@ -747,22 +752,9 @@ const { comoHref, cargaDiferida = false, panelLateral = false } = Astro.props;
     // (El estado pulsado del botón con el resultado se fue con el
     // botón, omitido el 9 dic 2026.)
   })();
-  // Auditoría de páginas 10 dic 2026: los input[type=number] dejan
-  // escribir el signo menos aunque tengan min="0". Se bloquea la tecla
-  // y se quita el signo al pegar; delegado en el formulario, así cubre
-  // también los campos que el JS genera después (simulación,
-  // presupuesto). Sin tocar el motor ni la validación.
-  (function () {
-    var form = document.getElementById('calc-form');
-    if (!form) return;
-    form.addEventListener('keydown', function (e) {
-      if (e.target.matches('input[type="number"]') && e.key === '-') e.preventDefault();
-    });
-    form.addEventListener('input', function (e) {
-      var t = e.target;
-      if (t.matches('input[type="number"]') && t.value.indexOf('-') !== -1) t.value = t.value.replace(/-/g, '');
-    });
-  })();
+  // Lote auditoría 17 dic 2026: el signo menos ya NO se quita en
+  // silencio (antes -5 se convertía en 5). El valor negativo llega a
+  // la validación por campo y muestra su mensaje junto al campo.
 </script>
 
 {cargaDiferida ? (

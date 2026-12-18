@@ -17,9 +17,11 @@ const jsonLd = JSON.stringify({
     },
     {
       '@type': 'Person',
+      '@id': 'https://cablevivo.cl/sobre/#felipe-almarcegui',
       name: 'Felipe Almarcegui',
       jobTitle: 'Ingeniero eléctrico, instalador certificado SEC clase A',
-      url: new URL('/', Astro.site).href,
+      url: new URL('/sobre/', Astro.site).href,
+      sameAs: ['https://www.youtube.com/@cablevivo'],
     },
   ],
 });

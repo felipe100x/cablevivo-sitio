@@ -15,6 +15,21 @@ import CtaVanilla from '../../../components/CtaVanilla.astro';
 import TarjetaContenido from '../../../components/TarjetaContenido.astro';
 
 const url = new URL('/calculadoras/cuantos-paneles-solares/', Astro.site).href;
+
+const faq = [
+  {
+    pregunta: '¿Cuántos paneles necesito para 300 kWh al mes en Santiago?',
+    respuesta: 'Con margen de seguridad, cada panel de 550 W aporta 69,6 kWh al mes y necesitas 5 paneles (2,75 kWp, 13 m²). Sin margen serían 4 paneles (2,20 kWp, 11 m²).',
+  },
+  {
+    pregunta: '¿El resultado incluye baterías y ahorro en pesos?',
+    respuesta: 'No. El resultado es energía promedio mensual; no incluye baterías, inversor, estructura, trámite ni ahorro en pesos. La inyección se paga menos que el consumo.',
+  },
+  {
+    pregunta: '¿Quién debe instalar los paneles?',
+    respuesta: 'La instalación solar la hace un instalador autorizado SEC, con declaración TE4. Esta calculadora es orientativa y no reemplaza el proyecto ni la visita del instalador.',
+  },
+];
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
@@ -25,6 +40,14 @@ const jsonLd = JSON.stringify({
         'Cuántos paneles solares necesita una casa según su consumo mensual, la potencia del panel y las horas sol pico de su comuna. Cálculo orientativo, no dimensionamiento.',
       url,
       inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.pregunta,
+        acceptedAnswer: { '@type': 'Answer', text: item.respuesta },
+      })),
     },
     {
       '@type': 'BreadcrumbList',
@@ -97,6 +120,16 @@ const jsonLd = JSON.stringify({
   </ul>
 
   <CtaVanilla />
+
+  <section class="faq-calculadora" aria-labelledby="faq-titulo">
+    <h2 id="faq-titulo">Preguntas frecuentes</h2>
+    {faq.map((item) => (
+      <details>
+        <summary>{item.pregunta}</summary>
+        <p>{item.respuesta}</p>
+      </details>
+    ))}
+  </section>
 
   <section aria-labelledby="relacionados-titulo">
     <h2 id="relacionados-titulo">Sigue leyendo</h2>

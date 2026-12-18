@@ -34,13 +34,33 @@ const jsonLd = JSON.stringify({
 ---
 <Layout title="Energía solar Chile: paneles y Net Billing | CABLE VIVO" description="Energía solar en Chile: cuántos paneles necesita tu casa, cómo funciona el Net Billing y qué exige la norma chilena, con la cuenta hecha." canonical={url} jsonLd={jsonLd}>
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Energía solar' }]} />
-  <h1>Energía solar</h1>
+  <h1>Energía solar en Chile: paneles y Net Billing</h1>
   <p>
     Cuántos paneles necesita tu casa, qué exige la norma y cómo se descuentan
     de tu boleta los excedentes que inyectas a la red. Una hora sol pico es
     una hora de sol a máxima fuerza: la medida de cuánta energía solar
     recibe tu comuna en un día, en promedio. No es una hora de reloj.
   </p>
+  <!-- Auditoría total 17 dic 2026: entradas accionables antes del
+       texto largo; el hub reparte tráfico, no es un muro. -->
+  <div class="hub-acciones">
+    <a class="hub-accion hub-accion--principal" href="/calculadoras/cuantos-paneles-solares/">
+      <strong>Calcula cuántos paneles necesitas</strong>
+      <span>Con tu consumo mensual y tu comuna, gratis y sin registro.</span>
+    </a>
+    <a class="hub-accion" href="/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/">
+      <strong>Cuántos paneles necesita una casa</strong>
+      <span>La cuenta con la boleta, el techo y la norma chilena.</span>
+    </a>
+    <a class="hub-accion" href="/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/">
+      <strong>Cuánto cuesta instalarlos en Chile</strong>
+      <span>Precios por tamaño de sistema, con fecha y fuente.</span>
+    </a>
+    <a class="hub-accion" href="/guias/energia-solar/subsidios-paneles-solares-chile/">
+      <strong>Subsidios y plazos abiertos</strong>
+      <span>Qué ayuda existe hoy y hasta cuándo se puede postular.</span>
+    </a>
+  </div>
   <p>
     Eso último es el Net Billing: la energía que te sobra se inyecta a la
     red y se valoriza a un precio menor que el kWh que consumes; ese monto

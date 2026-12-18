@@ -57,7 +57,7 @@ test('D9-3: diagramas en paleta de marca — hilos y voluta cobre, paneles grafi
   assert.match(css, /\.casa-panel \{ fill: #17181a;/);
   assert.match(css, /\.casa-panel\.seleccionado \{[^}]*fill: #c8752d;/);
   assert.match(css, /\.casa-celda \{ stroke: #ffd400;/);
-  assert.match(css, /\.ventana \{ fill: #e2e8f0; stroke: #94a3b8;/);
+  assert.match(css, /\.ventana \{ fill: #e7e2d9; stroke: #a39a8f;/);
   assert.match(css, /\.resultado-enlace \{[^}]*color: var\(--marca-amarillo\);/);
   // Enlaces del resultado (panel oscuro): amarillo de marca, no azul
   // claro #93C5FD; el hover es ámbar claro, visible sobre grafito.
@@ -114,11 +114,11 @@ test('D9-6: botón con el resultado omitido en las 4 páginas con calculadora (d
     assert.doesNotMatch(html, /Calcular mi caída de tensión ↓|Calcular mis paneles solares ↓/, rel);
     assert.doesNotMatch(html, /este botón solo te lleva hasta él/, rel);
   }
-  // El resultado y «Copiar resultado» siguen en ambas calculadoras.
+  // El resultado y «Copiar mi resultado» siguen en ambas calculadoras.
   assert.match(leer(CALC_CAIDA), /id="calc-resultado"/);
   assert.match(leer(CALC_SOLAR), /id="solar-resultado-titulo"/);
-  assert.match(leer(CALC_CAIDA), /id="calc-copiar">Copiar resultado</);
-  assert.match(leer(CALC_SOLAR), /id="solar-copiar">Copiar resultado</);
+  assert.match(leer(CALC_CAIDA), /id="calc-copiar">Copiar mi resultado</);
+  assert.match(leer(CALC_SOLAR), /id="solar-copiar">Copiar mi resultado</);
   // La validación sigue corriendo en cada input en ambas UI.
   for (const js of ['public/js/calculadora-ui.js', 'public/js/calculadora-solar-ui.js']) {
     const src = leerSrc(js);
@@ -154,7 +154,7 @@ test('D9-7: SVG estáticos de public/img/ en paleta final (sin azul ni naranja)'
   assert.match(casa, /\.panel \{ fill: #17181a;/);
   assert.match(casa, /\.panel\.seleccionado \{[^}]*fill: #c8752d;/);
   assert.match(casa, /\.celda \{ stroke: #ffd400;/);
-  assert.match(casa, /\.ventana \{ fill: #e2e8f0; stroke: #94a3b8;/);
+  assert.match(casa, /\.ventana \{ fill: #e7e2d9; stroke: #a39a8f;/);
   assert.match(casa, /\.sol \{ fill: #ffd400; stroke: #c8752d;/);
   assert.match(casa, /\.rayo \{ stroke: #c8752d;/);
   // Los SVG estáticos son los que se sirven en la home y /calculadoras/.

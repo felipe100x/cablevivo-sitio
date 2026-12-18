@@ -53,9 +53,45 @@ const POR_PAGINA: Record<string, { subtitulo: string; saludo: string; ejemplo: s
   },
   '/guias/fallas/': {
     subtitulo: 'asistente eléctrico',
-    saludo: 'Hola, soy Sol. Pregúntame sobre fallas eléctricas: caída de tensión, motores que no arrancan y la norma chilena.',
+    saludo: 'Hola, soy Sol. Pregúntame sobre fallas eléctricas: automático, diferencial, contactor, bomba y caída de tensión.',
     ejemplo: 'Ej.: ¿por qué no arranca el motor?',
     whatsapp: 'Hola, vengo de las guías de fallas de CABLE VIVO y quiero consultar por una falla eléctrica.',
+  },
+  '/guias/fallas/por-que-salta-el-automatico/': {
+    subtitulo: 'asistente eléctrico',
+    saludo: 'Hola, soy Sol. Pregúntame por qué salta el automático: sobrecarga, cortocircuito y cómo distinguirlo del diferencial.',
+    ejemplo: 'Ej.: ¿salta al instante o al rato?',
+    whatsapp: 'Hola, vengo de la guía del automático de CABLE VIVO y quiero consultar por una falla eléctrica.',
+  },
+  '/guias/fallas/diferencial-salta-cuando-llueve/': {
+    subtitulo: 'asistente eléctrico',
+    saludo: 'Hola, soy Sol. Pregúntame sobre el diferencial que salta cuando llueve y cómo encontrar el circuito con la fuga.',
+    ejemplo: 'Ej.: ¿cómo sé qué circuito es?',
+    whatsapp: 'Hola, vengo de la guía del diferencial de CABLE VIVO y quiero consultar por una falla eléctrica.',
+  },
+  '/guias/fallas/por-que-zumba-un-contactor/': {
+    subtitulo: 'asistente eléctrico',
+    saludo: 'Hola, soy Sol. Pregúntame por qué zumba un contactor: espira de sombra, suciedad o tensión de mando baja.',
+    ejemplo: 'Ej.: ¿un zumbido leve es normal?',
+    whatsapp: 'Hola, vengo de la guía del contactor de CABLE VIVO y quiero consultar por una falla eléctrica.',
+  },
+  '/guias/fallas/bomba-no-arranca-condensador/': {
+    subtitulo: 'asistente eléctrico',
+    saludo: 'Hola, soy Sol. Pregúntame sobre la bomba que zumba y no gira: condensador agotado o eje trabado.',
+    ejemplo: 'Ej.: ¿cómo sé si es el condensador?',
+    whatsapp: 'Hola, vengo de la guía de la bomba de CABLE VIVO y quiero consultar por una falla eléctrica.',
+  },
+  '/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/': {
+    subtitulo: 'asistente solar',
+    saludo: 'Hola, soy Sol. Pregúntame cuánto cuesta instalar paneles solares en Chile, con los rangos y fuentes de esta guía.',
+    ejemplo: 'Ej.: ¿cuánto cuesta un sistema de 3 kWp?',
+    whatsapp: 'Hola, vengo de la guía de costos solares de CABLE VIVO y quiero pedir una cotización.',
+  },
+  '/guias/energia-solar/subsidios-paneles-solares-chile/': {
+    subtitulo: 'asistente solar',
+    saludo: 'Hola, soy Sol. Pregúntame qué subsidios solares hay abiertos en Chile y cuáles están cerrados, con fechas.',
+    ejemplo: 'Ej.: ¿hay algún subsidio abierto hoy?',
+    whatsapp: 'Hola, vengo de la guía de subsidios solares de CABLE VIVO y quiero consultar por mi caso.',
   },
   '/calculadoras/cuantos-paneles-solares/': {
     subtitulo: 'asistente solar',
@@ -79,7 +115,7 @@ const POR_PAGINA: Record<string, { subtitulo: string; saludo: string; ejemplo: s
 const GENERICO = {
   subtitulo: 'asistente de CABLE VIVO',
   saludo:
-    'Hola, soy Sol. Pregúntame sobre el contenido de CABLE VIVO: energía solar, caída de tensión y la norma chilena.',
+    'Hola, soy Sol. Pregúntame sobre el contenido de CABLE VIVO: fallas eléctricas, energía solar y la norma chilena.',
   ejemplo: 'Ej.: ¿cuánto genera un panel?',
   whatsapp: 'Hola, vengo del sitio CABLE VIVO',
 };
@@ -191,8 +227,9 @@ const WA_HREF = cfg.whatsapp
     // contenido en móvil. En móvil ya es solo el sol (56 px desde el
     // rediseño 10 dic 2026; 48 px antes) desde el inicio (CSS, sin JS).
     // Además se oculta mientras se desplaza y
-    // reaparece al detenerse; en móvil queda oculto arriba del todo
-    // (scrollY < 100), para que el primer pantallazo quede limpio.
+    // reaparece al detenerse. Auditoría 17 dic 2026 (B9): ya NO se
+    // oculta arriba del todo en móvil; quien aterriza debe ver que
+    // Sol existe. La puerta de esquina libre sigue mandando.
     // Y al detenerse solo reaparece si su esquina está libre (puerta
     // de esquina libre, más abajo): si bajo su rectángulo hay un control
     // accionable, se queda oculto hasta el próximo desplazamiento.
@@ -207,6 +244,7 @@ const WA_HREF = cfg.whatsapp
     // escritorio) y el cierre sin JS sigue siendo el <summary> nativo.
     const esMovilSol = () => window.matchMedia('(max-width: 720px)').matches;
     let desplazandoSol = false;
+    let yaDesplazoSol = false; // B9: al aterrizar el botón se ve siempre
     let temporizadorSol = 0;
     // Puerta de esquina libre: ¿hay un control accionable bajo el
     // rectángulo que ocuparía el botón? Se comprueba por intersección
@@ -243,13 +281,18 @@ const WA_HREF = cfg.whatsapp
     const actualizarSol = () => {
       if (!chat) return;
       if (chat.open) { chat.classList.remove('sol-oculto'); return; }
-      if (desplazandoSol || (esMovilSol() && window.scrollY < 100)) {
+      if (desplazandoSol) {
         chat.classList.add('sol-oculto');
         return;
       }
+      // B9 (17 dic 2026): antes del primer desplazamiento el botón se
+      // ve siempre, aunque la esquina tenga un CTA debajo; la puerta
+      // de esquina libre manda recién tras desplazar.
+      if (!yaDesplazoSol) { chat.classList.remove('sol-oculto'); return; }
       chat.classList.toggle('sol-oculto', !esquinaLibreSol());
     };
     window.addEventListener('scroll', () => {
+      yaDesplazoSol = true;
       desplazandoSol = true;
       actualizarSol();
       window.clearTimeout(temporizadorSol);
@@ -387,8 +430,8 @@ const WA_HREF = cfg.whatsapp
        bucle; se cambia a una sola iteración.
      - Chip de sugerencia: 36 px de alto según la especificación, bajo
        los 44 px táctiles; se mantiene el valor de la especificación.
-     - Bordes #94a3b8 (2,56:1 con blanco, bajo el 3:1 no textual) pasan
-       a #64748b (4,76:1). El resto de la paleta grafito #17181a /
+     - Bordes #a39a8f (2,77:1 con blanco, bajo el 3:1 no textual) pasan
+       a #6b665f (5,69:1). El resto de la paleta grafito #17181a /
        amarillo #ffd400 ya pasa 4,5:1 sin cambios (medido 10 dic 2026).
      - Avatar en cada mensaje del bot (especificación §5.4): no se
        aplica; la tarea fija el avatar solo en la cabecera y añadirlo
@@ -431,7 +474,7 @@ const WA_HREF = cfg.whatsapp
     border-radius: 50%;
     font-size: 16px;
     font-weight: 700;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3);
+    box-shadow: 0 4px 16px rgba(23, 24, 26, 0.3);
     /* Un solo pulso al cargar (especificación §9), no en bucle. Se apaga
        al abrir el panel y con prefers-reduced-motion. */
     animation: sol-pulso 2.6s ease-out 1;
@@ -443,13 +486,13 @@ const WA_HREF = cfg.whatsapp
   }
   @keyframes sol-pulso {
     0% {
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3), 0 0 0 0 rgba(23, 24, 26, 0.45);
+      box-shadow: 0 4px 16px rgba(23, 24, 26, 0.3), 0 0 0 0 rgba(23, 24, 26, 0.45);
     }
     70% {
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3), 0 0 0 12px rgba(23, 24, 26, 0);
+      box-shadow: 0 4px 16px rgba(23, 24, 26, 0.3), 0 0 0 12px rgba(23, 24, 26, 0);
     }
     100% {
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.3), 0 0 0 0 rgba(23, 24, 26, 0);
+      box-shadow: 0 4px 16px rgba(23, 24, 26, 0.3), 0 0 0 0 rgba(23, 24, 26, 0);
     }
   }
   .sol-chat[open] .sol-boton {
@@ -495,7 +538,7 @@ const WA_HREF = cfg.whatsapp
     outline-offset: 2px;
     /* Anillo oscuro exterior: el amarillo solo no se distingue sobre
        fondo claro de página; el par amarillo + grafito se ve en ambos. */
-    box-shadow: 0 0 0 4px #17181a, 0 4px 16px rgba(15, 23, 42, 0.3);
+    box-shadow: 0 0 0 4px #17181a, 0 4px 16px rgba(23, 24, 26, 0.3);
   }
   .sol-sol {
     color: #ffd400;
@@ -554,10 +597,10 @@ const WA_HREF = cfg.whatsapp
     height: min(600px, calc(100dvh - 112px));
     overflow: hidden;
     background: #fff;
-    color: #0f172a;
-    border: 1px solid #64748b;
+    color: #17181a;
+    border: 1px solid #6b665f;
     border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    box-shadow: 0 8px 24px rgba(23, 24, 26, 0.25);
   }
   .sol-cabecera {
     flex: 0 0 auto;
@@ -567,7 +610,7 @@ const WA_HREF = cfg.whatsapp
     height: 64px;
     min-height: 64px;
     padding: 0 12px 0 16px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e7e2d9;
   }
   .sol-avatar {
     flex: 0 0 auto;
@@ -596,7 +639,7 @@ const WA_HREF = cfg.whatsapp
     margin: 2px 0 0;
     font-size: 13px;
     line-height: 1.3;
-    color: #475569;
+    color: #57534e;
   }
   .sol-estado {
     white-space: nowrap;
@@ -618,10 +661,10 @@ const WA_HREF = cfg.whatsapp
     justify-content: center;
     min-width: 44px;
     min-height: 44px;
-    border: 1px solid #64748b;
+    border: 1px solid #6b665f;
     border-radius: 999px;
     background: #fff;
-    color: #0f172a;
+    color: #17181a;
     font: inherit;
     font-size: 14px;
     font-weight: 700;
@@ -630,7 +673,7 @@ const WA_HREF = cfg.whatsapp
     white-space: nowrap;
   }
   .sol-cerrar-panel:hover {
-    background: #f1f5f9;
+    background: #f4f1ea;
   }
   .sol-cerrar-panel:focus-visible {
     outline: 2px solid #17181a;
@@ -680,7 +723,7 @@ const WA_HREF = cfg.whatsapp
   }
   .sol-sol-msg {
     background: #fffbe6;
-    color: #0f172a;
+    color: #17181a;
     align-self: flex-start;
     border-radius: 4px 16px 16px 16px;
   }
@@ -698,14 +741,14 @@ const WA_HREF = cfg.whatsapp
     display: flex;
     align-items: center;
     gap: 4px;
-    color: #475569;
+    color: #57534e;
   }
   .sol-punto {
     flex: 0 0 auto;
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #475569;
+    background: #57534e;
     animation: sol-puntos 1.2s ease-in-out infinite;
   }
   .sol-punto--2 {
@@ -761,7 +804,7 @@ const WA_HREF = cfg.whatsapp
     gap: 8px;
     align-items: center;
     padding: 12px 16px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid #e7e2d9;
   }
   .sol-label {
     position: absolute;
@@ -777,19 +820,19 @@ const WA_HREF = cfg.whatsapp
     min-width: 0;
     height: 48px;
     margin-top: 0;
-    border: 1px solid #64748b;
+    border: 1px solid #6b665f;
     border-radius: 24px;
     padding: 0 16px;
     font: inherit;
     font-size: 15px;
-    color: #0f172a;
+    color: #17181a;
     background: #fff;
   }
   .sol-form input::placeholder {
-    color: #475569;
+    color: #57534e;
   }
   .sol-form input:disabled {
-    background: #f1f5f9;
+    background: #f4f1ea;
   }
   .sol-form input:focus-visible {
     outline: 2px solid #17181a;
@@ -836,7 +879,7 @@ const WA_HREF = cfg.whatsapp
     padding: 12px 16px 0;
     font-size: 13px;
     line-height: 1.4;
-    color: #334155;
+    color: #3d3a36;
   }
   /* Contacto (7 dic 2026, orden del usuario; texto corregido 7 dic 23:22):
      dos enlaces en flujo normal dentro del panel, debajo del aviso. El
@@ -851,7 +894,7 @@ const WA_HREF = cfg.whatsapp
     gap: 8px;
     margin: 12px 0 0;
     padding: 12px 16px 16px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid #e7e2d9;
   }
   .sol-contacto-boton {
     display: flex;
@@ -875,11 +918,11 @@ const WA_HREF = cfg.whatsapp
   }
   .sol-correo {
     background: #fff;
-    color: #0f172a;
-    border: 1px solid #64748b;
+    color: #17181a;
+    border: 1px solid #6b665f;
   }
   .sol-correo:hover {
-    background: #f1f5f9;
+    background: #f4f1ea;
   }
   .sol-contacto-boton:focus-visible {
     outline: 2px solid #17181a;

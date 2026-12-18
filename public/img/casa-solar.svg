@@ -3,7 +3,7 @@
   <desc>Distribución ilustrativa; no representa el techo ni la instalación real.</desc>
   <style>
     .casa-suelo { fill: #e8f0e4; }
-    .suelo-linea { stroke: #475569; stroke-width: 2; }
+    .suelo-linea { stroke: #57534e; stroke-width: 2; }
     .muro { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
     .muro-lado { fill: #e3d2b4; stroke: #c9b79a; stroke-width: 2; }
     .gablete { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
@@ -15,19 +15,19 @@
     .chimenea { fill: #9a5b3d; stroke: #7c4527; stroke-width: 1.5; }
     .chimenea-tapa { fill: #7c4527; }
     .puerta { fill: #7c4527; stroke: #5c341e; stroke-width: 1.5; }
-    .pomo { fill: #e2e8f0; }
-    .ventana { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 2; }
+    .pomo { fill: #e7e2d9; }
+    .ventana { fill: #e7e2d9; stroke: #a39a8f; stroke-width: 2; }
     .reflejo { stroke: #ffffff; stroke-width: 2; opacity: 0.6; }
-    .bateria { fill: #f8fafc; stroke: #334155; stroke-width: 2; }
-    .borne { fill: #334155; }
-    .panel { fill: #17181a; stroke: #94a3b8; stroke-width: 1.5; cursor: pointer; }
+    .bateria { fill: #faf8f3; stroke: #3d3a36; stroke-width: 2; }
+    .borne { fill: #3d3a36; }
+    .panel { fill: #17181a; stroke: #a39a8f; stroke-width: 1.5; cursor: pointer; }
     .panel.seleccionado { stroke: #ffd400; stroke-width: 3; fill: #c8752d; }
     .celda { stroke: #ffd400; stroke-width: 1; }
     .sol { fill: #ffd400; stroke: #c8752d; stroke-width: 2; }
     .rayo { stroke: #c8752d; stroke-width: 2; stroke-linecap: round; }
-    .brujula { stroke: #0f172a; stroke-width: 3; fill: none; }
-    .etiqueta { font-family: Inter, system-ui, sans-serif; fill: #0f172a; text-anchor: middle; }
-    .etiqueta-guia { stroke: #334155; stroke-width: 1.5; fill: none; }
+    .brujula { stroke: #17181a; stroke-width: 3; fill: none; }
+    .etiqueta { font-family: Inter, system-ui, sans-serif; fill: #17181a; text-anchor: middle; }
+    .etiqueta-guia { stroke: #3d3a36; stroke-width: 1.5; fill: none; }
     .etiqueta-nombre { font-size: 22px; font-weight: 700; }
     .etiqueta-aviso { font-size: 22px; font-weight: 700; fill: #dc2626; }
     .panel { cursor: pointer; }
@@ -42,7 +42,7 @@
   <line x1="317" y1="41" x2="323" y2="35" class="rayo" />
   <line x1="283" y1="75" x2="277" y2="81" class="rayo" />
   <line x1="317" y1="75" x2="323" y2="81" class="rayo" />
-  <polygon points="505,38 497,54 513,54" fill="#0f172a" />
+  <polygon points="505,38 497,54 513,54" fill="#17181a" />
   <line x1="505" y1="54" x2="505" y2="80" class="brujula" />
   <text x="505" y="100" class="etiqueta etiqueta-nombre">Norte</text>
   <!-- Suelo -->

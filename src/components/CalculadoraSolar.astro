@@ -442,10 +442,24 @@ const { panelLateral = false } = Astro.props;
              resultado» es la acción principal del resultado (btn-primario
              azul); contactar (correo, WhatsApp) queda como secundaria. -->
         <p class="calc-acciones">
-          <button type="button" class="btn-primario" id="solar-copiar">Copiar resultado</button>
+          <button type="button" class="btn-primario" id="solar-copiar">Copiar mi resultado</button>
           <button type="button" class="btn-secundario" id="solar-correo">Enviar por correo a contacto@cablevivo.cl</button>
           <button type="button" class="btn-secundario" id="solar-whatsapp">Enviar por WhatsApp</button>
+          <button type="button" class="btn-secundario" id="solar-imprimir">Imprimir o guardar como PDF</button>
         </p>
+        <p id="solar-imprimir-aviso" class="error-campo" hidden></p>
+        <p class="resultado-acciones">
+          <button type="button" class="btn-secundario" id="solar-guardar">Guardar mis valores en este dispositivo</button>
+          <button type="button" class="btn-secundario" id="solar-borrar-guardado" hidden>Borrar valores guardados</button>
+          <span class="guardado-estado" id="solar-guardado-estado" role="status"></span>
+        </p>
+        <div id="solar-impresion">
+          <h2>CABLE VIVO — Calculadora solar</h2>
+          <p>Fecha de generación: <span id="solar-impresion-fecha">—</span> (fecha de generación, no validación técnica).</p>
+          <p>Fuente: CABLE VIVO — https://cablevivo.cl/calculadoras/calculadora-solar/</p>
+          <p id="solar-impresion-cuerpo"><strong>Resultado:</strong> para 300 kWh al mes en Santiago, 5 paneles de 550 W (2,75 kWp).</p>
+          <p>Resultado educativo. La instalación debe realizarla un instalador autorizado SEC, con declaración TE4.</p>
+        </div>
         <!-- Camino de cotización (auditoría monetización, 10 dic 2026):
              CTA explícito calculadora → WhatsApp/correo como instalador
              certificado SEC clase A. El resultado NO se bloquea: ya está
@@ -670,22 +684,9 @@ const { panelLateral = false } = Astro.props;
     // (El estado pulsado del botón con el resultado se fue con el
     // botón, omitido el 9 dic 2026.)
   })();
-  // Auditoría de páginas 10 dic 2026: los input[type=number] dejan
-  // escribir el signo menos aunque tengan min="0". Se bloquea la tecla
-  // y se quita el signo al pegar; delegado en el formulario, así cubre
-  // también los campos que el JS genera después (artefactos,
-  // presupuesto, cantidad elegida). Sin tocar el motor ni la validación.
-  (function () {
-    var form = document.getElementById('solar-form');
-    if (!form) return;
-    form.addEventListener('keydown', function (e) {
-      if (e.target.matches('input[type="number"]') && e.key === '-') e.preventDefault();
-    });
-    form.addEventListener('input', function (e) {
-      var t = e.target;
-      if (t.matches('input[type="number"]') && t.value.indexOf('-') !== -1) t.value = t.value.replace(/-/g, '');
-    });
-  })();
+  // Lote auditoría 17 dic 2026: el signo menos ya NO se quita en
+  // silencio (antes -5 se convertía en 5). El valor negativo llega a
+  // la validación por campo y muestra su mensaje junto al campo.
 </script>
 
 <script src="/js/datos/medidas-solar.js" defer></script>

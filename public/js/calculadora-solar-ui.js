@@ -48,6 +48,59 @@
     // { tipo: 'artefactos' }. Se muestra en el resultado.
     let consumoProcedencia = null;
 
+    // Guardado en el dispositivo (lote auditoría 17 dic 2026): solo si el
+    // visitante pulsa «Guardar mis valores»; nada se guarda solo ni sale
+    // del navegador. Al volver se restauran y se pueden borrar. Un
+    // ?consumo= en la URL manda sobre lo guardado.
+    const CLAVE_GUARDADO = 'cablevivo-calc-solar-v1';
+    function actualizarGuardadoUI(mensaje) {
+      const estadoEl = $('solar-guardado-estado');
+      const borrar = $('solar-borrar-guardado');
+      let hay = false;
+      try { hay = !!window.localStorage.getItem(CLAVE_GUARDADO); } catch (e) { hay = false; }
+      if (borrar) borrar.hidden = !hay;
+      if (estadoEl && mensaje !== undefined) estadoEl.textContent = mensaje;
+    }
+    function restaurarGuardado() {
+      let datos = null;
+      try { datos = JSON.parse(window.localStorage.getItem(CLAVE_GUARDADO) || 'null'); } catch (e) { datos = null; }
+      if (datos && typeof datos === 'object') {
+        for (const key of Object.keys(datos)) {
+          if (Object.prototype.hasOwnProperty.call(estado, key)) estado[key] = datos[key];
+        }
+        for (const el of registrados) {
+          const key = el.dataset.estado;
+          if (!Object.prototype.hasOwnProperty.call(datos, key)) continue;
+          if (el.type === 'checkbox') el.checked = !!estado[key];
+          else if (el.type === 'radio') el.checked = el.value === String(estado[key]);
+          else el.value = estado[key];
+        }
+        actualizarGuardadoUI('Valores guardados en este dispositivo.');
+      } else {
+        actualizarGuardadoUI('');
+      }
+      try {
+        const c = Number(new URLSearchParams(window.location.search).get('consumo'));
+        if (Number.isFinite(c) && c > 0) {
+          estado.consumo = String(Math.round(c));
+          const consumoEl = $('solar-consumo');
+          if (consumoEl) consumoEl.value = estado.consumo;
+        }
+      } catch (e) { /* sin URL, queda lo guardado o el precargado */ }
+    }
+    const btnGuardar = $('solar-guardar');
+    if (btnGuardar) btnGuardar.addEventListener('click', () => {
+      try {
+        window.localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(estado));
+        actualizarGuardadoUI('Guardado en este dispositivo. Al volver, verás estos valores.');
+      } catch (e) { actualizarGuardadoUI('No se pudo guardar en este dispositivo.'); }
+    });
+    const btnBorrarGuardado = $('solar-borrar-guardado');
+    if (btnBorrarGuardado) btnBorrarGuardado.addEventListener('click', () => {
+      try { window.localStorage.removeItem(CLAVE_GUARDADO); } catch (e) { /* sin almacenamiento */ }
+      actualizarGuardadoUI('Valores guardados borrados de este dispositivo.');
+    });
+
     // Prefill por URL (frente B, 10 dic 2026; portado de pista 4, copia 7 dic):
     // ?consumo=300 prellena el consumo desde la página de prueba de boleta.
     // Solo se acepta un número mayor que 0; cualquier otro valor se ignora
@@ -111,19 +164,19 @@
 
     // ---- Validación por campo (espejo del motor; mensajes en español) ----
     const CAMPOS = [
-      { key: 'consumo', inputId: 'solar-consumo', etiqueta: 'Consumo mensual', validar: (e) => !(num(e.consumo) > 0) ? 'ingresa tu consumo mensual en kWh' : null },
-      { key: 'potenciaManual', inputId: 'solar-potencia-manual', etiqueta: 'Potencia manual', validar: (e) => (String(e.potencia).trim() === 'otro' && !(num(e.potenciaManual) > 0)) ? 'La potencia manual debe ser mayor que 0 W.' : null },
-      { key: 'area', inputId: 'solar-area', etiqueta: 'Área del panel', validar: (e) => (String(e.area).trim() !== '' && !(num(e.area) > 0)) ? 'El área del panel debe ser mayor que 0 m².' : null },
+      { key: 'consumo', inputId: 'solar-consumo', etiqueta: 'Consumo mensual', validar: (e) => !(num(e.consumo) > 0) ? 'ingresa tu consumo mensual en kWh' : num(e.consumo) > 10000 ? 'Ese consumo ya no es de una casa (máximo 10.000 kWh/mes aquí): revisa la boleta o pide un estudio para tu empresa.' : null },
+      { key: 'potenciaManual', inputId: 'solar-potencia-manual', etiqueta: 'Potencia manual', validar: (e) => (String(e.potencia).trim() === 'otro' && !(num(e.potenciaManual) > 0)) ? 'La potencia manual debe ser mayor que 0 W.' : (String(e.potencia).trim() === 'otro' && num(e.potenciaManual) > 2000) ? 'La potencia manual no puede pasar de 2.000 W por panel.' : null },
+      { key: 'area', inputId: 'solar-area', etiqueta: 'Área del panel', validar: (e) => (String(e.area).trim() !== '' && !(num(e.area) > 0)) ? 'El área del panel debe ser mayor que 0 m².' : (String(e.area).trim() !== '' && num(e.area) > 10) ? 'El área del panel no puede pasar de 10 m².' : null },
       { key: 'hsp', inputId: 'solar-hsp', etiqueta: 'Horas sol pico', validar: (e) => !(num(e.hsp) > 0) ? 'ingresa las horas sol pico de tu comuna (Explorador Solar)' : num(e.hsp) > 12 ? 'Las horas sol pico no pueden pasar de 12 al día: revisa el valor (en Chile el máximo ronda 8)' : null },
       { key: 'pr', inputId: 'solar-pr', etiqueta: 'Factor de rendimiento', validar: (e) => { const p = num(e.pr); return (!Number.isFinite(p) || p < 0.7 || p > 0.9) ? 'El factor de rendimiento debe estar entre 0,70 y 0,90.' : null; } },
-      { key: 'techoDisponible', inputId: 'solar-techo', etiqueta: 'Techo disponible', validar: (e) => (String(e.techoDisponible).trim() !== '' && (!Number.isFinite(num(e.techoDisponible)) || num(e.techoDisponible) < 0)) ? 'El techo disponible debe ser 0 o mayor.' : null },
+      { key: 'techoDisponible', inputId: 'solar-techo', etiqueta: 'Techo disponible', validar: (e) => (String(e.techoDisponible).trim() !== '' && (!Number.isFinite(num(e.techoDisponible)) || num(e.techoDisponible) < 0)) ? 'El techo disponible debe ser 0 o mayor.' : (String(e.techoDisponible).trim() !== '' && num(e.techoDisponible) > 10000) ? 'El techo disponible no puede pasar de 10.000 m² en esta calculadora.' : null },
       // Baterías: solo se validan con «Quiero agregar baterías» marcado.
       { key: 'autonomia', inputId: 'solar-autonomia', etiqueta: 'Días de autonomía', validar: (e) => { if (!e.incluirBaterias) return null; const a = num(e.autonomia); return (!Number.isFinite(a) || a < 0.5 || a > 5) ? 'La autonomía debe estar entre 0,5 y 5 días.' : null; } },
       { key: 'dod', inputId: 'solar-dod', etiqueta: 'Profundidad de descarga', validar: (e) => { if (!e.incluirBaterias) return null; const d = num(e.dod); return (!Number.isFinite(d) || d < 20 || d > 90) ? 'La profundidad de descarga debe estar entre 20 y 90 %.' : null; } },
-      { key: 'bateriaManualVoltaje', inputId: 'solar-bateria-manual-voltaje', etiqueta: 'Tensión manual de la batería', validar: (e) => (e.incluirBaterias && String(e.bateria).trim() === 'OTRA' && !(num(e.bateriaManualVoltaje) > 0)) ? 'La tensión de la batería debe ser mayor que 0 V.' : null },
-      { key: 'bateriaManualAh', inputId: 'solar-bateria-manual-ah', etiqueta: 'Capacidad manual de la batería', validar: (e) => (e.incluirBaterias && String(e.bateria).trim() === 'OTRA' && !(num(e.bateriaManualAh) > 0)) ? 'La capacidad de la batería debe ser mayor que 0 Ah.' : null },
+      { key: 'bateriaManualVoltaje', inputId: 'solar-bateria-manual-voltaje', etiqueta: 'Tensión manual de la batería', validar: (e) => (e.incluirBaterias && String(e.bateria).trim() === 'OTRA' && !(num(e.bateriaManualVoltaje) > 0)) ? 'La tensión de la batería debe ser mayor que 0 V.' : (e.incluirBaterias && String(e.bateria).trim() === 'OTRA' && num(e.bateriaManualVoltaje) > 100) ? 'La tensión de la batería no puede pasar de 100 V.' : null },
+      { key: 'bateriaManualAh', inputId: 'solar-bateria-manual-ah', etiqueta: 'Capacidad manual de la batería', validar: (e) => (e.incluirBaterias && String(e.bateria).trim() === 'OTRA' && !(num(e.bateriaManualAh) > 0)) ? 'La capacidad de la batería debe ser mayor que 0 Ah.' : (e.incluirBaterias && String(e.bateria).trim() === 'OTRA' && num(e.bateriaManualAh) > 10000) ? 'La capacidad de la batería no puede pasar de 10.000 Ah.' : null },
       { key: 'voltajeSistema', inputId: 'solar-voltaje-sistema', etiqueta: 'Tensión del sistema', validar: (e) => { if (!e.incluirBaterias) return null; const v = num(e.voltajeSistema); return ([12, 24, 48].indexOf(v) === -1) ? 'La tensión del sistema debe ser 12, 24 o 48 V.' : null; } },
-      { key: 'cargaPico', inputId: 'solar-carga-pico', etiqueta: 'Carga máxima simultánea', validar: (e) => (String(e.cargaPico === undefined ? '' : e.cargaPico).trim() !== '' && !(num(e.cargaPico) > 0)) ? 'La carga máxima simultánea debe ser mayor que 0 W.' : null },
+      { key: 'cargaPico', inputId: 'solar-carga-pico', etiqueta: 'Carga máxima simultánea', validar: (e) => (String(e.cargaPico === undefined ? '' : e.cargaPico).trim() !== '' && !(num(e.cargaPico) > 0)) ? 'La carga máxima simultánea debe ser mayor que 0 W.' : (String(e.cargaPico === undefined ? '' : e.cargaPico).trim() !== '' && num(e.cargaPico) > 100000) ? 'La carga máxima simultánea no puede pasar de 100.000 W en esta calculadora.' : null },
     ];
     function validar() {
       const errores = [];
@@ -500,6 +553,10 @@
       texto += ' Generación mensual estimada: ' + fmt1(d.generacionMensual) + ' kWh/mes.' + notaOrientacion;
       ultimoTexto = texto;
       ultimoValido = true;
+      const impCuerpo = $('solar-impresion-cuerpo');
+      if (impCuerpo) impCuerpo.textContent = texto;
+      const impFecha = $('solar-impresion-fecha');
+      if (impFecha) impFecha.textContent = new Date().toLocaleDateString('es-CL');
     }
 
     function renderMetodo(d) {
@@ -1007,17 +1064,17 @@
       btnCopiar.addEventListener('click', async () => {
         if (!ultimoValido || !ultimoTexto) {
           btnCopiar.textContent = 'Nada que copiar: revisa los valores';
-          setTimeout(() => { btnCopiar.textContent = 'Copiar resultado'; }, 3000);
+          setTimeout(() => { btnCopiar.textContent = 'Copiar mi resultado'; }, 3000);
           return;
         }
         let ok = false;
         try {
-          await navigator.clipboard.writeText(ultimoTexto);
+          await navigator.clipboard.writeText(ultimoTexto + '\n\nCalculado en CABLE VIVO: ' + window.location.href.split('#')[0]);
           ok = true;
         } catch (e) {
           try {
             const ta = document.createElement('textarea');
-            ta.value = ultimoTexto;
+            ta.value = ultimoTexto + '\n\nCalculado en CABLE VIVO: ' + window.location.href.split('#')[0];
             document.body.appendChild(ta);
             ta.select();
             ok = document.execCommand('copy');
@@ -1025,7 +1082,28 @@
           } catch (e2) { ok = false; }
         }
         btnCopiar.textContent = ok ? 'Copiado ✓' : 'No se pudo copiar: selecciona el resultado y cópialo a mano';
-        setTimeout(() => { btnCopiar.textContent = 'Copiar resultado'; }, ok ? 2000 : 4000);
+        setTimeout(() => { btnCopiar.textContent = 'Copiar mi resultado'; }, ok ? 2000 : 4000);
+      });
+    }
+
+    const btnImprimirSolar = $('solar-imprimir');
+    const avisoImprimirSolar = $('solar-imprimir-aviso');
+    if (btnImprimirSolar) {
+      btnImprimirSolar.addEventListener('click', () => {
+        const errores = validar();
+        mostrarErrores(errores);
+        if (errores.length > 0 || !ultimoValido) {
+          if (avisoImprimirSolar) {
+            avisoImprimirSolar.textContent = 'Corrige los valores indicados antes de imprimir: ' + (errores[0] ? errores[0].etiqueta + ': ' + errores[0].mensaje : 'revisa los valores.');
+            avisoImprimirSolar.hidden = false;
+          }
+          if (errores[0]) { const campo = $(errores[0].inputId); if (campo) campo.focus(); }
+          return;
+        }
+        if (avisoImprimirSolar) avisoImprimirSolar.hidden = true;
+        const impFecha = $('solar-impresion-fecha');
+        if (impFecha) impFecha.textContent = new Date().toLocaleDateString('es-CL');
+        window.print();
       });
     }
 
@@ -1207,6 +1285,7 @@
     if (largoEl) largoEl.addEventListener('input', () => calcular());
 
     aplicarComuna(estado.comuna || 'santiago');
+    restaurarGuardado();
     // Ronda v4-opt, D8: render bajo demanda de lo plegado (método y ficha).
     function estaAbierto(id) {
       const el = $(id);

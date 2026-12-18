@@ -123,7 +123,7 @@ const jsonLd = JSON.stringify({
       '@type': 'Article',
       headline: entry.data.title.replace(' | CABLE VIVO', ''),
       description: entry.data.description,
-      author: { '@type': 'Person', name: 'Felipe Almarcegui' },
+      author: { '@type': 'Person', '@id': 'https://cablevivo.cl/sobre/#felipe-almarcegui', name: 'Felipe Almarcegui', jobTitle: 'Ingeniero eléctrico, instalador certificado SEC clase A', url: new URL('/sobre/', Astro.site).href, sameAs: ['https://www.youtube.com/@cablevivo'] },
       datePublished: entry.data.pubDate.toISOString().slice(0, 10),
       dateModified: fecha,
       mainEntityOfPage: url,
@@ -244,14 +244,21 @@ const jsonLd = JSON.stringify({
             descripcion="Haz la cuenta con tus datos: largo, corriente y sección, con el veredicto del 3% y la sección mínima."
             icono="calculadora"
           />
-          <!-- Ruta de aprendizaje (frente 2, P3-5): el siguiente paso
-               tras la caída es el artículo solar, no el índice. -->
-          <TarjetaContenido
-            href="/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/"
-            titulo="¿Cuántos paneles solares necesito para una casa en Chile?"
-            descripcion="La cuenta con tu boleta en 3 pasos: qué es una hora sol pico, cuántos paneles caben en tu techo y qué exige la norma chilena."
-            icono="chevron"
-          />
+          {entry.slug === 'fallas/caida-de-tension-cable-largo' ? (
+            <TarjetaContenido
+              href="/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/"
+              titulo="¿Cuántos paneles solares necesito para una casa en Chile?"
+              descripcion="La cuenta con tu boleta en 3 pasos: qué es una hora sol pico, cuántos paneles caben en tu techo y qué exige la norma chilena."
+              icono="chevron"
+            />
+          ) : (
+            <TarjetaContenido
+              href="/guias/fallas/caida-de-tension-cable-largo/"
+              titulo="Caída de tensión: el cable es el culpable"
+              descripcion="En el tablero hay 220 V y en la bomba llegan 165 V al arrancar: qué es la caída de tensión y cómo corregirla."
+              icono="rayo"
+            />
+          )}
         </>
       )}
     </div>

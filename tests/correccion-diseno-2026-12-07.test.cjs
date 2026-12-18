@@ -136,7 +136,7 @@ test('Diseno-9: /sobre/ describe qué se encuentra en el canal junto al enlace',
 test('Diseno-10: jerarquía de botones en las calculadoras (copiar principal, contactar e imprimir secundarias)', () => {
   for (const rel of ['calculadoras/caida-de-tension/index.html', 'calculadoras/cuantos-paneles-solares/index.html', 'guias/fallas/caida-de-tension-cable-largo/index.html']) {
     const html = leer(rel);
-    assert.match(html, /<button type="button" class="btn-primario" id="(calc|solar)-copiar">Copiar resultado<\/button>/, rel);
+    assert.match(html, /<button type="button" class="btn-primario" id="(calc|solar)-copiar">Copiar mi resultado<\/button>/, rel);
   }
   const caida = leer('calculadoras/caida-de-tension/index.html');
   assert.match(caida, /<button type="button" class="btn-secundario" id="calc-correo">Enviar por correo a contacto@cablevivo\.cl<\/button>/);

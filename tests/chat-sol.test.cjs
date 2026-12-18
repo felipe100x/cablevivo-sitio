@@ -328,9 +328,10 @@ test('W21: la puerta de esquina libre solo se cierra si el botón tapa un contro
   for (const t of ['P', 'H1', 'SPAN', 'STRONG', 'EM', 'IMG', 'CODE', 'LI', 'TD']) {
     assert.ok(!lista.includes(`'${t}'`), `el contenido ${t} sigue cerrando la puerta`);
   }
-  // Se conserva lo demás: oculto mientras se desplaza y arriba del todo
-  // en móvil (primer pantallazo limpio), nunca oculto con el panel abierto.
-  assert.ok(comp.includes('scrollY < 100'), 'se perdió el primer pantallazo limpio en móvil');
+  // Lote auditoría 17 dic 2026 (B9): el botón Sol se ve al aterrizar en
+  // móvil; ya no se oculta arriba del todo. Se conserva oculto mientras
+  // se desplaza y nunca oculto con el panel abierto.
+  assert.ok(!comp.includes('scrollY < 100'), 'volvió el ocultado al aterrizar en móvil (B9)');
   assert.ok(comp.includes('desplazandoSol'), 'se perdió el ocultado al desplazar');
   assert.ok(comp.includes("if (chat.open) { chat.classList.remove('sol-oculto'); return; }"), 'el botón se oculta con el panel abierto');
 });

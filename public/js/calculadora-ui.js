@@ -55,6 +55,48 @@
     }
     if (estado.modo === undefined) estado.modo = 'corriente';
     if (estado.prioridad === undefined) estado.prioridad = 'corriente';
+
+    // Guardado en el dispositivo (lote auditoría 17 dic 2026): solo si el
+    // visitante pulsa «Guardar mis valores»; nada se guarda solo ni sale
+    // del navegador. Al volver se restauran y se pueden borrar.
+    const CLAVE_GUARDADO = 'cablevivo-calc-caida-v1';
+    function actualizarGuardadoUI(mensaje) {
+      const estadoEl = $('calc-guardado-estado');
+      const borrar = $('calc-borrar-guardado');
+      let hay = false;
+      try { hay = !!window.localStorage.getItem(CLAVE_GUARDADO); } catch (e) { hay = false; }
+      if (borrar) borrar.hidden = !hay;
+      if (estadoEl && mensaje !== undefined) estadoEl.textContent = mensaje;
+    }
+    function restaurarGuardado() {
+      let datos = null;
+      try { datos = JSON.parse(window.localStorage.getItem(CLAVE_GUARDADO) || 'null'); } catch (e) { datos = null; }
+      if (!datos || typeof datos !== 'object') { actualizarGuardadoUI(''); return; }
+      for (const key of Object.keys(datos)) {
+        if (Object.prototype.hasOwnProperty.call(estado, key)) estado[key] = datos[key];
+      }
+      for (const el of registrados) {
+        const key = el.dataset.estado;
+        if (!Object.prototype.hasOwnProperty.call(datos, key)) continue;
+        if (el.type === 'radio') el.checked = el.value === String(estado[key]);
+        else if (el.type === 'checkbox') el.checked = !!estado[key];
+        else el.value = estado[key];
+      }
+      actualizarGuardadoUI('Valores guardados en este dispositivo.');
+    }
+    const btnGuardar = $('calc-guardar');
+    if (btnGuardar) btnGuardar.addEventListener('click', () => {
+      try {
+        window.localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(estado));
+        actualizarGuardadoUI('Guardado en este dispositivo. Al volver, verás estos valores.');
+      } catch (e) { actualizarGuardadoUI('No se pudo guardar en este dispositivo.'); }
+    });
+    const btnBorrarGuardado = $('calc-borrar-guardado');
+    if (btnBorrarGuardado) btnBorrarGuardado.addEventListener('click', () => {
+      try { window.localStorage.removeItem(CLAVE_GUARDADO); } catch (e) { /* sin almacenamiento */ }
+      actualizarGuardadoUI('Valores guardados borrados de este dispositivo.');
+    });
+    restaurarGuardado();
     // Modo efectivo en dual («ambos»): el dato prioritario decide qué
     // entrada usa el cálculo (por defecto, corriente).
     function modoEfectivo() {
@@ -75,17 +117,17 @@
     // ---- Validación por campo (espejo del motor; mensajes en español) ----
     // entrada: { key, inputId, etiqueta, mensaje, enAjustes }
     const CAMPOS = [
-      { key: 'Umanual', inputId: 'calc-U-manual', etiqueta: 'Tensión manual', enAjustes: false, validar: (e) => (String(e.U).trim() === 'otro' && !(num(e.Umanual) > 0)) ? 'La tensión manual debe ser mayor que 0 V.' : null },
-      { key: 'I', inputId: 'calc-I', etiqueta: 'Corriente', enAjustes: false, validar: (e) => ((e.modo === 'corriente' || e.modo === 'ambos') && !(num(e.I) > 0)) ? 'La corriente debe ser mayor que 0 A.' : null },
+      { key: 'Umanual', inputId: 'calc-U-manual', etiqueta: 'Tensión manual', enAjustes: false, validar: (e) => (String(e.U).trim() === 'otro' && !(num(e.Umanual) > 0)) ? 'La tensión manual debe ser mayor que 0 V.' : (String(e.U).trim() === 'otro' && num(e.Umanual) > 1000) ? 'La tensión manual no puede pasar de 1.000 V en esta calculadora.' : null },
+      { key: 'I', inputId: 'calc-I', etiqueta: 'Corriente', enAjustes: false, validar: (e) => ((e.modo === 'corriente' || e.modo === 'ambos') && !(num(e.I) > 0)) ? 'La corriente debe ser mayor que 0 A.' : ((e.modo === 'corriente' || e.modo === 'ambos') && num(e.I) > 1000) ? 'La corriente no puede pasar de 1.000 A en esta calculadora.' : null },
       // Corriente de arranque (auditoría 7 dic 2026): opcional; vacía =
       // solo se calcula la marcha. Si se escribe, debe ser mayor que 0.
-      { key: 'Iarranque', inputId: 'calc-Iarranque', etiqueta: 'Corriente de arranque', enAjustes: false, validar: (e) => { const v = String(e.Iarranque === undefined ? '' : e.Iarranque).trim(); return (v !== '' && !(num(v) > 0)) ? 'La corriente de arranque debe ser mayor que 0 A.' : null; } },
-      { key: 'P', inputId: 'calc-P', etiqueta: 'Potencia', enAjustes: false, validar: (e) => ((e.modo === 'potencia' || e.modo === 'ambos') && !(num(e.P) > 0)) ? 'La potencia debe ser mayor que 0 W.' : null },
+      { key: 'Iarranque', inputId: 'calc-Iarranque', etiqueta: 'Corriente de arranque', enAjustes: false, validar: (e) => { const v = String(e.Iarranque === undefined ? '' : e.Iarranque).trim(); return (v !== '' && !(num(v) > 0)) ? 'La corriente de arranque debe ser mayor que 0 A.' : (v !== '' && num(v) > 1000) ? 'La corriente de arranque no puede pasar de 1.000 A en esta calculadora.' : null; } },
+      { key: 'P', inputId: 'calc-P', etiqueta: 'Potencia', enAjustes: false, validar: (e) => ((e.modo === 'potencia' || e.modo === 'ambos') && !(num(e.P) > 0)) ? 'La potencia debe ser mayor que 0 W.' : ((e.modo === 'potencia' || e.modo === 'ambos') && num(e.P) > 500000) ? 'La potencia no puede pasar de 500.000 W en esta calculadora.' : null },
       { key: 'L', inputId: 'calc-L', etiqueta: 'Longitud', enAjustes: false, validar: (e) => !(num(e.L) > 0) ? 'La longitud debe ser mayor que 0 m.' : null },
-      { key: 'Scustom', inputId: 'calc-S-custom', etiqueta: 'Sección personalizada', enAjustes: true, validar: (e) => (String(e.S).trim() === 'otro' && !(num(e.Scustom) > 0)) ? 'La sección personalizada debe ser mayor que 0 mm².' : null },
+      { key: 'Scustom', inputId: 'calc-S-custom', etiqueta: 'Sección personalizada', enAjustes: true, validar: (e) => (String(e.S).trim() === 'otro' && !(num(e.Scustom) > 0)) ? 'La sección personalizada debe ser mayor que 0 mm².' : (String(e.S).trim() === 'otro' && num(e.Scustom) > 500) ? 'La sección personalizada no puede pasar de 500 mm² en esta calculadora.' : null },
       { key: 'tempC', inputId: 'calc-tempC', etiqueta: 'Temperatura', enAjustes: true, validar: (e) => { const t = num(e.tempC); return (String(e.tempC).trim() === '' || !Number.isFinite(t) || t < 0 || t > 100) ? 'La temperatura debe estar entre 0 y 100 °C.' : null; } },
-      { key: 'cosPhi', inputId: 'calc-cosPhi', etiqueta: 'cos φ', enAjustes: true, validar: (e) => { const c = num(e.cosPhi); return ((e.modo === 'potencia' || e.sistema === 'trifasico') && (!Number.isFinite(c) || c <= 0 || c > 1)) ? 'cos φ debe estar entre 0 (excluido) y 1.' : null; } },
-      { key: 'rho', inputId: 'calc-rho', etiqueta: 'Resistividad', enAjustes: true, validar: (e) => (String(e.rho).trim() !== '' && !(num(e.rho) > 0)) ? 'La resistividad debe ser mayor que 0.' : null },
+      { key: 'cosPhi', inputId: 'calc-cosPhi', etiqueta: 'cos φ', enAjustes: true, validar: (e) => { const c = num(e.cosPhi); return (!Number.isFinite(c) || c <= 0 || c > 1) ? 'cos φ debe estar entre 0 (excluido) y 1.' : null; } },
+      { key: 'rho', inputId: 'calc-rho', etiqueta: 'Resistividad', enAjustes: true, validar: (e) => (String(e.rho).trim() !== '' && !(num(e.rho) > 0)) ? 'La resistividad debe ser mayor que 0.' : (String(e.rho).trim() !== '' && num(e.rho) > 1) ? 'La resistividad no puede pasar de 1 Ω·mm²/m en esta calculadora.' : null },
       { key: 'limiteTramo', inputId: 'calc-limite-tramo', etiqueta: 'Límite del tramo', enAjustes: true, validar: (e) => { const l = num(e.limiteTramo); return (!Number.isFinite(l) || l <= 0 || l > 100) ? 'El límite del tramo debe estar entre 0 (excluido) y 100 %.' : null; } },
       { key: 'limiteTotal', inputId: 'calc-limite-total', etiqueta: 'Límite total', enAjustes: true, validar: (e) => { const l = num(e.limiteTotal); return (!Number.isFinite(l) || l <= 0 || l > 100) ? 'El límite total debe estar entre 0 (excluido) y 100 %.' : null; } },
       { key: 'dUOtro', inputId: 'calc-dUOtro', etiqueta: 'Caída en el otro tramo', enAjustes: true, validar: (e) => (String(e.dUOtro).trim() !== '' && (!Number.isFinite(num(e.dUOtro)) || num(e.dUOtro) < 0)) ? 'La caída del otro tramo debe ser 0 o mayor.' : null },
@@ -1305,17 +1347,17 @@
       btnCopiar.addEventListener('click', async () => {
         if (!ultimoValido || !ultimoTexto) {
           btnCopiar.textContent = 'Nada que copiar: revisa los valores';
-          setTimeout(() => { btnCopiar.textContent = 'Copiar resultado'; }, 3000);
+          setTimeout(() => { btnCopiar.textContent = 'Copiar mi resultado'; }, 3000);
           return;
         }
         let ok = false;
         try {
-          await navigator.clipboard.writeText(ultimoTexto);
+          await navigator.clipboard.writeText(ultimoTexto + '\n\nCalculado en CABLE VIVO: ' + window.location.href.split('#')[0]);
           ok = true;
         } catch (e) {
           try {
             const ta = document.createElement('textarea');
-            ta.value = ultimoTexto;
+            ta.value = ultimoTexto + '\n\nCalculado en CABLE VIVO: ' + window.location.href.split('#')[0];
             document.body.appendChild(ta);
             ta.select();
             ok = document.execCommand('copy');
@@ -1323,7 +1365,7 @@
           } catch (e2) { ok = false; }
         }
         btnCopiar.textContent = ok ? 'Copiado ✓' : 'No se pudo copiar: selecciona el resultado y cópialo a mano';
-        setTimeout(() => { btnCopiar.textContent = 'Copiar resultado'; }, ok ? 2000 : 4000);
+        setTimeout(() => { btnCopiar.textContent = 'Copiar mi resultado'; }, ok ? 2000 : 4000);
       });
     }
 

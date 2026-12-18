@@ -16,6 +16,21 @@ import CalculadoraCaidaTension from '../../../components/CalculadoraCaidaTension
 import TarjetaContenido from '../../../components/TarjetaContenido.astro';
 
 const url = new URL('/calculadoras/caida-de-tension/', Astro.site).href;
+
+const faq = [
+  {
+    pregunta: '¿Qué caída de tensión es aceptable?',
+    respuesta: 'La recomendación usada aquí es 3% para el tramo calculado y 5% de caída total en el punto más desfavorable. El 5% total requiere sumar alimentador + ramal a la misma tensión nominal.',
+  },
+  {
+    pregunta: '¿Esta calculadora dimensiona el cable?',
+    respuesta: 'No. Es un cálculo orientativo para aprender y estimar. La sección mínima que entrega es solo por caída de tensión y no verifica la corriente admisible (ampacidad) ni las protecciones.',
+  },
+  {
+    pregunta: '¿Qué pasa con una bomba a 80 metros?',
+    respuesta: 'En el ejemplo precargado, con 220 V, 10 A en marcha y cable de cobre de 2,5 mm², la caída es de 11,0 V (5,0%) y llegan 209,0 V. Al arrancar con 50 A supuestos, llegan 165,0 V.',
+  },
+];
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
@@ -26,6 +41,14 @@ const jsonLd = JSON.stringify({
         'Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable. Cálculo orientativo, no dimensionamiento.',
       url,
       inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.pregunta,
+        acceptedAnswer: { '@type': 'Answer', text: item.respuesta },
+      })),
     },
     {
       '@type': 'BreadcrumbList',
@@ -103,6 +126,16 @@ const jsonLd = JSON.stringify({
     Explicación completa:
     <a href="/guias/fallas/caida-de-tension-cable-largo/">Caída de tensión: el cable es el culpable</a>.
   </p>
+
+  <section class="faq-calculadora" aria-labelledby="faq-titulo">
+    <h2 id="faq-titulo">Preguntas frecuentes</h2>
+    {faq.map((item) => (
+      <details>
+        <summary>{item.pregunta}</summary>
+        <p>{item.respuesta}</p>
+      </details>
+    ))}
+  </section>
 
   <section aria-labelledby="relacionados-titulo">
     <h2 id="relacionados-titulo">Sigue leyendo</h2>

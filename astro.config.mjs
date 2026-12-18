@@ -24,7 +24,30 @@ export default defineConfig({
       // drafts/ fuera de las colecciones y no se genera ninguna URL suya.
       // Frente B (10 dic 2026): /prueba-boleta/ y /prueba-scrolly/ son
       // páginas de PRUEBA (noindex, sin enlaces) y nunca entran al sitemap.
-      filter: (page) => !page.includes('/draft') && !page.includes('/prueba-boleta/') && !page.includes('/prueba-scrolly'),
+      filter: (page) =>
+        !page.includes('/draft') &&
+        !page.includes('/prueba-boleta/') &&
+        !page.includes('/prueba-scrolly') &&
+        page !== 'https://cablevivo.cl/feed/',
+      // lastmod real por URL (auditoría SEO 17 dic 2026): fecha de
+      // revisión/publicación del frontmatter de cada guía y del hub
+      // solar (revisión visible 15 dic 2026). Nunca fecha de build.
+      // Si se actualiza una guía, actualizar aquí su fecha junto al
+      // updatedDate del frontmatter.
+      serialize: (item) => {
+        const lastmod = {
+          'https://cablevivo.cl/guias/fallas/caida-de-tension-cable-largo/': '2026-12-07',
+          'https://cablevivo.cl/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/': '2026-12-07',
+          'https://cablevivo.cl/guias/fallas/por-que-zumba-un-contactor/': '2026-12-07',
+          'https://cablevivo.cl/guias/fallas/diferencial-salta-cuando-llueve/': '2026-12-10',
+          'https://cablevivo.cl/guias/fallas/por-que-salta-el-automatico/': '2026-12-10',
+          'https://cablevivo.cl/guias/fallas/bomba-no-arranca-condensador/': '2026-12-10',
+          'https://cablevivo.cl/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/': '2026-12-10',
+          'https://cablevivo.cl/guias/energia-solar/subsidios-paneles-solares-chile/': '2026-12-10',
+          'https://cablevivo.cl/guias/energia-solar/': '2026-12-15',
+        }[item.url];
+        return lastmod ? { ...item, lastmod } : item;
+      },
     }),
   ],
 });
