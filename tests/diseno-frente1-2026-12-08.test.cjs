@@ -126,17 +126,20 @@ test('F1-8: footer con logo y nombres completos de las calculadoras', () => {
   assert.match(html, /<a href="\/calculadoras\/cuantos-paneles-solares\/">Calculadora de paneles solares<\/a>/);
 });
 
-test('F1-9: tarjetas — diagrama recortado a un detalle legible; artículos con chevron de marca', () => {
+test('F1-9: tarjetas ilustradas por tema (rediseño 18 dic 2026, orden de Felipe: fuera iconos repetidos)', () => {
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /\.tarjeta-visual img \{[^}]*object-fit: cover;/);
+  assert.match(css, /\.tarjeta-visual img \{ object-fit: contain;/);
   assert.match(css, /\.tarjeta-visual img\.tarjeta-recorte-tablero \{ object-position: left center; \}/);
   assert.match(css, /\.tarjeta-visual img\.tarjeta-recorte-paneles \{ object-position: center center; \}/);
-  assert.match(css, /\.tarjeta-visual--chevron svg \{ width: 56px; height: 56px; \}/);
+  assert.match(css, /\.tarjeta--contactor \.tarjeta-visual/);
+  assert.match(css, /\.tarjeta--paneles \.tarjeta-visual/);
   const home = leer('index.html');
   assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg"[^>]*class="tarjeta-recorte-tablero"/);
   assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg"[^>]*class="tarjeta-recorte-paneles"/);
-  // El artículo solar (antes icono genérico de libro) lleva el chevron.
-  assert.match(home, /<div class="tarjeta-visual tarjeta-visual--chevron"[^>]*>[\s\S]*?points="18,28 50,74 82,28"/);
+  // Cada guía lleva su ilustración por tema, no el icono repetido.
+  assert.match(home, /<article class="tarjeta tarjeta--contactor">/);
+  assert.match(home, /<article class="tarjeta tarjeta--diferencial">/);
+  assert.doesNotMatch(home, /tarjeta-visual--chevron/);
   const componente = leerSrc('src/components/TarjetaContenido.astro');
   assert.match(componente, /recorte\?: 'tablero' \| 'paneles'/);
   assert.match(componente, /icono\?: 'rayo' \| 'sol' \| 'calculadora' \| 'guias' \| 'chevron'/);

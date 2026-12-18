@@ -135,19 +135,19 @@ test('V4 (revisado 6 dic 2026, ronda v3; frente 2, 8 dic 2026, P1-1/P3-1): hero 
   assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg"/);
 });
 
-test('V5: tarjetas horizontales con franja grafito + icono amarillo, solo páginas publicadas', () => {
+test('V5: tarjetas ilustradas por tema (rediseño 18 dic 2026), solo páginas publicadas', () => {
   for (const rel of ['index.html', 'guias/index.html', 'guias/fallas/index.html', 'calculadoras/index.html', ARTICULO, CALC]) {
     const html = leer(rel);
     // CAMBIO 8 dic 2026 (lote diseño): las tarjetas de categoría de
     // /guias/ llevan además la clase de acento (tarjeta-acento-cobre o
     // tarjeta-acento-amarillo); el resto sigue siendo <article class="tarjeta">.
     // CAMBIO 9 dic 2026 (paleta final sin azul): ámbar/azul → cobre/amarillo.
-    assert.match(html, /<article class="tarjeta( tarjeta-acento-(cobre|amarillo))?">/, rel);
+    assert.match(html, /<article class="tarjeta tarjeta--[a-z]+( tarjeta-acento-(cobre|amarillo))?">/, rel);
     assert.match(html, /<div class="tarjeta-visual"/, rel);
     assert.doesNotMatch(html, /href="\/guias\/(componentes|plc-automatizacion)\//, rel);
   }
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /\.tarjeta-visual \{[^}]*background: var\(--marca-grafito\); color: var\(--marca-amarillo\)/);
+  assert.match(css, /\.tarjeta-visual \{[^}]*aspect-ratio: 320 \/ 140;/);
 });
 
 test('V6: calculadora protagonista — contenedor #F8FAFC con borde superior cobre 4 px, número hasta 2,5rem, barra de veredicto (decisión 16), sin badge RIC (decisión 15)', () => {

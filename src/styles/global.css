@@ -1605,3 +1605,288 @@
   @media (prefers-reduced-motion: reduce) {
     .hub-accion:hover, .hub-accion:focus-visible { transform: none; }
   }
+
+  /* ===== Rediseño visual completo (18 dic 2026) =====
+     Orden directa de Felipe: fuera iconos repetidos, fuera fondo
+     blanco plano al bajar; profesional, con transiciones, colores,
+     fondos dinámicos con relieve y formas, sobrio. La regla de
+     paleta grafito/amarillo/cobre sin azul queda DEROGADA por él
+     («olvídala, usen los colores que estimen conveniente»).
+     Sistema según estudio visual con GPT (18 dic, capturas reales):
+     amarillo firma de marca, petróleo para profundidad y enlaces,
+     cobre para fallas, dorado para solar, bandas suaves por sección.
+     Contrastes medidos: tinta #171C1F/fondo 16,43:1; secundaria
+     #46545A/fondo 7,50:1 y sobre banda técnica 6,86:1; enlace
+     #075568/fondo 8,01:1; grafito sobre amarillo 11,92:1; blanco
+     sobre petróleo 13,18:1; amarillo claro sobre petróleo 10,19:1;
+     cobre texto #93430F/fondo fallas 5,97:1; ocre #775000/crema
+     solar 6,41:1. Todo AA. Sin librerías ni imágenes nuevas. */
+  :root {
+    --bg: #fafaf7;
+    --surface: #ffffff;
+    --surface-2: #f0f2f0;
+    --text: #171c1f;
+    --text-muted: #46545a;
+    --link: #0a6b80;
+    --link-text: #075568;
+    --cta: #ffd000;
+    --cta-text: #151a1d;
+    --border: #d6dedc;
+    --focus: #075568;
+    --petroleo: #17343c;
+    --petroleo-profundo: #0e3a45;
+    --banda-tecnica: #eaf1f2;
+    --banda-solar: #fff5d8;
+    --banda-neutra: #f0f2f0;
+    --sombra-suave: 0 2px 6px rgba(20, 45, 50, 0.07), 0 14px 34px rgba(20, 45, 50, 0.09);
+    --sombra-elevada: 0 4px 10px rgba(20, 45, 50, 0.1), 0 22px 44px rgba(20, 45, 50, 0.16);
+  }
+  /* Fondo general con luz: dos resplandores muy suaves (petróleo y
+     ámbar) fijos tras el contenido; no se mueven con el scroll ni
+     compiten con el texto. Sin animación: cero costo de CLS. */
+  body {
+    background:
+      radial-gradient(58rem 34rem at 108% -6rem, rgba(255, 208, 0, 0.14), transparent 62%),
+      radial-gradient(64rem 40rem at -18% 22rem, rgba(23, 52, 60, 0.1), transparent 64%),
+      linear-gradient(180deg, #fdfcf8 0, var(--bg) 22rem);
+    background-attachment: fixed, fixed, scroll;
+  }
+  /* Cabecera: petróleo profundo con línea ámbar y sombra; deja de ser
+     una franja negra plana. */
+  .site-header {
+    background: linear-gradient(100deg, #101d24, var(--petroleo) 58%, #1d4552);
+    border-bottom: 3px solid var(--marca-amarillo);
+    box-shadow: 0 10px 28px rgba(14, 58, 69, 0.28);
+  }
+  .site-header nav a { transition: color 0.16s ease, background-color 0.16s ease; }
+  /* Títulos de sección con barra degradada cobre→ámbar y aire. */
+  h2 { border-left: 0; padding-left: 0; position: relative; padding-top: 0.55rem; }
+  h2::before {
+    content: ""; position: absolute; top: 0; left: 0;
+    width: 3.2rem; height: 5px; border-radius: 99px;
+    background: linear-gradient(90deg, var(--acento-cobre), var(--marca-amarillo));
+  }
+  .prueba-ancha h2::before, .cta-final h2::before { background: linear-gradient(90deg, var(--marca-amarillo), #7fd1c0); }
+  /* Hero: petróleo con retícula tenue y brillo tras la vista previa. */
+  .hero {
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      radial-gradient(circle at 84% 16%, rgba(255, 208, 0, 0.2), transparent 36%),
+      radial-gradient(circle at 8% 96%, rgba(127, 209, 192, 0.16), transparent 42%),
+      linear-gradient(125deg, #101d24, var(--petroleo) 62%, #1d4552);
+    background-size: 28px 28px, 28px 28px, auto, auto, auto;
+    border-color: rgba(255, 224, 106, 0.4);
+    box-shadow: 0 26px 56px rgba(14, 58, 69, 0.3);
+  }
+  /* Banda de datos: petróleo con retícula y cifras ámbar. */
+  .prueba-ancha {
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      radial-gradient(circle at 92% 0%, rgba(255, 208, 0, 0.16), transparent 40%),
+      linear-gradient(120deg, var(--petroleo), #1d4552);
+    background-size: 26px 26px, 26px 26px, auto, auto;
+    box-shadow: 0 22px 48px rgba(14, 58, 69, 0.26);
+  }
+  .prueba-ancha .prueba figure {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-top: 4px solid var(--marca-amarillo);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  /* Secciones de la home como bandas con superficie propia: al bajar
+     hay ritmo de color y relieve, no blanco continuo. */
+  .banda {
+    border-radius: 18px;
+    padding: 1.4rem 1.25rem;
+    margin: 1.6rem 0;
+    border: 1px solid var(--border);
+    box-shadow: var(--sombra-suave);
+    position: relative;
+    overflow: hidden;
+  }
+  .banda h2 { margin-top: 0; }
+  .banda-problema {
+    background:
+      radial-gradient(circle at 100% 0%, rgba(200, 117, 45, 0.14), transparent 46%),
+      linear-gradient(135deg, #fdf3e7, #fbf7ee 60%);
+    border-color: #ecd9c3;
+  }
+  .banda-pasos {
+    background:
+      radial-gradient(circle at 0% 0%, rgba(23, 52, 60, 0.12), transparent 48%),
+      linear-gradient(135deg, var(--banda-tecnica), #f4f8f8 62%);
+    border-color: #cfdfdd;
+  }
+  .banda-faq {
+    background:
+      radial-gradient(circle at 100% 100%, rgba(255, 208, 0, 0.13), transparent 48%),
+      linear-gradient(135deg, #fffdf2, var(--banda-solar) 130%);
+    border-color: #ecdfae;
+  }
+  @media (min-width: 1100px) {
+    .banda-ancha { width: min(1020px, calc(100vw - 2rem)); margin-left: 50%; transform: translateX(-50%); }
+  }
+  /* Pasos: tarjetas blancas con relieve y número en degradado. */
+  .pasos li {
+    background: #ffffff;
+    border: 1px solid #cfdfdd;
+    border-radius: 14px;
+    box-shadow: var(--sombra-suave);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .pasos li:hover { transform: translateY(-3px); box-shadow: var(--sombra-elevada); }
+  .pasos li::before {
+    background: linear-gradient(135deg, var(--petroleo), #1d6a7a);
+    color: #ffe16a;
+    box-shadow: 0 6px 14px rgba(14, 58, 69, 0.3);
+  }
+  .pasos li::after { background: linear-gradient(90deg, #1d6a7a, var(--marca-amarillo)); }
+  /* FAQ: tarjetas blancas sobre la banda crema. */
+  .faq-home details, .faq-calculadora details {
+    background: #ffffff;
+    border: 1px solid #e6d9ac;
+    border-radius: 14px;
+    box-shadow: 0 2px 6px rgba(119, 80, 0, 0.06);
+  }
+  .faq-home details[open], .faq-calculadora details[open] { border-color: #d9a400; background: #fffdf4; }
+  /* CTA final: petróleo con luz ámbar, como el hero. */
+  .cta-final {
+    background:
+      radial-gradient(circle at 50% -10%, rgba(255, 208, 0, 0.24), transparent 55%),
+      radial-gradient(circle at 6% 110%, rgba(127, 209, 192, 0.18), transparent 46%),
+      linear-gradient(125deg, #101d24, var(--petroleo));
+    border-radius: 18px;
+    box-shadow: 0 22px 48px rgba(14, 58, 69, 0.28);
+  }
+  /* Botones: primario ámbar con relieve; secundario blanco. */
+  .btn-primario, button[type="submit"], .btn {
+    background: linear-gradient(180deg, #ffe14d, var(--cta));
+    border-color: #d9a400;
+    color: var(--cta-text);
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(217, 164, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+  .btn-primario:hover, button[type="submit"]:hover, .btn:hover {
+    background: linear-gradient(180deg, #ffec85, #ffd81f);
+    border-color: #c29200; color: var(--cta-text);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(217, 164, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  .btn-secundario { background: #ffffff; border-color: #b9c8c5; border-radius: 12px; box-shadow: var(--sombra-suave); }
+  .btn-secundario:hover { border-color: var(--link); color: var(--link-text); transform: translateY(-1px); }
+  /* Tarjetas ilustradas por tema: ilustración arriba con fondo propio,
+     cuerpo blanco, relieve y gesto al pasar el cursor. */
+  .tarjetas { gap: 1.1rem; }
+  @media (min-width: 720px) { .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tarjeta {
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--sombra-suave);
+  }
+  .tarjeta:hover, .tarjeta:focus-within {
+    border-color: #9db8b4;
+    box-shadow: var(--sombra-elevada);
+    transform: translateY(-4px);
+  }
+  .tarjeta-visual {
+    width: 100%; min-height: 0; aspect-ratio: 320 / 140;
+    background: var(--banda-tecnica); color: inherit;
+    border-bottom: 1px solid var(--border);
+  }
+  @media (min-width: 600px) { .tarjeta-visual { width: 100%; } }
+  .tarjeta-visual svg { width: 100%; height: 100%; display: block; }
+  .tarjeta:hover .tarjeta-visual svg, .tarjeta:focus-within .tarjeta-visual svg { transform: scale(1.03); }
+  .tarjeta--contactor .tarjeta-visual { background: linear-gradient(135deg, #e4eff1, #f2f7f7); }
+  .tarjeta--diferencial .tarjeta-visual { background: linear-gradient(135deg, #e5f0f7, #f2f8fb); }
+  .tarjeta--automatico .tarjeta-visual { background: linear-gradient(135deg, #fbece2, #fdf6ee); }
+  .tarjeta--bomba .tarjeta-visual { background: linear-gradient(135deg, #e8f1ea, #f3f8f3); }
+  .tarjeta--caida .tarjeta-visual { background: linear-gradient(135deg, #e8eff0, #f4f8f8); }
+  .tarjeta--paneles .tarjeta-visual { background: linear-gradient(135deg, #fff2c9, #fff9e3); }
+  .tarjeta--subsidios .tarjeta-visual { background: linear-gradient(135deg, #e8f1e5, #f4f9f1); }
+  .tarjeta--costo .tarjeta-visual { background: linear-gradient(135deg, #f5ecdd, #fbf5e8); }
+  .tarjeta-cuerpo { padding: 1.05rem 1.2rem 1.15rem; }
+  .tarjeta-cuerpo h3 a { color: var(--text); text-decoration-color: #d9a400; }
+  .tarjeta-cuerpo h3 a:hover { color: var(--link-text); }
+  .tarjeta-meta { font-weight: 700; color: #775000; }
+  /* Calculadoras: tarjeta blanca con barra degradada y sombra; el
+     resultado pasa a petróleo con luz. */
+  .calculadora {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-top: 0;
+    border-radius: 18px;
+    box-shadow: var(--sombra-suave);
+    position: relative;
+    overflow: hidden;
+  }
+  .calculadora::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 6px;
+    background: linear-gradient(90deg, var(--petroleo), #1d6a7a 45%, var(--marca-amarillo));
+  }
+  .resultado {
+    background:
+      radial-gradient(circle at 92% 0%, rgba(255, 208, 0, 0.18), transparent 46%),
+      linear-gradient(130deg, #101d24, var(--petroleo));
+    border-radius: 16px;
+    box-shadow: 0 18px 40px rgba(14, 58, 69, 0.28);
+  }
+  input, select { border-color: #9db8b4; border-radius: 10px; background: #ffffff; }
+  input:focus, select:focus { border-color: var(--link); box-shadow: 0 0 0 3px rgba(7, 85, 104, 0.16); outline: none; }
+  /* Guías: respuesta corta con luz petróleo, diagramas y tablas con
+     relieve sobrio; el artículo deja de flotar sobre blanco plano. */
+  .respuesta-corta {
+    background: linear-gradient(135deg, var(--banda-tecnica), #f7fafa 62%);
+    border: 1px solid #cfdfdd;
+    border-left: 5px solid #1d6a7a;
+    border-radius: 14px;
+    box-shadow: var(--sombra-suave);
+  }
+  .diagrama {
+    background: #ffffff; border: 1px solid var(--border);
+    border-top: 5px solid #1d6a7a; border-radius: 14px;
+    box-shadow: var(--sombra-suave);
+  }
+  th { background: linear-gradient(180deg, #1d4552, var(--petroleo)); }
+  tbody tr:nth-child(even) td { background: #f2f6f6; }
+  .toc, .canal-card, .bloque-autor, .ideas-clave, .guias-relacionadas, .nota-estacional {
+    background: #ffffff; border-radius: 14px; box-shadow: var(--sombra-suave);
+  }
+  .canal-card, .bloque-autor, .guias-relacionadas { border-left: 5px solid var(--marca-amarillo); }
+  .nota-estacional { background: linear-gradient(135deg, var(--banda-solar), #fffdf2 65%); border-left: 5px solid #d9a400; }
+  /* Hub solar: acciones con fondo solar y relieve. */
+  .hub-accion {
+    background: linear-gradient(150deg, #ffffff, #fff9e3);
+    border: 1px solid #ecdfae; border-top: 5px solid #d9a400;
+    border-radius: 14px; box-shadow: var(--sombra-suave);
+  }
+  .hub-accion:hover, .hub-accion:focus-visible { border-color: #d9a400; box-shadow: var(--sombra-elevada); }
+  .hub-accion--principal {
+    background: radial-gradient(circle at 92% 0%, rgba(255, 208, 0, 0.22), transparent 48%),
+      linear-gradient(130deg, #101d24, var(--petroleo));
+    border-color: var(--petroleo); border-top-color: var(--marca-amarillo);
+  }
+  /* Pie: banda petróleo que cierra la página con contraste. */
+  .site-footer {
+    background: linear-gradient(180deg, var(--petroleo), #101d24);
+    color: #d7e3e2; border-top: 3px solid var(--marca-amarillo);
+    margin-top: 3rem;
+  }
+  .site-footer a { color: #ffe16a; }
+  .site-footer a:hover { color: #ffffff; }
+  .footer-marca a { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 224, 106, 0.4); }
+  /* Sin animación de entrada al bajar: en capturas y navegadores con
+     soporte parcial el contenido quedaba lavado (opacidad 0,25) y la
+     banda ancha se desplazaba. Las transiciones vivas son hover,
+     foco y despliegues; el contenido siempre se ve completo. */
+  .tarjeta-visual img { filter: saturate(1.5) contrast(1.18); }
+  @media (prefers-reduced-motion: reduce) {
+    .tarjeta:hover, .pasos li:hover, .btn-primario:hover, .btn-secundario:hover { transform: none; }
+  }
+  /* Tarjetas de calculadora: el diagrama entero, sin recorte que lo
+     borre en el formato ancho nuevo. */
+  .tarjeta-visual img { object-fit: contain; padding: 0.6rem 1rem; }

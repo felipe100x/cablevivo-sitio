@@ -76,7 +76,7 @@ test('F2-2: orden de landing — hero → prueba → problema → solución → 
   assert.match(home, /¿Esto reemplaza el cálculo de un profesional\?/);
   assert.match(home, /¿Para qué norma está calculado\?/);
   assert.match(home, /¿Tengo que registrarme o dejar mi WhatsApp para ver el resultado\?/);
-  assert.match(home, /<section class="faq-home" id="faq-home"/);
+  assert.match(home, /<section class="banda banda-faq faq-home" id="faq-home"/);
   assert.match(home, /"@type":"FAQPage"/);
   // Solución en 3 pasos honestos: sin prometer visita ni instalación.
   assert.match(home, /<ol class="pasos">/);
