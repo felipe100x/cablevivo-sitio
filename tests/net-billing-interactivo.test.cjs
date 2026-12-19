@@ -31,3 +31,14 @@ test('patrón reutilizable aplicado en subsidios', () => {
   const mdx = leer('src/content/articulos/energia-solar/subsidios-paneles-solares-chile.mdx');
   assert.match(mdx, /<ChecklistInteractivo id="subsidios"/);
 });
+
+test('mejoras Gemini 19 dic: micro-textos, Sol/Luna, ¿Por qué? nativos', () => {
+  const c = leer('src/components/SimuladorNetBilling.astro');
+  assert.strictEqual((c.match(/data-nb-micro=/g) || []).length, 3);
+  assert.match(c, /data-nb-micro-txt/);
+  assert.match(c, /data-nb-icono/);
+  assert.match(c, /tus paneles trabajando al máximo/i);
+  assert.match(c, /comprando energía cara/);
+  assert.ok((c.match(/<details class="nb-porque">/g) || []).length >= 6);
+  assert.match(c, /<summary>¿Por qué\?<\/summary>/);
+});

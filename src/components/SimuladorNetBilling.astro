@@ -22,50 +22,52 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
 <section class="nb" data-simulador-nb aria-label="Simulador interactivo de net billing">
   <p class="nb-paso"><span>1</span> Toca una casa y mira su boleta</p>
   <div class="nb-casas" role="group" aria-label="Tres casas de ejemplo">
-    <button type="button" class="nb-casa" data-nb-casa data-paneles="5" data-auto="70" data-auto-kwh="244" aria-pressed="false">
+    <button type="button" class="nb-casa" data-nb-casa data-paneles="5" data-auto="70" data-auto-kwh="244" data-nb-micro="Esta casa aprovecha el sol en el momento: cocina y lava de día, así que casi todo lo que genera lo usa ella misma." aria-pressed="false">
       <strong>🏠 Gente de día</strong>
       <small>Almuerzan y lavan con sol</small>
       <b>Cargo $2.139</b>
     </button>
-    <button type="button" class="nb-casa activa" data-nb-casa data-paneles="5" data-auto="40" data-auto-kwh="139" aria-pressed="true">
+    <button type="button" class="nb-casa activa" data-nb-casa data-paneles="5" data-auto="40" data-auto-kwh="139" data-nb-micro="Esta casa está vacía cuando más sol hay: genera mucho, pero lo usa poco, y de noche compra la energía de vuelta." aria-pressed="true">
       <strong>🏠 Vacía al mediodía</strong>
       <small>Todos fuera cuando más genera</small>
       <b>Cargo $16.090</b>
     </button>
-    <button type="button" class="nb-casa" data-nb-casa data-paneles="10" data-auto="30" data-auto-kwh="209" aria-pressed="false">
+    <button type="button" class="nb-casa" data-nb-casa data-paneles="10" data-auto="30" data-auto-kwh="209" data-nb-micro="Esta casa puso paneles de sobra pensando en vender: le sobra energía, pero venderla rinde mucho menos que usarla." aria-pressed="false">
       <strong>🏠 El doble de paneles</strong>
       <small>«Para vender» energía</small>
       <b>Sobran $31.651</b>
     </button>
   </div>
+  <p class="nb-micro" data-nb-micro-txt aria-live="polite">Esta casa está vacía cuando más sol hay: genera mucho, pero lo usa poco, y de noche compra la energía de vuelta.</p>
 
   <p class="nb-paso"><span>2</span> Ahora mueve tu horario</p>
   <label class="nb-rango-etiqueta" for="nb-rango">
-    De lo que generan tus paneles, ¿cuánto usas en el momento?
+    <span><span class="nb-icono" data-nb-icono aria-hidden="true">🌤️</span> De lo que generan tus paneles, ¿cuánto usas en el momento?</span>
     <output id="nb-auto-salida" data-nb-auto-salida>40 %</output>
   </label>
   <input id="nb-rango" data-nb-rango type="range" min="0" max="100" step="1" value="40"
     aria-describedby="nb-ayuda" />
-  <div class="nb-extremos" aria-hidden="true"><span>Todo se inyecta</span><span>Todo se usa en casa</span></div>
+  <div class="nb-extremos" aria-hidden="true"><span>🌙 Todo se inyecta</span><span>☀️ Todo se usa en casa</span></div>
+  <p class="nb-frase" data-nb-frase aria-live="polite">Parte se usa en casa y parte se va a la red.</p>
   <p id="nb-ayuda" class="nb-ayuda">Casa de ejemplo: consume {consumo} kWh al mes, <span data-nb-paneles-txt>5 paneles</span> que generan <span data-nb-gen-txt>{generacion5} kWh</span>. Sin paneles pagaría $72.999 de cargo variable.</p>
 
   <div class="nb-boleta" aria-live="polite">
     <div class="nb-fila">
       <span>Usas en tu casa <small data-nb-auto-kwh>139 kWh</small></span>
       <span class="nb-barra"><i data-nb-barra-auto style="width:40%"></i></span>
-      <b data-nb-auto-valor>evitas $33.823</b>
+      <span class="nb-cifra"><b data-nb-auto-valor>evitas $33.823</b><details class="nb-porque"><summary>¿Por qué?</summary><p>Lo que usas en el momento no lo compras: te ahorras el precio completo de la boleta, con IVA incluido.</p></details></span>
     </div>
     <div class="nb-fila">
       <span>Inyectas a la red <small data-nb-iny-kwh>209 kWh</small></span>
       <span class="nb-barra iny"><i data-nb-barra-iny style="width:60%"></i></span>
-      <b data-nb-iny-valor>descuenta $23.086</b>
+      <span class="nb-cifra"><b data-nb-iny-valor>descuenta $23.086</b><details class="nb-porque"><summary>¿Por qué?</summary><p>Lo que inyectas se paga a precio mayorista, sin IVA: vale menos de la mitad de lo que cuesta comprarlo de vuelta.</p></details></span>
     </div>
     <div class="nb-fila">
       <span>Compras de noche <small data-nb-compra-kwh>161 kWh</small></span>
       <span class="nb-barra compra"><i data-nb-barra-compra style="width:54%"></i></span>
-      <b data-nb-compra-valor>cuesta $39.176</b>
+      <span class="nb-cifra"><b data-nb-compra-valor>cuesta $39.176</b><details class="nb-porque"><summary>¿Por qué?</summary><p>De noche los paneles no generan: todo lo que consumes lo compras al precio completo de la boleta, con IVA.</p></details></span>
     </div>
-    <p class="nb-total"><span data-nb-total-etiqueta>Tu cargo variable del mes</span> <strong data-nb-total>$16.090</strong></p>
+    <p class="nb-total"><span data-nb-total-etiqueta>Tu cargo variable del mes</span> <span class="nb-cifra"><strong data-nb-total>$16.090</strong><details class="nb-porque"><summary>¿Por qué?</summary><p>Es lo que compras de noche menos lo que te descuentan por inyectar. El cargo fijo de la boleta va aparte.</p></details></span></p>
     <p class="nb-leccion" data-nb-leccion>No cambió el sol: cambió tu horario. Cada kWh que usas en casa vale $243,33; cada kWh inyectado, $110,46.</p>
   </div>
 
@@ -74,12 +76,12 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
     <div>
       <span>Lo que promete la cotización <small>sin IVA</small></span>
       <span class="nb-barra trampa"><i style="width:54%"></i></span>
-      <b>{relNeta.toLocaleString('es-CL')} %</b>
+      <span class="nb-cifra"><b>{relNeta.toLocaleString('es-CL')} %</b><details class="nb-porque"><summary>¿Por qué?</summary><p>Es la cuenta sin IVA: se ve mejor de lo que realmente pasa en tu boleta.</p></details></span>
     </div>
     <div>
       <span>Lo que pasa en tu boleta <small>compra con IVA, inyección sin IVA</small></span>
       <span class="nb-barra real"><i style="width:45%"></i></span>
-      <b>{relBoleta.toLocaleString('es-CL')} %</b>
+      <span class="nb-cifra"><b>{relBoleta.toLocaleString('es-CL')} %</b><details class="nb-porque"><summary>¿Por qué?</summary><p>En la boleta compras con IVA pero inyectas sin IVA: por eso la relación real baja.</p></details></span>
     </div>
     <p>Si la cotización promete con el 54, promete de más.</p>
   </div>
@@ -98,7 +100,7 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
   .nb-casa.activa { border-color:var(--acento-cobre,#c8752d); box-shadow:0 10px 24px rgba(200,117,45,.22); background:#fffaf0; }
   .nb-casa:focus-visible, .nb input:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; }
   .nb-rango-etiqueta { display:flex; justify-content:space-between; gap:1rem; font-weight:700; }
-  .nb-rango-etiqueta output { font-size:1.5rem; color:var(--petroleo,#17343c); }
+  .nb-rango-etiqueta output { white-space:nowrap; font-size:1.5rem; color:var(--petroleo,#17343c); }
   .nb input[type=range] { width:100%; height:2.4rem; accent-color:#c8752d; cursor:pointer; }
   .nb-extremos { display:flex; justify-content:space-between; font-size:.85rem; color:var(--text-muted,#46545a); }
   .nb-ayuda { font-size:.92rem; color:var(--text-muted,#46545a); }
@@ -118,6 +120,15 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
   .nb-barra.trampa i { background:repeating-linear-gradient(45deg,#b8c4c2 0 8px,#9fb3b0 8px 16px); }
   .nb-barra.real i { background:linear-gradient(90deg,#c8752d,#ffd000); }
   .nb-trampa p { margin:0; font-weight:700; }
+  .nb-micro { margin:.7rem 0 0; background:#fff; border-left:4px solid var(--acento-cobre,#c8752d); border-radius:0 12px 12px 0; padding:.65rem .85rem; }
+  .nb-icono { font-size:1.25rem; }
+  .nb-frase { margin:.35rem 0 0; font-weight:700; color:var(--petroleo,#17343c); }
+  .nb-cifra { display:inline-flex; align-items:baseline; gap:.45rem; flex-wrap:wrap; justify-content:flex-end; }
+  .nb-porque { display:inline-block; font-size:.85rem; }
+  .nb-porque summary { cursor:pointer; color:var(--focus,#075568); font-weight:700; list-style:none; }
+  .nb-porque summary::-webkit-details-marker { display:none; }
+  .nb-porque summary:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; border-radius:4px; }
+  .nb-porque p { margin:.4rem 0 .2rem; font-weight:400; color:var(--text-muted,#46545a); max-width:22rem; text-align:left; }
   @media (max-width:640px){ .nb-casas{grid-template-columns:1fr;} .nb-casa{grid-template-columns:1fr auto;} .nb-casa small{grid-column:1/-1;} }
   @media (prefers-reduced-motion:reduce){ .nb *{transition:none!important;} }
 </style>
@@ -157,6 +168,13 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
         pon('[data-nb-total-etiqueta]', 'Te sobra remanente sobre el cargo variable');
         pon('[data-nb-total]', fmt(cargo));
       }
+      const icono = pct >= 65 ? '☀️' : pct <= 35 ? '🌙' : '🌤️';
+      pon('[data-nb-icono]', icono);
+      pon('[data-nb-frase]', pct >= 65
+        ? 'Tus paneles trabajando al máximo: casi todo se usa en casa.'
+        : pct <= 35
+          ? 'De noche, comprando energía cara: casi todo se fue a la red.'
+          : 'Parte se usa en casa y parte se va a la red.');
       pon('[data-nb-leccion]', pct >= 65
         ? 'Con gente de día, casi todo se usa en casa: ahí el panel rinde de verdad.'
         : pct <= 35
@@ -169,6 +187,7 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
       paneles = Number(c.dataset.paneles);
       autoExacto = Number(c.dataset.autoKwh);
       rango.value = c.dataset.auto;
+      pon('[data-nb-micro-txt]', c.dataset.nbMicro);
       actualiza();
     }));
     rango.addEventListener('input', () => {
