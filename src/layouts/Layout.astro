@@ -158,7 +158,16 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         if (!btn) return;
         const reducida = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const umbral = () => (window.matchMedia('(max-width: 719px)').matches ? 1200 : 600);
-        const mostrar = () => { btn.classList.toggle('visible', window.scrollY > umbral()); };
+        let simuladorVisible = false;
+        const mostrar = () => { btn.classList.toggle('visible', window.scrollY > umbral() && !simuladorVisible); };
+        // GPT 19 dic: el botón no tapa el simulador mientras está en pantalla.
+        const zona = document.querySelector('[data-oculta-arriba]');
+        if (zona && 'IntersectionObserver' in window) {
+          new IntersectionObserver((es) => {
+            simuladorVisible = es.some((e) => e.isIntersecting);
+            mostrar();
+          }, { threshold: 0.12 }).observe(zona);
+        }
         window.addEventListener('scroll', mostrar, { passive: true });
         mostrar();
         btn.addEventListener('click', () => {

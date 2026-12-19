@@ -42,3 +42,33 @@ test('mejoras Gemini 19 dic: micro-textos, Sol/Luna, ¿Por qué? nativos', () =>
   assert.ok((c.match(/<details class="nb-porque">/g) || []).length >= 6);
   assert.match(c, /<summary>¿Por qué\?<\/summary>/);
 });
+
+test('mejoras GPT 19 dic: P0-P3, P6 (voto 7/8/8 aprobado)', () => {
+  const c = leer('src/components/SimuladorNetBilling.astro');
+  // P0 nowrap, remanente aclarado, totales por grupo, límite real deslizador
+  assert.match(c, /white-space:nowrap/);
+  assert.match(c, /Remanente \$31\.651 a favor/);
+  assert.doesNotMatch(c, /Sobran \$/);
+  assert.match(c, /De lo que <strong>generas<\/strong>/);
+  assert.match(c, /De lo que <strong>consumes<\/strong>/);
+  assert.strictEqual(Math.floor(300 / 348 * 100), 86);
+  assert.strictEqual(Math.floor(300 / 696 * 100), 43);
+  assert.match(c, /max="86"/);
+  assert.match(c, /sobran 48 kWh que igual se inyectan/);
+  assert.match(c, /data-oculta-arriba/);
+  const layout = leer('src/layouts/Layout.astro');
+  assert.match(layout, /data-oculta-arriba/);
+  assert.match(layout, /IntersectionObserver/);
+  // P1 casa SVG flujos, P2 resumen móvil, P3 predicción
+  assert.match(c, /data-nb-flujo-auto/);
+  assert.match(c, /data-nb-flujo-iny/);
+  assert.match(c, /data-nb-flujo-compra/);
+  assert.match(c, /data-nb-medidor/);
+  assert.match(c, /nb-resumen/);
+  assert.match(c, /¿Quién pagará menos\?/);
+  assert.strictEqual((c.match(/data-nb-veredicto=/g) || []).length, 3);
+  // P6 diagnóstico checklist
+  const chk = leer('src/components/ChecklistInteractivo.astro');
+  assert.match(chk, /data-chk-diagnostico/);
+  assert.match(chk, /Diagnóstico:/);
+});

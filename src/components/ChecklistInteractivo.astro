@@ -21,6 +21,7 @@ const { titulo = 'Marca cada punto antes de firmar', items, id } = Astro.props;
       </li>
     ))}
   </ul>
+  <p class="chk-diagnostico" data-chk-diagnostico aria-live="polite"></p>
   <p class="chk-listo" data-chk-listo hidden>Listo: ya puedes firmar con la cuenta clara. ✅</p>
 </section>
 <style>
@@ -34,6 +35,7 @@ const { titulo = 'Marca cada punto antes de firmar', items, id } = Astro.props;
   .chk label:has(input:checked) span { text-decoration:line-through; text-decoration-thickness:1px; }
   .chk input { width:1.35rem; height:1.35rem; flex:none; accent-color:#1d6a7a; margin-top:.1rem; }
   .chk input:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; }
+  .chk-diagnostico { margin:.9rem 0 0; color:var(--text-muted,#46545a); }
   .chk-listo { font-weight:800; color:#14663f; margin:.9rem 0 0; }
   @media (prefers-reduced-motion:reduce){ .chk *{transition:none!important;} }
 </style>
@@ -43,11 +45,21 @@ const { titulo = 'Marca cada punto antes de firmar', items, id } = Astro.props;
     const avance = raiz.querySelector('[data-chk-avance]');
     const barra = raiz.querySelector('[data-chk-barra]');
     const listo = raiz.querySelector('[data-chk-listo]');
+    const diagnostico = raiz.querySelector('[data-chk-diagnostico]');
     const pinta = () => {
       const n = items.filter((i) => i.checked).length;
       avance.textContent = n + ' de ' + items.length;
       barra.style.width = (items.length ? n / items.length * 100 : 0) + '%';
       listo.hidden = n !== items.length;
+      const falta = items.find((i) => !i.checked);
+      if (!falta) {
+        diagnostico.textContent = 'Diagnóstico: no te falta nada de esta lista.';
+      } else {
+        const titulo = falta.closest('label').querySelector('strong').textContent.replace(/^\d+\.\s*/, '');
+        diagnostico.textContent = n === 0
+          ? 'Diagnóstico: aún no marcas ninguno. Parte por «' + titulo + '» y no firmes antes de cerrarlo.'
+          : 'Diagnóstico: te faltan ' + (items.length - n) + '. Sigue con «' + titulo + '»; lo que falta es justo donde se esconde el costo.';
+      }
     };
     items.forEach((i) => i.addEventListener('change', pinta));
     pinta();

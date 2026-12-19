@@ -19,25 +19,26 @@ const {
 const relNeta = Math.round((inyeccion / compraNeto) * 1000) / 10;
 const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
 ---
-<section class="nb" data-simulador-nb aria-label="Simulador interactivo de net billing">
-  <p class="nb-paso"><span>1</span> Toca una casa y mira su boleta</p>
+<section class="nb" data-simulador-nb data-oculta-arriba aria-label="Simulador interactivo de net billing">
+  <p class="nb-paso"><span>1</span> ¿Quién pagará menos? Adivina y toca una casa</p>
   <div class="nb-casas" role="group" aria-label="Tres casas de ejemplo">
-    <button type="button" class="nb-casa" data-nb-casa data-paneles="5" data-auto="70" data-auto-kwh="244" data-nb-micro="Esta casa aprovecha el sol en el momento: cocina y lava de día, así que casi todo lo que genera lo usa ella misma." aria-pressed="false">
+    <button type="button" class="nb-casa" data-nb-casa data-paneles="5" data-auto="70" data-auto-kwh="244" data-nb-micro="Esta casa aprovecha el sol en el momento: cocina y lava de día, así que casi todo lo que genera lo usa ella misma." data-nb-veredicto="🎯 ¡Exacto! Paga menos la casa con gente de día: usa el sol en el momento y casi no compra de vuelta." aria-pressed="false">
       <strong>🏠 Gente de día</strong>
       <small>Almuerzan y lavan con sol</small>
       <b>Cargo $2.139</b>
     </button>
-    <button type="button" class="nb-casa activa" data-nb-casa data-paneles="5" data-auto="40" data-auto-kwh="139" data-nb-micro="Esta casa está vacía cuando más sol hay: genera mucho, pero lo usa poco, y de noche compra la energía de vuelta." aria-pressed="true">
+    <button type="button" class="nb-casa activa" data-nb-casa data-paneles="5" data-auto="40" data-auto-kwh="139" data-nb-micro="Esta casa está vacía cuando más sol hay: genera mucho, pero lo usa poco, y de noche compra la energía de vuelta." data-nb-veredicto="No: paga menos la casa con gente de día. Esta genera igual, pero inyecta barato al mediodía y compra caro de noche." aria-pressed="true">
       <strong>🏠 Vacía al mediodía</strong>
       <small>Todos fuera cuando más genera</small>
       <b>Cargo $16.090</b>
     </button>
-    <button type="button" class="nb-casa" data-nb-casa data-paneles="10" data-auto="30" data-auto-kwh="209" data-nb-micro="Esta casa puso paneles de sobra pensando en vender: le sobra energía, pero venderla rinde mucho menos que usarla." aria-pressed="false">
+    <button type="button" class="nb-casa" data-nb-casa data-paneles="10" data-auto="30" data-auto-kwh="209" data-nb-micro="Esta casa puso paneles de sobra pensando en vender: le sobra energía, pero venderla rinde mucho menos que usarla." data-nb-veredicto="Ojo: no paga cargo, pero no «gana» $31.651 en efectivo. Es remanente a favor, saldo que primero cubre el cargo fijo y pasa a boletas siguientes. Paga menos, sin inmovilizar plata, la casa con gente de día." aria-pressed="false">
       <strong>🏠 El doble de paneles</strong>
       <small>«Para vender» energía</small>
-      <b>Sobran $31.651</b>
+      <b>Remanente $31.651 a favor</b>
     </button>
   </div>
+  <p class="nb-micro" data-nb-prediccion aria-live="polite">Los cargos están tapados: elige tu candidata y se revelan los tres.</p>
   <p class="nb-micro" data-nb-micro-txt aria-live="polite">Esta casa está vacía cuando más sol hay: genera mucho, pero lo usa poco, y de noche compra la energía de vuelta.</p>
 
   <p class="nb-paso"><span>2</span> Ahora mueve tu horario</p>
@@ -45,13 +46,49 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
     <span><span class="nb-icono" data-nb-icono aria-hidden="true">🌤️</span> De lo que generan tus paneles, ¿cuánto usas en el momento?</span>
     <output id="nb-auto-salida" data-nb-auto-salida>40 %</output>
   </label>
-  <input id="nb-rango" data-nb-rango type="range" min="0" max="100" step="1" value="40"
+  <input id="nb-rango" data-nb-rango type="range" min="0" max="86" step="1" value="40"
     aria-describedby="nb-ayuda" />
-  <div class="nb-extremos" aria-hidden="true"><span>🌙 Todo se inyecta</span><span>☀️ Todo se usa en casa</span></div>
+  <div class="nb-extremos" aria-hidden="true"><span>🌙 Todo se inyecta</span><span>☀️ Máximo posible: <span data-nb-max-txt>86 %</span></span></div>
   <p class="nb-frase" data-nb-frase aria-live="polite">Parte se usa en casa y parte se va a la red.</p>
-  <p id="nb-ayuda" class="nb-ayuda">Casa de ejemplo: consume {consumo} kWh al mes, <span data-nb-paneles-txt>5 paneles</span> que generan <span data-nb-gen-txt>{generacion5} kWh</span>. Sin paneles pagaría $72.999 de cargo variable.</p>
+  <p class="nb-resumen" aria-live="polite"><span data-nb-resumen-etiqueta>Cargo variable del mes</span> <strong data-nb-resumen>$16.090</strong></p>
+  <p id="nb-ayuda" class="nb-ayuda">Casa de ejemplo: consume {consumo} kWh al mes, <span data-nb-paneles-txt>5 paneles</span> que generan <span data-nb-gen-txt>{generacion5} kWh</span>. Sin paneles pagaría $72.999 de cargo variable. <span data-nb-excedente>Aunque uses todo de día, sobran 48 kWh que igual se inyectan: generas 348 y consumes 300, por eso el deslizador no llega a 100 %.</span></p>
+
+  <figure class="nb-casa-svg" aria-label="Casa en corte: flujos de energía entre paneles, casa y red">
+    <svg viewBox="0 0 360 190" role="img" aria-hidden="true">
+      <circle cx="34" cy="30" r="15" fill="#ffd000" stroke="#e8a33d" stroke-width="3"/>
+      <g stroke="#e8a33d" stroke-width="3" stroke-linecap="round">
+        <path d="M34 6v-4M12 14l-3-3M56 14l3-3M8 30H3M65 30h-5"/>
+      </g>
+      <!-- casa en corte -->
+      <path d="M95 92 L180 42 L265 92" fill="none" stroke="#17343c" stroke-width="7" stroke-linecap="round"/>
+      <g fill="#1d6a7a" stroke="#17343c" stroke-width="2">
+        <rect x="118" y="58" width="34" height="16" transform="rotate(-30 135 66)"/>
+        <rect x="152" y="40" width="34" height="16" transform="rotate(-30 169 48)"/>
+      </g>
+      <path d="M112 92v72h136V92" fill="#fffaf0" stroke="#17343c" stroke-width="4"/>
+      <rect x="132" y="112" width="34" height="30" fill="#ffe9a8" stroke="#17343c" stroke-width="3"/>
+      <rect x="196" y="112" width="30" height="52" fill="#c8752d" stroke="#17343c" stroke-width="3"/>
+      <circle cx="220" cy="140" r="3" fill="#17343c"/>
+      <!-- poste red -->
+      <path d="M322 58v106M306 72h32M310 88h24" stroke="#17343c" stroke-width="5" stroke-linecap="round"/>
+      <!-- flujos -->
+      <path class="nb-flujo verde" data-nb-flujo-auto d="M160 66 C150 92 150 104 150 122" fill="none" stroke="#2e9e6b" stroke-width="5" stroke-linecap="round"/>
+      <path class="nb-flujo naranja" data-nb-flujo-iny d="M196 52 C250 40 292 52 318 70" fill="none" stroke="#e07b24" stroke-width="5" stroke-linecap="round"/>
+      <path class="nb-flujo compra" data-nb-flujo-compra d="M318 92 C292 112 262 118 232 126" fill="none" stroke="#33565f" stroke-width="5" stroke-linecap="round"/>
+      <!-- medidor -->
+      <rect x="238" y="132" width="70" height="34" rx="6" fill="#17343c"/>
+      <text x="273" y="147" text-anchor="middle" fill="#ffe16a" font-size="10" font-weight="700">MEDIDOR</text>
+      <text x="273" y="160" text-anchor="middle" fill="#fff" font-size="8.5" data-nb-medidor>compra 161 · inyecta 209</text>
+    </svg>
+    <figcaption>
+      <span><i class="punto verde"></i>Paneles → tu casa <b data-nb-ley-auto>139 kWh</b></span>
+      <span><i class="punto naranja"></i>Paneles → red <b data-nb-ley-iny>209 kWh</b></span>
+      <span><i class="punto compra"></i>Red → tu casa <b data-nb-ley-compra>161 kWh</b></span>
+    </figcaption>
+  </figure>
 
   <div class="nb-boleta" aria-live="polite">
+    <p class="nb-grupo">De lo que <strong>generas</strong>: <span data-nb-gen-total>348 kWh</span> al mes</p>
     <div class="nb-fila">
       <span>Usas en tu casa <small data-nb-auto-kwh>139 kWh</small></span>
       <span class="nb-barra"><i data-nb-barra-auto style="width:40%"></i></span>
@@ -62,12 +99,13 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
       <span class="nb-barra iny"><i data-nb-barra-iny style="width:60%"></i></span>
       <span class="nb-cifra"><b data-nb-iny-valor>descuenta $23.086</b><details class="nb-porque"><summary>¿Por qué?</summary><p>Lo que inyectas se paga a precio mayorista, sin IVA: vale menos de la mitad de lo que cuesta comprarlo de vuelta.</p></details></span>
     </div>
+    <p class="nb-grupo">De lo que <strong>consumes</strong>: {consumo} kWh al mes</p>
     <div class="nb-fila">
       <span>Compras de noche <small data-nb-compra-kwh>161 kWh</small></span>
       <span class="nb-barra compra"><i data-nb-barra-compra style="width:54%"></i></span>
       <span class="nb-cifra"><b data-nb-compra-valor>cuesta $39.176</b><details class="nb-porque"><summary>¿Por qué?</summary><p>De noche los paneles no generan: todo lo que consumes lo compras al precio completo de la boleta, con IVA.</p></details></span>
     </div>
-    <p class="nb-total"><span data-nb-total-etiqueta>Tu cargo variable del mes</span> <span class="nb-cifra"><strong data-nb-total>$16.090</strong><details class="nb-porque"><summary>¿Por qué?</summary><p>Es lo que compras de noche menos lo que te descuentan por inyectar. El cargo fijo de la boleta va aparte.</p></details></span></p>
+    <p class="nb-total"><span data-nb-total-etiqueta>Tu cargo variable del mes</span> <span class="nb-cifra"><strong data-nb-total>$16.090</strong><details class="nb-porque"><summary>¿Por qué?</summary><p>Es lo que compras de noche menos lo que te descuentan por inyectar. Si el descuento supera el cargo, la diferencia no es efectivo: queda como remanente a tu favor, primero cubre el cargo fijo y demás cargos de esa boleta, y el saldo pasa a las siguientes reajustado por IPC. Caduca a los cinco años si no se usa ni se paga.</p></details></span></p>
     <p class="nb-leccion" data-nb-leccion>No cambió el sol: cambió tu horario. Cada kWh que usas en casa vale $243,33; cada kWh inyectado, $110,46.</p>
   </div>
 
@@ -100,7 +138,19 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
   .nb-casa.activa { border-color:var(--acento-cobre,#c8752d); box-shadow:0 10px 24px rgba(200,117,45,.22); background:#fffaf0; }
   .nb-casa:focus-visible, .nb input:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; }
   .nb-rango-etiqueta { display:flex; justify-content:space-between; gap:1rem; font-weight:700; }
-  .nb-rango-etiqueta output { white-space:nowrap; font-size:1.5rem; color:var(--petroleo,#17343c); }
+  .nb-rango-etiqueta output { white-space:nowrap; flex:none; min-width:4.2ch; text-align:right; font-size:1.5rem; color:var(--petroleo,#17343c); }
+  .nb-cifra b, .nb-total strong, .nb-casa b, .nb-resumen strong { white-space:nowrap; }
+  .nb.sin-revelar .nb-casa b { filter:blur(7px); }
+  .nb-resumen { display:none; }
+  .nb-grupo { margin:.7rem 0 .1rem; font-size:.92rem; color:var(--text-muted,#46545a); }
+  .nb-grupo:first-child { margin-top:0; }
+  .nb-casa-svg { margin:.9rem 0 0; background:#fff; border:1px solid #e3d9b8; border-radius:14px; padding:.6rem .8rem .8rem; }
+  .nb-casa-svg svg { width:100%; height:auto; display:block; }
+  .nb-casa-svg figcaption { display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; font-size:.88rem; }
+  .nb-casa-svg .punto { display:inline-block; width:.7rem; height:.7rem; border-radius:50%; margin-right:.35rem; }
+  .punto.verde { background:#2e9e6b; } .punto.naranja { background:#e07b24; } .punto.compra { background:#33565f; }
+  .nb-flujo { stroke-dasharray:7 7; animation:nb-fluye 1.1s linear infinite; transition:opacity .25s ease, stroke-width .25s ease; }
+  @keyframes nb-fluye { to { stroke-dashoffset:-14; } }
   .nb input[type=range] { width:100%; height:2.4rem; accent-color:#c8752d; cursor:pointer; }
   .nb-extremos { display:flex; justify-content:space-between; font-size:.85rem; color:var(--text-muted,#46545a); }
   .nb-ayuda { font-size:.92rem; color:var(--text-muted,#46545a); }
@@ -129,8 +179,12 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
   .nb-porque summary::-webkit-details-marker { display:none; }
   .nb-porque summary:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; border-radius:4px; }
   .nb-porque p { margin:.4rem 0 .2rem; font-weight:400; color:var(--text-muted,#46545a); max-width:22rem; text-align:left; }
-  @media (max-width:640px){ .nb-casas{grid-template-columns:1fr;} .nb-casa{grid-template-columns:1fr auto;} .nb-casa small{grid-column:1/-1;} }
-  @media (prefers-reduced-motion:reduce){ .nb *{transition:none!important;} }
+  @media (max-width:640px){
+    .nb-casas{grid-template-columns:1fr;} .nb-casa{grid-template-columns:1fr auto;} .nb-casa small{grid-column:1/-1;}
+    .nb-resumen { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; background:#17343c; color:#fff; border-radius:12px; padding:.65rem .9rem; margin:.7rem 0 0; font-weight:700; }
+    .nb-resumen strong { font-size:1.45rem; color:#ffe16a; }
+  }
+  @media (prefers-reduced-motion:reduce){ .nb *{transition:none!important;} .nb-flujo{animation:none!important;} }
 </style>
 
 <script define:vars={{ compraConIva, inyeccion, consumo, generacion5 }}>
@@ -142,16 +196,38 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
     const fmt = (n) => '$' + Math.round(Math.abs(n)).toLocaleString('es-CL');
     const pon = (sel, txt) => { raiz.querySelector(sel).textContent = txt; };
     const ancho = (sel, pct) => { raiz.querySelector(sel).style.width = Math.max(0, Math.min(100, pct)) + '%'; };
+    const flujo = (sel, kwh, base) => {
+      const el = raiz.querySelector(sel);
+      const share = base ? kwh / base : 0;
+      el.style.opacity = String(0.15 + 0.85 * Math.min(1, share));
+      el.style.strokeWidth = String(2 + 6 * Math.min(1, share));
+      el.style.animationDuration = (1.6 - 1.1 * Math.min(1, share)) + 's';
+    };
     function actualiza() {
-      const pct = Number(rango.value);
       const gen = generacion5 * paneles / 5;
+      const maxPct = Math.floor(Math.min(100, consumo / gen * 100));
+      rango.max = String(maxPct);
+      if (Number(rango.value) > maxPct) rango.value = String(maxPct);
+      const pct = Number(rango.value);
       const auto = autoExacto !== null ? autoExacto : Math.min(gen * pct / 100, consumo);
       const iny = gen - auto;
       const compra = consumo - auto;
       const cargo = compra * compraConIva - iny * inyeccion;
-      pon('[data-nb-auto-salida]', Math.round(pct) + ' %');
+      pon('[data-nb-auto-salida]', Math.round(auto / gen * 100) + ' %');
+      pon('[data-nb-max-txt]', maxPct + ' %');
       pon('[data-nb-paneles-txt]', paneles + ' paneles');
       pon('[data-nb-gen-txt]', Math.round(gen) + ' kWh');
+      pon('[data-nb-gen-total]', Math.round(gen) + ' kWh');
+      pon('[data-nb-excedente]', gen > consumo
+        ? 'Aunque uses todo de día, sobran ' + Math.round(gen - consumo) + ' kWh que igual se inyectan: generas ' + Math.round(gen) + ' y consumes ' + consumo + ', por eso el deslizador no llega a 100 %.'
+        : 'Aquí sí podrías usar todo lo generado en el momento.');
+      pon('[data-nb-medidor]', 'compra ' + Math.round(compra) + ' · inyecta ' + Math.round(iny));
+      pon('[data-nb-ley-auto]', Math.round(auto) + ' kWh');
+      pon('[data-nb-ley-iny]', Math.round(iny) + ' kWh');
+      pon('[data-nb-ley-compra]', Math.round(compra) + ' kWh');
+      flujo('[data-nb-flujo-auto]', auto, gen);
+      flujo('[data-nb-flujo-iny]', iny, gen);
+      flujo('[data-nb-flujo-compra]', compra, consumo);
       pon('[data-nb-auto-kwh]', Math.round(auto) + ' kWh');
       pon('[data-nb-iny-kwh]', Math.round(iny) + ' kWh');
       pon('[data-nb-compra-kwh]', Math.round(compra) + ' kWh');
@@ -164,9 +240,13 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
       if (cargo >= 0) {
         pon('[data-nb-total-etiqueta]', 'Tu cargo variable del mes');
         pon('[data-nb-total]', fmt(cargo));
+        pon('[data-nb-resumen-etiqueta]', 'Cargo variable del mes');
+        pon('[data-nb-resumen]', fmt(cargo));
       } else {
-        pon('[data-nb-total-etiqueta]', 'Te sobra remanente sobre el cargo variable');
+        pon('[data-nb-total-etiqueta]', 'Remanente a favor (saldo para boletas siguientes)');
         pon('[data-nb-total]', fmt(cargo));
+        pon('[data-nb-resumen-etiqueta]', 'Remanente a favor');
+        pon('[data-nb-resumen]', fmt(cargo));
       }
       const icono = pct >= 65 ? '☀️' : pct <= 35 ? '🌙' : '🌤️';
       pon('[data-nb-icono]', icono);
@@ -181,6 +261,7 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
           ? 'Casi todo se va a la red a precio mayorista. Más paneles no arreglan el horario.'
           : 'No cambió el sol: cambió tu horario. Cada kWh usado en casa vale $243,33; inyectado, $110,46.');
     }
+    raiz.classList.add('sin-revelar');
     casas.forEach((c) => c.addEventListener('click', () => {
       casas.forEach((o) => { o.classList.remove('activa'); o.setAttribute('aria-pressed', 'false'); });
       c.classList.add('activa'); c.setAttribute('aria-pressed', 'true');
@@ -188,9 +269,14 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
       autoExacto = Number(c.dataset.autoKwh);
       rango.value = c.dataset.auto;
       pon('[data-nb-micro-txt]', c.dataset.nbMicro);
+      if (raiz.classList.contains('sin-revelar')) {
+        raiz.classList.remove('sin-revelar');
+        pon('[data-nb-prediccion]', c.dataset.nbVeredicto);
+      }
       actualiza();
     }));
     rango.addEventListener('input', () => {
+      raiz.classList.remove('sin-revelar');
       autoExacto = null;
       casas.forEach((o) => { o.classList.remove('activa'); o.setAttribute('aria-pressed', 'false'); });
       actualiza();
