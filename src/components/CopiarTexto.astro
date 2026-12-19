@@ -1,0 +1,33 @@
+---
+/* Patrón guía interactiva: copiar texto listo para pegar (WhatsApp). */
+interface Props { texto: string; etiqueta?: string; }
+const { texto, etiqueta = 'Copiar las 3 preguntas' } = Astro.props;
+---
+<div class="copiar" data-copiar>
+  <button type="button" data-copiar-btn>{etiqueta}</button>
+  <span data-copiar-estado role="status" aria-live="polite"></span>
+  <template data-copiar-texto>{texto}</template>
+</div>
+<style>
+  .copiar { display:flex; align-items:center; gap:.8rem; margin:.9rem 0; flex-wrap:wrap; }
+  .copiar button { font:inherit; font-weight:800; background:linear-gradient(135deg,#ffd000,#f2b705); color:#151a1d; border:0; border-radius:12px; padding:.75rem 1.1rem; cursor:pointer; box-shadow:0 8px 20px rgba(200,150,0,.3); transition:transform .16s ease; }
+  .copiar button:hover { transform:translateY(-2px); }
+  .copiar button:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; }
+  .copiar span { font-weight:700; color:#14663f; }
+  @media (prefers-reduced-motion:reduce){ .copiar *{transition:none!important;} }
+</style>
+<script>
+  document.querySelectorAll('[data-copiar]').forEach((raiz) => {
+    const btn = raiz.querySelector('[data-copiar-btn]');
+    const estado = raiz.querySelector('[data-copiar-estado]');
+    const texto = raiz.querySelector('[data-copiar-texto]').content.textContent.trim();
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(texto);
+        estado.textContent = 'Copiado ✅ Pégalo en WhatsApp.';
+      } catch {
+        estado.textContent = 'No se pudo copiar: selecciona las preguntas y cópialas a mano.';
+      }
+    });
+  });
+</script>

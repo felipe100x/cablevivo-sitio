@@ -1,0 +1,55 @@
+---
+/* Patrón guía interactiva CABLE VIVO: checklist tocable con avance.
+   Ítems por props; sin librerías; teclado y reduced-motion cuidados. */
+interface Item { titulo: string; detalle: string; }
+interface Props { titulo?: string; items: Item[]; id: string; }
+const { titulo = 'Marca cada punto antes de firmar', items, id } = Astro.props;
+---
+<section class="chk" data-checklist={id} aria-label={titulo}>
+  <div class="chk-cab">
+    <strong>{titulo}</strong>
+    <span data-chk-avance>0 de {items.length}</span>
+  </div>
+  <div class="chk-barra" aria-hidden="true"><i data-chk-barra style="width:0%"></i></div>
+  <ul>
+    {items.map((it, i) => (
+      <li>
+        <label>
+          <input type="checkbox" data-chk-item />
+          <span><strong>{i + 1}. {it.titulo}</strong> {it.detalle}</span>
+        </label>
+      </li>
+    ))}
+  </ul>
+  <p class="chk-listo" data-chk-listo hidden>Listo: ya puedes firmar con la cuenta clara. ✅</p>
+</section>
+<style>
+  .chk { background:#fff; border:1px solid var(--border,#d6dedc); border-radius:16px; padding:1.1rem; margin:1.2rem 0; box-shadow:var(--sombra-suave,0 14px 34px rgba(20,45,50,.09)); }
+  .chk-cab { display:flex; justify-content:space-between; gap:1rem; color:var(--petroleo,#17343c); }
+  .chk-barra { height:.6rem; background:#eef2f0; border-radius:99px; overflow:hidden; margin:.6rem 0 .9rem; }
+  .chk-barra i { display:block; height:100%; background:linear-gradient(90deg,#1d6a7a,#ffd000); transition:width .25s ease; }
+  .chk ul { list-style:none; margin:0; padding:0; display:grid; gap:.45rem; }
+  .chk label { display:flex; gap:.7rem; align-items:flex-start; padding:.65rem .7rem; border:1px solid #e6ecea; border-radius:12px; cursor:pointer; }
+  .chk label:has(input:checked) { background:#f2f8f4; border-color:#bcd8c6; }
+  .chk label:has(input:checked) span { text-decoration:line-through; text-decoration-thickness:1px; }
+  .chk input { width:1.35rem; height:1.35rem; flex:none; accent-color:#1d6a7a; margin-top:.1rem; }
+  .chk input:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; }
+  .chk-listo { font-weight:800; color:#14663f; margin:.9rem 0 0; }
+  @media (prefers-reduced-motion:reduce){ .chk *{transition:none!important;} }
+</style>
+<script>
+  document.querySelectorAll('[data-checklist]').forEach((raiz) => {
+    const items = [...raiz.querySelectorAll('[data-chk-item]')];
+    const avance = raiz.querySelector('[data-chk-avance]');
+    const barra = raiz.querySelector('[data-chk-barra]');
+    const listo = raiz.querySelector('[data-chk-listo]');
+    const pinta = () => {
+      const n = items.filter((i) => i.checked).length;
+      avance.textContent = n + ' de ' + items.length;
+      barra.style.width = (items.length ? n / items.length * 100 : 0) + '%';
+      listo.hidden = n !== items.length;
+    };
+    items.forEach((i) => i.addEventListener('change', pinta));
+    pinta();
+  });
+</script>

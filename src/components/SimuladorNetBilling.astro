@@ -1,0 +1,181 @@
+---
+/* Simulador didáctico net billing: una idea por paso, jugar antes de leer.
+   Patrón reutilizable de guía interactiva CABLE VIVO: tarjetas tocables,
+   deslizador con resultado en vivo, barras comparativas, sin librerías. */
+interface Props {
+  compraConIva?: number;
+  inyeccion?: number;
+  compraNeto?: number;
+  consumo?: number;
+  generacion5?: number;
+}
+const {
+  compraConIva = 243.33,
+  inyeccion = 110.46,
+  compraNeto = 204.48,
+  consumo = 300,
+  generacion5 = 348,
+} = Astro.props;
+const relNeta = Math.round((inyeccion / compraNeto) * 1000) / 10;
+const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
+---
+<section class="nb" data-simulador-nb aria-label="Simulador interactivo de net billing">
+  <p class="nb-paso"><span>1</span> Toca una casa y mira su boleta</p>
+  <div class="nb-casas" role="group" aria-label="Tres casas de ejemplo">
+    <button type="button" class="nb-casa" data-nb-casa data-paneles="5" data-auto="70" data-auto-kwh="244" aria-pressed="false">
+      <strong>🏠 Gente de día</strong>
+      <small>Almuerzan y lavan con sol</small>
+      <b>Cargo $2.139</b>
+    </button>
+    <button type="button" class="nb-casa activa" data-nb-casa data-paneles="5" data-auto="40" data-auto-kwh="139" aria-pressed="true">
+      <strong>🏠 Vacía al mediodía</strong>
+      <small>Todos fuera cuando más genera</small>
+      <b>Cargo $16.090</b>
+    </button>
+    <button type="button" class="nb-casa" data-nb-casa data-paneles="10" data-auto="30" data-auto-kwh="209" aria-pressed="false">
+      <strong>🏠 El doble de paneles</strong>
+      <small>«Para vender» energía</small>
+      <b>Sobran $31.651</b>
+    </button>
+  </div>
+
+  <p class="nb-paso"><span>2</span> Ahora mueve tu horario</p>
+  <label class="nb-rango-etiqueta" for="nb-rango">
+    De lo que generan tus paneles, ¿cuánto usas en el momento?
+    <output id="nb-auto-salida" data-nb-auto-salida>40 %</output>
+  </label>
+  <input id="nb-rango" data-nb-rango type="range" min="0" max="100" step="1" value="40"
+    aria-describedby="nb-ayuda" />
+  <div class="nb-extremos" aria-hidden="true"><span>Todo se inyecta</span><span>Todo se usa en casa</span></div>
+  <p id="nb-ayuda" class="nb-ayuda">Casa de ejemplo: consume {consumo} kWh al mes, <span data-nb-paneles-txt>5 paneles</span> que generan <span data-nb-gen-txt>{generacion5} kWh</span>. Sin paneles pagaría $72.999 de cargo variable.</p>
+
+  <div class="nb-boleta" aria-live="polite">
+    <div class="nb-fila">
+      <span>Usas en tu casa <small data-nb-auto-kwh>139 kWh</small></span>
+      <span class="nb-barra"><i data-nb-barra-auto style="width:40%"></i></span>
+      <b data-nb-auto-valor>evitas $33.823</b>
+    </div>
+    <div class="nb-fila">
+      <span>Inyectas a la red <small data-nb-iny-kwh>209 kWh</small></span>
+      <span class="nb-barra iny"><i data-nb-barra-iny style="width:60%"></i></span>
+      <b data-nb-iny-valor>descuenta $23.086</b>
+    </div>
+    <div class="nb-fila">
+      <span>Compras de noche <small data-nb-compra-kwh>161 kWh</small></span>
+      <span class="nb-barra compra"><i data-nb-barra-compra style="width:54%"></i></span>
+      <b data-nb-compra-valor>cuesta $39.176</b>
+    </div>
+    <p class="nb-total"><span data-nb-total-etiqueta>Tu cargo variable del mes</span> <strong data-nb-total>$16.090</strong></p>
+    <p class="nb-leccion" data-nb-leccion>No cambió el sol: cambió tu horario. Cada kWh que usas en casa vale $243,33; cada kWh inyectado, $110,46.</p>
+  </div>
+
+  <p class="nb-paso"><span>3</span> La trampa que debes detectar</p>
+  <div class="nb-trampa">
+    <div>
+      <span>Lo que promete la cotización <small>sin IVA</small></span>
+      <span class="nb-barra trampa"><i style="width:54%"></i></span>
+      <b>{relNeta.toLocaleString('es-CL')} %</b>
+    </div>
+    <div>
+      <span>Lo que pasa en tu boleta <small>compra con IVA, inyección sin IVA</small></span>
+      <span class="nb-barra real"><i style="width:45%"></i></span>
+      <b>{relBoleta.toLocaleString('es-CL')} %</b>
+    </div>
+    <p>Si la cotización promete con el 54, promete de más.</p>
+  </div>
+</section>
+
+<style>
+  .nb { background: linear-gradient(160deg,#fffdf2,#fff5d8 130%); border:1px solid #ecdfae; border-radius:18px; padding:1.2rem 1.1rem 1.3rem; margin:1.4rem 0; box-shadow: var(--sombra-suave, 0 14px 34px rgba(20,45,50,.09)); }
+  .nb-paso { font-weight:800; color:var(--petroleo,#17343c); margin:1.1rem 0 .7rem; display:flex; align-items:center; gap:.55rem; }
+  .nb-paso:first-child { margin-top:0; }
+  .nb-paso span { background:linear-gradient(135deg,var(--petroleo,#17343c),#1d6a7a); color:#ffe16a; width:1.7rem; height:1.7rem; border-radius:50%; display:inline-grid; place-items:center; flex:none; }
+  .nb-casas { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; }
+  .nb-casa { text-align:left; background:#fff; border:2px solid #d6dedc; border-radius:14px; padding:.8rem; cursor:pointer; font:inherit; display:grid; gap:.25rem; transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease; }
+  .nb-casa small { color:var(--text-muted,#46545a); }
+  .nb-casa b { color:var(--petroleo,#17343c); }
+  .nb-casa:hover { transform:translateY(-2px); }
+  .nb-casa.activa { border-color:var(--acento-cobre,#c8752d); box-shadow:0 10px 24px rgba(200,117,45,.22); background:#fffaf0; }
+  .nb-casa:focus-visible, .nb input:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; }
+  .nb-rango-etiqueta { display:flex; justify-content:space-between; gap:1rem; font-weight:700; }
+  .nb-rango-etiqueta output { font-size:1.5rem; color:var(--petroleo,#17343c); }
+  .nb input[type=range] { width:100%; height:2.4rem; accent-color:#c8752d; cursor:pointer; }
+  .nb-extremos { display:flex; justify-content:space-between; font-size:.85rem; color:var(--text-muted,#46545a); }
+  .nb-ayuda { font-size:.92rem; color:var(--text-muted,#46545a); }
+  .nb-boleta { background:#fff; border:1px solid #e3d9b8; border-radius:14px; padding:1rem; margin-top:.8rem; }
+  .nb-fila { display:grid; grid-template-columns:1fr auto; gap:.2rem .8rem; padding:.45rem 0; border-bottom:1px dashed #e6e0cc; }
+  .nb-fila small { color:var(--text-muted,#46545a); }
+  .nb-barra { grid-column:1/-1; height:.65rem; background:#eef2f0; border-radius:99px; overflow:hidden; }
+  .nb-barra i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#1d6a7a,#37a58c); transition:width .25s ease; }
+  .nb-barra.iny i { background:linear-gradient(90deg,#c8752d,#e8a33d); }
+  .nb-barra.compra i { background:linear-gradient(90deg,#17343c,#33565f); }
+  .nb-total { display:flex; justify-content:space-between; align-items:baseline; font-size:1.05rem; margin:.8rem 0 .3rem; }
+  .nb-total strong { font-size:1.9rem; color:var(--petroleo,#17343c); }
+  .nb-leccion { margin:.2rem 0 0; }
+  .nb-trampa { background:#fff; border:1px solid #e3d9b8; border-radius:14px; padding:1rem; display:grid; gap:.7rem; }
+  .nb-trampa > div { display:grid; grid-template-columns:1fr auto; gap:.25rem .8rem; align-items:center; }
+  .nb-trampa small { color:var(--text-muted,#46545a); }
+  .nb-barra.trampa i { background:repeating-linear-gradient(45deg,#b8c4c2 0 8px,#9fb3b0 8px 16px); }
+  .nb-barra.real i { background:linear-gradient(90deg,#c8752d,#ffd000); }
+  .nb-trampa p { margin:0; font-weight:700; }
+  @media (max-width:640px){ .nb-casas{grid-template-columns:1fr;} .nb-casa{grid-template-columns:1fr auto;} .nb-casa small{grid-column:1/-1;} }
+  @media (prefers-reduced-motion:reduce){ .nb *{transition:none!important;} }
+</style>
+
+<script define:vars={{ compraConIva, inyeccion, consumo, generacion5 }}>
+  document.querySelectorAll('[data-simulador-nb]').forEach((raiz) => {
+    const rango = raiz.querySelector('[data-nb-rango]');
+    const casas = [...raiz.querySelectorAll('[data-nb-casa]')];
+    let paneles = 5;
+    let autoExacto = 139;
+    const fmt = (n) => '$' + Math.round(Math.abs(n)).toLocaleString('es-CL');
+    const pon = (sel, txt) => { raiz.querySelector(sel).textContent = txt; };
+    const ancho = (sel, pct) => { raiz.querySelector(sel).style.width = Math.max(0, Math.min(100, pct)) + '%'; };
+    function actualiza() {
+      const pct = Number(rango.value);
+      const gen = generacion5 * paneles / 5;
+      const auto = autoExacto !== null ? autoExacto : Math.min(gen * pct / 100, consumo);
+      const iny = gen - auto;
+      const compra = consumo - auto;
+      const cargo = compra * compraConIva - iny * inyeccion;
+      pon('[data-nb-auto-salida]', Math.round(pct) + ' %');
+      pon('[data-nb-paneles-txt]', paneles + ' paneles');
+      pon('[data-nb-gen-txt]', Math.round(gen) + ' kWh');
+      pon('[data-nb-auto-kwh]', Math.round(auto) + ' kWh');
+      pon('[data-nb-iny-kwh]', Math.round(iny) + ' kWh');
+      pon('[data-nb-compra-kwh]', Math.round(compra) + ' kWh');
+      pon('[data-nb-auto-valor]', 'evitas ' + fmt(auto * compraConIva));
+      pon('[data-nb-iny-valor]', 'descuenta ' + fmt(iny * inyeccion));
+      pon('[data-nb-compra-valor]', 'cuesta ' + fmt(compra * compraConIva));
+      ancho('[data-nb-barra-auto]', gen ? auto / gen * 100 : 0);
+      ancho('[data-nb-barra-iny]', gen ? iny / gen * 100 : 0);
+      ancho('[data-nb-barra-compra]', compra / consumo * 100);
+      if (cargo >= 0) {
+        pon('[data-nb-total-etiqueta]', 'Tu cargo variable del mes');
+        pon('[data-nb-total]', fmt(cargo));
+      } else {
+        pon('[data-nb-total-etiqueta]', 'Te sobra remanente sobre el cargo variable');
+        pon('[data-nb-total]', fmt(cargo));
+      }
+      pon('[data-nb-leccion]', pct >= 65
+        ? 'Con gente de día, casi todo se usa en casa: ahí el panel rinde de verdad.'
+        : pct <= 35
+          ? 'Casi todo se va a la red a precio mayorista. Más paneles no arreglan el horario.'
+          : 'No cambió el sol: cambió tu horario. Cada kWh usado en casa vale $243,33; inyectado, $110,46.');
+    }
+    casas.forEach((c) => c.addEventListener('click', () => {
+      casas.forEach((o) => { o.classList.remove('activa'); o.setAttribute('aria-pressed', 'false'); });
+      c.classList.add('activa'); c.setAttribute('aria-pressed', 'true');
+      paneles = Number(c.dataset.paneles);
+      autoExacto = Number(c.dataset.autoKwh);
+      rango.value = c.dataset.auto;
+      actualiza();
+    }));
+    rango.addEventListener('input', () => {
+      autoExacto = null;
+      casas.forEach((o) => { o.classList.remove('activa'); o.setAttribute('aria-pressed', 'false'); });
+      actualiza();
+    });
+    actualiza();
+  });
+</script>
