@@ -53,32 +53,138 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
   <p class="nb-resumen" aria-live="polite"><span data-nb-resumen-etiqueta>Cargo variable del mes</span> <strong data-nb-resumen>$16.090</strong></p>
   <p id="nb-ayuda" class="nb-ayuda">Casa de ejemplo: consume {consumo} kWh al mes, <span data-nb-paneles-txt>5 paneles</span> que generan <span data-nb-gen-txt>{generacion5} kWh</span>. Sin paneles pagaría $72.999 de cargo variable. <span data-nb-excedente>Aunque uses todo de día, sobran 48 kWh que igual se inyectan: generas 348 y consumes 300, por eso el deslizador no llega a 100 %.</span></p>
 
-  <figure class="nb-casa-svg" aria-label="Casa en corte: flujos de energía entre paneles, casa y red">
-    <svg viewBox="0 0 360 190" role="img" aria-hidden="true">
-      <circle cx="34" cy="30" r="15" fill="#ffd000" stroke="#e8a33d" stroke-width="3"/>
-      <g stroke="#e8a33d" stroke-width="3" stroke-linecap="round">
-        <path d="M34 6v-4M12 14l-3-3M56 14l3-3M8 30H3M65 30h-5"/>
+  <figure class="nb-casa-svg" aria-label="Casa con paneles solares: flujos de energía entre paneles, casa y red eléctrica">
+    <svg viewBox="0 0 680 384" role="img" aria-hidden="true">
+      <defs>
+        <linearGradient id="nb-cielo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fdf3d7"/><stop offset=".62" stop-color="#fffaf0"/><stop offset="1" stop-color="#fffdf6"/>
+        </linearGradient>
+        <linearGradient id="nb-muro" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff6e3"/><stop offset=".78" stop-color="#f7ead0"/><stop offset="1" stop-color="#eedcba"/>
+        </linearGradient>
+        <linearGradient id="nb-techo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#27545f"/><stop offset="1" stop-color="#17343c"/>
+        </linearGradient>
+        <linearGradient id="nb-panel" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2b7f9e"/><stop offset=".45" stop-color="#155e7d"/><stop offset="1" stop-color="#0d3f5c"/>
+        </linearGradient>
+        <radialGradient id="nb-sol" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#ffe873"/><stop offset=".72" stop-color="#ffd000"/><stop offset="1" stop-color="#f5b301"/>
+        </radialGradient>
+        <marker id="nb-flecha-verde" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e9e6b"/></marker>
+        <marker id="nb-flecha-naranja" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e07b24"/></marker>
+        <marker id="nb-flecha-gris" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#33565f"/></marker>
+      </defs>
+
+      <rect x="0" y="0" width="680" height="384" fill="url(#nb-cielo)"/>
+      <!-- sol -->
+      <circle cx="82" cy="66" r="46" fill="#ffd000" opacity=".16"/>
+      <g stroke="#e8a33d" stroke-width="4" stroke-linecap="round">
+        <path d="M82 18v-9M40 32l-7-7M124 32l7-7M28 66h-10M146 66h-10M44 100l-7 7M120 100l7 7"/>
       </g>
-      <!-- casa en corte -->
-      <path d="M95 92 L180 42 L265 92" fill="none" stroke="#17343c" stroke-width="7" stroke-linecap="round"/>
-      <g fill="#1d6a7a" stroke="#17343c" stroke-width="2">
-        <rect x="118" y="58" width="34" height="16" transform="rotate(-30 135 66)"/>
-        <rect x="152" y="40" width="34" height="16" transform="rotate(-30 169 48)"/>
+      <circle cx="82" cy="66" r="27" fill="url(#nb-sol)" stroke="#e8a33d" stroke-width="3"/>
+
+      <!-- suelo -->
+      <rect x="0" y="322" width="680" height="62" fill="#e9e2c8"/>
+      <rect x="0" y="322" width="680" height="5" fill="#d8cda6"/>
+      <ellipse cx="292" cy="330" rx="205" ry="13" fill="#17343c" opacity=".13"/>
+      <ellipse cx="592" cy="330" rx="52" ry="8" fill="#17343c" opacity=".13"/>
+
+      <!-- casa -->
+      <rect x="150" y="196" width="284" height="126" fill="url(#nb-muro)"/>
+      <rect x="150" y="196" width="284" height="126" fill="none" stroke="#17343c" stroke-width="3.5"/>
+      <rect x="150" y="310" width="284" height="12" fill="#d9c9a3"/>
+      <!-- ventana izquierda -->
+      <g>
+        <rect x="178" y="228" width="62" height="56" rx="3" fill="#ffe9a8" stroke="#17343c" stroke-width="3.5"/>
+        <path d="M209 228v56M178 256h62" stroke="#17343c" stroke-width="3"/>
+        <path d="M184 278 L206 234 M200 278 L222 234" stroke="#fff" stroke-width="5" opacity=".55" stroke-linecap="round"/>
+        <rect x="172" y="284" width="74" height="7" rx="2" fill="#c9b586"/>
       </g>
-      <path d="M112 92v72h136V92" fill="#fffaf0" stroke="#17343c" stroke-width="4"/>
-      <rect x="132" y="112" width="34" height="30" fill="#ffe9a8" stroke="#17343c" stroke-width="3"/>
-      <rect x="196" y="112" width="30" height="52" fill="#c8752d" stroke="#17343c" stroke-width="3"/>
-      <circle cx="220" cy="140" r="3" fill="#17343c"/>
-      <!-- poste red -->
-      <path d="M322 58v106M306 72h32M310 88h24" stroke="#17343c" stroke-width="5" stroke-linecap="round"/>
-      <!-- flujos -->
-      <path class="nb-flujo verde" data-nb-flujo-auto d="M160 66 C150 92 150 104 150 122" fill="none" stroke="#2e9e6b" stroke-width="5" stroke-linecap="round"/>
-      <path class="nb-flujo naranja" data-nb-flujo-iny d="M196 52 C250 40 292 52 318 70" fill="none" stroke="#e07b24" stroke-width="5" stroke-linecap="round"/>
-      <path class="nb-flujo compra" data-nb-flujo-compra d="M318 92 C292 112 262 118 232 126" fill="none" stroke="#33565f" stroke-width="5" stroke-linecap="round"/>
-      <!-- medidor -->
-      <rect x="238" y="132" width="70" height="34" rx="6" fill="#17343c"/>
-      <text x="273" y="147" text-anchor="middle" fill="#ffe16a" font-size="10" font-weight="700">MEDIDOR</text>
-      <text x="273" y="160" text-anchor="middle" fill="#fff" font-size="8.5" data-nb-medidor>compra 161 · inyecta 209</text>
+      <!-- puerta -->
+      <g>
+        <rect x="286" y="234" width="52" height="88" rx="3" fill="#b8641f" stroke="#17343c" stroke-width="3.5"/>
+        <rect x="296" y="246" width="32" height="30" rx="2" fill="none" stroke="#8a4a12" stroke-width="3"/>
+        <rect x="296" y="284" width="32" height="28" rx="2" fill="none" stroke="#8a4a12" stroke-width="3"/>
+        <circle cx="329" cy="281" r="4" fill="#17343c"/>
+        <rect x="278" y="322" width="68" height="7" rx="2" fill="#c9b586"/>
+      </g>
+      <!-- ventana derecha -->
+      <g>
+        <rect x="362" y="228" width="48" height="44" rx="3" fill="#cfe7ec" stroke="#17343c" stroke-width="3.5"/>
+        <path d="M386 228v44M362 250h48" stroke="#17343c" stroke-width="3"/>
+        <path d="M368 266 L384 234" stroke="#fff" stroke-width="5" opacity=".6" stroke-linecap="round"/>
+      </g>
+
+      <!-- techo -->
+      <path d="M112 202 L292 104 L472 202 L438 202 L292 124 L146 202 Z" fill="url(#nb-techo)"/>
+      <g stroke="#0f272e" stroke-width="2" opacity=".5">
+        <path d="M158 186 L292 113 L426 186" fill="none"/>
+        <path d="M196 166 L292 113 L388 166" fill="none"/>
+      </g>
+      <path d="M112 202 L292 104 L472 202" fill="none" stroke="#0f272e" stroke-width="4" stroke-linejoin="round"/>
+
+      <!-- paneles solares sobre el techo: grilla de celdas, marco y rieles -->
+      <g transform="translate(133 157) rotate(-28.6)">
+        <path d="M8 40v10M44 40v10M86 40v10M122 40v10" stroke="#33565f" stroke-width="4" stroke-linecap="round"/>
+        <rect x="-3" y="-3" width="142" height="46" rx="4" fill="#d7dee0" stroke="#33565f" stroke-width="2"/>
+        <rect x="0" y="0" width="136" height="40" fill="url(#nb-panel)"/>
+        <g stroke="#9fd3e8" stroke-width="1.4" opacity=".85">
+          <path d="M17 0v40M34 0v40M51 0v40M68 0v40M85 0v40M102 0v40M119 0v40"/>
+          <path d="M0 13.3h136M0 26.6h136"/>
+        </g>
+        <path d="M6 40 L44 0h22 L28 40Z" fill="#fff" opacity=".18"/>
+        <rect x="0" y="0" width="136" height="40" fill="none" stroke="#0d3f5c" stroke-width="2.5"/>
+      </g>
+
+      <!-- poste con crucetas y transformador -->
+      <g>
+        <rect x="586" y="104" width="11" height="222" rx="3" fill="#5b4632"/>
+        <rect x="586" y="104" width="4" height="222" fill="#77603f"/>
+        <rect x="548" y="122" width="88" height="8" rx="2" fill="#5b4632"/>
+        <rect x="556" y="148" width="72" height="7" rx="2" fill="#5b4632"/>
+        <g fill="#17343c"><circle cx="556" cy="118" r="5"/><circle cx="592" cy="118" r="5"/><circle cx="628" cy="118" r="5"/><circle cx="566" cy="144" r="4.5"/><circle cx="618" cy="144" r="4.5"/></g>
+        <g>
+          <rect x="600" y="168" width="40" height="56" rx="7" fill="#7d8b8e" stroke="#33565f" stroke-width="3"/>
+          <path d="M608 176v40M616 176v40M624 176v40M632 176v40" stroke="#5d6d70" stroke-width="3"/>
+          <rect x="596" y="160" width="48" height="10" rx="4" fill="#5d6d70"/>
+          <path d="M610 160v-9M630 160v-9" stroke="#33565f" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="610" cy="148" r="4" fill="#17343c"/><circle cx="630" cy="148" r="4" fill="#17343c"/>
+        </g>
+        <path d="M628 118 C652 112 668 114 680 120M628 118 C600 106 560 104 520 116" fill="none" stroke="#33565f" stroke-width="2.5"/>
+      </g>
+
+      <!-- acometida poste -> medidor (cable continuo) -->
+      <path d="M566 150 C532 178 512 198 500 219" fill="none" stroke="#33565f" stroke-width="2.5"/>
+
+      <!-- flujos con flecha de dirección -->
+      <path class="nb-flujo" data-nb-flujo-auto d="M212 178 C210 198 209 210 209 221" fill="none" stroke="#2e9e6b" stroke-width="6" stroke-linecap="round" marker-end="url(#nb-flecha-verde)"/>
+      <path class="nb-flujo" data-nb-flujo-iny d="M252 118 C360 62 486 74 552 112" fill="none" stroke="#e07b24" stroke-width="6" stroke-linecap="round" marker-end="url(#nb-flecha-naranja)"/>
+      <path class="nb-flujo" data-nb-flujo-compra d="M562 192 C540 204 524 210 508 215" fill="none" stroke="#33565f" stroke-width="6" stroke-linecap="round" marker-end="url(#nb-flecha-gris)"/>
+
+      <!-- etiquetas de flujo con kWh en vivo -->
+      <g font-size="16" font-weight="700">
+        <g>
+          <rect x="96" y="336" width="186" height="32" rx="16" fill="#2e9e6b"/>
+          <text x="189" y="357" text-anchor="middle" fill="#fff">Usas en casa · <tspan data-nb-tag-auto>139</tspan></text>
+        </g>
+        <g>
+          <rect x="322" y="30" width="212" height="32" rx="16" fill="#e07b24"/>
+          <text x="428" y="51" text-anchor="middle" fill="#fff">Inyectas a la red · <tspan data-nb-tag-iny>209</tspan></text>
+        </g>
+        <g>
+          <rect x="424" y="336" width="232" height="32" rx="16" fill="#33565f"/>
+          <text x="540" y="357" text-anchor="middle" fill="#fff">Compras de noche · <tspan data-nb-tag-compra>161</tspan></text>
+        </g>
+      </g>
+
+      <!-- medidor: texto completo dentro de su caja -->
+      <g data-nb-medidor>
+        <rect x="446" y="212" width="128" height="64" rx="8" fill="#17343c" stroke="#0f272e" stroke-width="2"/>
+        <text x="510" y="233" text-anchor="middle" fill="#ffe16a" font-size="13" font-weight="800" letter-spacing="1.5">MEDIDOR</text>
+        <text x="510" y="252" text-anchor="middle" fill="#fff" font-size="14" data-nb-medidor-compra>compra 161</text>
+        <text x="510" y="270" text-anchor="middle" fill="#fff" font-size="14" data-nb-medidor-iny>inyecta 209</text>
+      </g>
     </svg>
     <figcaption>
       <span><i class="punto verde"></i>Paneles → tu casa <b data-nb-ley-auto>139 kWh</b></span>
@@ -199,8 +305,8 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
     const flujo = (sel, kwh, base) => {
       const el = raiz.querySelector(sel);
       const share = base ? kwh / base : 0;
-      el.style.opacity = String(0.15 + 0.85 * Math.min(1, share));
-      el.style.strokeWidth = String(2 + 6 * Math.min(1, share));
+      el.style.opacity = String(0.4 + 0.6 * Math.min(1, share));
+      el.style.strokeWidth = String(3.5 + 5 * Math.min(1, share));
       el.style.animationDuration = (1.6 - 1.1 * Math.min(1, share)) + 's';
     };
     function actualiza() {
@@ -221,7 +327,11 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
       pon('[data-nb-excedente]', gen > consumo
         ? 'Aunque uses todo de día, sobran ' + Math.round(gen - consumo) + ' kWh que igual se inyectan: generas ' + Math.round(gen) + ' y consumes ' + consumo + ', por eso el deslizador no llega a 100 %.'
         : 'Aquí sí podrías usar todo lo generado en el momento.');
-      pon('[data-nb-medidor]', 'compra ' + Math.round(compra) + ' · inyecta ' + Math.round(iny));
+      pon('[data-nb-medidor-compra]', 'compra ' + Math.round(compra));
+      pon('[data-nb-medidor-iny]', 'inyecta ' + Math.round(iny));
+      pon('[data-nb-tag-auto]', Math.round(auto));
+      pon('[data-nb-tag-iny]', Math.round(iny));
+      pon('[data-nb-tag-compra]', Math.round(compra));
       pon('[data-nb-ley-auto]', Math.round(auto) + ' kWh');
       pon('[data-nb-ley-iny]', Math.round(iny) + ' kWh');
       pon('[data-nb-ley-compra]', Math.round(compra) + ' kWh');
