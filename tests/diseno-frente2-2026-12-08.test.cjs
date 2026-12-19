@@ -198,7 +198,7 @@ test('F2-10: bloque de autor al final de cada artículo (sin foto) + fecha + nor
   for (const rel of [ART_CAIDA, ART_SOLAR]) {
     const html = leer(rel);
     assert.match(html, /<aside class="bloque-autor" aria-label="Sobre el autor">/, rel);
-    assert.match(html, /Felipe Almarcegui<\/strong> — Instalador certificado SEC clase A, licencia otorgada 25 abr 2025\./, rel);
+    assert.doesNotMatch(html, /licencia otorgada 25 abr 2025/, rel);
     assert.match(html, /href="https:\/\/www\.youtube\.com\/@cablevivo"/, rel);
     assert.match(html, /Última revisión: 2026-12-07/, rel);
     assert.match(html, /¿Viste un error en este cálculo\?/, rel);
