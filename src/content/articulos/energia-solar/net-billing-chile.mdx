@@ -1,0 +1,143 @@
+---
+title: "Net billing en Chile: vendes barato, compras caro"
+description: "Net billing en Chile: cuánto te pagan por inyectar. Enel BT1 dic 2026: $110,46 por kWh inyectado contra $243,33 con IVA por kWh comprado."
+pubDate: 2026-12-19
+orden: 9
+updatedDate: 2026-12-19
+author: "Felipe, instalador certificado SEC clase A (CABLE VIVO)"
+category: "energia-solar"
+keywords: ["net billing Chile", "cuánto pagan por inyectar energía", "Ley 21.118", "excedente paneles solares boleta", "trámite TE-4"]
+calculator: "/calculadoras/cuantos-paneles-solares/"
+draft: false
+humanApproved: true
+faq:
+  - q: "¿Necesito cambiar el medidor?"
+    a: "Sí: la conexión exige medidor bidireccional, que registra por separado lo que compras y lo que inyectas. Queda instalado como parte del trámite de conexión con tu distribuidora, antes de que parta el descuento."
+  - q: "¿En invierno también inyecto?"
+    a: "Depende de tu casa. En Santiago la generación de invierno es menor que la de verano; si además tu consumo sube (calefacción eléctrica, más horas de luz), casi todo se autoconsume y el excedente achica. Si tu consumo no sube, puedes seguir inyectando. El saldo que pasa a boletas siguientes ayuda en los meses flojos."
+  - q: "¿Una batería cambia la cuenta?"
+    a: "Puede: guarda excedente del mediodía para usarlo de noche, convirtiendo kWh que valdrían $110,46 inyectados en kWh que evitan comprar a $243,33 con IVA. Si conviene depende del costo de la batería contra esa diferencia; se evalúa caso a caso."
+---
+
+import Toc from '../../../components/Toc.astro';
+
+# Net billing en Chile: vendes barato, compras caro
+
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> cuánto te pagan por inyectar no se parece a lo que pagas por comprar. En diciembre de 2026, con BT1 de Enel, tu excedente solar se valorizó a <strong>$110,46 por kWh</strong> y comprar energía costaba <strong>$243,33 por kWh con IVA</strong>. En tu boleta, inyectar vale el 45,4 % de autoconsumir: menos de la mitad.</p>
+
+Imagina tu primera boleta con paneles: inyectaste 100 kWh y esperabas descontar 100 kWh. Descontaron $11.046; los 100 que compraste de noche costaron $24.333 con IVA. Mismo número, menos de la mitad de plata. No es error ni estafa: es el diseño de la ley, y entenderlo antes de cotizar te ahorra poner paneles de más «para vender».
+
+<Toc items={[{ href: "#el-restaurante-que-explica-tu-boleta", texto: "El restaurante que explica tu boleta" }, { href: "#la-cuenta-inyectar-contra-autoconsumir-con-iva", texto: "La cuenta, con IVA donde corresponde" }, { href: "#simulación-la-misma-casa-tres-historias", texto: "Simulación: la misma casa, tres historias" }, { href: "#qué-pasa-con-el-saldo-que-sobra", texto: "Qué pasa con el saldo que sobra" }, { href: "#el-trámite-te-4-y-conexión", texto: "El trámite: TE-4 y conexión" }, { href: "#errores-y-checklist-antes-de-firmar", texto: "Errores y checklist antes de firmar" }, { href: "#preguntas-frecuentes", texto: "Preguntas frecuentes" }]} />
+
+Última revisión: 19 de diciembre de 2026, pliego Enel BT1 de diciembre. Cada distribuidora publica su valor de inyección y cambia con cada pliego: confirma el tuyo.
+
+## El restaurante que explica tu boleta
+
+Piensa tu casa como un restaurante chico y tus paneles como tu cocina: de día alimentas primero tu mesa. Si cocinas de más —típico al mediodía, cuando no hay nadie en la casa—, el excedente se lo vendes al restaurante grande de al lado, la distribuidora, a precio mayorista. De noche tu cocina cierra y le compras la cena a precio de carta.
+
+Eso es el net billing: los dos flujos se miden por separado y se compensan en pesos, no en kWh. Lo que compras se cobra con tu tarifa completa más IVA. Lo que inyectas se valoriza (artículo 149 bis) al precio de la energía que la distribuidora traspasa a sus clientes regulados, más las menores pérdidas de red que tu inyección le ahorra, sin IVA para una casa.
+
+Base legal: Ley 20.571 de 2012, ampliada por la Ley 21.118 en 2018, tope de 300 kW por inmueble, reglamento DS 57. El trámite va más abajo: primero manda la plata.
+
+## La cuenta: inyectar contra autoconsumir, con IVA
+
+Valores de una combinación exacta, no de «Chile» en general: Santiago, Enel BT1, pliego de diciembre de 2026 (desglose en Fuentes). Comprar cuesta $204,48 neto por kWh e inyectar vale $110,46: comparados netos, la relación es 54,0 %. Pero tu boleta no es neta: la compra lleva 19 % de IVA y la inyección de una casa no (artículo 149 quinquies: no es renta ni está afecta a IVA; excepción, empresas con contabilidad completa). En pesos de boleta:
+
+| Flujo | Valor por kWh en tu boleta | Qué significa |
+|---|---|---|
+| Comprar a la red (BT1) | $243,33 con IVA | $204,48 neto × 1,19 |
+| Autoconsumir tu generación | $243,33 evitados | Cada kWh que usas en el momento es uno que no compras |
+| Inyectar el excedente | $110,46 sin IVA | Lo que se descuenta por cada kWh inyectado |
+
+La relación real es 110,46 ÷ 243,33 = **45,4 %**: un kWh usado en tu casa vale más del doble que uno inyectado. El 54 % no es falso: es neto. La trampa es usarlo para estimar tu ahorro residencial, porque tu boleta compra con IVA e inyecta sin IVA. **54 % neto, 45 % en tu boleta: si la cotización promete con el 54, promete de más.**
+
+Ni dentro de Enel es único: Renca inyecta a $103,09 y Tiltil a $98,89 o $98,38 según sector, contra $110,46 en Santiago. Con otra distribuidora es otro número: rehace la cuenta con tu comuna y tu pliego.
+
+## Simulación: la misma casa, tres historias
+
+Supuestos declarados, en pesos de boleta, para que rehagas la cuenta con tus datos.
+
+- Consumo: 300 kWh al mes. Sin paneles, el cargo variable sería 300 × $243,33 = $72.999.
+- Sistema: 5 paneles de 550 W (2,75 kWp) en Santiago, que según nuestra [calculadora solar](/calculadoras/cuantos-paneles-solares/) genera cerca de 348 kWh en un mes promedio (69,6 kWh por panel). Promedio anual, tarifa de diciembre de 2026, sin cargos fijos.
+- Las dos primeras historias usan el mismo sistema y cambia solo tu horario; la tercera parte de la segunda y duplica los paneles. Esa casa consume 209 kWh en horas con luz y 91 de noche, pero su consumo diurno se carga a la mañana y la tarde: al mediodía, cuando el panel rinde más, no hay nadie. Por eso autoconsume poco pese a consumir harto de día. Con 5 paneles, al mediodía sobra y se inyecta, pero mañana y tarde genera menos que el consumo: autoconsume 139 de sus 209 kWh diurnos y compra 70. Con 10 paneles cubre también esos 70, así que el autoconsumo sube a 209 kWh y el grueso del excedente nuevo se va a la red.
+
+| Historia | Autoconsumo | Inyección | Compras | Descuento | Cargo variable |
+|---|---|---|---|---|---|
+| Casa con gente de día (70 % autoconsumo) | 244 kWh | 104 kWh | 56 × $243,33 = $13.626 | 104 × $110,46 = $11.488 | $2.139 |
+| Casa vacía al mediodía (40 % autoconsumo) | 139 kWh | 209 kWh | 161 × $243,33 = $39.176 | 209 × $110,46 = $23.086 | $16.090 |
+| Casa vacía al mediodía, doble de paneles | 209 kWh | 487 kWh | 91 × $243,33 = $22.143 | 487 × $110,46 = $53.794 | Remanente de $31.651 sobre el cargo variable |
+
+Misma casa, mismo consumo: no cambió el sol, cambió tu horario. De los 348 kWh adicionales del doble de paneles, solo 70 se autoconsumen ($17.033) y 278 se inyectan ($30.708): el kWh marginal vale mucho menos que el promedio, y acumulas $31.651 mensuales sobre tu cargo variable.
+
+Ahí se ve la trampa del 54 % en pesos: una cotización que valora tu compra neta promete, para la segunda historia, un cargo de $9.835. Tu boleta real cobra $16.090, porque el IVA de lo que compras ($6.255 ese mes) no aparece en su cuenta.
+
+¿Cuánto cuestan esos 5 paneles extra?
+
+- Ampliación simulada: de 2,75 a 5,50 kWp, o sea 2,75 kWp extra.
+- Costo estimado: $2.487.000 a $4.145.000 con IVA, según los rangos de nuestra guía de costos (Punto Solar y Sunwise, julio a septiembre de 2026; detalle en Fuentes).
+- Si todo el remanente termina usándose o pagándose, el beneficio es $47.741 mensuales: retorno de 4,3 a 7,2 años.
+- Si el remanente no se usa ni se paga, el beneficio es bajar el cargo variable de $16.090 a cero, más el cargo fijo y demás cargos que el remanente alcance a cubrir: retorno de 12,9 a 21,5 años sin contar esos cargos.
+
+Es el costo de sobredimensionar, con tarifa y generación constantes.
+
+Detalle en [cuántos paneles solares necesito para una casa](/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/) y [cuánto cuesta instalar paneles solares en Chile](/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/).
+
+## Qué pasa con el saldo que sobra
+
+Si el descuento supera tus cargos, la diferencia queda como remanente a tu favor para las boletas siguientes, reajustado por IPC. Precisión con la tercera historia: esos $31.651 son el excedente sobre el cargo variable. Antes de quedar sin uso, el remanente cubre el cargo fijo y los demás cargos por suministro de esa boleta, así que el saldo acumulado es menor. Aun así perjudica: es plata tuya inmovilizada en la distribuidora, sin interés más allá del reajuste IPC, que solo recuperas si tus boletas futuras la absorben o al pedir el pago al terminar tu contrato. Y caduca: a los cinco años desde el año en que se generó, sin usarse ni pagarse, se informa a la Comisión Nacional de Energía y se destina a cargos tarifarios de tu comuna.
+
+Para una casa residencial de hasta 20 kW, la regla directa es otra. La ley no fija años de contrato: manda el tuyo, revísalo antes de firmar. Al terminarlo, puedes descontar el saldo en otro inmueble tuyo con la misma distribuidora o pedir el pago en dinero, siempre que no sea un sistema colectivo ni estés ya trasladando el remanente a otro inmueble. No te exigen haber dimensionado para no generar remanentes: eso corre para sistemas mayores (artículo 149 ter, en Fuentes). El pago no es automático: se pide.
+
+### El trámite: TE-4 y conexión
+
+Inyectar no es enchufar y listo:
+
+1. Solicitud a tu distribuidora: responde si la red admite la inyección y si hay obras, que paga el dueño.
+2. Instalación por instalador autorizado SEC, con inversor certificado.
+3. Declaración TE-4 ante la SEC y aviso de conexión.
+4. Contrato de conexión y medidor bidireccional: recién ahí parte el descuento.
+
+El tope de 300 kW no limita a una casa (típico: 2 a 5 kWp); limita la red de tu sector, por eso la solicitud va antes de comprar. No inyectes sin autorización ni equipos no certificados: energizar la red en un corte pone en riesgo a las cuadrillas; el inversor certificado corta la inyección al caer la red (anti-isla).
+
+## Errores y checklist antes de firmar
+
+1. **Comparar sin IVA.** Es la trampa del 54 %: esconde que tu boleta paga IVA solo en un sentido. Exige los dos valores en pesos de boleta, con fecha y comuna del pliego.
+2. **Creer el canje 1 a 1.** Eso es net metering, de otros países. Rechaza cualquier cuenta que valore lo inyectado igual que lo comprado, o un «ahorro» sin supuestos escritos.
+3. **No mirar tu horario.** Anota tu consumo real en kWh y cuánto es de día. Si al mediodía no hay nadie, exige simulación con autoconsumo bajo, como la segunda historia.
+4. **Poner paneles «para vender».** Si te ofrecen más paneles, pide el valor de cada kWh extra y dónde cabe ese remanente en tu boleta, con el retorno calculado como en la tercera historia.
+5. **Confundirlo con un subsidio.** No es un pago del Estado ni un programa con cupos. Los programas con llamado están en [subsidios paneles solares en Chile](/guias/energia-solar/subsidios-paneles-solares-chile/).
+6. **Firmar sin trámite.** Sin declaración y contrato no hay descuento. Deja por escrito que el instalador hace el trámite completo.
+7. **No rehacer la cuenta.** Hazla con tu consumo en la [calculadora solar](/calculadoras/cuantos-paneles-solares/) y compárala contra la cotización, peso a peso.
+
+**3 preguntas para mandarle por WhatsApp a quien te cotizó:**
+
+1. ¿A cuánto valorizaste el kWh inyectado y el comprado: con IVA o sin IVA? Mándame los dos valores en pesos de boleta, con comuna y fecha del pliego.
+2. ¿Qué porcentaje de autoconsumo supusiste para mi casa y con qué horario? ¿Qué pasa con mi retorno si es 40 % y no 70 %?
+3. Si me sobra remanente cada mes, ¿dónde cabe en mi boleta, cuánto se acumula en un año y cuándo lo recupero?
+
+Tus paneles no son una central que vende: son una cocina que alimenta tu mesa. Cada kWh que te comes vale $243,33; cada kWh que mandas al lado, $110,46. Dimensiona para tu mesa y el excedente será un bono, no una decepción.
+
+## Preguntas frecuentes
+
+**¿Necesito cambiar el medidor?**
+Sí: la conexión exige medidor bidireccional, que registra por separado lo que compras y lo que inyectas. Queda instalado como parte del trámite de conexión con tu distribuidora, antes de que parta el descuento.
+
+**¿En invierno también inyecto?**
+Depende de tu casa. En Santiago la generación de invierno es menor que la de verano; si además tu consumo sube (calefacción eléctrica, más horas de luz), casi todo se autoconsume y el excedente achica. Si tu consumo no sube, puedes seguir inyectando. El saldo que pasa a boletas siguientes ayuda en los meses flojos.
+
+**¿Una batería cambia la cuenta?**
+Puede: guarda excedente del mediodía para usarlo de noche, convirtiendo kWh que valdrían $110,46 inyectados en kWh que evitan comprar a $243,33 con IVA. Si conviene depende del costo de la batería contra esa diferencia; se evalúa caso a caso.
+
+## Fuentes y fecha de verificación
+
+Verificado el 19 de diciembre de 2026:
+
+- Pliego tarifario de Enel Distribución Chile, tarifas de suministro eléctrico para usuarios residenciales, vigente desde el 1 de diciembre de 2026: https://www.enel.cl/content/dam/enel-cl/es/personas/informacion-de-utilidad/tarifas-y-reglamentos/tarifas/tarifas-reguladas/2026/Enel%20Distribuci%C3%B3n%20Chile%20SA._Tarifas%20Suministro%20El%C3%A9ctrico%208T_%20VAD%205T%20Diciembre%20de%202026.pdf — comuna de Santiago, BT1, red aérea BT_AA, tramo T6: energía $136,169 + compras de potencia $25,078 + distribución $26,012 + transporte $17,218 = $204,477, redondeado a $204,48 neto/kWh; compra con IVA $204,48 × 1,19 = $243,33. Tarifas de inyección en baja tensión del mismo pliego: Santiago $110,4588/kWh, Renca $103,0873/kWh, Tiltil $98,8890 y $98,3756/kWh según sector, sin IVA según el artículo 149 quinquies citado en el propio pliego. Verificado el 19 de diciembre de 2026.
+- Costo por kWp: rangos de la guía de costos de este sitio (Punto Solar, julio de 2026, y Sunwise, septiembre de 2026, sin IVA), verificados el 10 de diciembre de 2026: 3 kWp entre $2.500.000 y $3.800.000 y 5 kWp entre $3.800.000 y $5.800.000, es decir $760.000 a $1.267.000 por kWp sin IVA. La ampliación de 2,75 kWp del artículo aplica ese costo en forma lineal como estimación declarada —el costo por kWp baja al crecer el sistema y una ampliación real se cotiza aparte—: $2.090.000 a $3.483.000 sin IVA, equivalentes a los $2.487.000 a $4.145.000 con IVA del cuerpo: https://cablevivo.cl/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/
+- Ley General de Servicios Eléctricos, artículos 149 bis a 149 quinquies (texto en LeyChile/BCN: https://www.bcn.cl/leychile/navegar?idNorma=258171&idParte=9243786): valorización de inyecciones, remanentes, condiciones de pago y, en el 149 quinquies, pagos que no constituyen renta y operaciones no afectas a IVA, salvo contribuyentes de primera categoría con contabilidad completa. Regla general de pago de remanentes, artículo 149 ter: exige a la vez que el remanente no venga de un sistema colectivo o compartido, que no se traslade a otro inmueble (salvo persona jurídica sin fines de lucro), que el sistema se haya dimensionado para no generar remanentes indescuentables en un año normal y que no se haya agrandado incumpliendo eso; el cliente residencial de hasta 20 kW está exceptuado de las dos últimas. Ley 21.118 publicada el 17 de noviembre de 2018; reglamento DS 57/2019 del Ministerio de Energía, publicado el 24 de septiembre de 2020; trámite TE-4 en sec.cl.
+- Totales de la simulación redondeados a pesos enteros; el cálculo usa decimales, así que puede haber diferencias de $1.
+- Generación por panel 69,6 kWh/mes promedio anual en Santiago: 5,73 horas sol pico (Explorador Solar) con pérdidas del sistema declaradas en la calculadora solar de este sitio, que es donde está la derivación completa.
+
+## Disclaimer
+
+Contenido educativo. No reemplaza el pliego vigente de tu distribuidora, tu contrato de conexión ni la normativa SEC. Los valores de inyección cambian con cada pliego: confirma el vigente antes de decidir. Última revisión: 19 de diciembre de 2026.

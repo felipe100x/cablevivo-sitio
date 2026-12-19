@@ -57,7 +57,7 @@ test('Diseno-3: tarjetas visuales de categorías en /guias/ (color, jerarquía, 
   // CAMBIO 10 dic 2026 (par solar publicado: costo + subsidios): Energía
   // solar pasa de 1 a 3 artículos; los minutos siguen en 11 porque la
   // tarjeta muestra el tiempo del primer artículo de la categoría.
-  assert.match(html, /3 artículos publicados · 11 min de lectura/);
+  assert.match(html, /4 artículos publicados · 11 min de lectura/);
   // Sin imágenes nuevas ni fotos: las tarjetas de categoría no reciben
   // prop `imagen` (la franja sigue siendo icono SVG sobre grafito). El
   // <img> del logo de marca del header no cuenta: se comprueba la fuente.

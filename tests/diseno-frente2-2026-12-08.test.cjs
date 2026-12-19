@@ -49,7 +49,7 @@ test('F2-1: H1 con la promesa (el síntoma, 7 palabras), sello clase A junto al 
   // Apertura con lo que SÍ hay; nada de vender escasez.
   // CAMBIO 10 dic 2026 (diseño F1): ocho guías, no cinco (8 .mdx medidos;
   // 5 piezas nuevas del 10 dic). La lista nombra las 8, con los 3 temas nuevos.
-  assert.match(home, /Hay dos calculadoras gratis, sin registro, y ocho guías con la cuenta\s+completa/);
+  assert.match(home, /Hay dos calculadoras gratis, sin registro, y nueve guías con la cuenta\s+completa/);
   assert.doesNotMatch(home, /Por ahora hay un artículo/);
   assert.doesNotMatch(home, /están en preparación/);
 });
@@ -316,9 +316,10 @@ test('F2-16: las 5 piezas nuevas no muestran ruta ni ideas clave ajenas; su ante
       /← Anterior: La bomba no arranca: el condensador \(zumba pero no gira\)/,
       /Siguiente: Subsidios paneles solares en Chile: qué hay abierto →/,
     ],
+    // CAMBIO 19 dic 2026: net billing (orden 9) es la siguiente de subsidios.
     'guias/energia-solar/subsidios-paneles-solares-chile/index.html': [
       /← Anterior: Cuánto cuesta instalar paneles solares en Chile \(2026\)/,
-      /<a href="\/guias\/">Todas las guías →<\/a>/,
+      /Siguiente: Net billing en Chile: vendes barato, compras caro →/,
     ],
   };
   for (const [rel, enlaces] of Object.entries(nuevas)) {
