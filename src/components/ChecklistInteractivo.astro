@@ -2,10 +2,10 @@
 /* Patrón guía interactiva CABLE VIVO: checklist tocable con avance.
    Ítems por props; sin librerías; teclado y reduced-motion cuidados. */
 interface Item { titulo: string; detalle: string; }
-interface Props { titulo?: string; items: Item[]; id: string; }
-const { titulo = 'Marca cada punto antes de firmar', items, id } = Astro.props;
+interface Props { titulo?: string; items: Item[]; id: string; listo?: string; cierre?: string; }
+const { titulo = 'Marca cada punto antes de firmar', items, id, listo = 'Listo: ya puedes firmar con la cuenta clara. ✅', cierre = 'y no firmes antes de cerrarlo' } = Astro.props;
 ---
-<section class="chk" data-checklist={id} aria-label={titulo}>
+<section class="chk" data-checklist={id} data-cierre={cierre} aria-label={titulo}>
   <div class="chk-cab">
     <strong>{titulo}</strong>
     <span data-chk-avance>0 de {items.length}</span>
@@ -22,7 +22,7 @@ const { titulo = 'Marca cada punto antes de firmar', items, id } = Astro.props;
     ))}
   </ul>
   <p class="chk-diagnostico" data-chk-diagnostico aria-live="polite"></p>
-  <p class="chk-listo" data-chk-listo hidden>Listo: ya puedes firmar con la cuenta clara. ✅</p>
+  <p class="chk-listo" data-chk-listo hidden>{listo}</p>
 </section>
 <style>
   .chk { background:#fff; border:1px solid var(--border,#d6dedc); border-radius:16px; padding:1.1rem; margin:1.2rem 0; box-shadow:var(--sombra-suave,0 14px 34px rgba(20,45,50,.09)); }
@@ -57,8 +57,8 @@ const { titulo = 'Marca cada punto antes de firmar', items, id } = Astro.props;
       } else {
         const titulo = falta.closest('label').querySelector('strong').textContent.replace(/^\d+\.\s*/, '');
         diagnostico.textContent = n === 0
-          ? 'Diagnóstico: aún no marcas ninguno. Parte por «' + titulo + '» y no firmes antes de cerrarlo.'
-          : 'Diagnóstico: te faltan ' + (items.length - n) + '. Sigue con «' + titulo + '»; lo que falta es justo donde se esconde el costo.';
+          ? 'Diagnóstico: aún no marcas ninguno. Parte por «' + titulo + '» ' + (raiz.dataset.cierre || '') + '.'
+          : 'Diagnóstico: te faltan ' + (items.length - n) + '. Sigue con «' + titulo + '» ' + (raiz.dataset.cierre || '') + '.';
       }
     };
     items.forEach((i) => i.addEventListener('change', pinta));

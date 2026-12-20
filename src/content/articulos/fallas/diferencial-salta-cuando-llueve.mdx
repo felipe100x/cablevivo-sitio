@@ -22,10 +22,14 @@ faq:
 ---
 
 import Toc from '../../../components/Toc.astro';
+import SimuladorDiferencial from '../../../components/SimuladorDiferencial.astro';
+import ChecklistInteractivo from '../../../components/ChecklistInteractivo.astro';
 
 # El diferencial salta cuando llueve: cómo encontrar la fuga
 
 <p class="respuesta-corta"><strong>Respuesta corta:</strong> cuando llueve y se corta la luz, casi siempre es el diferencial —no el automático— y casi siempre es agua en un punto exterior: un enchufe de terraza, una luz de patio, una caja o la bomba. El diagnóstico no necesita abrir el tablero: se bajan todos los automáticos, se sube el diferencial y se suben de a uno; el circuito que lo vuelve a hacer saltar es el sospechoso. Después se deja ese circuito bajado y se llama a un profesional.</p>
+
+<SimuladorDiferencial />
 
 <p><a class="btn-primario" href="/calculadoras/caida-de-tension/">Si el tramo exterior es largo, revisa la caída de tensión</a><br /><span class="meta">Sin registro</span></p>
 
@@ -82,6 +86,17 @@ Todo esto se hace sin abrir el tablero y sin tocar partes con tensión: solo se 
 6. **Baja ese circuito y sube el diferencial y los demás.** La casa vuelve a tener luz salvo en ese circuito.
 7. **Desenchufa todo lo de ese circuito —solo lo que esté seco y puedas alcanzar sin tocar agua— y prueba una vez más.** Si con todo desenchufado sigue saltando, la fuga está en la instalación (un enchufe, una luz, una caja o un cable), no en un aparato. Si no salta, enchufa de a uno —solo equipos secos— hasta encontrar el aparato.
 8. **Deja ese circuito bajado hasta que se repare.** No lo uses «mientras se seca»: una fuga que se seca y vuelve con la próxima lluvia es una fuga que sigue ahí.
+
+<ChecklistInteractivo id="diferencial-descarte" titulo="Marca cada paso del descarte, sin abrir el tablero" listo="Listo: circuito sospechoso aislado y casa con luz. Déjalo bajado hasta que un instalador lo repare. ✅" cierre="antes de seguir probando" items={[
+  { titulo: 'Miré qué saltó', detalle: '— el ancho con botón TEST es el diferencial.' },
+  { titulo: 'Bajé todos los automáticos', detalle: 'y dejé el diferencial abajo un momento.' },
+  { titulo: 'Subí solo el diferencial', detalle: '— si salta así, no sigo: llamo a un profesional.' },
+  { titulo: 'Subí los automáticos de a uno', detalle: '— primero los de adentro, los de afuera al final.' },
+  { titulo: 'Anoté cuál lo hizo saltar', detalle: '— ese es el circuito sospechoso.' },
+  { titulo: 'Dejé ese circuito bajado', detalle: 'y subí el diferencial con los demás: la casa vuelve.' },
+  { titulo: 'Desenchufé lo seco de ese circuito', detalle: 'y probé una vez más, sin tocar agua.' },
+  { titulo: 'Queda bajado hasta repararlo', detalle: '— nada de usarlo «mientras se seca».' },
+]} />
 
 El arreglo —cambiar el enchufe, la luminaria o la caja con agua— lo hace un instalador con sus herramientas: [las que se usan para estas revisiones](/herramientas-que-recomiendo/) están listadas ahí con su precio.
 

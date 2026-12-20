@@ -1,0 +1,144 @@
+---
+/* Simulador diferencial (20 dic 2026): escenario tocable → recorrido de la
+   fuga ilustrado y qué hace el diferencial. Simulación educativa con los
+   datos del artículo (RIC N° 10: 30 mA, máx. 3 circuitos); corrientes de
+   ejemplo rotuladas. Nunca instrucciones para intervenir instalaciones. */
+const escenarios = [
+  { id: 'terraza', boton: '🌧️ Enchufe de terraza mojado', carga: 'Enchufe terraza', fuga: '30 mA', vuelve: '4,97 A', estado: 'SALTA', clase: 'salta',
+    texto: 'El agua en el enchufe exterior abre un camino a tierra: salen 5,00 A por la fase y vuelven 4,97 A por el neutro. Faltan 30 mA — justo el límite del diferencial — y corta. Es el sospechoso n.º 1 cuando llueve.' },
+  { id: 'patio', boton: '💡 Luz de patio con agua', carga: 'Luz de patio', fuga: '45 mA', vuelve: '4,955 A', estado: 'SALTA', clase: 'salta',
+    texto: 'La luminaria con la junta rota deja entrar agua y la fuga supera los 30 mA apenas enciendes la luz exterior. Por eso el corte coincide con encenderla, no con la lluvia en sí.' },
+  { id: 'lavadora', boton: '🧺 Lavadora con humedad', carga: 'Lavadora', fuga: '35 mA', vuelve: '4,965 A', estado: 'SALTA', clase: 'salta',
+    texto: 'Un aparato con humedad interna también fuga a tierra, llueva o no. Si salta siempre con el mismo aparato, la lluvia es coincidencia: el sospechoso es el equipo, no el patio.' },
+  { id: 'seco', boton: '☀️ Todo seco, sin fuga', carga: 'Circuito sano', fuga: '0 mA', vuelve: '5,00 A', estado: 'NO SALTA', clase: 'ok',
+    texto: 'Sin fuga, lo que sale por la fase vuelve completo por el neutro: 5,00 A y 5,00 A. El diferencial no tiene nada que cortar y la casa sigue con luz.' },
+];
+---
+<section class="sd" data-simulador-diferencial data-oculta-arriba aria-label="Simulador educativo: por qué salta el diferencial">
+  <p class="sd-paso"><span>1</span> Primero predice: llueve y se corta la luz, ¿qué saltó?</p>
+  <div class="sd-opciones" role="group" aria-label="Predicción">
+    <button type="button" data-sd-predice="automatico" aria-pressed="false">El automático</button>
+    <button type="button" data-sd-predice="diferencial" aria-pressed="false">El diferencial</button>
+  </div>
+  <p class="sd-veredicto" data-sd-veredicto aria-live="polite"></p>
+
+  <p class="sd-paso"><span>2</span> Toca un escenario y mira a dónde se escapa la corriente</p>
+  <div class="sd-opciones sd-escenarios" role="group" aria-label="Escenario de fuga">
+    {escenarios.map((e, i) => (
+      <button type="button" data-sd-escenario={i} aria-pressed={i === 0 ? 'true' : 'false'} class={i === 0 ? 'activa' : ''}>{e.boton}</button>
+    ))}
+  </div>
+
+  <svg class="sd-svg salta" data-sd-svg viewBox="0 0 640 330" role="img" aria-label="Diagrama: tablero con diferencial, fase y neutro hacia el punto con fuga, y camino de fuga a tierra">
+    <defs>
+      <marker id="sd-flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+    </defs>
+    <!-- Tablero -->
+    <rect x="18" y="52" width="150" height="196" rx="12" fill="#17343C"/>
+    <text x="93" y="80" text-anchor="middle" fill="#FFD34D" font-size="15" font-weight="800">TABLERO</text>
+    <rect x="38" y="94" width="110" height="96" rx="8" fill="#FFF8E6" stroke="#F5B301" stroke-width="3"/>
+    <text x="93" y="118" text-anchor="middle" fill="#17343C" font-size="14" font-weight="800">DIFERENCIAL</text>
+    <text x="93" y="136" text-anchor="middle" fill="#44565E" font-size="12">30 mA · TEST</text>
+    <circle cx="62" cy="162" r="11" fill="#C46A1B"/><text x="62" y="167" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">T</text>
+    <g class="sd-palanca"><rect x="104" y="146" width="16" height="34" rx="5" fill="#17343C"/></g>
+    <text class="sd-estado" data-sd-estado x="93" y="222" text-anchor="middle" font-size="17" font-weight="900">SALTA</text>
+    <!-- Fase -->
+    <path class="sd-linea sd-fase" d="M168 110 H470" stroke="#C0392B" stroke-width="6" fill="none" marker-end="url(#sd-flecha)"/>
+    <rect x="238" y="78" width="196" height="26" rx="13" fill="#FDECEA" stroke="#C0392B"/>
+    <text x="336" y="96" text-anchor="middle" fill="#8E2418" font-size="13" font-weight="700">Fase: salen 5,00 A →</text>
+    <!-- Neutro -->
+    <path class="sd-linea sd-neutro" d="M470 196 H168" stroke="#7A8B93" stroke-width="6" fill="none" marker-end="url(#sd-flecha)"/>
+    <rect x="222" y="206" width="228" height="26" rx="13" fill="#EEF2F0" stroke="#7A8B93"/>
+    <text data-sd-neutro-txt x="336" y="224" text-anchor="middle" fill="#33424A" font-size="13" font-weight="700">Neutro: vuelven 4,97 A ←</text>
+    <!-- Punto de consumo / fuga -->
+    <rect x="470" y="92" width="152" height="122" rx="12" fill="#FFFFFF" stroke="#17343C" stroke-width="3"/>
+    <text data-sd-carga x="546" y="126" text-anchor="middle" fill="#17343C" font-size="15" font-weight="800">Enchufe terraza</text>
+    <circle cx="522" cy="162" r="9" fill="none" stroke="#17343C" stroke-width="3"/>
+    <circle cx="570" cy="162" r="9" fill="none" stroke="#17343C" stroke-width="3"/>
+    <text data-sd-punto x="546" y="198" text-anchor="middle" fill="#44565E" font-size="12">punto con agua</text>
+    <!-- Fuga a tierra -->
+    <path class="sd-linea sd-fuga" d="M546 214 V282" stroke="#1E8E4F" stroke-width="6" stroke-dasharray="10 7" fill="none" marker-end="url(#sd-flecha)"/>
+    <rect x="416" y="248" width="196" height="26" rx="13" fill="#E7F6EC" stroke="#1E8E4F"/>
+    <text data-sd-fuga-txt x="514" y="266" text-anchor="middle" fill="#0F5C30" font-size="13" font-weight="700">Fuga a tierra: 30 mA ↓</text>
+    <g stroke="#1E8E4F" stroke-width="5" stroke-linecap="round">
+      <path d="M516 292 H576"/><path d="M528 304 H564"/><path d="M539 316 H553"/>
+    </g>
+    <text x="546" y="330" text-anchor="middle" fill="#0F5C30" font-size="11" font-weight="700">TIERRA</text>
+  </svg>
+
+  <div class="sd-resumen" aria-live="polite">
+    <span>Lo que compara el diferencial (ejemplo)</span>
+    <strong data-sd-resumen>Salen 5,00 A · vuelven 4,97 A · faltan 30 mA → corta</strong>
+  </div>
+  <p class="sd-texto" data-sd-texto aria-live="polite">{escenarios[0].texto}</p>
+  <p class="sd-micro">Simulación educativa con corrientes de ejemplo. El dato real es el límite: en Chile el RIC N° 10 exige diferencial de 30 mA o menos en alumbrado y enchufes, con máximo 3 circuitos por diferencial. Esto no es una instrucción para intervenir tu instalación: el diagnóstico seguro es sin abrir el tablero, como sigue abajo.</p>
+  <details class="sd-porque">
+    <summary>¿Por qué 30 mA y no más?</summary>
+    <p>Porque 30 mA ya es una corriente peligrosa para una persona: el diferencial está para cortar antes de que la fuga pase por ti. Subir la sensibilidad «para que no moleste» o puentearlo quita esa protección; la sensibilidad la fija la norma, no la comodidad.</p>
+  </details>
+</section>
+<script is:inline>
+  (() => {
+    const raiz = document.querySelector('[data-simulador-diferencial]');
+    if (!raiz) return;
+    const datos = [
+      { carga: 'Enchufe terraza', fuga: '30 mA', vuelve: '4,97 A', estado: 'SALTA', clase: 'salta', texto: 'El agua en el enchufe exterior abre un camino a tierra: salen 5,00 A por la fase y vuelven 4,97 A por el neutro. Faltan 30 mA — justo el límite del diferencial — y corta. Es el sospechoso n.º 1 cuando llueve.' },
+      { carga: 'Luz de patio', fuga: '45 mA', vuelve: '4,955 A', estado: 'SALTA', clase: 'salta', texto: 'La luminaria con la junta rota deja entrar agua y la fuga supera los 30 mA apenas enciendes la luz exterior. Por eso el corte coincide con encenderla, no con la lluvia en sí.' },
+      { carga: 'Lavadora', fuga: '35 mA', vuelve: '4,965 A', estado: 'SALTA', clase: 'salta', texto: 'Un aparato con humedad interna también fuga a tierra, llueva o no. Si salta siempre con el mismo aparato, la lluvia es coincidencia: el sospechoso es el equipo, no el patio.' },
+      { carga: 'Circuito sano', fuga: '0 mA', vuelve: '5,00 A', estado: 'NO SALTA', clase: 'ok', texto: 'Sin fuga, lo que sale por la fase vuelve completo por el neutro: 5,00 A y 5,00 A. El diferencial no tiene nada que cortar y la casa sigue con luz.' },
+    ];
+    const svg = raiz.querySelector('[data-sd-svg]');
+    const botones = [...raiz.querySelectorAll('[data-sd-escenario]')];
+    const pintar = (i) => {
+      const d = datos[i];
+      svg.classList.toggle('salta', d.clase === 'salta');
+      svg.classList.toggle('ok', d.clase === 'ok');
+      raiz.querySelector('[data-sd-estado]').textContent = d.estado;
+      raiz.querySelector('[data-sd-carga]').textContent = d.carga;
+      raiz.querySelector('[data-sd-punto]').textContent = d.clase === 'ok' ? 'sin agua, sin fuga' : 'punto con agua';
+      raiz.querySelector('[data-sd-neutro-txt]').textContent = 'Neutro: vuelven ' + d.vuelve + ' ←';
+      raiz.querySelector('[data-sd-fuga-txt]').textContent = 'Fuga a tierra: ' + d.fuga + ' ↓';
+      raiz.querySelector('[data-sd-resumen]').textContent = d.clase === 'salta'
+        ? 'Salen 5,00 A · vuelven ' + d.vuelve + ' · faltan ' + d.fuga + ' → corta'
+        : 'Salen 5,00 A · vuelven 5,00 A · no falta nada → no corta';
+      raiz.querySelector('[data-sd-texto]').textContent = d.texto;
+      botones.forEach((b, j) => { b.classList.toggle('activa', j === i); b.setAttribute('aria-pressed', String(j === i)); });
+    };
+    botones.forEach((b) => b.addEventListener('click', () => pintar(Number(b.dataset.sdEscenario))));
+    const veredicto = raiz.querySelector('[data-sd-veredicto]');
+    raiz.querySelectorAll('[data-sd-predice]').forEach((b) => b.addEventListener('click', () => {
+      raiz.querySelectorAll('[data-sd-predice]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      veredicto.textContent = b.dataset.sdPredice === 'diferencial'
+        ? '✅ Eso es: el ancho con botón TEST. El agua crea una fuga a tierra y él corta. Mira el recorrido abajo.'
+        : 'Casi: el automático salta por sobrecarga o cortocircuito. Con lluvia, el que salta es el diferencial — el ancho con botón TEST — porque hay una fuga a tierra.';
+    }));
+  })();
+</script>
+<style>
+  .sd { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
+  .sd-paso { font-weight: 700; color: #17343C; margin: .9rem 0 .6rem; }
+  .sd-paso:first-child { margin-top: 0; }
+  .sd-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .sd-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .sd-opciones button { flex: 1 1 10rem; padding: .7rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
+  .sd-opciones button.activa, .sd-opciones button[aria-pressed='true'] { background: #17343C; color: #FFD34D; }
+  .sd-opciones button:focus-visible { outline: 3px solid #075568; outline-offset: 2px; }
+  .sd-veredicto { min-height: 1.4em; color: #17343C; font-weight: 600; }
+  .sd-svg { width: 100%; height: auto; margin-top: .6rem; }
+  .sd-estado { fill: #FFD34D; }
+  .sd-svg.ok .sd-estado { fill: #7FE3A8; }
+  .sd-palanca { transform-origin: 112px 180px; transition: transform .35s ease; }
+  .sd-svg.salta .sd-palanca { transform: rotate(38deg); }
+  .sd-linea { stroke-dasharray: 14 8; animation: sd-flujo 1.1s linear infinite; }
+  .sd-fase, .sd-neutro { stroke-dasharray: none; animation: none; }
+  .sd-svg.ok .sd-fuga { opacity: .18; animation: none; }
+  @keyframes sd-flujo { to { stroke-dashoffset: -22; } }
+  .sd-resumen { background: #17343C; color: #FFF8E6; border-radius: 12px; padding: .8rem 1rem; margin-top: .4rem; }
+  .sd-resumen span { display: block; font-size: .85rem; opacity: .85; }
+  .sd-resumen strong { font-size: 1.12rem; color: #FFD34D; }
+  .sd-texto { color: #22333A; }
+  .sd-micro { color: #44565E; font-size: .92rem; }
+  .sd-porque { border: 1px solid #d6dedc; border-radius: 12px; padding: .6rem .9rem; background: #fff; }
+  .sd-porque summary { font-weight: 700; color: #17343C; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .sd * { animation: none !important; transition: none !important; } }
+</style>
