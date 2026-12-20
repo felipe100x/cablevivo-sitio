@@ -1,0 +1,88 @@
+---
+/* Simulador costo paneles (20 dic 2026): tamaño → rango publicado.
+   Solo los 3 tamaños con fuente del artículo (verificados 10 dic 2026);
+   sin interpolar precios. Panel 550 W para contar paneles. */
+const tamanos = [
+  { kwp: 3, paneles: 6, sinIva: '$2.500.000 – $3.800.000', conIva: 'desde $4.990.000', fuente: 'Punto Solar jul 2026 y Sunwise sep 2026 (sin IVA); Nikola oct 2026 (con IVA)', casa: 'Casa chica, consumo bajo: unos 6 paneles de 550 W.' },
+  { kwp: 5, paneles: 9, sinIva: '$3.800.000 – $5.800.000', conIva: 'desde $6.100.000', fuente: 'Punto Solar jul 2026 y Sunwise sep 2026 (sin IVA); Nikola oct 2026 (con IVA)', casa: 'Casa familiar típica: unos 9 paneles de 550 W.' },
+  { kwp: 8, paneles: 15, sinIva: '$10.267.200 (RM)', conIva: 'desde $8.300.000', fuente: 'Sunwise nov 2026, RM (sin IVA); Nikola oct 2026 (con IVA)', casa: 'Casa grande o consumo alto: unos 15 paneles de 550 W.' },
+];
+---
+<section class="sc" data-simulador-costo data-oculta-arriba aria-label="Simulador interactivo de costo de paneles solares por tamaño">
+  <p class="sc-paso"><span>1</span> Elige el tamaño y mira el rango publicado</p>
+  <div class="sc-opciones" role="group" aria-label="Tamaño del sistema">
+    {tamanos.map((t, i) => (
+      <button type="button" data-sc-tamano={i} aria-pressed={i === 0 ? 'true' : 'false'} class={i === 0 ? 'activa' : ''}>{t.kwp} kWp</button>
+    ))}
+  </div>
+  <label class="sc-etiqueta" for="sc-rango"><span>Tamaño del sistema</span><output data-sc-salida>3 kWp</output></label>
+  <input id="sc-rango" data-sc-rango type="range" min="0" max="2" step="1" value="0" aria-label="Tamaño del sistema en kWp" />
+  <p class="sc-micro" data-sc-casa aria-live="polite">{tamanos[0].casa}</p>
+  <div class="sc-techo" aria-hidden="true">
+    <div class="sc-paneles" data-sc-paneles>
+      {Array.from({ length: 15 }).map((_, i) => <span class={`sc-panel${i < 6 ? ' encendido' : ''}`}></span>)}
+    </div>
+    <div class="sc-casa"><span class="sc-puerta"></span><span class="sc-ventana"></span></div>
+  </div>
+  <div class="sc-resumen" aria-live="polite">
+    <span>Rango publicado 2026, sin IVA</span>
+    <strong data-sc-sin-iva>{tamanos[0].sinIva}</strong>
+    <span data-sc-con-iva>Con IVA: {tamanos[0].conIva}</span>
+  </div>
+  <p class="sc-micro">Fuente: <span data-sc-fuente>{tamanos[0].fuente}</span>. Verificado el 10 de diciembre de 2026. Es rango de mercado, no cotización: tu precio sale de tu boleta y tu techo.</p>
+  <details class="sc-porque">
+    <summary>¿Por qué el rango es tan ancho?</summary>
+    <p>Porque mezcla fuentes con y sin IVA, marcas distintas y presupuestos que incluyen o no el trámite TE-4 y el medidor bidireccional ($100.000–$200.000 cada uno según Punto Solar). Compara siempre en la misma base y pide el desglose por escrito.</p>
+  </details>
+  <p class="sc-micro">¿No sabes tu tamaño? <a href="/calculadoras/cuantos-paneles-solares/">Calcula cuántos paneles necesita tu casa</a> con tu boleta, gratis y sin registro.</p>
+</section>
+<script is:inline>
+  (() => {
+    const raiz = document.querySelector('[data-simulador-costo]');
+    if (!raiz) return;
+    const datos = [
+      { kwp: 3, paneles: 6, sinIva: '$2.500.000 – $3.800.000', conIva: 'desde $4.990.000', fuente: 'Punto Solar jul 2026 y Sunwise sep 2026 (sin IVA); Nikola oct 2026 (con IVA)', casa: 'Casa chica, consumo bajo: unos 6 paneles de 550 W.' },
+      { kwp: 5, paneles: 9, sinIva: '$3.800.000 – $5.800.000', conIva: 'desde $6.100.000', fuente: 'Punto Solar jul 2026 y Sunwise sep 2026 (sin IVA); Nikola oct 2026 (con IVA)', casa: 'Casa familiar típica: unos 9 paneles de 550 W.' },
+      { kwp: 8, paneles: 15, sinIva: '$10.267.200 (RM)', conIva: 'desde $8.300.000', fuente: 'Sunwise nov 2026, RM (sin IVA); Nikola oct 2026 (con IVA)', casa: 'Casa grande o consumo alto: unos 15 paneles de 550 W.' },
+    ];
+    const rango = raiz.querySelector('[data-sc-rango]');
+    const botones = [...raiz.querySelectorAll('[data-sc-tamano]')];
+    const paneles = [...raiz.querySelectorAll('.sc-panel')];
+    const pintar = (i) => {
+      const d = datos[i];
+      rango.value = String(i);
+      raiz.querySelector('[data-sc-salida]').textContent = d.kwp + ' kWp';
+      raiz.querySelector('[data-sc-casa]').textContent = d.casa;
+      raiz.querySelector('[data-sc-sin-iva]').textContent = d.sinIva;
+      raiz.querySelector('[data-sc-con-iva]').textContent = 'Con IVA: ' + d.conIva;
+      raiz.querySelector('[data-sc-fuente]').textContent = d.fuente;
+      botones.forEach((b, j) => { b.classList.toggle('activa', j === i); b.setAttribute('aria-pressed', String(j === i)); });
+      paneles.forEach((p, j) => p.classList.toggle('encendido', j < d.paneles));
+    };
+    rango.addEventListener('input', () => pintar(Number(rango.value)));
+    botones.forEach((b) => b.addEventListener('click', () => pintar(Number(b.dataset.scTamano))));
+  })();
+</script>
+<style>
+  .sc { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
+  .sc-paso { font-weight: 700; color: #17343C; margin: 0 0 .75rem; }
+  .sc-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .sc-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .sc-opciones button { flex: 1 1 6rem; padding: .7rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
+  .sc-opciones button.activa { background: #17343C; color: #FFD34D; }
+  .sc-etiqueta { display: flex; justify-content: space-between; margin-top: 1rem; font-weight: 600; }
+  .sc input[type='range'] { width: 100%; accent-color: #C46A1B; height: 2rem; }
+  .sc-micro { color: #44565E; font-size: .92rem; }
+  .sc-techo { margin-top: .5rem; }
+  .sc-paneles { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; transform: skewX(-12deg); padding: 0 .8rem; }
+  .sc-panel { aspect-ratio: 16/10; border: 2px solid #9FB3BA; border-radius: 4px; background: repeating-linear-gradient(90deg, #DCE8EC 0 8px, #B9CDD4 8px 10px), repeating-linear-gradient(0deg, #DCE8EC 0 8px, #B9CDD4 8px 10px); opacity: .35; transition: opacity .25s ease; }
+  .sc-panel.encendido { opacity: 1; border-color: #17343C; background: repeating-linear-gradient(90deg, #1D5C73 0 8px, #0F3A4A 8px 10px), repeating-linear-gradient(0deg, #1D5C73 0 8px, #0F3A4A 8px 10px); box-shadow: inset 0 0 0 2px #7FB3C4; }
+  .sc-casa { position: relative; height: 3.2rem; margin: .35rem .4rem 0; background: #FFF3D6; border: 2px solid #17343C; border-top: 6px solid #17343C; border-radius: 0 0 8px 8px; }
+  .sc-puerta { position: absolute; right: 18%; bottom: 0; width: 1.4rem; height: 2.2rem; background: #C46A1B; border: 2px solid #17343C; border-bottom: 0; }
+  .sc-ventana { position: absolute; left: 14%; top: .7rem; width: 1.8rem; height: 1.2rem; background: #FFE9A8; border: 2px solid #17343C; }
+  .sc-resumen { display: grid; gap: .15rem; margin-top: 1rem; padding: .9rem; border-radius: 12px; background: #17343C; color: #fff; text-align: center; }
+  .sc-resumen strong { font-size: clamp(1.25rem, 5vw, 1.8rem); color: #FFD34D; white-space: nowrap; }
+  .sc-porque { margin-top: .75rem; }
+  .sc-porque summary { cursor: pointer; font-weight: 700; color: #17343C; }
+  @media (prefers-reduced-motion: reduce) { .sc-panel { transition: none; } }
+</style>
