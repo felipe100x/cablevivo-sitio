@@ -22,12 +22,16 @@ faq:
 ---
 
 import Toc from '../../../components/Toc.astro';
+import SimuladorContactor from '../../../components/SimuladorContactor.astro';
+import ChecklistInteractivo from '../../../components/ChecklistInteractivo.astro';
 
 # El contactor zumba: la espira de sombra rota
 
 <p class="respuesta-corta"><strong>Respuesta corta:</strong> un contactor de corriente alterna zumba porque su electroimán pierde fuerza 100 veces por segundo (la red chilena es de 50 Hz) y la armadura tiende a separarse. Un anillo de cobre —la espira de sombra— mantiene el núcleo cerrado mientras eso ocurre. Cuando el zumbido es fuerte, la causa casi siempre es una de tres: suciedad entre las caras del núcleo, espira de sombra rota o tensión de mando baja. La primera prueba es medir la tensión en A1-A2 con la orden dada.</p>
 
 <p><a class="btn-primario" href="/guias/fallas/caida-de-tension-cable-largo/">Ver el caso del cable que pierde tensión</a><br /><span class="meta">Sin registro</span></p>
+
+<SimuladorContactor />
 
 <Toc items={[{ href: '#leve-o-fuerte-cuándo-preocuparse', texto: 'Leve o fuerte: cuándo preocuparse' }, { href: '#por-qué-zumba-el-flujo-pasa-por-cero', texto: 'Por qué zumba: el flujo pasa por cero' }, { href: '#las-3-causas-del-zumbido-fuerte', texto: 'Las 3 causas del zumbido fuerte' }, { href: '#la-prueba-mide-en-a1-a2', texto: 'La prueba: mide en A1-A2' }, { href: '#qué-hacer-según-la-causa', texto: 'Qué hacer según la causa' }, { href: '#lo-que-nunca-hay-que-hacer', texto: 'Lo que nunca hay que hacer' }, { href: '#errores-comunes', texto: 'Errores comunes' }, { href: '#preguntas-frecuentes', texto: 'Preguntas frecuentes' }]} />
 
@@ -93,6 +97,16 @@ Un dato que confunde: al cerrar, la bobina consume típicamente 6 a 10 veces la 
 **Bobina incorrecta:** revisa la etiqueta de la bobina contra la tensión que realmente llega. Una bobina de 220 V alimentada con 110 V zumba y no cierra; una de 110 V alimentada con 220 V se calienta y se quema. La frecuencia también importa: una bobina de 60 Hz en 50 Hz trabaja distinto.
 
 **Montaje que amplifica:** si el contactor, la tensión y el núcleo están bien, pero el tablero entero suena como caja de resonancia, revisa el montaje: plancha delgada, fijación floja o riel DIN suelto. A veces el zumbido no es del contactor, es del tablero que lo amplifica.
+
+<ChecklistInteractivo id="contactor-descarte" titulo="Marca cada paso del descarte, en orden" listo="Listo: causa ordenada. Si la tensión estaba bien y el núcleo limpio, la sospechosa es la espira: se cambia el contactor. ✅" cierre="antes de cambiar piezas" items={[
+  { titulo: 'Escucha: ¿leve o fuerte?', detalle: 'Leve y sin calor es normal; fuerte o con calor, hoy.' },
+  { titulo: 'Mide la tensión en A1-A2 con la orden dada', detalle: 'Personal calificado, con protección, en el contactor.' },
+  { titulo: 'Compara contra la ventana 85–110 % de Uc', detalle: 'Bobina 220 V: 187–242 V. Bajo eso, problema antes.' },
+  { titulo: 'Si está baja, busca dónde se pierde', detalle: 'Cable largo, transformador chico, borne suelto, contacto quemado.' },
+  { titulo: 'Si está bien, corta, bloquea y mira el núcleo', detalle: 'Sin tensión verificada: polvo u óxido entre caras.' },
+  { titulo: 'Limpia con paño sin pelusa', detalle: 'Nunca lija ni aceite; caras picadas, se cambia.' },
+  { titulo: 'Si sigue zumbando, sospecha la espira', detalle: 'Tensión bien, núcleo limpio, chasquea: espira rota.' },
+]} />
 
 ## Lo que nunca hay que hacer
 
