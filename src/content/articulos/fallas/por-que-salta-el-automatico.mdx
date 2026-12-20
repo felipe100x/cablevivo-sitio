@@ -22,10 +22,14 @@ faq:
 ---
 
 import Toc from '../../../components/Toc.astro';
+import SimuladorAutomatico from '../../../components/SimuladorAutomatico.astro';
+import ChecklistInteractivo from '../../../components/ChecklistInteractivo.astro';
 
 # Por qué salta el automático: sobrecarga o cortocircuito
 
 <p class="respuesta-corta"><strong>Respuesta corta:</strong> un automático salta por dos motivos y se distinguen por el momento: si salta al instante, puede ser un cortocircuito o una falla franca; si salta después de un rato, con varios equipos funcionando, puede ser una sobrecarga. Antes de buscar la causa hay que mirar cuál aparato bajó: si es el ancho con botón TEST, es el diferencial y el problema es una fuga, no esto. Las 6 causas de abajo van en orden de lo más común a lo menos común en una casa chilena, según las guías chilenas revisadas.</p>
+
+<SimuladorAutomatico />
 
 <p><a class="btn-primario" href="/calculadoras/caida-de-tension/">Si el circuito es largo, revisa la caída de tensión</a><br /><span class="meta">Sin registro</span></p>
 
@@ -119,6 +123,16 @@ Un problema en la acometida, en el empalme o en la red de la distribuidora puede
 4. **Si se mantiene arriba, conecta los equipos de a uno**, esperando unos segundos entre cada uno. El que lo haga saltar es el sospechoso: déjalo desenchufado.
 5. **Si vuelve a saltar con todo desenchufado, no sigas probando.** La falla está en el cableado, en un enchufe, en una luminaria o en una caja de derivación. Llama a un instalador autorizado.
 6. **Si hay olor a quemado, humo, chispas o marcas negras, no rearmes nada.** Aléjate y llama a Bomberos si hay fuego.
+
+<ChecklistInteractivo id="automatico-descarte" titulo="Marca cada paso del descarte, sin abrir el tablero" listo="Listo: causa encontrada o circuito aislado. Si salta con todo desenchufado, llama a un instalador autorizado. ✅" cierre="antes de seguir probando" items={[
+  { titulo: 'Miré cuál bajó', detalle: '— angosto sin botón es el automático; ancho con TEST, el diferencial.' },
+  { titulo: 'Anoté el momento', detalle: '— al instante apunta a cortocircuito; al rato, a sobrecarga.' },
+  { titulo: 'Desenchufé el circuito afectado', detalle: '— desenchufar, no solo apagar con el botón.' },
+  { titulo: 'Subí el automático una sola vez', detalle: '— del todo abajo y arriba con firmeza.' },
+  { titulo: 'Conecté de a uno', detalle: '— esperando unos segundos entre cada equipo.' },
+  { titulo: 'Dejé desenchufado el sospechoso', detalle: '— el que lo hizo saltar no se sigue probando.' },
+  { titulo: 'Si salta con todo desenchufado, paro', detalle: '— la falla está en el cableado: instalador autorizado.' },
+]} />
 
 ## Lo que nunca hay que hacer
 
