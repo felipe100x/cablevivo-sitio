@@ -51,3 +51,16 @@ test('etiqueta vieja: ejemplo solar rotulado fijo y aria-label vivo en JS', () =
   assert.match(js, /svg\.setAttribute\('aria-label'/);
   assert.match(js, /Ahora: cable de/);
 });
+
+test('hub solar ruta guiada deriva a las 4 guías interactivas', () => {
+  const html = leer('dist/guias/energia-solar/index.html');
+  assert.match(html, /¿Qué necesitas hoy\?/);
+  for (const id of ['paneles', 'costo', 'boleta', 'subsidios']) {
+    assert.ok(html.includes(`data-rg-opcion="${id}"`), id);
+    assert.ok(html.includes(`data-rg-panel="${id}"`), id);
+  }
+  assert.ok(html.includes('href="/guias/energia-solar/net-billing-chile/"'));
+  assert.match(html, /aria-pressed="true"/);
+  // Título/H1 intactos
+  assert.match(html, /<h1>Energía solar en Chile: paneles y Net Billing<\/h1>/);
+});

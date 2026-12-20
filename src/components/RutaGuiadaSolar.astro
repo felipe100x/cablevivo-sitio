@@ -1,0 +1,95 @@
+---
+/* Ruta guiada hub solar (20 dic 2026): «¿qué necesitas?» deriva a las
+   guías ya interactivas según la respuesta. Sin cifras nuevas: cada dato
+   ya está publicado en el hub o en la guía destino, con su fuente ahí. */
+const rutas = [
+  {
+    id: 'paneles',
+    pregunta: 'Cuántos paneles necesito',
+    titulo: 'Empieza por la calculadora solar',
+    texto: 'Con tu consumo mensual de la boleta y tu comuna te dice cuántos paneles, cuánto techo y cuánto generarían. Gratis y sin registro. Ejemplo ya calculado en la guía: una casa de 300 kWh al mes en Santiago necesita 5 paneles de 550 W con margen.',
+    principal: { href: '/calculadoras/cuantos-paneles-solares/', texto: 'Calcular cuántos paneles necesito' },
+    secundaria: { href: '/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/', texto: 'Leer la guía: techo, orientación y norma' },
+  },
+  {
+    id: 'costo',
+    pregunta: 'Cuánto me va a costar',
+    titulo: 'Mira el rango por tamaño, con fuente y fecha',
+    texto: 'La guía de costo trae rangos publicados 2026 para sistemas de 3, 5 y 8 kWp, con y sin IVA, y un simulador para verlos por tamaño. Es rango de mercado, no cotización: tu precio sale de tu boleta y tu techo.',
+    principal: { href: '/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/', texto: 'Ver cuánto cuesta instalar paneles en Chile' },
+    secundaria: { href: '/calculadoras/cuantos-paneles-solares/', texto: 'Primero calcula tu tamaño en la calculadora' },
+  },
+  {
+    id: 'boleta',
+    pregunta: 'Cuánto baja mi boleta',
+    titulo: 'Entiende el Net Billing antes de cotizar',
+    texto: 'Lo que inyectas no vale lo mismo que lo que consumes: en Santiago, pliego Enel desde el 1 de diciembre de 2026, inyectar vale $110,46 neto por kWh y consumir $204,48 neto. La guía lo muestra con un simulador de horario: mover consumo al día vale más que inyectar.',
+    principal: { href: '/guias/energia-solar/net-billing-chile/', texto: 'Probar el simulador de Net Billing' },
+    secundaria: { href: '/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/', texto: 'Ver cuántos paneles calzan con tu consumo' },
+  },
+  {
+    id: 'subsidios',
+    pregunta: 'Qué ayudas existen',
+    titulo: 'Revisa los subsidios y sus plazos',
+    texto: 'Ojo con la fecha cercana: la 6.ª convocatoria del Subsidio Eléctrico cierra el 23 de diciembre de 2026 a las 18:00. No financia paneles, pero baja la cuenta mientras decides. La guía separa lo abierto de lo que ya venció.',
+    principal: { href: '/guias/energia-solar/subsidios-paneles-solares-chile/', texto: 'Ver subsidios y plazos abiertos' },
+    secundaria: { href: '/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/', texto: 'Comparar con el costo de instalar' },
+  },
+];
+---
+<section class="rg" data-ruta-solar data-oculta-arriba aria-label="Ruta guiada: elige qué necesitas y te derivamos a la guía correcta">
+  <p class="rg-paso"><span>1</span> ¿Qué necesitas hoy? Toca una opción y sigue la ruta</p>
+  <div class="rg-opciones" role="group" aria-label="Qué necesitas hoy">
+    {rutas.map((r, i) => (
+      <button type="button" data-rg-opcion={r.id} aria-pressed={i === 0 ? 'true' : 'false'} class={i === 0 ? 'activa' : ''}>{r.pregunta}</button>
+    ))}
+  </div>
+  <div aria-live="polite">
+    {rutas.map((r) => (
+      <div class="rg-panel" data-rg-panel={r.id}>
+        <strong class="rg-titulo">{r.titulo}</strong>
+        <p>{r.texto}</p>
+        <p class="rg-acciones">
+          <a class="rg-principal" href={r.principal.href}>{r.principal.texto}</a>
+          <a class="rg-secundaria" href={r.secundaria.href}>{r.secundaria.texto}</a>
+        </p>
+      </div>
+    ))}
+  </div>
+</section>
+<script is:inline>
+  (() => {
+    const raiz = document.querySelector('[data-ruta-solar]');
+    if (!raiz) return;
+    const botones = [...raiz.querySelectorAll('[data-rg-opcion]')];
+    const paneles = [...raiz.querySelectorAll('[data-rg-panel]')];
+    const pintar = (id) => {
+      botones.forEach((b) => {
+        const activa = b.dataset.rgOpcion === id;
+        b.classList.toggle('activa', activa);
+        b.setAttribute('aria-pressed', String(activa));
+      });
+      paneles.forEach((p) => { p.hidden = p.dataset.rgPanel !== id; });
+    };
+    botones.forEach((b) => b.addEventListener('click', () => pintar(b.dataset.rgOpcion)));
+    pintar(botones[0].dataset.rgOpcion);
+  })();
+</script>
+<style>
+  .rg { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
+  .rg-paso { font-weight: 700; color: #17343C; margin: 0 0 .75rem; }
+  .rg-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .rg-opciones { display: grid; gap: .5rem; }
+  @media (min-width: 720px) { .rg-opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rg-opciones button { padding: .8rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; text-align: left; }
+  .rg-opciones button:hover, .rg-opciones button:focus-visible { outline: 3px solid #F5B301; outline-offset: 2px; }
+  .rg-opciones button.activa { background: #17343C; color: #FFD34D; }
+  .rg-panel { margin-top: 1rem; padding: 1rem; border-radius: 12px; background: #17343C; color: #fff; }
+  .rg-panel[hidden] { display: none; }
+  .rg-titulo { display: block; font-size: 1.15rem; color: #FFD34D; margin-bottom: .4rem; }
+  .rg-panel p { margin: .4rem 0; }
+  .rg-acciones { display: grid; gap: .5rem; margin-top: .8rem; }
+  .rg-principal { display: block; padding: .8rem; border-radius: 10px; background: #F5B301; color: #17343C; font-weight: 800; text-decoration: none; text-align: center; }
+  .rg-secundaria { display: block; padding: .6rem; border: 2px solid #7FB3C4; border-radius: 10px; color: #fff; font-weight: 600; text-decoration: none; text-align: center; }
+  .rg-principal:hover, .rg-principal:focus-visible, .rg-secundaria:hover, .rg-secundaria:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+</style>
