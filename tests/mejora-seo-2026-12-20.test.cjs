@@ -23,3 +23,20 @@ test('enlaces internos: subsidios y calculadora solar hacia net billing y costo'
   assert.match(calc, /href="\/guias\/energia-solar\/net-billing-chile\/"/);
   assert.match(calc, /href="\/guias\/energia-solar\/cuanto-cuesta-instalar-paneles-solares-en-chile\/"/);
 });
+
+test('paneles: simulador interactivo antes de la explicación, matemática del artículo', () => {
+  const mdx = leer('src/content/articulos/energia-solar/cuantos-paneles-solares-necesito-para-una-casa.mdx');
+  assert.match(mdx, /<SimuladorPaneles \/>/);
+  assert.ok(mdx.indexOf('<SimuladorPaneles') < mdx.indexOf('## Paso 1'), 'jugar antes de leer');
+  const c = leer('src/components/SimuladorPaneles.astro');
+  assert.match(c, /0\.55 \* hsp \* 30 \* 0\.8/);
+  // Santiago 5,73 HSP: 75,6 sin margen, 69,6 con margen; 300 kWh -> 4 / 5 paneles
+  const porPanel = 0.55 * 5.73 * 30 * 0.8;
+  assert.ok(Math.abs(porPanel - 75.636) < 1e-9);
+  assert.strictEqual(Math.ceil(300 / porPanel), 4);
+  assert.strictEqual(Math.ceil(300 / (porPanel * 0.92)), 5);
+  assert.strictEqual(Math.ceil(5 * 2.58), 13);
+  assert.match(c, /href="\/guias\/energia-solar\/net-billing-chile\/"/);
+  assert.match(c, /prefers-reduced-motion/);
+  assert.match(c, /aria-live/);
+});

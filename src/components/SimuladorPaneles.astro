@@ -1,0 +1,142 @@
+---
+/* Simulador didáctico cuántos paneles: jugar antes de leer (patrón
+   net billing/caída 19-20 dic). Matemática del artículo: panel 550 W,
+   kWh/mes = 0,55 × HSP × 30 × 0,80; con margen × 0,92 (Santiago
+   75,6 / 69,6 kWh). Tarifas Enel BT1 dic 2026 del artículo:
+   compra $243,33 con IVA, inyección $110,46 exenta. */
+const comunas = [
+  { nombre: 'Calama', hsp: 7.91 },
+  { nombre: 'Arica', hsp: 6.52 },
+  { nombre: 'Antofagasta', hsp: 6.2 },
+  { nombre: 'Santiago', hsp: 5.73 },
+];
+---
+<section class="sp" data-simulador-paneles data-oculta-arriba aria-label="Simulador interactivo de cuántos paneles solares necesitas">
+  <p class="sp-paso"><span>1</span> Adivina: casa de 300 kWh en Santiago, ¿cuántos paneles de 550 W?</p>
+  <div class="sp-opciones" role="group" aria-label="Predicción">
+    <button type="button" data-sp-predice="4" aria-pressed="false">4 paneles</button>
+    <button type="button" data-sp-predice="5" aria-pressed="false">5 paneles</button>
+    <button type="button" data-sp-predice="8" aria-pressed="false">8 paneles</button>
+  </div>
+  <p class="sp-micro" data-sp-veredicto aria-live="polite">Toca una opción y compruébalo moviendo tu consumo.</p>
+
+  <p class="sp-paso"><span>2</span> Mueve tu consumo y tu comuna</p>
+  <label class="sp-etiqueta" for="sp-consumo">
+    <span>Tu consumo promedio</span>
+    <output data-sp-consumo-salida>300 kWh/mes</output>
+  </label>
+  <input id="sp-consumo" data-sp-consumo type="range" min="100" max="800" step="10" value="300" />
+  <div class="sp-comunas" role="group" aria-label="Comuna">
+    {comunas.map((c) => (
+      <button type="button" data-sp-comuna={c.hsp} data-sp-nombre={c.nombre} aria-pressed={c.nombre === 'Santiago' ? 'true' : 'false'} class={c.nombre === 'Santiago' ? 'activa' : ''}>
+        {c.nombre}
+      </button>
+    ))}
+  </div>
+  <p class="sp-micro">Otra comuna: busca sus horas sol pico en el Explorador Solar y usa la <a href="/calculadoras/cuantos-paneles-solares/">calculadora solar</a>.</p>
+
+  <div class="sp-techo" aria-hidden="true">
+    <div class="sp-paneles" data-sp-paneles>
+      {Array.from({ length: 12 }).map(() => <span class="sp-panel"></span>)}
+    </div>
+    <div class="sp-casa"><span class="sp-puerta"></span><span class="sp-ventana"></span></div>
+  </div>
+  <div class="sp-resumen" aria-live="polite">
+    <span data-sp-resumen-texto>Con margen, en Santiago necesitas</span>
+    <strong data-sp-paneles-n>5 paneles</strong>
+  </div>
+  <ul class="sp-datos">
+    <li><span>Sin margen</span><strong data-sp-sin-margen>4 paneles</strong></li>
+    <li><span>Potencia</span><strong data-sp-kwp>2,75 kWp</strong></li>
+    <li><span>Techo despejado</span><strong data-sp-techo-m2>13 m²</strong></li>
+    <li><span>Genera al mes</span><strong data-sp-genera>378 kWh</strong></li>
+  </ul>
+  <p class="sp-micro" data-sp-leccion aria-live="polite"></p>
+  <details class="sp-porque">
+    <summary>¿Por qué 5 y no 4?</summary>
+    <p>Un panel de 550 W en Santiago genera 75,6 kWh al mes sin margen (0,55 × 5,73 horas sol pico × 30 × 0,80) y 69,6 kWh con el margen del 92 % que usa el artículo. 300 ÷ 75,6 = 3,97 → 4 paneles; 300 ÷ 69,6 = 4,31 → 5. Se redondea hacia arriba porque agregar un panel después implica otra visita y otro trámite. Es promedio anual: en junio esos 5 paneles generan 227,7 kWh y en enero 506,9 kWh.</p>
+  </details>
+  <details class="sp-porque">
+    <summary>¿Y cuánto baja la boleta?</summary>
+    <p>Depende de tu horario, no solo de los paneles. En Santiago (Enel BT1, diciembre de 2026) compras a $243,33 el kWh con IVA e inyectas a $110,46: lo que usas en casa vale más del doble que lo que sobra. Por eso este simulador no promete un monto: míralo en la guía de <a href="/guias/energia-solar/net-billing-chile/">net billing</a> y compara precios en <a href="/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/">cuánto cuesta instalar paneles</a>.</p>
+  </details>
+</section>
+
+<style>
+  .sp { background: var(--surface, #faf8f3); border: 1px solid var(--marca-gris-200, #e7e2d9); border-radius: 16px; padding: 1rem; margin: 1.25rem 0; }
+  .sp-paso { display: flex; align-items: center; gap: .5rem; font-weight: 800; margin: .25rem 0 .75rem; }
+  .sp-paso span { background: #17343c; color: #ffe16a; border-radius: 50%; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; flex: none; }
+  .sp-opciones, .sp-comunas { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+  .sp button { font: inherit; font-weight: 700; border: 2px solid #17343c; background: #fff; color: #17343c; border-radius: 999px; padding: .45rem .9rem; cursor: pointer; }
+  .sp button.activa, .sp button[aria-pressed="true"] { background: #17343c; color: #ffe16a; }
+  .sp button:focus-visible, .sp input:focus-visible { outline: 3px solid var(--acento-cobre, #c8752d); outline-offset: 2px; }
+  .sp-micro { color: var(--text-muted, #3d3a36); margin: .5rem 0 1rem; }
+  .sp-etiqueta { display: flex; justify-content: space-between; gap: 1rem; font-weight: 700; }
+  .sp-etiqueta output { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sp input[type="range"] { width: 100%; accent-color: #b45309; min-height: 2.75rem; }
+  .sp-techo { margin: 1rem 0 .5rem; }
+  .sp-paneles { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; transform: skewX(-8deg); padding: 0 .6rem; }
+  .sp-panel { aspect-ratio: 2 / 1.15; border: 2px solid #9db8c0; border-radius: 4px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 1px, transparent 1px 16.6%), repeating-linear-gradient(0deg, rgba(255,255,255,.55) 0 1px, transparent 1px 33.3%), linear-gradient(160deg, #2a6b7d, #17343c); opacity: .14; transition: opacity .3s ease, transform .3s ease; }
+  .sp-panel.puesto { opacity: 1; box-shadow: 0 3px 8px rgba(23,52,60,.35); }
+  .sp-casa { height: 3.2rem; margin: .35rem .2rem 0; background: linear-gradient(180deg, #fff7e8, #f3e7cf); border: 2px solid #17343c; border-top: 6px solid #17343c; border-radius: 0 0 8px 8px; position: relative; }
+  .sp-puerta { position: absolute; right: 14%; bottom: 0; width: 1.7rem; height: 2.4rem; background: #c8752d; border: 2px solid #17343c; border-bottom: none; border-radius: 4px 4px 0 0; }
+  .sp-ventana { position: absolute; left: 12%; top: .7rem; width: 2.6rem; height: 1.5rem; background: #ffe9a8; border: 2px solid #17343c; border-radius: 4px; }
+  .sp-resumen { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; background: #17343c; color: #fff; border-radius: 12px; padding: .65rem .9rem; margin: .7rem 0 0; font-weight: 700; }
+  .sp-resumen strong { font-size: 1.35rem; color: #ffe16a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sp-datos { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; padding: 0; margin: .7rem 0 0; }
+  .sp-datos li { background: #fff; border: 1px solid var(--marca-gris-200, #e7e2d9); border-radius: 10px; padding: .5rem .7rem; display: flex; justify-content: space-between; gap: .6rem; }
+  .sp-datos strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sp-porque { margin-top: .75rem; }
+  .sp-porque summary { font-weight: 700; cursor: pointer; }
+  @media (min-width: 640px) { .sp-datos { grid-template-columns: repeat(4, 1fr); } .sp-datos li { flex-direction: column; gap: .15rem; } }
+  @media (prefers-reduced-motion: reduce) { .sp-panel { transition: none; } }
+</style>
+
+<script>
+  document.querySelectorAll('[data-simulador-paneles]').forEach((raiz) => {
+    const consumo = raiz.querySelector('[data-sp-consumo]');
+    const salida = raiz.querySelector('[data-sp-consumo-salida]');
+    const nEl = raiz.querySelector('[data-sp-paneles-n]');
+    const resumenTexto = raiz.querySelector('[data-sp-resumen-texto]');
+    const sinMargen = raiz.querySelector('[data-sp-sin-margen]');
+    const kwp = raiz.querySelector('[data-sp-kwp]');
+    const techo = raiz.querySelector('[data-sp-techo-m2]');
+    const genera = raiz.querySelector('[data-sp-genera]');
+    const leccion = raiz.querySelector('[data-sp-leccion]');
+    const paneles = raiz.querySelectorAll('.sp-panel');
+    let hsp = 5.73, comuna = 'Santiago';
+    const fmt = (n, d = 0) => n.toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d });
+    function pintar() {
+      const c = Number(consumo.value);
+      const porPanel = 0.55 * hsp * 30 * 0.8;
+      const porPanelMargen = porPanel * 0.92;
+      const n = Math.ceil(c / porPanelMargen);
+      const nSin = Math.ceil(c / porPanel);
+      salida.textContent = fmt(c) + ' kWh/mes';
+      resumenTexto.textContent = 'Con margen, en ' + comuna + ' necesitas';
+      nEl.textContent = n + (n === 1 ? ' panel' : ' paneles');
+      sinMargen.textContent = nSin + (nSin === 1 ? ' panel' : ' paneles');
+      kwp.textContent = fmt(n * 0.55, 2) + ' kWp';
+      techo.textContent = fmt(Math.ceil(n * 2.58)) + ' m²';
+      genera.textContent = fmt(Math.round(n * porPanel)) + ' kWh';
+      paneles.forEach((p, i) => p.classList.toggle('puesto', i < n));
+      leccion.textContent = '☀️ Cada panel genera ' + fmt(porPanelMargen, 1) + ' kWh al mes con margen en ' + comuna +
+        '. Con ' + n + ' paneles cubres tu promedio anual; en invierno generas menos y compras la diferencia, en verano inyectas el excedente a menor precio.';
+    }
+    consumo.addEventListener('input', pintar);
+    raiz.querySelectorAll('[data-sp-comuna]').forEach((b) => b.addEventListener('click', () => {
+      hsp = Number(b.dataset.spComuna); comuna = b.dataset.spNombre;
+      raiz.querySelectorAll('[data-sp-comuna]').forEach((x) => { x.classList.toggle('activa', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      pintar();
+    }));
+    raiz.querySelectorAll('[data-sp-predice]').forEach((b) => b.addEventListener('click', () => {
+      raiz.querySelectorAll('[data-sp-predice]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      raiz.querySelector('[data-sp-veredicto]').textContent = b.dataset.spPredice === '5'
+        ? '🎯 Exacto: 5 con margen. Sin margen la cuenta da 4, pero queda justa ante cualquier año con menos sol.'
+        : b.dataset.spPredice === '4'
+          ? 'Casi: 4 es la cuenta sin margen (300 ÷ 75,6). Con el margen del artículo son 5: compruébalo abajo.'
+          : 'No: 8 sería sobredimensionar. La cuenta con margen da 5 para 300 kWh en Santiago; muévelo y míralo.';
+    }));
+    pintar();
+  });
+</script>
