@@ -1,0 +1,119 @@
+---
+/* Simulador didáctico caída de tensión: jugar antes de leer (patrón
+   net billing 19 dic). Matemática del artículo: ΔV = 2·ρ·L·I/S,
+   ρ cobre 0,0172 Ω·mm²/m a 20 °C, 220 V en el tablero. */
+---
+<section class="sc" data-simulador-caida data-oculta-arriba aria-label="Simulador interactivo de caída de tensión">
+  <p class="sc-paso"><span>1</span> Adivina: ¿qué baja más la caída?</p>
+  <div class="sc-opciones" role="group" aria-label="Predicción">
+    <button type="button" data-sc-predice aria-pressed="false">Acortar el cable a la mitad</button>
+    <button type="button" data-sc-predice aria-pressed="false">Doblar el grosor del cable</button>
+  </div>
+  <p class="sc-micro" data-sc-veredicto aria-live="polite">Toca una opción y compruébalo moviendo el simulador.</p>
+
+  <p class="sc-paso"><span>2</span> Mueve el largo y el grosor</p>
+  <label class="sc-etiqueta" for="sc-largo">
+    <span>Distancia tablero → bomba</span>
+    <output data-sc-largo-salida>80 m</output>
+  </label>
+  <input id="sc-largo" data-sc-largo type="range" min="10" max="200" step="5" value="80" />
+  <div class="sc-secciones" role="group" aria-label="Sección del cable de cobre">
+    {[1.5, 2.5, 4, 6, 10].map((s) => (
+      <button type="button" data-sc-seccion={s} aria-pressed={s === 2.5 ? 'true' : 'false'} class={s === 2.5 ? 'activa' : ''}>
+        {String(s).replace('.', ',')} mm²
+      </button>
+    ))}
+  </div>
+  <div class="sc-modo" role="group" aria-label="Momento de la bomba">
+    <button type="button" data-sc-modo="10" aria-pressed="true" class="activa">En marcha · 10 A</button>
+    <button type="button" data-sc-modo="50" aria-pressed="false">Al arrancar · 50 A</button>
+  </div>
+
+  <div class="sc-cable" aria-hidden="true">
+    <span class="sc-extremo">Tablero<br /><strong>220 V</strong></span>
+    <span class="sc-linea" data-sc-linea><i data-sc-flujo></i></span>
+    <span class="sc-extremo">Bomba<br /><strong data-sc-llega>209 V</strong></span>
+  </div>
+  <div class="sc-resumen" aria-live="polite">
+    <span>Se pierden en el cable</span>
+    <strong data-sc-caida>11,0 V · 5,0 %</strong>
+  </div>
+  <p class="sc-micro" data-sc-leccion aria-live="polite"></p>
+  <details class="sc-porque">
+    <summary>¿Por qué?</summary>
+    <p>Todo cable tiene resistencia: al pasar corriente, parte de la tensión se pierde como calor. La cuenta es ΔV = 2 × 0,0172 × largo × corriente ÷ sección (cobre a 20 °C; el 2 es ida y vuelta). Como referencia práctica se busca perder menos del 3 % en el circuito final y menos del 5 % en total: es recomendación, no exigencia. Supuestos del ejemplo del artículo, no mediciones de tu instalación.</p>
+  </details>
+</section>
+
+<style>
+  .sc { background: var(--surface, #faf8f3); border: 1px solid var(--marca-gris-200, #e7e2d9); border-radius: 16px; padding: 1rem; margin: 1.25rem 0; }
+  .sc-paso { display: flex; align-items: center; gap: .5rem; font-weight: 800; margin: .25rem 0 .75rem; }
+  .sc-paso span { background: #17343c; color: #ffe16a; border-radius: 50%; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; flex: none; }
+  .sc-opciones, .sc-secciones, .sc-modo { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+  .sc button { font: inherit; font-weight: 700; border: 2px solid #17343c; background: #fff; color: #17343c; border-radius: 999px; padding: .45rem .9rem; cursor: pointer; }
+  .sc button.activa, .sc button[aria-pressed="true"] { background: #17343c; color: #ffe16a; }
+  .sc button:focus-visible, .sc input:focus-visible { outline: 3px solid var(--acento-cobre, #c8752d); outline-offset: 2px; }
+  .sc-micro { color: var(--text-muted, #3d3a36); margin: .5rem 0 1rem; }
+  .sc-etiqueta { display: flex; justify-content: space-between; gap: 1rem; font-weight: 700; }
+  .sc-etiqueta output { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sc input[type="range"] { width: 100%; accent-color: #b45309; min-height: 2.75rem; }
+  .sc-cable { display: flex; align-items: center; gap: .75rem; margin: 1rem 0 .5rem; }
+  .sc-extremo { text-align: center; font-size: .85rem; line-height: 1.25; flex: none; }
+  .sc-extremo strong { font-size: 1.15rem; white-space: nowrap; }
+  .sc-linea { flex: 1; height: 5px; border-radius: 999px; background: #b45309; position: relative; overflow: hidden; transition: height .25s ease; }
+  .sc-linea i { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,.4) 0 10px, transparent 10px 22px); animation: sc-flujo 1.2s linear infinite; }
+  @keyframes sc-flujo { to { transform: translateX(22px); } }
+  .sc-resumen { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; background: #17343c; color: #fff; border-radius: 12px; padding: .65rem .9rem; margin: .7rem 0 0; font-weight: 700; }
+  .sc-resumen strong { font-size: 1.35rem; color: #ffe16a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sc-porque { margin-top: .75rem; }
+  .sc-porque summary { font-weight: 700; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .sc-linea i { animation: none; } .sc-linea { transition: none; } }
+</style>
+
+<script>
+  document.querySelectorAll('[data-simulador-caida]').forEach((raiz) => {
+    const largo = raiz.querySelector('[data-sc-largo]');
+    const salidaLargo = raiz.querySelector('[data-sc-largo-salida]');
+    const llega = raiz.querySelector('[data-sc-llega]');
+    const caida = raiz.querySelector('[data-sc-caida]');
+    const leccion = raiz.querySelector('[data-sc-leccion]');
+    const linea = raiz.querySelector('[data-sc-linea]');
+    let seccion = 2.5, corriente = 10;
+    const fmt = (n, d = 1) => n.toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d });
+    function pintar() {
+      const L = Number(largo.value);
+      const dv = 2 * 0.0172 * L * corriente / seccion;
+      const v = 220 - dv, pct = dv / 220 * 100;
+      salidaLargo.textContent = L + ' m';
+      llega.textContent = fmt(v, v < 200 ? 0 : 1) + ' V';
+      caida.textContent = fmt(dv) + ' V · ' + fmt(pct) + ' %';
+      linea.style.height = (4 + seccion * 1.2) + 'px';
+      const pctR = Math.round(pct * 10) / 10;
+      linea.style.background = pctR <= 3 ? '#15803d' : pctR <= 5 ? '#b45309' : '#b91c1c';
+      leccion.textContent = pctR <= 3
+        ? '✅ Dentro de la referencia del 3 %: a la bomba le llega casi todo.'
+        : pctR <= 5
+          ? '⚠️ Entre 3 % y 5 %: funciona, pero el cable ya se queda con una parte notoria.'
+          : corriente > 10
+            ? '🔴 Al arrancar se pierde tanto que la bomba puede no partir, aunque en el tablero haya 220 V.'
+            : '🔴 Más del 5 % perdido en el camino: acorta el recorrido o engrosa el cable.';
+    }
+    largo.addEventListener('input', pintar);
+    raiz.querySelectorAll('[data-sc-seccion]').forEach((b) => b.addEventListener('click', () => {
+      seccion = Number(b.dataset.scSeccion);
+      raiz.querySelectorAll('[data-sc-seccion]').forEach((x) => { x.classList.toggle('activa', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      pintar();
+    }));
+    raiz.querySelectorAll('[data-sc-modo]').forEach((b) => b.addEventListener('click', () => {
+      corriente = Number(b.dataset.scModo);
+      raiz.querySelectorAll('[data-sc-modo]').forEach((x) => { x.classList.toggle('activa', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      pintar();
+    }));
+    raiz.querySelectorAll('[data-sc-predice]').forEach((b) => b.addEventListener('click', () => {
+      raiz.querySelectorAll('[data-sc-predice]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      raiz.querySelector('[data-sc-veredicto]').textContent =
+        '🎯 Empate: las dos bajan la caída a la mitad. La caída crece en proporción al largo y baja en proporción al grosor; por eso engrosar el cable arregla lo que acortar no puede.';
+    }));
+    pintar();
+  });
+</script>

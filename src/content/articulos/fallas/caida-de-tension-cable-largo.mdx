@@ -15,6 +15,7 @@ humanApproved: true
 import CalculadoraCaidaTension from '../../../components/CalculadoraCaidaTension.astro';
 import Toc from '../../../components/Toc.astro';
 import DiagramaCircuito from '../../../components/DiagramaCircuito.astro';
+import SimuladorCaida from '../../../components/SimuladorCaida.astro';
 import ChannelCard from '../../../components/ChannelCard.astro';
 
 # Caída de tensión: el cable es el culpable
@@ -22,6 +23,8 @@ import ChannelCard from '../../../components/ChannelCard.astro';
 <p class="respuesta-corta"><strong>Respuesta corta:</strong> si un motor está lejos del tablero, parte de la tensión se pierde en el cable. En este ejemplo, a 80 m y con 2,5 mm², <strong>al arrancar le llegan solo 165 V y en marcha 209 V</strong>, aunque en el tablero haya 220 V. Son supuestos, no mediciones.</p>
 
 <p><a class="btn-primario" href="#calculadora">Ir a la calculadora de caída de tensión</a><br /><span class="meta">Sin registro</span></p>
+
+<SimuladorCaida />
 
 <DiagramaCircuito />
 
