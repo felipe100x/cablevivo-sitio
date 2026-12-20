@@ -21,6 +21,7 @@ import { ordenarArticulos } from '../lib/orden-articulos';
 import Layout from '../layouts/Layout.astro';
 import TarjetaContenido from '../components/TarjetaContenido.astro';
 import VistaPreviaCaida from '../components/VistaPreviaCaida.astro';
+import VistaPreviaSolar from '../components/VistaPreviaSolar.astro';
 
 const articulos = await getCollection('articulos', ({ data }) => data.draft === false);
 // Orden de publicación (caída 5 dic 2026, solar 6 dic 2026): explícito,
@@ -101,7 +102,30 @@ const jsonLd = JSON.stringify({
       </p>
       <p class="hero-leyenda">Gratis, sin registro y norma chilena (RIC).</p>
     </div>
-    <VistaPreviaCaida />
+    <div class="hero-previas">
+      <div class="hero-previas-selector" role="group" aria-label="Elige qué calculadora probar">
+        <button type="button" data-previa-btn="caida" aria-pressed="true">Caída de tensión</button>
+        <button type="button" data-previa-btn="solar" aria-pressed="false">Paneles solares</button>
+      </div>
+      <VistaPreviaCaida />
+      <VistaPreviaSolar />
+    </div>
+    <script>
+      (() => {
+        const botones = [...document.querySelectorAll('[data-previa-btn]')];
+        const caida = document.querySelector('[data-vista-previa]');
+        const solar = document.querySelector('[data-vista-previa-solar]');
+        if (!botones.length || !caida || !solar) return;
+        botones.forEach((boton) => {
+          boton.addEventListener('click', () => {
+            const esSolar = boton.dataset.previaBtn === 'solar';
+            caida.hidden = esSolar;
+            solar.hidden = !esSolar;
+            botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+          });
+        });
+      })();
+    </script>
   </section>
 
   <section class="prueba-ancha" aria-labelledby="prueba-titulo">

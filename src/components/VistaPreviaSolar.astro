@@ -1,0 +1,85 @@
+---
+// Vista previa viva de la calculadora solar (innovación ciclo 20 dic 2026).
+// Misma fórmula y supuestos declarados de la calculadora completa:
+// panel 550 W, Santiago 5,73 HSP (Explorador Solar), margen HSP × 0,92,
+// PR 0,80 → 69,6 kWh por panel al mes. Sin JS, el estado inicial ya es
+// correcto (300 kWh/mes → 5 paneles, 2,75 kWp, 13 m², 348 kWh/mes).
+---
+
+<div class="vista-previa" data-vista-previa-solar data-estado="cumple" hidden>
+  <div class="vista-previa-cabecera">
+    <p class="vista-previa-titulo">Pruébala aquí mismo</p>
+    <p class="vista-previa-supuesto">Ejemplo: casa en Santiago, paneles de 550 W.</p>
+  </div>
+
+  <div class="vp-solar-paneles" data-vps-paneles role="img" aria-label="5 paneles solares de 550 W">
+    <span class="vp-solar-panel"></span><span class="vp-solar-panel"></span><span class="vp-solar-panel"></span><span class="vp-solar-panel"></span><span class="vp-solar-panel"></span>
+  </div>
+
+  <div class="vista-previa-controles">
+    <label for="vps-consumo">
+      Tu consumo mensual: <output for="vps-consumo" data-vps-consumo-salida>300 kWh/mes</output>
+    </label>
+    <input id="vps-consumo" type="range" min="100" max="800" step="10" value="300" data-vps-consumo />
+  </div>
+
+  <p class="vista-previa-resultado" aria-live="polite">
+    <strong data-vps-resultado>Necesitas 5 paneles de 550 W (2,75 kWp).</strong>
+    <span data-vps-detalle>Techo: unos 13 m² · generarían unos 348 kWh al mes en promedio.</span>
+  </p>
+  <p class="vista-previa-formula">Cada panel aporta 69,6 kWh/mes en Santiago (5,73 horas sol pico, con margen y pérdidas). Es un promedio anual: en invierno genera menos.</p>
+  <a class="vista-previa-enlace" href="/calculadoras/cuantos-paneles-solares/">Abrir la calculadora completa con tu comuna</a>
+</div>
+
+<style>
+  .vp-solar-paneles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.75rem 0 0.25rem;
+    min-height: 3.2rem;
+    align-content: flex-start;
+  }
+  /* :global porque los paneles se crean con innerHTML (sin cid de Astro) */
+  :global(.vp-solar-panel) {
+    width: 3.4rem;
+    height: 2.1rem;
+    border-radius: 0.3rem;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.35) 0 1px, transparent 1px 0.55rem),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.35) 0 1px, transparent 1px 0.5rem),
+      linear-gradient(135deg, #155e75, #0e3a47);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+</style>
+
+<script>
+  (() => {
+    const raiz = document.querySelector('[data-vista-previa-solar]');
+    if (!raiz) return;
+    const consumo = raiz.querySelector('[data-vps-consumo]');
+    const salida = raiz.querySelector('[data-vps-consumo-salida]');
+    const panelesEl = raiz.querySelector('[data-vps-paneles]');
+    const resultado = raiz.querySelector('[data-vps-resultado]');
+    const detalle = raiz.querySelector('[data-vps-detalle]');
+    const KWH_PANEL = 69.6; // 0,55 kW × 5,73 HSP × 0,92 × 30 × 0,80
+    const fmt = (n, d = 0) => n.toFixed(d).replace('.', ',');
+
+    function actualizar() {
+      const kwh = Number(consumo.value);
+      const paneles = Math.max(1, Math.ceil(kwh / KWH_PANEL));
+      const kwp = paneles * 0.55;
+      const techo = Math.ceil(paneles * 2.58);
+      const generacion = Math.round(paneles * KWH_PANEL);
+      salida.textContent = `${kwh} kWh/mes`;
+      panelesEl.innerHTML = '<span class="vp-solar-panel"></span>'.repeat(paneles);
+      panelesEl.setAttribute('aria-label', `${paneles} paneles solares de 550 W`);
+      resultado.textContent = `Necesitas ${paneles} ${paneles === 1 ? 'panel' : 'paneles'} de 550 W (${fmt(kwp, 2)} kWp).`;
+      detalle.textContent = `Techo: unos ${techo} m² · generarían unos ${generacion} kWh al mes en promedio.`;
+    }
+
+    consumo.addEventListener('input', actualizar);
+    actualizar();
+  })();
+</script>
