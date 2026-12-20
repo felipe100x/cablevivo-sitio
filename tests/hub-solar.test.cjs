@@ -39,7 +39,9 @@ test('hub solar trae fechas de diciembre sin inventar postulación MINVU', () =>
   assert.match(html, /18 de diciembre de 2026/);
   assert.match(html, /no es un plazo para postular/);
   assert.match(html, /23 de diciembre de 2026, 18:00/);
-  assert.match(html, /Última revisión de esta página: 15 de diciembre de 2026/);
+  assert.match(html, /Última revisión de esta página: 20 de diciembre de 2026/);
+  assert.match(html, /ya venció/);
+  assert.match(html, /Región Metropolitana la baja promedio es de −4,0/);
 });
 
 test('etiqueta vieja: ejemplo solar rotulado fijo y aria-label vivo en JS', () => {
