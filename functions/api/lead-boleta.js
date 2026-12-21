@@ -41,6 +41,20 @@
 
 export const MAX_BODY_BYTES = 8192;
 
+// Endurecimiento auditoria 20 dic (M6), antes de activar LEADS_KV:
+// mismo chequeo de Origin que Sol y tope por IP. El tope es en memoria
+// del isolate (mejor esfuerzo, sin binding nuevo): frena rafagas de un
+// mismo origen; el limite duro sigue siendo no activar el KV sin esto.
+export const ORIGENES = ['https://cablevivo.cl', 'https://www.cablevivo.cl', 'https://cablevivo.pages.dev'];
+export const TOPE_IP_HORA = 5;
+const ventanaIp = new Map();
+export function superaTope(ip, ahora = Date.now()) {
+  const desde = ahora - 3600_000;
+  const marcas = (ventanaIp.get(ip) || []).filter((m) => m > desde);
+  if (marcas.length >= TOPE_IP_HORA) { ventanaIp.set(ip, marcas); return true; }
+  marcas.push(ahora); ventanaIp.set(ip, marcas); return false;
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Validación pura (testeable sin Cloudflare). Devuelve { ok, errores }.
@@ -85,6 +99,14 @@ function json(status, cuerpo) {
 export async function onRequest({ request, env }) {
   if (request.method !== 'POST') {
     return json(405, { ok: false, error: 'metodo_no_permitido' });
+  }
+  const origen = request.headers.get('Origin') || '';
+  if (!ORIGENES.includes(origen)) {
+    return json(403, { ok: false, error: 'origen_no_permitido' });
+  }
+  const ip = request.headers.get('cf-connecting-ip') || 'sin-ip';
+  if (superaTope(ip)) {
+    return json(429, { ok: false, error: 'demasiados_envios', mensaje: 'Demasiados envíos desde esta conexión. Espera una hora e inténtalo de nuevo.' });
   }
   const texto = await request.text();
   if (new TextEncoder().encode(texto).length > MAX_BODY_BYTES) {

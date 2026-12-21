@@ -19,7 +19,7 @@ function ctx(datos, env = {}) {
   return {
     request: new Request('https://cablevivo.cl/api/lead-boleta', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', Origin: 'https://cablevivo.cl', 'cf-connecting-ip': `192.0.2.${Math.floor(Math.random()*250)+1}` },
       body: typeof datos === 'string' ? datos : JSON.stringify(datos),
     }),
     env,
@@ -115,4 +115,24 @@ test('onRequest: cuerpo mayor que MAX_BODY_BYTES responde 413', async () => {
   const grande = { ...valido, informe: 'x'.repeat(MAX_BODY_BYTES) };
   const res = await onRequest(ctx(grande, { LEADS_KV: kvFalso() }));
   assert.equal(res.status, 413);
+});
+
+test('onRequest: Origin ajeno o ausente responde 403 sin tocar KV (M6)', async () => {
+  const kv = kvFalso();
+  for (const headers of [{ 'content-type': 'application/json', Origin: 'https://ejemplo-malicioso.cl' }, { 'content-type': 'application/json' }]) {
+    const res = await onRequest({ request: new Request('https://cablevivo.cl/api/lead-boleta', { method: 'POST', headers, body: JSON.stringify(valido) }), env: { LEADS_KV: kv } });
+    assert.equal(res.status, 403);
+  }
+  assert.equal(kv.mapa.size, 0);
+});
+
+test('onRequest: tope por IP responde 429 tras 5 envíos en una hora (M6)', async () => {
+  const kv = kvFalso();
+  const headers = { 'content-type': 'application/json', Origin: 'https://cablevivo.cl', 'cf-connecting-ip': '203.0.113.99' };
+  let ultimo;
+  for (let i = 0; i < 6; i++) {
+    ultimo = await onRequest({ request: new Request('https://cablevivo.cl/api/lead-boleta', { method: 'POST', headers, body: JSON.stringify(valido) }), env: { LEADS_KV: kv } });
+  }
+  assert.equal(ultimo.status, 429);
+  assert.equal(kv.mapa.size, 5);
 });
