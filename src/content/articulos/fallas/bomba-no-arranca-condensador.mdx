@@ -22,12 +22,16 @@ faq:
 ---
 
 import Toc from '../../../components/Toc.astro';
+import SimuladorBomba from '../../../components/SimuladorBomba.astro';
+import ChecklistInteractivo from '../../../components/ChecklistInteractivo.astro';
 
 # La bomba no arranca: el condensador (zumba pero no gira)
 
 <p class="respuesta-corta"><strong>Respuesta corta:</strong> si la bomba zumba pero no gira, el motor recibe corriente y algo le impide partir. La causa más frecuente es el condensador agotado —así lo dicen las guías chilenas revisadas— y la otra es el eje trabado. Se distingue sin desarmar: por el sonido, por si el eje gira libre y por lo que se ve en la placa. El condensador no se cambia a ciegas: el repuesto debe tener la misma capacidad y una tensión igual o mayor que la indicada en la placa, y el cambio lo hace un técnico porque el condensador puede conservar carga aunque la bomba esté desconectada.</p>
 
 <p><a class="btn-primario" href="/guias/fallas/caida-de-tension-cable-largo/">La bomba a 80 m: cuando el problema es el cable</a><br /><span class="meta">Sin registro</span></p>
+
+<SimuladorBomba />
 
 <Toc items={[{ href: "#qué-hace-el-condensador-por-qué-el-motor-lo-necesita-para-partir", texto: "Qué hace el condensador: por qué el motor lo necesita para partir" }, { href: "#cómo-saberlo-sin-desarmar", texto: "Cómo saberlo sin desarmar" }, { href: "#qué-dato-mirar-en-la-placa", texto: "Qué dato mirar en la placa" }, { href: "#por-qué-no-se-cambia-a-ciegas", texto: "Por qué no se cambia a ciegas" }, { href: "#tabla-qué-significa-cada-síntoma", texto: "Tabla: qué significa cada síntoma" }, { href: "#cuando-el-culpable-es-el-cable-no-el-condensador", texto: "Cuando el culpable es el cable, no el condensador" }, { href: "#errores-comunes", texto: "Errores comunes" }, { href: "#preguntas-frecuentes", texto: "Preguntas frecuentes" }]} />
 
@@ -92,6 +96,16 @@ El caso de «arranca y se apaga sola» merece una línea aparte: algunas bombas 
 Hay un caso que se confunde con el condensador y no lo es: la bomba lejos del tablero, con cable largo y delgado. Al arrancar, el motor pide varias veces su corriente normal y la caída en el cable se multiplica: le llega tan poca tensión que zumba y no parte, igual que con el condensador malo. Es el caso de la bomba a 80 metros, contado con números en [Caída de tensión: el cable es el culpable](/guias/fallas/caida-de-tension-cable-largo/): en el tablero había 220 V y a la bomba le llegaban 165 V al arrancar.
 
 La pista es la distancia: si la bomba está lejos del tablero y el zumbido apareció desde que se instaló así, o empeora cuando arranca con el cable largo, haz la cuenta con la [calculadora de caída de tensión](/calculadoras/caida-de-tension/) antes de comprar un condensador. Si la bomba funcionaba bien y dejó de partir de un día para otro, el condensador es más probable.
+
+<ChecklistInteractivo id="bomba-descarte" titulo="Marca cada paso del descarte, en orden" listo="Listo: diagnóstico ordenado. Con síntoma y datos de la placa anotados, el técnico confirma midiendo la capacidad antes de cambiar. ✅" cierre="antes de comprar el repuesto" items={[
+  { titulo: 'Si zumba, apaga de inmediato', detalle: 'Sin girar consume mucha corriente y se calienta rápido.' },
+  { titulo: 'Escucha: ¿zumbido o silencio?', detalle: 'Zumbido = motor; silencio = antes del motor (timer, presostato, protecciones).' },
+  { titulo: 'Revisa prefiltro y entrada', detalle: 'Piedras u hojas que lleguen al impulsor, sin forzar.' },
+  { titulo: 'Con energía cortada, ¿el eje gira libre?', detalle: 'Suave: sospechoso el condensador. Duro: eje trabado.' },
+  { titulo: 'Anota µF y V de la placa', detalle: 'Misma capacidad, tensión igual o mayor. Nunca «uno parecido».' },
+  { titulo: '¿Bomba lejos del tablero?', detalle: 'Haz la cuenta de caída de tensión antes de comprar.' },
+  { titulo: 'Llama al técnico con los datos', detalle: 'El condensador guarda carga: su cambio no es casero.' },
+]} />
 
 ## Errores comunes
 
