@@ -1,0 +1,96 @@
+---
+/* Ruta guiada hub calculadoras (21 dic 2026): «¿qué quieres calcular?»
+   deriva a la calculadora correcta según el problema, con ejemplo ya
+   publicado. Sin cifras nuevas: cada ejemplo está en la calculadora o
+   guía destino. Patrón reutilizado de RutaGuiadaSolar. */
+const rutas = [
+  {
+    id: 'cable',
+    pregunta: 'Un cable largo pierde fuerza',
+    titulo: 'Calcula la caída de tensión',
+    texto: 'Si la bomba o el motor quedan lejos del tablero, el cable se queda con parte de los 220 V. Ejemplo ya calculado: una bomba a 80 m con cable de 2,5 mm² pierde 11,0 V y recibe 209,0 V. Cambia el largo y la sección y mira el veredicto al instante.',
+    principal: { href: '/calculadoras/caida-de-tension/', texto: 'Calcular la caída de mi cable' },
+    secundaria: { href: '/guias/fallas/caida-de-tension-cable-largo/', texto: 'Leer la guía: por qué pasa y cómo se arregla' },
+  },
+  {
+    id: 'paneles',
+    pregunta: 'Cuántos paneles necesito',
+    titulo: 'Calcula tu sistema solar',
+    texto: 'Con tu consumo mensual de la boleta y tu comuna te dice cuántos paneles, cuánto techo y cuánto generarían. Ejemplo ya calculado: una casa de 300 kWh al mes en Santiago necesita 5 paneles de 550 W con margen. Gratis y sin registro.',
+    principal: { href: '/calculadoras/cuantos-paneles-solares/', texto: 'Calcular cuántos paneles necesito' },
+    secundaria: { href: '/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/', texto: 'Ver cuánto cuesta instalar en Chile' },
+  },
+  {
+    id: 'motor',
+    pregunta: 'Mi motor o bomba no arranca bien',
+    titulo: 'Primero descarta la caída al arrancar',
+    texto: 'Al arrancar, un motor pide mucha más corriente que en marcha, y un cable largo le baja la tensión justo en ese momento. La calculadora de caída muestra marcha y arranque por separado; la guía de la bomba ordena el descarte completo.',
+    principal: { href: '/calculadoras/caida-de-tension/', texto: 'Probar mi cable en la calculadora' },
+    secundaria: { href: '/guias/fallas/bomba-no-arranca-condensador/', texto: 'Leer la guía: bomba que zumba y no arranca' },
+  },
+  {
+    id: 'nose',
+    pregunta: 'No sé por dónde partir',
+    titulo: 'Parte por tu boleta',
+    texto: 'Si tu duda es la cuenta de luz, mira primero cuánto consumes al mes: ese número ordena todo lo demás. Con él calculas paneles, comparas el costo y entiendes cuánto vale inyectar con Net Billing antes de cotizar.',
+    principal: { href: '/calculadoras/cuantos-paneles-solares/', texto: 'Partir por la calculadora solar' },
+    secundaria: { href: '/guias/energia-solar/net-billing-chile/', texto: 'Entender el Net Billing con el simulador' },
+  },
+];
+---
+<section class="rg" data-ruta-calculadoras aria-label="Ruta guiada: elige qué quieres calcular y te derivamos a la calculadora correcta">
+  <p class="rg-paso"><span>1</span> ¿Qué quieres calcular? Toca tu problema y sigue la ruta</p>
+  <div class="rg-opciones" role="group" aria-label="Qué quieres calcular">
+    {rutas.map((r, i) => (
+      <button type="button" data-rg-opcion={r.id} aria-pressed={i === 0 ? 'true' : 'false'} class={i === 0 ? 'activa' : ''}>{r.pregunta}</button>
+    ))}
+  </div>
+  <div aria-live="polite">
+    {rutas.map((r) => (
+      <div class="rg-panel" data-rg-panel={r.id}>
+        <strong class="rg-titulo">{r.titulo}</strong>
+        <p>{r.texto}</p>
+        <p class="rg-acciones">
+          <a class="rg-principal" href={r.principal.href}>{r.principal.texto}</a>
+          <a class="rg-secundaria" href={r.secundaria.href}>{r.secundaria.texto}</a>
+        </p>
+      </div>
+    ))}
+  </div>
+</section>
+<script is:inline>
+  (() => {
+    const raiz = document.querySelector('[data-ruta-calculadoras]');
+    if (!raiz) return;
+    const botones = [...raiz.querySelectorAll('[data-rg-opcion]')];
+    const paneles = [...raiz.querySelectorAll('[data-rg-panel]')];
+    const pintar = (id) => {
+      botones.forEach((b) => {
+        const activa = b.dataset.rgOpcion === id;
+        b.classList.toggle('activa', activa);
+        b.setAttribute('aria-pressed', String(activa));
+      });
+      paneles.forEach((p) => { p.hidden = p.dataset.rgPanel !== id; });
+    };
+    botones.forEach((b) => b.addEventListener('click', () => pintar(b.dataset.rgOpcion)));
+    pintar(botones[0].dataset.rgOpcion);
+  })();
+</script>
+<style>
+  .rg { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
+  .rg-paso { font-weight: 700; color: #17343C; margin: 0 0 .75rem; }
+  .rg-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .rg-opciones { display: grid; gap: .5rem; }
+  @media (min-width: 720px) { .rg-opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rg-opciones button { padding: .8rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; text-align: left; }
+  .rg-opciones button:hover, .rg-opciones button:focus-visible { outline: 3px solid #F5B301; outline-offset: 2px; }
+  .rg-opciones button.activa { background: #17343C; color: #FFD34D; }
+  .rg-panel { margin-top: 1rem; padding: 1rem; border-radius: 12px; background: #17343C; color: #fff; }
+  .rg-panel[hidden] { display: none; }
+  .rg-titulo { display: block; font-size: 1.15rem; color: #FFD34D; margin-bottom: .4rem; }
+  .rg-panel p { margin: .4rem 0; }
+  .rg-acciones { display: grid; gap: .5rem; margin-top: .8rem; }
+  .rg-principal { display: block; padding: .8rem; border-radius: 10px; background: #F5B301; color: #17343C; font-weight: 800; text-decoration: none; text-align: center; }
+  .rg-secundaria { display: block; padding: .6rem; border: 2px solid #7FB3C4; border-radius: 10px; color: #fff; font-weight: 600; text-decoration: none; text-align: center; }
+  .rg-principal:hover, .rg-principal:focus-visible, .rg-secundaria:hover, .rg-secundaria:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+</style>
