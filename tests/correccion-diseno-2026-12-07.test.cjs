@@ -53,7 +53,7 @@ test('Diseno-3: tarjetas visuales de categorías en /guias/ (color, jerarquía, 
   // azul): Fallas cobre, Energía solar amarillo (antes ámbar / azul).
   assert.match(html, /tarjeta-acento-cobre/);
   assert.match(html, /tarjeta-acento-amarillo/);
-  assert.match(html, /5 artículos publicados · 10 min de lectura/);
+  assert.match(html, /6 artículos publicados · 10 min de lectura/);
   // CAMBIO 10 dic 2026 (par solar publicado: costo + subsidios): Energía
   // solar pasa de 1 a 3 artículos; los minutos siguen en 11 porque la
   // tarjeta muestra el tiempo del primer artículo de la categoría.

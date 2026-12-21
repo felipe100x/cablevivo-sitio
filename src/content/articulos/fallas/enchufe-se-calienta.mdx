@@ -1,0 +1,152 @@
+---
+title: "El enchufe se calienta: causas y qué hacer ahora"
+description: "Tu enchufe se calienta o huele a quemado: mal contacto, sobrecarga o cable delgado. Qué cortar, qué no tocar y cuándo llamar a un instalador SEC."
+pubDate: 2026-12-21
+orden: 11
+author: "Felipe, ingeniero eléctrico (CABLE VIVO)"
+category: "fallas"
+keywords: ["enchufe se calienta", "enchufe caliente", "enchufe quemado", "enchufe derretido", "olor a quemado enchufe"]
+updatedDate: 2026-12-21
+draft: false
+humanApproved: true
+faq:
+  - q: "¿Es normal que un enchufe se caliente?"
+    a: "Apenas tibio junto a un artefacto de alto consumo puede pasar. Que la placa queme al tacto, huela a plástico o tenga marcas oscuras no es normal: es un mal contacto o una sobrecarga y ese punto se deja de usar hasta revisarlo."
+  - q: "¿Por qué se calienta si el automático no salta?"
+    a: "Porque el automático mira la corriente total del circuito, no la temperatura de un contacto. Un borne suelto calienta con corriente normal, concentrando el calor en un punto, y la protección no lo ve."
+  - q: "¿Puedo seguir usando el enchufe si solo está tibio?"
+    a: "Si quema, huele, chisporrotea, está derretido o la clavija baila, no. Desenchufa el artefacto si puedes hacerlo sin tocar metal ni la zona dañada, corta el circuito en el tablero y llama a un instalador autorizado."
+  - q: "¿La regleta tiene la culpa?"
+    a: "Muchas veces ayuda: todo lo conectado a la regleta suma en un solo enchufe de pared y en su cable delgado. Estufa, hervidor y plancha en la misma regleta es sobrecarga aunque cada artefacto solo esté bien."
+  - q: "¿Puedo cambiar el enchufe yo mismo?"
+    a: "Cambiarlo implica trabajar con cables que pueden estar energizados y verificar apriete, sección y protección. En Chile ese trabajo corresponde a un instalador autorizado por la SEC, que corta, mide y recién interviene."
+---
+
+import Toc from '../../../components/Toc.astro';
+import SimuladorEnchufe from '../../../components/SimuladorEnchufe.astro';
+import ChecklistInteractivo from '../../../components/ChecklistInteractivo.astro';
+
+# El enchufe se calienta: causas y qué hacer ahora
+
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> un enchufe que quema al tacto no es normal y no se sigue usando. El calor nace donde la corriente encuentra resistencia: un borne suelto, una clavija que baila, demasiados artefactos en el mismo punto o un cable más delgado de lo que la carga pide. Si huele a quemado, está derretido o chisporrotea, corta el circuito en el tablero y llama a un instalador autorizado; no lo abras tú.</p>
+
+<SimuladorEnchufe />
+
+<p><a class="btn-primario" href="/calculadoras/seccion-de-cable/">Revisa qué sección de cable pide tu carga</a><br /><span class="meta">Sin registro</span></p>
+
+<Toc items={[{ href: "#primero-seguridad-qué-hacer-en-este-minuto", texto: "Primero seguridad: qué hacer en este minuto" }, { href: "#por-qué-un-enchufe-se-calienta", texto: "Por qué un enchufe se calienta" }, { href: "#la-cuenta-que-manda-watts-amperes-y-el-límite-del-enchufe", texto: "La cuenta que manda: watts, amperes y el límite del enchufe" }, { href: "#diagnóstico-por-fuera-sin-abrir-nada", texto: "Diagnóstico por fuera, sin abrir nada" }, { href: "#checklist-dejar-el-punto-seguro", texto: "Checklist: dejar el punto seguro" }, { href: "#qué-revisa-el-instalador", texto: "Qué revisa el instalador" }, { href: "#errores-comunes", texto: "Errores comunes" }, { href: "#preguntas-frecuentes", texto: "Preguntas frecuentes" }]} />
+
+<p class="meta">Verificado: 21 dic 2026. Fuentes: RIC N° 04 (sección mínima de enchufes 2,5 mm² y tabla 4.4) y RIC N° 10 punto 5.1.2.9 (la capacidad del módulo no debe ser inferior a la protección del circuito), SEC, Resolución Exenta N° 33.877; maestrosymantenciones.cl y serotek.cl, guías de enchufe caliente consultadas el 21 dic 2026. Verifica la norma vigente antes de decidir.</p>
+
+## Primero seguridad: qué hacer en este minuto
+
+Antes del diagnóstico, la seguridad. Un enchufe caliente es una advertencia temprana: el plástico que se derrite hoy es el cortocircuito o el incendio de mañana, sobre todo en invierno, cuando estufas y calefactores trabajan horas seguidas en el mismo punto.
+
+- **Si hay humo, llama o chispas:** no toques el enchufe. Corta el circuito en el tablero solo si puedes llegar sin pasar junto al fuego; si hay llama, sal de la casa y llama a Bomberos al **132**. Nunca agua sobre equipos eléctricos.
+- **Si huele a quemado o el plástico está derretido o con marcas negras:** deja de usar ese punto ya. Desenchufa el artefacto solo si la clavija se puede tomar sin tocar metal ni la parte dañada; si quema, corta primero el automático del circuito.
+- **Si solo está tibio y sin olor ni marcas:** desenchufa, deja enfriar y sigue el diagnóstico de abajo antes de volver a conectar algo de alto consumo ahí.
+
+Lo que nunca se hace: seguir usando el punto «mientras tanto», apretar la clavija con cinta, cambiar el automático por uno más grande para que no salte, ni abrir el enchufe con el circuito energizado para «apretar un tornillo».
+
+## Por qué un enchufe se calienta
+
+La física es una sola: la corriente que atraviesa una resistencia la calienta, y el calor crece con el cuadrado de la corriente (P = I² × R). En una instalación sana la resistencia de cada contacto es casi cero y no se nota nada. El problema aparece cuando la resistencia se concentra en un punto o cuando la corriente es más de la que el punto soporta.
+
+**Mal contacto: el sospechoso n.º 1.** Con los años, los contactos internos pierden fuerza y la clavija queda suelta, o el cable quedó mal apretado en el borne detrás de la placa. La corriente pasa igual —el artefacto funciona— pero por una superficie mínima que se calienta como una ampolleta dentro de la caja. El ciclo se agrava solo: el calor dilata y oxida el contacto, la resistencia sube y calienta más. Las guías chilenas revisadas coinciden: la conexión floja es la causa más común del enchufe derretido.
+
+**Sobrecarga: demasiados watts en un punto.** Estufa, hervidor, plancha, horno eléctrico y secador de pelo son artefactos de 1.500 a 2.500 W cada uno. Dos de ellos en el mismo enchufe o en la misma regleta superan fácil el límite del módulo, y el calor aparece en todo el recorrido: clavija, regleta y cable. La regleta no crea capacidad, solo suma contactos.
+
+**Cable más delgado de lo que la carga pide.** Si el circuito de enchufes quedó con 1,5 mm² —sección de iluminación— o con cable antiguo deteriorado, el conductor mismo se calienta a lo largo de todo su recorrido. En Chile el RIC N° 04 fija **2,5 mm² como mínimo para circuitos de enchufes**, y su tabla 4.4 le asigna 18 A embutido en muro (método A1, cobre 70 °C, 30 °C ambiente) antes de correcciones.
+
+**Módulo inadecuado o de mala calidad.** Un enchufe de 10 A protegido con un automático de 16 A puede recalentarse sin que nada corte: por eso el RIC N° 10, punto 5.1.2.9, exige que la capacidad de corriente del módulo no sea inferior a la capacidad de la protección del circuito. En cocina y lavadero la norma pide enchufes tipo 10/16 A y un circuito exclusivo de al menos 16 A.
+
+## La cuenta que manda: watts, amperes y el límite del enchufe
+
+No hay que adivinar: la placa de cada artefacto dice sus watts y la red chilena es de 220 V. Corriente = watts ÷ 220.
+
+| Artefacto (placa típica) | Watts | Corriente a 220 V |
+|---|---|---|
+| Hervidor | 2.000 W | 9,1 A |
+| Estufa eléctrica | 2.000 W | 9,1 A |
+| Plancha | 1.800 W | 8,2 A |
+| Horno eléctrico | 2.200 W | 10,0 A |
+| Estufa + hervidor juntos | 4.000 W | 18,2 A |
+
+Un enchufe de 10 A admite hasta 2.200 W y uno de 16 A hasta 3.520 W, siempre que el cable y la protección acompañen. La fila que importa es la última: dos artefactos «normales» en el mismo punto ya superan un enchufe de 16 A. Y ojo con la trampa contraria: con un borne suelto, un solo hervidor de 9,1 A basta para derretir la placa, porque el calor no depende solo de la corriente total sino de dónde se concentra. Con una resistencia de contacto de ejemplo de 0,5 Ω, ese punto disipa 9,1² × 0,5 ≈ **41 W** en unos milímetros.
+
+Si quieres hacer la cuenta de tu caso —qué sección pide la corriente y el largo—, está la [calculadora de sección de cable](/calculadoras/seccion-de-cable/), con la tabla RIC N° 04. Si el tramo además es largo y al artefacto le llega menos tensión, revisa la [calculadora de caída de tensión](/calculadoras/caida-de-tension/) y la guía de [caída de tensión en cable largo](/guias/fallas/caida-de-tension-cable-largo/).
+
+## Diagnóstico por fuera, sin abrir nada
+
+Todo esto se observa sin destornillar la placa y sin tocar partes con tensión:
+
+| Lo que observas | Sospecha principal | Qué sigue |
+|---|---|---|
+| Placa caliente solo con un artefacto grande, clavija firme | Sobrecarga del punto o módulo justo | Reparte la carga; si se repite con un solo artefacto, revisión |
+| Clavija baila, entra sin presión o se sale sola | Contactos internos gastados | Dejar de usar; cambio de módulo por instalador |
+| Calor u olor con carga chica (cargador, lámpara) | Mal contacto grave detrás de la placa | Cortar el circuito y llamar ya |
+| Marcas negras, plástico derretido o deformado | Daño hecho, riesgo de cortocircuito | No usar; circuito cortado hasta reparar |
+| Regleta caliente, cable de la regleta tibio | Suma de cargas en un punto | Desconectar el conjunto y repartir |
+| Chisporroteo al enchufar o ruido de fritura | Arco por mal contacto | Cortar el circuito y llamar ya |
+| Automático que salta a los minutos con estufa | Sobrecarga del circuito completo | Guía de [por qué salta el automático](/guias/fallas/por-que-salta-el-automatico/) |
+
+La pista que más dice es con qué carga pasa. Si calienta solo cuando sumas artefactos, manda la sobrecarga. Si calienta con un solo artefacto dentro de su límite, manda el contacto. Si calienta con casi nada conectado, el daño ya está hecho y no se prueba más.
+
+## Checklist: dejar el punto seguro
+
+<ChecklistInteractivo id="enchufe-seguro" titulo="Marca cada paso, sin abrir el enchufe" listo="Listo: punto fuera de uso y circuito seguro. Que lo revise un instalador autorizado antes de volver a conectar carga ahí. ✅" cierre="antes de seguir probando" items={[
+  { titulo: 'Dejé de usar ese enchufe', detalle: '— nada de «mientras tanto» con la estufa.' },
+  { titulo: 'Desenchufé sin tocar metal ni la zona dañada', detalle: '— si quema, primero corto el circuito.' },
+  { titulo: 'Corté el automático del circuito', detalle: 'si hay olor, marcas, derretido o chispas.' },
+  { titulo: 'Anoté qué estaba conectado', detalle: '— artefactos y watts de la placa, para la cuenta.' },
+  { titulo: 'Revisé la regleta completa', detalle: '— si estaba en el medio, queda fuera de uso también.' },
+  { titulo: 'No abrí la placa ni apreté tornillos', detalle: '— eso es trabajo con tensión, de un instalador.' },
+  { titulo: 'Llamé a un instalador autorizado SEC', detalle: 'con la foto del daño y la lista de artefactos.' },
+]} />
+
+Si el daño es solo la regleta y el enchufe de pared está frío, sin olor ni marcas, igual conviene que la próxima carga grande vaya directo a la pared y repartida entre circuitos. Las herramientas con que se hace la revisión están en [herramientas que recomiendo](/herramientas-que-recomiendo/), con precio y fecha.
+
+## Qué revisa el instalador
+
+Un instalador autorizado corta el circuito, verifica ausencia de tensión y recién abre. Lo que mira, en orden: apriete y estado de los bornes, daño térmico en el aislamiento de los conductores, sección real del cable contra el RIC N° 04, capacidad del módulo contra la protección del circuito (RIC N° 10 punto 5.1.2.9), estado de la caja y si el circuito es el exclusivo de cocina/lavadero cuando corresponde. Si el cable quedó cocido varios centímetros, no basta cambiar la placa: se corta el tramo dañado o se recablea el punto. Por eso la foto y la lista de artefactos ayudan: el diagnóstico parte antes de llegar.
+
+## Errores comunes
+
+- **Subir el automático a uno de más amperios:** quita la protección del cable y el enchufe se calienta peor. La coordinación protección–cable–módulo es de la norma, no de la comodidad.
+- **Cambiar solo la placa sin mirar el cable:** si el conductor quedó dañado por calor, el enchufe nuevo se vuelve a calentar.
+- **Seguir con la regleta «porque es con interruptor»:** el interruptor no limita la corriente; la suma de watts manda igual.
+- **Probar con la mano cada rato «a ver si sigue caliente»:** cada prueba con carga es más daño en el contacto. Se corta y se revisa.
+- **Culpar al artefacto y enchufarlo en otro punto igual de cargado:** si la causa es la suma, el problema se traslada; si es el contacto, el punto malo queda esperando al próximo.
+
+## Preguntas frecuentes
+
+**¿Es normal que un enchufe se caliente?**
+Apenas tibio junto a un artefacto de alto consumo puede pasar. Que la placa queme al tacto, huela a plástico o tenga marcas oscuras no es normal: es un mal contacto o una sobrecarga y ese punto se deja de usar hasta revisarlo.
+
+**¿Por qué se calienta si el automático no salta?**
+Porque el automático mira la corriente total del circuito, no la temperatura de un contacto. Un borne suelto calienta con corriente normal, concentrando el calor en un punto, y la protección no lo ve.
+
+**¿Puedo seguir usando el enchufe si solo está tibio?**
+Si quema, huele, chisporrotea, está derretido o la clavija baila, no. Desenchufa el artefacto si puedes hacerlo sin tocar metal ni la zona dañada, corta el circuito en el tablero y llama a un instalador autorizado.
+
+**¿La regleta tiene la culpa?**
+Muchas veces ayuda: todo lo conectado a la regleta suma en un solo enchufe de pared y en su cable delgado. Estufa, hervidor y plancha en la misma regleta es sobrecarga aunque cada artefacto solo esté bien.
+
+**¿Puedo cambiar el enchufe yo mismo?**
+Cambiarlo implica trabajar con cables que pueden estar energizados y verificar apriete, sección y protección. En Chile ese trabajo corresponde a un instalador autorizado por la SEC, que corta, mide y recién interviene.
+
+## Siguiente paso
+
+Deja el punto fuera de uso, haz la cuenta de watts de lo que estaba conectado y, si la suma supera el enchufe, reparte la carga entre circuitos. Si calienta con un solo artefacto dentro de su límite, el sospechoso es el contacto y lo revisa un instalador autorizado por la SEC. Para dimensionar el cable de ese circuito está la [calculadora de sección de cable](/calculadoras/seccion-de-cable/); si además salta el automático, sigue con [por qué salta el automático](/guias/fallas/por-que-salta-el-automatico/).
+
+## Disclaimer
+
+Contenido educativo. No reemplaza el proyecto eléctrico, la placa del equipo ni la norma de tu país. El trabajo con tensión presente y dentro del tablero o del enchufe solo lo hace personal autorizado.
+
+## Fuentes
+
+- RIC N° 04, Pliego Técnico Normativo SEC (Resolución Exenta N° 33.877, 30 dic 2020): sección mínima 2,5 mm² en circuitos de enchufes (punto 5.4) y tabla 4.4 de capacidad de transporte; texto verificado el 21 dic 2026 para la calculadora de sección.
+- RIC N° 10, punto 5.1.2.9: la capacidad de corriente del módulo de enchufe no debe ser inferior a la capacidad de la protección del circuito; enchufes de cocina y lavadero tipo 10/16 A con circuito exclusivo mínimo 16 A. Verificado el 21 dic 2026.
+- maestrosymantenciones.cl — «Enchufe caliente o derretido: señales de riesgo y qué hacer» (contactos flojos, bornes sueltos, sobrecarga, regletas), consultada el 21 dic 2026.
+- serotek.cl — «Enchufes sobrecalentados o derretidos: riesgo de incendio y cómo prevenirlo», consultada el 21 dic 2026.
+- Cuentas a 220 V con potencias de placa de ejemplo: 2.000 W = 9,1 A; 4.000 W = 18,2 A; calor en mal contacto P = I² × R con R = 0,5 Ω de ejemplo rotulado.

@@ -96,12 +96,12 @@ test('C4: página renderizada — schema FAQPage, 10 min, sin ruta ni Video ni c
 
 test('C5: el contactor aparece en Fallas, home, RSS y sitemap', () => {
   assert.match(leer('guias/fallas/index.html'), /por-que-zumba-un-contactor/);
-  assert.match(leer('guias/fallas/index.html'), /cinco artículos publicados/);
+  assert.match(leer('guias/fallas/index.html'), /seis artículos publicados/);
   assert.match(leer('index.html'), /por-que-zumba-un-contactor/);
   // CAMBIO 10 dic 2026 (diseño F1): el hero dice ocho guías, no cinco:
   // el sitio tiene 8 artículos (5 piezas nuevas del 10 dic). Medido: 8 .mdx.
-  assert.match(leer('index.html'), /diez guías con la cuenta/);
+  assert.match(leer('index.html'), /once guías con la cuenta/);
   assert.match(leer('rss.xml'), /por-que-zumba-un-contactor/);
   assert.match(leer('sitemap-0.xml'), /por-que-zumba-un-contactor/);
-  assert.match(leer('guias/index.html'), /5 artículos publicados · 10 min de lectura/);
+  assert.match(leer('guias/index.html'), /6 artículos publicados · 10 min de lectura/);
 });

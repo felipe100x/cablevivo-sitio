@@ -95,6 +95,15 @@ export const SOL_PAGINAS = {
       'Si la bomba no hace ningún ruido, la corriente probablemente no llega: timer, automático, diferencial, presostato o cable, no el condensador.',
     ].join('\n'),
   },
+  '/guias/fallas/enchufe-se-calienta/': {
+    titulo: 'El enchufe se calienta: causas y qué hacer ahora',
+    contexto: [
+      'Un enchufe que quema al tacto, huele a plástico, está derretido o la clavija baila no es normal y se deja de usar. El calor nace donde la corriente encuentra resistencia: borne suelto o contacto gastado (causa más común), sobrecarga de watts en un punto o regleta, o cable más delgado de lo que la carga pide.',
+      'El automático puede no saltar: mira la corriente total, no la temperatura de un contacto. Un borne suelto calienta con corriente normal (ejemplo: hervidor 2.000 W = 9,1 A a 220 V; con resistencia de contacto de ejemplo 0,5 ohm, el punto disipa unos 41 W). Estufa más hervidor son 4.000 W = 18,2 A, sobre un enchufe de 16 A.',
+      'Norma chilena: RIC N° 04 fija 2,5 mm² mínimo en circuitos de enchufes; RIC N° 10 punto 5.1.2.9 exige que la capacidad del módulo no sea inferior a la protección del circuito; cocina/lavadero enchufes 10/16 A con circuito exclusivo mínimo 16 A.',
+      'Qué hacer: dejar de usar el punto, desenchufar sin tocar metal ni la zona dañada, cortar el automático si hay olor/marcas/derretido/chispas, no abrir la placa y llamar a un instalador autorizado SEC. Con humo o llama: salir y Bomberos 132, nunca agua.',
+    ].join('\n'),
+  },
   '/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/': {
     titulo: 'Cuánto cuesta instalar paneles solares en Chile (2026)',
     contexto: [

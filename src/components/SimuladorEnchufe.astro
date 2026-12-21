@@ -1,0 +1,135 @@
+---
+/* Simulador enchufe que se calienta (21 dic 2026): predicción → escenario
+   tocable → dónde se concentra el calor. Cifras: 220 V, P = V × I; calor en
+   un mal contacto P = I² × R con R de ejemplo rotulada. Nunca instrucciones
+   para abrir el enchufe: diagnóstico por fuera y corte seguro. */
+const escenarios = [
+  { id: 'hervidor', boton: '☕ Hervidor solo (2.000 W)', carga: 'Hervidor 2.000 W', corriente: '9,1 A', calor: 'leve', clase: 'ok',
+    texto: 'Un hervidor de 2.000 W pide 9,1 A (2.000 ÷ 220). En un enchufe de 10/16 A sano, con la clavija firme, eso es trabajo normal: puede sentirse apenas tibio cerca de la clavija, sin olor ni marcas. Si quema al tacto, no es el hervidor: es el contacto.' },
+  { id: 'suma', boton: '🔥 Estufa + hervidor (4.000 W)', carga: 'Estufa + hervidor', corriente: '18,2 A', calor: 'sobrecarga', clase: 'malo',
+    texto: 'Estufa de 2.000 W más hervidor de 2.000 W en el mismo punto son 4.000 W: 18,2 A. Eso supera un enchufe de 16 A y con más razón uno de 10 A. El calor aparece en todo el recorrido y el automático debería cortar por sobrecarga; si no corta, la protección no está coordinada con el cable.' },
+  { id: 'borne', boton: '🔩 Borne suelto, hervidor solo', carga: 'Hervidor 2.000 W', corriente: '9,1 A', calor: 'punto caliente', clase: 'malo',
+    texto: 'Con el borne suelto, los mismos 9,1 A pasan por un contacto malo y el calor se concentra en un punto: con una resistencia de contacto de ejemplo de 0,5 Ω, ese punto disipa I² × R ≈ 41 W, como una ampolleta encendida dentro de la caja. Por eso el automático no salta —la corriente es normal— y el plástico igual se derrite.' },
+  { id: 'regleta', boton: '🪢 Regleta con todo conectado', carga: 'Regleta cargada', corriente: 'suma todo', calor: 'se suma', clase: 'malo',
+    texto: 'La regleta no crea capacidad: todo lo conectado suma en el único enchufe de pared y en el cable delgado de la regleta. Estufa, hervidor y plancha en una regleta es la receta clásica del enchufe derretido en invierno. Cada adaptador extra suma otro contacto que puede aflojarse.' },
+];
+---
+<section class="se" data-simulador-enchufe data-oculta-arriba aria-label="Simulador educativo: por qué se calienta un enchufe">
+  <p class="se-paso"><span>1</span> Primero predice: el enchufe quema, pero el automático no salta. ¿Puede pasar?</p>
+  <div class="se-opciones" role="group" aria-label="Predicción">
+    <button type="button" data-se-predice="no" aria-pressed="false">No, si no salta está bien</button>
+    <button type="button" data-se-predice="si" aria-pressed="false">Sí, puede quemarse igual</button>
+  </div>
+  <p class="se-veredicto" data-se-veredicto aria-live="polite"></p>
+
+  <p class="se-paso"><span>2</span> Toca un escenario y mira dónde queda el calor</p>
+  <div class="se-opciones se-escenarios" role="group" aria-label="Escenario de carga">
+    {escenarios.map((e, i) => (
+      <button type="button" data-se-escenario={i} aria-pressed={i === 0 ? 'true' : 'false'} class={i === 0 ? 'activa' : ''}>{e.boton}</button>
+    ))}
+  </div>
+
+  <svg class="se-svg ok" data-se-svg viewBox="0 0 640 320" role="img" aria-label="Diagrama: tablero, cable de 2,5 milímetros cuadrados, enchufe de pared y artefacto conectado, con el punto de calor marcado">
+    <defs>
+      <marker id="se-flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+    </defs>
+    <rect x="18" y="60" width="140" height="170" rx="12" fill="#17343C"/>
+    <text x="88" y="90" text-anchor="middle" fill="#FFD34D" font-size="15" font-weight="800">TABLERO</text>
+    <rect x="40" y="106" width="96" height="76" rx="8" fill="#FFF8E6" stroke="#F5B301" stroke-width="3"/>
+    <text x="88" y="132" text-anchor="middle" fill="#17343C" font-size="13" font-weight="800">AUTOMÁTICO</text>
+    <text x="88" y="152" text-anchor="middle" fill="#44565E" font-size="12">protege el cable</text>
+    <text data-se-estado x="88" y="212" text-anchor="middle" font-size="15" font-weight="900" fill="#7FE3A8">NO SALTA</text>
+    <path d="M158 128 H330" stroke="#C0392B" stroke-width="6" fill="none" marker-end="url(#se-flecha)"/>
+    <rect x="176" y="92" width="176" height="26" rx="13" fill="#FDECEA" stroke="#C0392B"/>
+    <text data-se-corriente x="264" y="110" text-anchor="middle" fill="#8E2418" font-size="13" font-weight="700">Corriente: 9,1 A →</text>
+    <text x="244" y="152" text-anchor="middle" fill="#44565E" font-size="12">cable enchufes 2,5 mm²</text>
+    <!-- Enchufe de pared -->
+    <rect x="330" y="76" width="120" height="140" rx="14" fill="#FFFFFF" stroke="#17343C" stroke-width="3"/>
+    <text x="390" y="102" text-anchor="middle" fill="#17343C" font-size="14" font-weight="800">ENCHUFE</text>
+    <text x="390" y="120" text-anchor="middle" fill="#44565E" font-size="12">10/16 A</text>
+    <circle class="se-punto" cx="362" cy="156" r="17" fill="#F5B301" opacity="0.35"/>
+    <circle cx="362" cy="156" r="8" fill="none" stroke="#17343C" stroke-width="3"/>
+    <circle cx="418" cy="156" r="8" fill="none" stroke="#17343C" stroke-width="3"/>
+    <text data-se-calor x="390" y="200" text-anchor="middle" font-size="13" font-weight="800" fill="#0F5C30">calor: leve</text>
+    <!-- Artefacto -->
+    <path d="M450 146 H500" stroke="#33424A" stroke-width="6" fill="none"/>
+    <rect x="500" y="96" width="122" height="104" rx="12" fill="#FFF8E6" stroke="#17343C" stroke-width="3"/>
+    <text data-se-carga x="561" y="140" text-anchor="middle" fill="#17343C" font-size="14" font-weight="800">Hervidor</text>
+    <text x="561" y="162" text-anchor="middle" fill="#44565E" font-size="12">2.000 W · 220 V</text>
+    <rect x="150" y="258" width="380" height="28" rx="14" fill="#EEF2F0" stroke="#7A8B93"/>
+    <text x="340" y="277" text-anchor="middle" fill="#33424A" font-size="13" font-weight="700">El calor nace donde la corriente encuentra resistencia</text>
+  </svg>
+
+  <div class="se-resumen" aria-live="polite">
+    <span>La cuenta de este escenario</span>
+    <strong data-se-resumen>2.000 W ÷ 220 V = 9,1 A · dentro de un enchufe 10/16 A sano</strong>
+  </div>
+  <p class="se-texto" data-se-texto aria-live="polite">{escenarios[0].texto}</p>
+  <p class="se-micro">Simulación educativa a 220 V con potencias de ejemplo de la placa de cada artefacto. En Chile el RIC N° 04 fija 2,5 mm² como sección mínima de circuitos de enchufes y el RIC N° 10 exige que la capacidad del módulo de enchufe no sea inferior a la protección del circuito. Esto no es una instrucción para abrir el enchufe: si quema, huele o está derretido, se corta el circuito y lo revisa un instalador autorizado.</p>
+  <details class="se-porque">
+    <summary>¿Por qué el automático no salta si se está quemando?</summary>
+    <p>Porque el automático mira la corriente total del circuito, no la temperatura de un contacto. Un borne suelto calienta con corriente normal: el daño es local y el automático no lo ve. Por eso «no saltó nada» no significa «está bien».</p>
+  </details>
+  <details class="se-porque">
+    <summary>¿Tibio es normal o ya es falla?</summary>
+    <p>Un cargador o la fuente de un equipo pueden entibiar su propio cuerpo. Lo que no es normal es que la placa del enchufe de pared queme al tacto, huela a plástico, tenga marcas oscuras o la clavija baile. Ante cualquiera de esas señales se deja de usar ese punto.</p>
+  </details>
+</section>
+<script is:inline>
+  (() => {
+    const raiz = document.querySelector('[data-simulador-enchufe]');
+    if (!raiz) return;
+    const datos = [
+      { carga: 'Hervidor', corriente: '9,1 A', calor: 'calor: leve', estado: 'NO SALTA', clase: 'ok', resumen: '2.000 W ÷ 220 V = 9,1 A · dentro de un enchufe 10/16 A sano', texto: 'Un hervidor de 2.000 W pide 9,1 A (2.000 ÷ 220). En un enchufe de 10/16 A sano, con la clavija firme, eso es trabajo normal: puede sentirse apenas tibio cerca de la clavija, sin olor ni marcas. Si quema al tacto, no es el hervidor: es el contacto.' },
+      { carga: 'Estufa + hervidor', corriente: '18,2 A', calor: 'calor: sobrecarga', estado: 'DEBE SALTAR', clase: 'malo', resumen: '4.000 W ÷ 220 V = 18,2 A · supera un enchufe de 16 A', texto: 'Estufa de 2.000 W más hervidor de 2.000 W en el mismo punto son 4.000 W: 18,2 A. Eso supera un enchufe de 16 A y con más razón uno de 10 A. El calor aparece en todo el recorrido y el automático debería cortar por sobrecarga; si no corta, la protección no está coordinada con el cable.' },
+      { carga: 'Hervidor', corriente: '9,1 A', calor: 'calor: punto caliente', estado: 'NO SALTA', clase: 'malo', resumen: '9,1 A × 9,1 A × 0,5 Ω (ejemplo) ≈ 41 W en un solo punto', texto: 'Con el borne suelto, los mismos 9,1 A pasan por un contacto malo y el calor se concentra en un punto: con una resistencia de contacto de ejemplo de 0,5 Ω, ese punto disipa I² × R ≈ 41 W, como una ampolleta encendida dentro de la caja. Por eso el automático no salta —la corriente es normal— y el plástico igual se derrite.' },
+      { carga: 'Regleta cargada', corriente: 'suma todo', calor: 'calor: se suma', estado: 'NO SALTA*', clase: 'malo', resumen: 'Todo lo de la regleta suma en un solo enchufe de pared', texto: 'La regleta no crea capacidad: todo lo conectado suma en el único enchufe de pared y en el cable delgado de la regleta. Estufa, hervidor y plancha en una regleta es la receta clásica del enchufe derretido en invierno. Cada adaptador extra suma otro contacto que puede aflojarse.' },
+    ];
+    const svg = raiz.querySelector('[data-se-svg]');
+    const botones = [...raiz.querySelectorAll('[data-se-escenario]')];
+    const pintar = (i) => {
+      const d = datos[i];
+      svg.classList.toggle('malo', d.clase === 'malo');
+      svg.classList.toggle('ok', d.clase === 'ok');
+      raiz.querySelector('[data-se-estado]').textContent = d.estado;
+      raiz.querySelector('[data-se-carga]').textContent = d.carga;
+      raiz.querySelector('[data-se-corriente]').textContent = 'Corriente: ' + d.corriente + ' →';
+      const calor = raiz.querySelector('[data-se-calor]');
+      calor.textContent = d.calor;
+      calor.setAttribute('fill', d.clase === 'malo' ? '#8E2418' : '#0F5C30');
+      raiz.querySelector('[data-se-resumen]').textContent = d.resumen;
+      raiz.querySelector('[data-se-texto]').textContent = d.texto;
+      botones.forEach((b, j) => { b.classList.toggle('activa', j === i); b.setAttribute('aria-pressed', String(j === i)); });
+    };
+    botones.forEach((b) => b.addEventListener('click', () => pintar(Number(b.dataset.seEscenario))));
+    const veredicto = raiz.querySelector('[data-se-veredicto]');
+    raiz.querySelectorAll('[data-se-predice]').forEach((b) => b.addEventListener('click', () => {
+      raiz.querySelectorAll('[data-se-predice]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      veredicto.textContent = b.dataset.sePredice === 'si'
+        ? '✅ Eso es: un mal contacto calienta con corriente normal y el automático no lo ve. Mira el escenario del borne suelto.'
+        : 'Ojo: sí puede. El automático mira la corriente total, no la temperatura de un contacto suelto. Mira el escenario del borne suelto.';
+    }));
+  })();
+</script>
+<style>
+  .se { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
+  .se-paso { font-weight: 700; color: #17343C; margin: .9rem 0 .6rem; }
+  .se-paso:first-child { margin-top: 0; }
+  .se-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .se-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .se-opciones button { flex: 1 1 10rem; padding: .7rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
+  .se-opciones button.activa, .se-opciones button[aria-pressed='true'] { background: #17343C; color: #FFD34D; }
+  .se-opciones button:focus-visible { outline: 3px solid #075568; outline-offset: 2px; }
+  .se-veredicto { min-height: 1.4em; color: #17343C; font-weight: 600; }
+  .se-svg { width: 100%; height: auto; margin-top: .6rem; }
+  .se-svg.malo .se-punto { fill: #C0392B; opacity: .55; animation: se-late 1s ease-in-out infinite alternate; }
+  @keyframes se-late { from { opacity: .3; } to { opacity: .7; } }
+  .se-resumen { background: #17343C; color: #FFF8E6; border-radius: 12px; padding: .8rem 1rem; margin-top: .4rem; }
+  .se-resumen span { display: block; font-size: .85rem; opacity: .85; }
+  .se-resumen strong { font-size: 1.12rem; color: #FFD34D; }
+  .se-texto { color: #22333A; }
+  .se-micro { color: #44565E; font-size: .92rem; }
+  .se-porque { border: 1px solid #d6dedc; border-radius: 12px; padding: .6rem .9rem; background: #fff; margin-top: .5rem; }
+  .se-porque summary { font-weight: 700; color: #17343C; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .se * { animation: none !important; transition: none !important; } }
+</style>
