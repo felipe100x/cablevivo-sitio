@@ -1,0 +1,155 @@
+---
+/* Calculadora de sección de cable (21 dic 2026): predicción → toca →
+   consecuencia. Datos RIC N°04 tabla 4.4/4.6/4.7 y mínimos 5.4,
+   verificados en el PDF del pliego el 21 dic 2026. Lógica en
+   /js/seccion-cable.js (testeable). */
+---
+<section class="sc" data-calc-seccion aria-label="Calculadora interactiva: qué sección de cable necesitas según la norma chilena RIC">
+  <p class="sc-paso"><span>1</span> Antes de tocar nada: un circuito de enchufes que consume 16 A, cable embutido en el muro. ¿Qué sección pide la norma?</p>
+  <div class="sc-opciones" role="group" aria-label="Predicción">
+    <button type="button" data-sc-predice="1.5" aria-pressed="false">1,5 mm²</button>
+    <button type="button" data-sc-predice="2.5" aria-pressed="false">2,5 mm²</button>
+    <button type="button" data-sc-predice="6" aria-pressed="false">6 mm²</button>
+  </div>
+  <p class="sc-veredicto" data-sc-veredicto aria-live="polite"></p>
+
+  <p class="sc-paso"><span>2</span> Ahora tu caso: mueve la corriente y el largo</p>
+  <div class="sc-controles">
+    <label>Corriente que consume <output data-sc-out-corriente>16 A</output>
+      <input type="range" data-sc-corriente min="1" max="63" step="1" value="16" aria-label="Corriente en amperes" />
+    </label>
+    <label>Largo del cable (ida) <output data-sc-out-largo>20 m</output>
+      <input type="range" data-sc-largo min="0" max="200" step="5" value="20" aria-label="Largo del cable en metros" />
+    </label>
+    <label>Tipo de circuito
+      <select data-sc-tipo>
+        <option value="iluminacion">Iluminación (mínimo 1,5 mm²)</option>
+        <option value="enchufes" selected>Enchufes (mínimo 2,5 mm²)</option>
+        <option value="mixto">Mixto (mínimo 2,5 mm²)</option>
+        <option value="subalimentador">Subalimentador (mínimo 2,5 mm²)</option>
+        <option value="alimentador">Alimentador (mínimo 4 mm²)</option>
+      </select>
+    </label>
+    <label>Cómo va instalado
+      <select data-sc-metodo>
+        <option value="a1" selected>Embutido en el muro (método A1)</option>
+        <option value="b1">En ducto o bandeja sobre el muro (B1)</option>
+        <option value="e">Libre al aire, en bandeja perforada (E)</option>
+      </select>
+    </label>
+    <label>Conductores activos en el mismo ducto
+      <select data-sc-conductores>
+        <option value="3" selected>Hasta 3 (factor 1,0)</option>
+        <option value="6">4 a 6 (factor 0,8)</option>
+        <option value="12">7 a 24 (factor 0,7)</option>
+        <option value="30">25 a 42 (factor 0,6)</option>
+      </select>
+    </label>
+    <label>Temperatura ambiente
+      <select data-sc-temperatura>
+        <option value="25">Hasta 25 °C</option>
+        <option value="30" selected>30 °C (la de la tabla)</option>
+        <option value="35">35 °C</option>
+        <option value="40">40 °C (techo, entretecho)</option>
+        <option value="45">45 °C</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="sc-resumen" aria-live="polite">
+    <span>Sección que cumple la norma para tu caso</span>
+    <strong data-sc-resultado>2,5 mm²</strong>
+    <span data-sc-detalle></span>
+  </div>
+
+  <div class="sc-tabla-envoltura">
+    <table class="sc-tabla">
+      <caption>Tabla RIC N°04 (4.4) corregida para tu caso: capacidad y caída por sección</caption>
+      <thead><tr><th>Sección</th><th>Tabla</th><th>Corregida</th><th>Caída</th><th></th></tr></thead>
+      <tbody data-sc-filas></tbody>
+    </table>
+  </div>
+  <p class="sc-micro">Cobre aislado 70 °C (H07V, H07Z1, THWN), ambiente 30 °C, caída monofásica a 220 V con cobre a 20 °C y límite 3% en el tramo. La protección (automático) se coordina aparte: nunca debe superar la capacidad corregida del cable. Orientativo: no reemplaza el proyecto ni la placa del equipo.</p>
+  <details class="sc-porque">
+    <summary>¿Por qué el mismo cable aguanta menos embutido que al aire?</summary>
+    <p>Porque lo que limita al cable es el calor: la corriente lo calienta y su aislación aguanta hasta 70 °C. Embutido en el muro el calor se escapa peor que al aire libre, así que la tabla RIC le permite menos corriente: un 2,5 mm² lleva 18 A embutido (A1), 21 A en ducto sobre el muro (B1) y 24 A libre al aire (E).</p>
+  </details>
+  <details class="sc-porque">
+    <summary>¿Por qué a veces manda el largo y no la corriente?</summary>
+    <p>Porque la tensión se pierde en el camino: a más metros, más volts quedan en el cable y menos llegan a la bomba o al enchufe. Un cable puede aguantar la corriente sin calentarse y aun así dejarte con 200 V al final. Por eso se verifican las dos cosas y manda la sección mayor.</p>
+  </details>
+</section>
+<script is:inline src="/js/seccion-cable.js" defer></script>
+<script is:inline>
+  (() => {
+    const raiz = document.querySelector('[data-calc-seccion]');
+    if (!raiz) return;
+    const $ = (s) => raiz.querySelector(s);
+    const fmt = (n, d = 1) => n.toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const pintar = () => {
+      if (!window.SeccionCable) return;
+      const op = {
+        corriente: Number($('[data-sc-corriente]').value),
+        largo: Number($('[data-sc-largo]').value),
+        tipo: $('[data-sc-tipo]').value,
+        metodo: $('[data-sc-metodo]').value,
+        conductores: Number($('[data-sc-conductores]').value),
+        temperatura: Number($('[data-sc-temperatura]').value),
+        caidaMax: 3,
+      };
+      $('[data-sc-out-corriente]').textContent = op.corriente + ' A';
+      $('[data-sc-out-largo]').textContent = op.largo + ' m';
+      const r = window.SeccionCable.evaluar(op);
+      const manda = { corriente: 'manda la corriente que aguanta el cable', caida: 'manda el largo: la caída de tensión', minimo: 'manda el mínimo que exige la norma para este circuito' }[r.manda];
+      if (r.elegida) {
+        $('[data-sc-resultado]').textContent = fmt(r.elegida.seccion) + ' mm²';
+        $('[data-sc-detalle]').textContent = 'Aguanta ' + fmt(r.elegida.ic) + ' A corregidos (tabla ' + r.elegida.it + ' A × factor ' + fmt(r.factor, 2) + ')' +
+          (op.largo > 0 ? ', caída ' + fmt(r.elegida.caida) + ' V (' + fmt(r.elegida.caidaPct) + '%)' : '') + '. Aquí ' + manda + '.';
+      } else {
+        $('[data-sc-resultado]').textContent = 'Más de 25 mm²';
+        $('[data-sc-detalle]').textContent = 'Tu caso supera la tabla de esta calculadora: corresponde dimensionar con un instalador autorizado.';
+      }
+      $('[data-sc-filas]').innerHTML = r.filas.map((f) => {
+        const ok = f.cumpleCorriente && f.cumpleCaida && f.cumpleMinimo;
+        const esElegida = r.elegida && f.seccion === r.elegida.seccion;
+        return '<tr class="' + (esElegida ? 'sc-elegida' : '') + '"><td>' + fmt(f.seccion) + ' mm²</td><td>' + f.it + ' A</td><td>' + fmt(f.ic) + ' A</td><td>' +
+          (op.largo > 0 ? fmt(f.caida) + ' V (' + fmt(f.caidaPct) + '%)' : '—') + '</td><td>' + (esElegida ? '✓ esta' : ok ? 'cumple' : 'no alcanza') + '</td></tr>';
+      }).join('');
+    };
+    raiz.querySelectorAll('input, select').forEach((el) => el.addEventListener('input', pintar));
+    const veredicto = $('[data-sc-veredicto]');
+    raiz.querySelectorAll('[data-sc-predice]').forEach((b) => b.addEventListener('click', () => {
+      raiz.querySelectorAll('[data-sc-predice]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      veredicto.textContent = b.dataset.scPredice === '2.5'
+        ? 'Exacto: 2,5 mm² embutido aguanta 18 A según la tabla RIC y además es el mínimo para enchufes. Compruébalo abajo: ya viene puesto ese caso.'
+        : 'No: 1,5 mm² embutido aguanta 14 A y la norma exige mínimo 2,5 mm² en enchufes; 6 mm² cumple pero es gastar de más. La respuesta es 2,5 mm² (18 A en tabla). Compruébalo abajo.';
+    }));
+    if (window.SeccionCable) pintar();
+    else window.addEventListener('load', pintar);
+  })();
+</script>
+<style>
+  .sc { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
+  .sc-paso { font-weight: 700; color: #17343C; margin: .5rem 0 .75rem; }
+  .sc-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .sc-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .sc-opciones button { min-height: 48px; padding: .6rem 1rem; border: 2px solid #17343C; border-radius: 999px; background: #fff; font-weight: 700; cursor: pointer; }
+  .sc-opciones button[aria-pressed="true"] { background: #17343C; color: #FFD000; }
+  .sc-veredicto { min-height: 1.5em; font-weight: 600; }
+  .sc-controles { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .sc-controles label { display: grid; gap: .35rem; font-weight: 600; color: #17343C; }
+  .sc-controles output { font-weight: 800; }
+  .sc-controles input[type="range"] { width: 100%; min-height: 48px; }
+  .sc-controles select { min-height: 48px; padding: .5rem; border: 2px solid #17343C; border-radius: 10px; background: #fff; font: inherit; }
+  .sc-resumen { display: grid; gap: .2rem; text-align: center; background: #17343C; color: #fff; border-radius: 14px; padding: 1rem; margin: 1rem 0; }
+  .sc-resumen strong { font-size: 2.2rem; color: #FFD000; }
+  .sc-tabla-envoltura { overflow-x: auto; }
+  .sc-tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .sc-tabla caption { text-align: left; font-weight: 700; color: #17343C; padding-bottom: .5rem; }
+  .sc-tabla th, .sc-tabla td { padding: .45rem .6rem; border-bottom: 1px solid #d8e2e6; text-align: right; }
+  .sc-tabla th:first-child, .sc-tabla td:first-child { text-align: left; }
+  .sc-tabla tr.sc-elegida { background: #FFF3C4; font-weight: 800; }
+  .sc-micro { font-size: .9rem; color: #44565e; }
+  .sc-porque { margin-top: .6rem; }
+  .sc-porque summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; }
+</style>

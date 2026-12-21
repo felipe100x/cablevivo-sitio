@@ -1,0 +1,137 @@
+---
+// Calculadora 3 — Sección de cable (21 dic 2026, vigía: hueco de la cola).
+// Tabla RIC N°04 verificada en el pliego el 21 dic 2026: tabla 4.4
+// (70 °C, A1/B1/E), factores 4.6/4.7, mínimos 5.4. Nivel A reversible.
+import Layout from '../../../layouts/Layout.astro';
+import CalculadoraSeccionCable from '../../../components/CalculadoraSeccionCable.astro';
+import TarjetaContenido from '../../../components/TarjetaContenido.astro';
+
+const url = new URL('/calculadoras/seccion-de-cable/', Astro.site).href;
+const faq = [
+  {
+    pregunta: '¿Qué cable uso para enchufes en Chile?',
+    respuesta: 'La norma RIC N°04 exige mínimo 2,5 mm² en circuitos de enchufes. Embutido en el muro (método A1) ese cable aguanta 18 A según la tabla 4.4; si tu consumo o el largo piden más, la calculadora sube la sección.',
+  },
+  {
+    pregunta: '¿Cuántos amperes aguanta un cable de 2,5 mm²?',
+    respuesta: 'Depende de cómo va instalado: 18 A embutido en el muro (A1), 21 A en ducto o bandeja sobre el muro (B1) y 24 A libre al aire (E), para cobre aislado de 70 °C a 30 °C ambiente, tabla 4.4 del RIC N°04. Con más conductores en el ducto o más temperatura, se corrige a la baja.',
+  },
+  {
+    pregunta: '¿Esta calculadora reemplaza al instalador?',
+    respuesta: 'No. Es orientativa: verifica capacidad de corriente corregida, caída de tensión al 3% y el mínimo por tipo de circuito. No coordina protecciones, no revisa cortocircuito ni el ducto, y no reemplaza el proyecto ni la declaración ante la SEC.',
+  },
+];
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: 'Calculadora de sección de cable según norma RIC | CABLE VIVO',
+      description: 'Qué sección de cable necesitas según corriente, largo e instalación, con la tabla RIC N°04 de la SEC: capacidad corregida, caída de tensión y mínimos por circuito.',
+      url,
+      inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.pregunta,
+        acceptedAnswer: { '@type': 'Answer', text: item.respuesta },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/', Astro.site).href },
+        { '@type': 'ListItem', position: 2, name: 'Calculadoras', item: new URL('/calculadoras/', Astro.site).href },
+        { '@type': 'ListItem', position: 3, name: 'Calculadora de sección de cable', item: url },
+      ],
+    },
+  ],
+});
+---
+<Layout
+  title="Calculadora de sección de cable según norma RIC | CABLE VIVO"
+  description="¿Qué cable compro: 1,5, 2,5, 4 o 6 mm²? Calcula la sección con la tabla RIC N°04 de la SEC según corriente, largo y cómo va instalado. Gratis y sin registro."
+  canonical={url}
+  image={new URL('/og/og-calculadora-seccion-de-cable.webp', Astro.site).href}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Migas de pan">
+    <a href="/">Inicio</a> › <a href="/calculadoras/">Calculadoras</a> › Calculadora de sección de cable
+  </nav>
+
+  <h1>¿Qué sección de cable necesitas? Calcúlalo con la norma</h1>
+  <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
+  <p>
+    Tres cosas mandan: cuánta corriente aguanta el cable sin calentarse, cuánta
+    tensión se pierde en el largo, y el mínimo que exige la norma para tu
+    circuito. Esta calculadora verifica las tres con la tabla del pliego
+    RIC N°04 de la SEC y te dice cuál manda en tu caso.
+  </p>
+
+  <CalculadoraSeccionCable />
+
+  <div class="aviso" role="note">
+    <strong>Cálculo orientativo para aprender y estimar.</strong> No reemplaza
+    el proyecto, la placa del equipo ni la declaración de la instalación.
+    La protección (automático) se coordina aparte y nunca debe superar la
+    capacidad corregida del cable.
+  </div>
+
+  <h2>La tabla, sin letra chica</h2>
+  <p>
+    Capacidad de corriente de conductores de cobre aislados de 70 °C
+    (H07V, H07Z1, THWN), a 30 °C ambiente, tabla 4.4 del RIC N°04:
+    1,5 mm² lleva 14/16/19 A; 2,5 mm², 18/21/24 A; 4 mm², 24/28/31 A;
+    6 mm², 31/36/43 A; 10 mm², 42/50/60 A, según vaya embutido en el muro
+    (A1), en ducto sobre el muro (B1) o libre al aire (E). Si en el mismo
+    ducto van más de 3 conductores activos se multiplica por 0,8 (4 a 6) o
+    0,7 (7 a 24), tabla 4.6; y si el ambiente pasa de 30 °C, por el factor
+    de la tabla 4.7 (0,94 a 35 °C, 0,87 a 40 °C, 0,79 a 45 °C). La capacidad
+    corregida es Ic = It × fn × ft.
+  </p>
+  <p>
+    Mínimos por circuito (punto 5.4): iluminación 1,5 mm²; enchufes, mixtos y
+    subalimentadores 2,5 mm²; alimentadores 4 mm². Y aunque la corriente
+    quepa, el largo puede obligar a subir: la caída se verifica al 3% en el
+    tramo, la misma cuenta de la
+    <a href="/calculadoras/caida-de-tension/">calculadora de caída de tensión</a>
+    y de la guía
+    <a href="/guias/fallas/caida-de-tension-cable-largo/">Caída de tensión: el cable es el culpable</a>.
+  </p>
+
+  <h2>Fuentes</h2>
+  <ul>
+    <li>Superintendencia de Electricidad y Combustibles, Pliego Técnico Normativo RIC N°04 «Conductores, materiales y sistemas de canalización», Resolución Exenta N°33.877 del 30 de diciembre de 2020: punto 5.4, tablas 4.4, 4.6 y 4.7, punto 6.2.6. Verificado el 21 de diciembre de 2026.</li>
+    <li>Resistividad del cobre 0,0172 Ω·mm²/m a 20 °C, mismo supuesto de la calculadora de caída de tensión del sitio.</li>
+  </ul>
+
+  <section class="faq-calculadora" aria-labelledby="faq-titulo">
+    <h2 id="faq-titulo">Preguntas frecuentes</h2>
+    {faq.map((item) => (
+      <details>
+        <summary>{item.pregunta}</summary>
+        <p>{item.respuesta}</p>
+      </details>
+    ))}
+  </section>
+
+  <section aria-labelledby="relacionados-titulo">
+    <h2 id="relacionados-titulo">Sigue leyendo</h2>
+    <div class="relacionados">
+      <TarjetaContenido
+        href="/calculadoras/caida-de-tension/"
+        titulo="Calculadora de caída de tensión"
+        descripcion="Cuánta tensión se pierde en tu cable según su largo y sección, y si esa pérdida es aceptable."
+        icono="calculadora"
+      />
+      <TarjetaContenido
+        href="/guias/fallas/caida-de-tension-cable-largo/"
+        titulo="Caída de tensión: el cable es el culpable"
+        descripcion="Qué es la caída de tensión, cómo medirla y corregirla con la sección correcta en Chile."
+        icono="rayo"
+      />
+    </div>
+  </section>
+</Layout>

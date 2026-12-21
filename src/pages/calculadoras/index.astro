@@ -5,7 +5,7 @@ import TarjetaContenido from '../../components/TarjetaContenido.astro';
 import RutaGuiadaCalculadoras from '../../components/RutaGuiadaCalculadoras.astro';
 const url = new URL('/calculadoras/', Astro.site).href;
 // Auditoría SEO 10 dic 2026: el índice solo traía BreadcrumbList (de
-// Migas). Se añade CollectionPage + ItemList con las 2 calculadoras.
+// Migas). Se añade CollectionPage + ItemList con las 3 calculadoras.
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
@@ -31,12 +31,18 @@ const jsonLd = JSON.stringify({
           name: 'Calculadora solar: ¿cuántos paneles necesito?',
           url: new URL('/calculadoras/cuantos-paneles-solares/', Astro.site).href,
         },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'Calculadora de sección de cable',
+          url: new URL('/calculadoras/seccion-de-cable/', Astro.site).href,
+        },
       ],
     },
   ],
 });
 ---
-<Layout title="Calculadoras gratis de electricidad y solar | CABLE VIVO" description="Calculadoras gratis y sin registro: caída de tensión en un cable largo y paneles solares para tu casa, con la fórmula, los supuestos y el veredicto." canonical={url} jsonLd={jsonLd}>
+<Layout title="Calculadoras gratis de electricidad y solar | CABLE VIVO" description="Calculadoras gratis y sin registro: caída de tensión, sección de cable según norma RIC y paneles solares para tu casa, con la fórmula, los supuestos y el veredicto." canonical={url} jsonLd={jsonLd}>
   <Migas items={[{ name: 'Calculadoras' }]} />
   <h1>Calculadoras gratis de electricidad y solar</h1>
   <RutaGuiadaCalculadoras />
@@ -56,6 +62,20 @@ const jsonLd = JSON.stringify({
         <strong>Te conviene tener a mano:</strong> la placa de la bomba
         (la corriente de marcha y, si aparece, la de arranque), el largo del
         cable y su sección, si la conoces.
+      </p>
+    </div>
+    <div>
+      <TarjetaContenido
+        href="/calculadoras/seccion-de-cable/"
+        titulo="Calculadora de sección de cable"
+        descripcion="Qué cable comprar según corriente, largo e instalación, con la tabla RIC N°04 de la SEC."
+        icono="calculadora"
+        meta="Ejemplo: enchufes de 16 A → 2,5 mm²"
+      />
+      <p>
+        <strong>Te conviene tener a mano:</strong> la corriente que consume
+        (placa del equipo o automático del circuito), el largo aproximado y
+        si el cable va embutido o a la vista.
       </p>
     </div>
     <div>

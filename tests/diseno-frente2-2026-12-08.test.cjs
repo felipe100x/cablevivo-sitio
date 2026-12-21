@@ -43,13 +43,13 @@ test('F2-1: H1 con la promesa (el síntoma, 7 palabras), sello clase A junto al 
   assert.doesNotMatch(home, /<h1[^>]*>CABLE VIVO:/);
   // Sello cerca del titular: después del H1 y antes de la intro.
   assert.ok(home.indexOf('Tu bomba no arranca') < home.indexOf('Instalador certificado SEC clase A'));
-  assert.ok(home.indexOf('Instalador certificado SEC clase A') < home.indexOf('Hay dos calculadoras gratis'));
+  assert.ok(home.indexOf('Instalador certificado SEC clase A') < home.indexOf('Hay tres calculadoras gratis'));
   // Logo en el hero (chevron de marca, P2-4).
   assert.match(home, /<p class="hero-marca"><img src="\/favicon\.svg" alt="" width="32" height="32" ?\/?>CABLE VIVO<\/p>/);
   // Apertura con lo que SÍ hay; nada de vender escasez.
   // CAMBIO 10 dic 2026 (diseño F1): ocho guías, no cinco (8 .mdx medidos;
   // 5 piezas nuevas del 10 dic). La lista nombra las 8, con los 3 temas nuevos.
-  assert.match(home, /Hay dos calculadoras gratis, sin registro, y diez guías con la cuenta\s+completa/);
+  assert.match(home, /Hay tres calculadoras gratis, sin registro, y diez guías con la cuenta\s+completa/);
   assert.doesNotMatch(home, /Por ahora hay un artículo/);
   assert.doesNotMatch(home, /están en preparación/);
 });

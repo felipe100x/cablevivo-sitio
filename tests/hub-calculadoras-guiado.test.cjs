@@ -1,5 +1,5 @@
 // Hub calculadoras guiado (21 dic 2026): ruta «¿qué quieres calcular?»
-// con 4 problemas tocables que derivan a la calculadora correcta.
+// con 5 problemas tocables (sección de cable sumada 21 dic) que derivan a la calculadora correcta.
 // Ejemplos ya publicados, sin cifras nuevas. H1 intacto.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const leer = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
 
-test('hub calculadoras trae la ruta guiada con 4 problemas', () => {
+test('hub calculadoras trae la ruta guiada con 5 problemas', () => {
   const html = leer('dist/calculadoras/index.html');
   assert.match(html, /¿Qué quieres calcular\?/);
   for (const texto of [
@@ -16,9 +16,10 @@ test('hub calculadoras trae la ruta guiada con 4 problemas', () => {
     'Cuántos paneles necesito',
     'Mi motor o bomba no arranca bien',
     'No sé por dónde partir',
+    'No sé qué cable comprar',
   ]) assert.match(html, new RegExp(texto.replace(/[?]/g, '\\?')));
-  assert.equal((html.match(/data-rg-opcion=/g) || []).length, 4);
-  assert.equal((html.match(/data-rg-panel=/g) || []).length, 4);
+  assert.equal((html.match(/data-rg-opcion=/g) || []).length, 5);
+  assert.equal((html.match(/data-rg-panel=/g) || []).length, 5);
 });
 
 test('ruta guiada deriva a calculadoras y guías reales', () => {
@@ -26,6 +27,7 @@ test('ruta guiada deriva a calculadoras y guías reales', () => {
   for (const href of [
     '/calculadoras/caida-de-tension/',
     '/calculadoras/cuantos-paneles-solares/',
+    '/calculadoras/seccion-de-cable/',
     '/guias/fallas/caida-de-tension-cable-largo/',
     '/guias/fallas/bomba-no-arranca-condensador/',
     '/guias/energia-solar/net-billing-chile/',
