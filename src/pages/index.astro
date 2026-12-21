@@ -128,6 +128,21 @@ const jsonLd = JSON.stringify({
     </script>
   </section>
 
+  <p class="aviso-subsidio" data-aviso-subsidio>
+    <strong>⏰ Subsidio Eléctrico abierto hasta el 23 de diciembre a las 18:00.</strong>
+    <a href="/guias/energia-solar/subsidios-paneles-solares-chile/#puedo-postular">Revisa en 30 segundos si puedes postular →</a>
+  </p>
+  <script>
+    if (Date.now() > new Date('2026-12-23T18:00:00-03:00').getTime()) {
+      document.querySelector('[data-aviso-subsidio]')?.remove();
+    }
+  </script>
+  <style is:global>
+    .aviso-subsidio { max-width:72rem; margin:1rem auto 0; padding:.8rem 1.1rem; background:#17343c; color:#fff; border-radius:14px; }
+    .aviso-subsidio strong { color:#ffd000; }
+    .aviso-subsidio a { color:#fff; font-weight:800; }
+  </style>
+
   <section class="prueba-ancha" aria-labelledby="prueba-titulo">
     <h2 id="prueba-titulo">Los datos, con su fuente</h2>
     <div class="prueba">

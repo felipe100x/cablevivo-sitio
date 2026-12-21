@@ -1,0 +1,111 @@
+---
+/* Ruta guiada Subsidio Eléctrico: ¿puedo postular? Solo requisitos
+   publicados en la guía con fuente (RSH 0–40%, electrodependientes,
+   renovación automática 5.ª convocatoria, montos por integrantes,
+   cierre 23 dic 2026 18:00). Sin librerías, móvil primero. */
+---
+<section class="rse" id="puedo-postular" aria-label="¿Puedo postular al Subsidio Eléctrico?">
+  <div class="rse-plazo" role="note">
+    <strong>⏰ Subsidio Eléctrico: postula hasta el miércoles 23 de diciembre a las 18:00</strong>
+    <span data-rse-cuenta>Quedan pocos días: revisa en 30 segundos si puedes postular.</span>
+  </div>
+  <h2 class="rse-titulo">¿Puedo postular? Respóndete tocando</h2>
+  <p class="rse-intro">Es un descuento en la boleta, no financia paneles. Tres toques y sabes tu caso:</p>
+
+  <fieldset class="rse-paso" data-rse-paso="rsh">
+    <legend>1. ¿Tu hogar está en el tramo 0–40% del Registro Social de Hogares?</legend>
+    <div class="rse-opciones">
+      <button type="button" data-rse="rsh" data-valor="si" aria-pressed="false">Sí, 0–40%</button>
+      <button type="button" data-rse="rsh" data-valor="electro" aria-pressed="false">Hay una persona electrodependiente registrada</button>
+      <button type="button" data-rse="rsh" data-valor="no" aria-pressed="false">No, estoy sobre el 40%</button>
+      <button type="button" data-rse="rsh" data-valor="nose" aria-pressed="false">No lo sé</button>
+    </div>
+  </fieldset>
+
+  <fieldset class="rse-paso" data-rse-paso="quinta" hidden>
+    <legend>2. ¿Recibiste el Subsidio Eléctrico en la quinta convocatoria?</legend>
+    <div class="rse-opciones">
+      <button type="button" data-rse="quinta" data-valor="si" aria-pressed="false">Sí, lo recibí</button>
+      <button type="button" data-rse="quinta" data-valor="no" aria-pressed="false">No</button>
+    </div>
+  </fieldset>
+
+  <fieldset class="rse-paso" data-rse-paso="integrantes" hidden>
+    <legend>3. ¿Cuántas personas integran tu hogar?</legend>
+    <div class="rse-opciones">
+      <button type="button" data-rse="integrantes" data-valor="1" aria-pressed="false">1 persona</button>
+      <button type="button" data-rse="integrantes" data-valor="2" aria-pressed="false">2 a 3 personas</button>
+      <button type="button" data-rse="integrantes" data-valor="4" aria-pressed="false">4 o más personas</button>
+    </div>
+  </fieldset>
+
+  <p class="rse-veredicto" data-rse-veredicto aria-live="polite"></p>
+  <p class="rse-fuente">Requisitos y montos según la sexta convocatoria (Res. Ex. N° 87, Ministerio de Energía), verificados el 20 de diciembre de 2026. La decisión final es del organismo: confirma en el sitio oficial antes de postular.</p>
+</section>
+<style>
+  .rse { background:#fff; border:1px solid var(--border,#d6dedc); border-radius:16px; padding:1.1rem; margin:1.2rem 0; box-shadow:var(--sombra-suave,0 14px 34px rgba(20,45,50,.09)); }
+  .rse-plazo { background:linear-gradient(90deg,#17343c,#1d6a7a); color:#fff; border-radius:12px; padding:.8rem 1rem; display:grid; gap:.25rem; }
+  .rse-plazo strong { color:#ffd000; font-size:1.05rem; }
+  .rse-titulo { margin:.9rem 0 .2rem; color:var(--petroleo,#17343c); }
+  .rse-intro { margin:0 0 .6rem; color:var(--text-muted,#46545a); }
+  .rse-paso { border:0; margin:0; padding:.6rem 0; }
+  .rse-paso legend { font-weight:800; color:var(--petroleo,#17343c); padding:0 0 .45rem; }
+  .rse-opciones { display:flex; flex-wrap:wrap; gap:.5rem; }
+  .rse-opciones button { font:inherit; font-weight:700; padding:.6rem .9rem; border-radius:99px; border:2px solid #1d6a7a; background:#fff; color:#17343c; cursor:pointer; }
+  .rse-opciones button[aria-pressed="true"] { background:#ffd000; border-color:#b8860b; }
+  .rse-opciones button:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; }
+  .rse-veredicto { margin:.8rem 0 0; font-size:1.05rem; }
+  .rse-veredicto:empty { margin:0; }
+  .rse-veredicto a { font-weight:800; }
+  .rse-fuente { margin:.7rem 0 0; font-size:.88rem; color:var(--text-muted,#46545a); }
+  @media (prefers-reduced-motion:reduce){ .rse *{transition:none!important;} }
+</style>
+<script>
+  document.querySelectorAll('.rse').forEach((raiz) => {
+    const cierre = new Date('2026-12-23T18:00:00-03:00').getTime();
+    const cuenta = raiz.querySelector('[data-rse-cuenta]');
+    const pintaCuenta = () => {
+      const falta = cierre - Date.now();
+      if (falta <= 0) { cuenta.textContent = 'La sexta convocatoria cerró el 23 de diciembre a las 18:00.'; return; }
+      const h = Math.floor(falta / 3600000); const d = Math.floor(h / 24);
+      cuenta.textContent = d >= 1
+        ? `Quedan ${d} día${d > 1 ? 's' : ''} y ${h % 24} h para postular. Revisa en 30 segundos si puedes:`
+        : `Quedan ${h} h para postular. Revisa en 30 segundos si puedes:`;
+    };
+    pintaCuenta(); setInterval(pintaCuenta, 60000);
+
+    const estado = {};
+    const montos = { '1': '$18.216', '2': '$23.676', '4': '$32.790' };
+    const veredicto = raiz.querySelector('[data-rse-veredicto]');
+    const paso = (n) => raiz.querySelector(`[data-rse-paso="${n}"]`);
+    const pinta = () => {
+      paso('quinta').hidden = !(estado.rsh === 'si' || estado.rsh === 'electro');
+      paso('integrantes').hidden = !(estado.quinta === 'no');
+      if (estado.rsh === 'no') {
+        veredicto.innerHTML = '❌ <strong>No cumples el requisito principal</strong> (tramo 0–40% del RSH). Y ojo: para paneles tampoco hay llamado abierto hoy. Deja listo lo del checklist de más abajo y dimensiona tu sistema en la <a href="/calculadoras/cuantos-paneles-solares/">calculadora solar</a>.';
+      } else if (estado.rsh === 'nose') {
+        veredicto.innerHTML = '🔎 <strong>Primero revisa tu tramo</strong> del Registro Social de Hogares con tu ClaveÚnica. Si estás en 0–40%, vuelve y toca «Sí»: el plazo cierra el 23 de diciembre a las 18:00.';
+      } else if (estado.quinta === 'si') {
+        veredicto.innerHTML = '✅ <strong>No necesitas postular:</strong> si recibiste la quinta convocatoria y mantienes los requisitos, tienes <strong>renovación automática</strong>. Los resultados se publican el 1 de marzo de 2027.';
+      } else if (estado.quinta === 'no' && estado.integrantes) {
+        veredicto.innerHTML = `✅ <strong>Puedes postular:</strong> tu hogar recibiría <strong>${montos[estado.integrantes]}</strong> en total el primer semestre de 2027, en seis cuotas mensuales en la boleta. Postula con ClaveÚnica en <a href="https://www.subsidioelectrico.cl" rel="noopener">subsidioelectrico.cl</a> antes del <strong>23 de diciembre a las 18:00</strong>. Resultados: 1 de marzo de 2027.`;
+      } else if (estado.rsh) {
+        veredicto.textContent = 'Sigue con la pregunta 2 👇';
+      } else {
+        veredicto.textContent = '';
+      }
+    };
+    raiz.querySelectorAll('[data-rse]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const clave = btn.dataset.rse;
+        estado[clave] = btn.dataset.valor;
+        if (clave === 'rsh') { delete estado.quinta; delete estado.integrantes; }
+        if (clave === 'quinta') { delete estado.integrantes; }
+        raiz.querySelectorAll(`[data-rse="${clave}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        if (clave === 'rsh') raiz.querySelectorAll('[data-rse="quinta"],[data-rse="integrantes"]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        pinta();
+      });
+    });
+    pinta();
+  });
+</script>
