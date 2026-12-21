@@ -20,13 +20,15 @@
 // pila) y el griego ya no se descarga. JetBrains Mono (40 KB en el feed)
 // se ELIMINA: <code>/<pre> usan la pila mono del sistema.
 // Navegación (consenso 2–0): UN SOLO desplegable «Guías» (<details>/
-// <summary>, sin JS) con solo páginas publicadas; resto plano. Sin buscador:
-// los índices por sección cubren 1–10 páginas. aria-current="page" solo en
+// <summary>, sin JS) con solo páginas publicadas; resto plano. Buscador
+// instantáneo local desde 21 dic 2026 (índice estático, sin librerías):
+// con 9 guías interactivas el lector llega por síntoma, no por sección. aria-current="page" solo en
 // la página exacta; la sección activa se marca solo visualmente.
 // Footer en 3 bloques: navegación, canal y recursos, disclaimer.
 import '../styles/global.css';
 import BaseHead from '../components/BaseHead.astro';
 import ChatSol from '../components/ChatSol.astro';
+import Buscador from '../components/Buscador.astro';
 
 interface Props {
   title: string;
@@ -91,6 +93,7 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
              y Sobre; es la única página del sitio con enlaces de afiliado. -->
         <a href="/herramientas-que-recomiendo/" {...actual('/herramientas-que-recomiendo/')}>Herramientas que recomiendo</a>
       </nav>
+      <Buscador />
     </header>
     <main id="contenido">
       <slot />

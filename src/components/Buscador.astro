@@ -1,0 +1,180 @@
+---
+// Buscador instantáneo local (21 dic 2026): índice estático generado en
+// build desde las páginas reales (9 guías de la colección + calculadoras
+// y hubs). Sin librerías, sin red: el índice viaja en el HTML (~16
+// entradas). Móvil primero, teclado completo (↑ ↓ Enter Esc), combobox
+// ARIA. Sin JS el input no aparece como control muerto: queda el enlace
+// al mapa del sitio (noscript).
+import { getCollection } from 'astro:content';
+import { ordenarArticulos } from '../lib/orden-articulos';
+
+const articulos = ordenarArticulos(await getCollection('articulos', ({ data }) => data.draft === false));
+
+// Sinónimos en lenguaje de casa por slug: lo que la gente escribe, no
+// solo el título. Términos reales de cada guía, sin inventar contenido.
+const sinonimos: Record<string, string> = {
+  'net-billing-chile': 'vender inyectar excedentes boleta medidor bidireccional cuanto pagan kwh',
+  'cuantos-paneles-solares-necesito-para-una-casa': 'cuantos paneles necesito consumo boleta techo kwp',
+  'cuanto-cuesta-instalar-paneles-solares-en-chile': 'precio costo cuanto vale presupuesto instalacion',
+  'subsidios-paneles-solares-chile': 'subsidio ayuda gobierno postulacion gratis beneficio',
+  'caida-de-tension-cable-largo': 'cable largo voltaje llega poca fuerza seccion mm2',
+  'diferencial-salta-cuando-llueve': 'salta diferencial lluvia fuga humedad tierra',
+  'por-que-salta-el-automatico': 'salta automatico sobrecarga cortocircuito tablero se corta la luz',
+  'por-que-zumba-un-contactor': 'zumba contactor ruido vibra bobina motor',
+  'bomba-no-arranca-condensador': 'bomba no parte zumba condensador presostato agua',
+};
+
+const indice = [
+  ...articulos.map((a) => ({
+    titulo: a.data.title,
+    descripcion: a.data.description,
+    url: `/guias/${a.slug}/`,
+    tipo: a.data.category === 'energia-solar' ? 'Guía solar' : 'Guía de fallas',
+    claves: sinonimos[a.slug.split('/').pop() ?? ''] ?? '',
+  })),
+  { titulo: 'Calculadora de caída de tensión', descripcion: 'Cuántos volts pierdes en un cable largo y qué sección necesitas.', url: '/calculadoras/caida-de-tension/', tipo: 'Calculadora', claves: 'calcular cable seccion mm2 distancia voltaje' },
+  { titulo: 'Calculadora de paneles solares', descripcion: 'Cuántos paneles necesitas según tu consumo y tu comuna.', url: '/calculadoras/cuantos-paneles-solares/', tipo: 'Calculadora', claves: 'calcular paneles consumo comuna kwp techo' },
+  { titulo: 'Calculadoras', descripcion: 'Todas las calculadoras del sitio, gratis y sin registro.', url: '/calculadoras/', tipo: 'Sección', claves: 'calcular herramientas' },
+  { titulo: 'Energía solar', descripcion: 'Paneles, net billing, costos y subsidios en Chile.', url: '/guias/energia-solar/', tipo: 'Sección', claves: 'solar paneles fotovoltaico' },
+  { titulo: 'Fallas eléctricas', descripcion: 'Diferencial, automático, contactor, bomba y caída de tensión.', url: '/guias/fallas/', tipo: 'Sección', claves: 'falla problema salta zumba no parte' },
+  { titulo: 'Herramientas que recomiendo', descripcion: 'Herramientas probadas para trabajo eléctrico.', url: '/herramientas-que-recomiendo/', tipo: 'Sección', claves: 'herramientas comprar tester alicate' },
+];
+---
+<div class="buscador" data-buscador>
+  <label class="sr-only" for="buscador-input">Buscar en CABLE VIVO</label>
+  <span class="buscador-lupa" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+  </span>
+  <input
+    id="buscador-input"
+    type="search"
+    role="combobox"
+    aria-expanded="false"
+    aria-controls="buscador-lista"
+    aria-autocomplete="list"
+    autocomplete="off"
+    placeholder="Busca: salta el diferencial, paneles, boleta…"
+  />
+  <ul id="buscador-lista" role="listbox" aria-label="Resultados de búsqueda" hidden></ul>
+  <p class="sr-only" role="status" data-buscador-estado></p>
+  <noscript><a class="buscador-mapa" href="/mapa-del-sitio/">Ver todas las páginas</a></noscript>
+  <script type="application/json" data-buscador-indice set:html={JSON.stringify(indice)}></script>
+</div>
+
+<style>
+  .buscador { position: relative; flex: 1 1 100%; order: 3; display: flex; align-items: center; }
+  @media (min-width: 720px) { .buscador { flex: 0 1 340px; order: 2; margin-left: 1rem; } }
+  .buscador-lupa { position: absolute; left: 0.7rem; color: #3d3a36; display: inline-flex; pointer-events: none; }
+  .buscador input {
+    width: 100%; min-height: 48px; padding: 0.6rem 0.9rem 0.6rem 2.4rem;
+    border: 2px solid transparent; border-radius: 999px;
+    font: inherit; font-size: 1rem; color: #17181a; background: #fff;
+  }
+  .buscador input:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
+  .buscador input::placeholder { color: #57534e; }
+  .buscador ul {
+    position: absolute; top: calc(100% + 0.5rem); left: 0; right: 0; z-index: 50;
+    margin: 0; padding: 0.4rem; list-style: none;
+    background: #fff; color: #17181a; border: 2px solid var(--marca-grafito);
+    border-radius: 12px; box-shadow: 0 12px 32px rgba(23, 24, 26, 0.35);
+    max-height: min(70vh, 30rem); overflow: auto;
+  }
+  @media (min-width: 720px) { .buscador ul { left: auto; width: min(26rem, 90vw); } }
+  :global(.buscador li) { border-radius: 8px; }
+  :global(.buscador li a) {
+    display: block; padding: 0.65rem 0.8rem; min-height: 48px;
+    color: #17181a; text-decoration: none; border-radius: 8px;
+  }
+  :global(.buscador li.activo a, .buscador li a:hover) { background: rgba(255, 212, 0, 0.28); }
+  :global(.buscador .r-tipo) {
+    display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em;
+    text-transform: uppercase; color: #8a4d12; margin-bottom: 0.15rem;
+  }
+  :global(.buscador .r-titulo) { display: block; font-weight: 700; line-height: 1.3; }
+  :global(.buscador .r-desc) { display: block; font-size: 0.88rem; color: #3d3a36; line-height: 1.35; margin-top: 0.15rem; }
+  :global(.buscador .sin-resultados) { padding: 0.8rem; color: #3d3a36; }
+  .buscador-mapa { color: var(--marca-amarillo); font-weight: 700; }
+</style>
+
+<script>
+  const raiz = document.querySelector('[data-buscador]');
+  if (raiz) {
+    const input = raiz.querySelector('input');
+    const lista = raiz.querySelector('ul');
+    const estado = raiz.querySelector('[data-buscador-estado]');
+    const indice = JSON.parse(raiz.querySelector('[data-buscador-indice]').textContent);
+    const normalizar = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const buscable = indice.map((e) => ({ ...e, texto: normalizar(`${e.titulo} ${e.descripcion} ${e.claves}`), tituloN: normalizar(e.titulo) }));
+    let activo = -1;
+    let resultados = [];
+
+    const cerrar = () => {
+      lista.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      activo = -1;
+    };
+    const pintar = () => {
+      lista.innerHTML = '';
+      if (!resultados.length) {
+        const li = document.createElement('li');
+        li.className = 'sin-resultados';
+        li.textContent = 'Sin resultados. Prueba con «paneles», «salta» o «boleta».';
+        lista.append(li);
+      }
+      resultados.forEach((r, i) => {
+        const li = document.createElement('li');
+        li.id = `buscador-opcion-${i}`;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', i === activo ? 'true' : 'false');
+        if (i === activo) li.className = 'activo';
+        const a = document.createElement('a');
+        a.href = r.url;
+        a.tabIndex = -1;
+        const tipo = document.createElement('span'); tipo.className = 'r-tipo'; tipo.textContent = r.tipo;
+        const titulo = document.createElement('span'); titulo.className = 'r-titulo'; titulo.textContent = r.titulo;
+        const desc = document.createElement('span'); desc.className = 'r-desc'; desc.textContent = r.descripcion;
+        a.append(tipo, titulo, desc);
+        li.append(a);
+        lista.append(li);
+      });
+      lista.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      if (activo >= 0) input.setAttribute('aria-activedescendant', `buscador-opcion-${activo}`);
+      else input.removeAttribute('aria-activedescendant');
+      estado.textContent = resultados.length ? `${resultados.length} resultado${resultados.length === 1 ? '' : 's'}` : 'Sin resultados';
+    };
+    const buscar = () => {
+      const q = normalizar(input.value.trim());
+      if (q.length < 2) { cerrar(); return; }
+      const palabras = q.split(/\s+/);
+      resultados = buscable
+        .filter((e) => palabras.every((p) => e.texto.includes(p)))
+        .sort((a, b) => (b.tituloN.includes(q) ? 1 : 0) - (a.tituloN.includes(q) ? 1 : 0))
+        .slice(0, 7);
+      activo = resultados.length ? 0 : -1;
+      pintar();
+    };
+    input.addEventListener('input', buscar);
+    input.addEventListener('focus', () => { if (input.value.trim().length >= 2) buscar(); });
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        if (lista.hidden) { buscar(); return; }
+        if (!resultados.length) return;
+        activo = ev.key === 'ArrowDown'
+          ? (activo + 1) % resultados.length
+          : (activo - 1 + resultados.length) % resultados.length;
+        pintar();
+      } else if (ev.key === 'Enter') {
+        if (!lista.hidden && activo >= 0 && resultados[activo]) {
+          ev.preventDefault();
+          window.location.href = resultados[activo].url;
+        }
+      } else if (ev.key === 'Escape') {
+        cerrar();
+      }
+    });
+    document.addEventListener('click', (ev) => { if (!raiz.contains(ev.target)) cerrar(); });
+  }
+</script>
