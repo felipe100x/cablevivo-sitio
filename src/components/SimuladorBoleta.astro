@@ -1,0 +1,98 @@
+---
+/* Simulador boleta (21 dic 2026): kWh del mes → cargo variable.
+   Tarifas Enel BT1 Santiago dic 2026 verificadas 19 dic en net billing:
+   energía 136,169 + potencia 25,078 + distribución 26,012 + transporte
+   17,218 = 204,477 neto; con IVA 243,33/kWh. Cargo fijo no incluido:
+   varía por comuna/distribuidora y no se inventa. */
+const componentes = [
+  { nombre: 'Energía', valor: 136.169, color: '#C46A1B' },
+  { nombre: 'Compras de potencia', valor: 25.078, color: '#1D6A7A' },
+  { nombre: 'Distribución', valor: 26.012, color: '#17343C' },
+  { nombre: 'Transporte', valor: 17.218, color: '#F5B301' },
+];
+---
+<section class="sb" data-simulador-boleta data-oculta-arriba aria-label="Simulador interactivo: cuánto pagas por los kWh de tu boleta">
+  <p class="sb-paso"><span>1</span> Antes de mover nada: si tu casa gasta 300 kWh en el mes, ¿cuánto es solo la energía variable, con IVA?</p>
+  <div class="sb-opciones" role="group" aria-label="Predicción">
+    <button type="button" data-sb-predice="bajo" aria-pressed="false">Unos $40.000</button>
+    <button type="button" data-sb-predice="justo" aria-pressed="false">Unos $73.000</button>
+    <button type="button" data-sb-predice="alto" aria-pressed="false">Unos $120.000</button>
+  </div>
+  <p class="sb-veredicto" data-sb-veredicto aria-live="polite"></p>
+  <p class="sb-paso"><span>2</span> Ahora mueve tu consumo y mira tu boleta armarse</p>
+  <label class="sb-etiqueta" for="sb-rango"><span>Consumo del mes</span><output data-sb-salida>300 kWh</output></label>
+  <input id="sb-rango" data-sb-rango type="range" min="50" max="600" step="10" value="300" aria-label="Consumo mensual en kWh" />
+  <div class="sb-barras" aria-hidden="true">
+    {componentes.map((c) => (
+      <div class="sb-fila">
+        <span class="sb-nombre">{c.nombre}</span>
+        <span class="sb-pista"><i data-sb-barra style={`width:${(c.valor / 136.169) * 100}%;background:${c.color}`}></i></span>
+        <span class="sb-monto" data-sb-monto>${Math.round(c.valor * 300).toLocaleString('es-CL')}</span>
+      </div>
+    ))}
+  </div>
+  <div class="sb-resumen" aria-live="polite">
+    <span>Cargo variable del mes, con IVA</span>
+    <strong data-sb-total>$72.999</strong>
+    <span data-sb-detalle>300 kWh × $243,33 con IVA · neto $61.343 + IVA $11.656</span>
+  </div>
+  <p class="sb-micro">Sin cargo fijo ni otros cargos: esos van aparte en tu boleta y cambian por comuna y distribuidora. Tarifa Enel BT1 Santiago, pliego diciembre 2026, verificada el 19 de diciembre de 2026.</p>
+  <details class="sb-porque">
+    <summary>¿Por qué el kWh no cuesta lo mismo en todas las comunas?</summary>
+    <p>Porque la distribución y el transporte dependen de la red que te alimenta: no cuesta lo mismo repartir energía en una comuna densa que en una rural. Por eso el pliego se publica por comuna y sector, y el precio de otra ciudad no sirve para tu boleta. Busca tu comuna en el pliego de tu distribuidora.</p>
+  </details>
+  <details class="sb-porque">
+    <summary>¿Por qué bajar el consumo no baja la boleta en la misma proporción?</summary>
+    <p>Porque el cargo fijo se paga igual gastes mucho o poco: es el costo de tener el servicio disponible. Si bajas de 300 a 150 kWh, la parte variable se parte a la mitad, pero el fijo queda entero. Por eso el ahorro real siempre es un poco menor que el porcentaje que bajó tu consumo.</p>
+  </details>
+</section>
+<script is:inline>
+  (() => {
+    const raiz = document.querySelector('[data-simulador-boleta]');
+    if (!raiz) return;
+    const neto = 204.477, conIva = 243.33;
+    const valores = [136.169, 25.078, 26.012, 17.218];
+    const fmt = (n) => '$' + Math.round(n).toLocaleString('es-CL');
+    const rango = raiz.querySelector('[data-sb-rango]');
+    const montos = [...raiz.querySelectorAll('[data-sb-monto]')];
+    const pintar = () => {
+      const kwh = Number(rango.value);
+      raiz.querySelector('[data-sb-salida]').textContent = kwh + ' kWh';
+      montos.forEach((m, i) => { m.textContent = fmt(valores[i] * kwh); });
+      raiz.querySelector('[data-sb-total]').textContent = fmt(kwh * conIva);
+      raiz.querySelector('[data-sb-detalle]').textContent = kwh + ' kWh × $243,33 con IVA · neto ' + fmt(kwh * neto) + ' + IVA ' + fmt(kwh * neto * 0.19);
+    };
+    rango.addEventListener('input', pintar);
+    const veredicto = raiz.querySelector('[data-sb-veredicto]');
+    raiz.querySelectorAll('[data-sb-predice]').forEach((b) => b.addEventListener('click', () => {
+      raiz.querySelectorAll('[data-sb-predice]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      veredicto.textContent = b.dataset.sbPredice === 'justo'
+        ? 'Exacto: 300 × $243,33 = $72.999. Y eso sin cargo fijo. Mueve el deslizador y compruébalo.'
+        : 'Casi: 300 × $243,33 con IVA = $72.999, sin cargo fijo. El error típico es usar el precio neto ($204,48) y olvidar el IVA. Mueve el deslizador y compruébalo.';
+    }));
+    pintar();
+  })();
+</script>
+<style>
+  .sb { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
+  .sb-paso { font-weight: 700; color: #17343C; margin: .5rem 0 .75rem; }
+  .sb-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .sb-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .sb-opciones button { flex: 1 1 7rem; padding: .7rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
+  .sb-opciones button[aria-pressed='true'] { background: #17343C; color: #FFD34D; }
+  .sb-veredicto { min-height: 1.4em; color: #17343C; font-weight: 600; }
+  .sb-etiqueta { display: flex; justify-content: space-between; margin-top: .5rem; font-weight: 600; }
+  .sb input[type='range'] { width: 100%; accent-color: #C46A1B; height: 2rem; }
+  .sb-barras { display: grid; gap: .45rem; margin-top: .5rem; }
+  .sb-fila { display: grid; grid-template-columns: 9.5rem 1fr 5.5rem; gap: .5rem; align-items: center; font-size: .92rem; }
+  .sb-pista { background: #EEF2F0; border-radius: 99px; height: .9rem; overflow: hidden; }
+  .sb-pista i { display: block; height: 100%; border-radius: 99px; transition: width .25s ease; }
+  .sb-monto { text-align: right; font-weight: 700; white-space: nowrap; }
+  .sb-resumen { display: grid; gap: .15rem; margin-top: 1rem; padding: .9rem; border-radius: 12px; background: #17343C; color: #fff; text-align: center; }
+  .sb-resumen strong { font-size: clamp(1.4rem, 6vw, 2rem); color: #FFD34D; white-space: nowrap; }
+  .sb-micro { color: #44565E; font-size: .92rem; }
+  .sb-porque { margin-top: .6rem; }
+  .sb-porque summary { cursor: pointer; font-weight: 700; color: #17343C; }
+  @media (max-width: 560px) { .sb-fila { grid-template-columns: 7rem 1fr 4.8rem; font-size: .85rem; } }
+  @media (prefers-reduced-motion: reduce) { .sb-pista i { transition: none; } }
+</style>

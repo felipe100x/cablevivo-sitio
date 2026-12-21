@@ -9,7 +9,7 @@ test('buscador: índice desde páginas reales, sin librerías', () => {
   assert.match(c, /\/calculadoras\/caida-de-tension\//);
   assert.match(c, /\/calculadoras\/cuantos-paneles-solares\//);
   assert.doesNotMatch(c, /from '(?!\.|astro:)/);
-  // Las 9 guías tienen sinónimos en lenguaje de casa.
+  // Las 10 guías tienen sinónimos en lenguaje de casa.
   for (const slug of ['net-billing-chile', 'diferencial-salta-cuando-llueve', 'por-que-salta-el-automatico', 'bomba-no-arranca-condensador']) {
     assert.ok(c.includes(`'${slug}'`), slug);
   }
