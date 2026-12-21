@@ -128,7 +128,9 @@ test('D1: el §2 v7 del artículo no cambió ni una palabra (md5)', () => {
 // junio/enero gana gradiente, cara superior y sombra (solo tags SVG,
 // sin palabras ni cifras nuevas; el md5 cambia por los saltos de línea
 // que deja la extracción al quitar tags). Nuevo md5, mismo método.
-const MD5_SOLAR = '7aa048722b00b603805f8c0152effb7d';
+// CAMBIO 20 dic 2026 (auditoría completa): encuadre 45,4 % en boleta
+// (neto 54,0 % declarado) en la sección de norma; nuevo md5 medido.
+const MD5_SOLAR = '136e4db8d51d9322648c8b526e5c426e';
 const textoVisibleSolar = () => {
   let src = fs.readFileSync(
     path.join(RAIZ, 'src/content/articulos/energia-solar/cuantos-paneles-solares-necesito-para-una-casa.mdx'),

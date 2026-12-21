@@ -5,6 +5,13 @@ node_modules/
 dist/
 .astro/
 
+# Secretos locales: nunca al repo
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
 # Sistema
 .DS_Store
 

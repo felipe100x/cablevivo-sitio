@@ -36,15 +36,16 @@ export default defineConfig({
       // updatedDate del frontmatter.
       serialize: (item) => {
         const lastmod = {
-          'https://cablevivo.cl/guias/fallas/caida-de-tension-cable-largo/': '2026-12-07',
-          'https://cablevivo.cl/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/': '2026-12-07',
-          'https://cablevivo.cl/guias/fallas/por-que-zumba-un-contactor/': '2026-12-07',
-          'https://cablevivo.cl/guias/fallas/diferencial-salta-cuando-llueve/': '2026-12-10',
-          'https://cablevivo.cl/guias/fallas/por-que-salta-el-automatico/': '2026-12-10',
-          'https://cablevivo.cl/guias/fallas/bomba-no-arranca-condensador/': '2026-12-10',
-          'https://cablevivo.cl/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/': '2026-12-10',
-          'https://cablevivo.cl/guias/energia-solar/subsidios-paneles-solares-chile/': '2026-12-10',
-          'https://cablevivo.cl/guias/energia-solar/': '2026-12-15',
+          'https://cablevivo.cl/guias/fallas/caida-de-tension-cable-largo/': '2026-12-20',
+          'https://cablevivo.cl/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/': '2026-12-20',
+          'https://cablevivo.cl/guias/fallas/por-que-zumba-un-contactor/': '2026-12-20',
+          'https://cablevivo.cl/guias/fallas/diferencial-salta-cuando-llueve/': '2026-12-20',
+          'https://cablevivo.cl/guias/fallas/por-que-salta-el-automatico/': '2026-12-20',
+          'https://cablevivo.cl/guias/fallas/bomba-no-arranca-condensador/': '2026-12-20',
+          'https://cablevivo.cl/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/': '2026-12-20',
+          'https://cablevivo.cl/guias/energia-solar/subsidios-paneles-solares-chile/': '2026-12-20',
+          'https://cablevivo.cl/guias/energia-solar/net-billing-chile/': '2026-12-19',
+          'https://cablevivo.cl/guias/energia-solar/': '2026-12-20',
         }[item.url];
         return lastmod ? { ...item, lastmod } : item;
       },

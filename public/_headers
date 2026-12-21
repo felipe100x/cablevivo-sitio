@@ -4,3 +4,9 @@
 # Las tarjetas además llevan ?v=<hash> para saltar la caché ya guardada.
 /img/*
   Cache-Control: public, max-age=3600, must-revalidate
+
+# Seguridad (auditoria 20 dic 2026): el vivo no trae HSTS ni anti-framing.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

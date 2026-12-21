@@ -200,7 +200,7 @@ test('F2-10: bloque de autor al final de cada artículo (sin foto) + fecha + nor
     assert.match(html, /<aside class="bloque-autor" aria-label="Sobre el autor">/, rel);
     assert.doesNotMatch(html, /licencia otorgada 25 abr 2025/, rel);
     assert.match(html, /href="https:\/\/www\.youtube\.com\/@cablevivo"/, rel);
-    assert.match(html, /Última revisión: 2026-12-07/, rel);
+    assert.match(html, /Última revisión: 2026-12-20/, rel);
     assert.match(html, /¿Viste un error en este cálculo\?/, rel);
     assert.match(html, /<a href="\/sobre\/">Repórtalo por correo o por WhatsApp<\/a>/, rel);
     // Después del contenido y antes de las ideas clave.
