@@ -1,0 +1,64 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Migas from '../../components/Migas.astro';
+const url = new URL('/plantilla-presupuesto-electrico/', Astro.site).href;
+---
+<Layout
+  title="Plantilla de presupuesto eléctrico domiciliario | CABLE VIVO"
+  description="Plantilla editable de presupuesto y materiales para instaladores y maestros en Chile: cambias cantidades y precios, y el total se calcula solo. Precio de lanzamiento $19.990, pago único."
+  canonical={url}
+>
+  <Migas items={[{ name: 'Plantilla de presupuesto eléctrico' }]} />
+  <h1>Cotiza trabajos eléctricos domiciliarios en minutos, no en una hora</h1>
+  <p>
+    Plantilla editable de presupuesto y materiales para instaladores y
+    maestros en Chile. Cambias cantidades y precios, y el total se calcula solo.
+  </p>
+  <h2>Qué trae</h2>
+  <ul>
+    <li>Hoja de presupuesto con materiales, mano de obra, traslado, margen e IVA separados.</li>
+    <li>Lista de materiales domiciliarios editable, con precios de referencia que actualizas tú.</li>
+    <li>Un ejemplo completo resuelto paso a paso.</li>
+    <li>Instrucciones cortas de uso.</li>
+  </ul>
+  <p><strong>Precio de lanzamiento: $19.990, pago único.</strong> Todavía no está a la venta: estamos validando interés antes de producirla completa.</p>
+  <h2>Quiero que me avisen cuando esté lista</h2>
+  <p>Deja tu correo y te avisamos una sola vez cuando se pueda comprar. Sin cobro ahora y sin spam.</p>
+  <form id="form-intencion">
+    <label for="correo">Tu correo</label>
+    <input id="correo" name="correo" type="email" required autocomplete="email" placeholder="tu@correo.cl" />
+    <label>
+      <input id="consentimiento" type="checkbox" required />
+      Acepto que CABLE VIVO guarde mi correo solo para avisarme cuando la plantilla esté lista. Puedo pedir que lo borren cuando quiera escribiendo a contacto@cablevivo.cl.
+    </label>
+    <button type="submit" class="btn-primario">Quiero que me avisen cuando esté lista</button>
+    <p id="estado-intencion" role="status" aria-live="polite"></p>
+  </form>
+  <p class="nota">
+    Descargo: es una herramienta de cotización. No reemplaza el criterio del
+    instalador ni garantiza cumplimiento normativo. Cada trabajo se verifica
+    en terreno.
+  </p>
+  <script is:inline>
+    document.getElementById('form-intencion').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const estado = document.getElementById('estado-intencion');
+      const email = document.getElementById('correo').value.trim();
+      const consentimiento = document.getElementById('consentimiento').checked;
+      estado.textContent = 'Registrando…';
+      try {
+        const r = await fetch('/api/plantilla-intencion', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email, consentimiento }),
+        });
+        const datos = await r.json().catch(() => ({}));
+        estado.textContent = r.ok
+          ? 'Listo. Te avisaremos cuando la plantilla esté lista.'
+          : (datos.mensaje || 'No se pudo registrar. Revisa el correo e inténtalo de nuevo.');
+      } catch {
+        estado.textContent = 'No se pudo registrar por un problema de conexión. Inténtalo de nuevo.';
+      }
+    });
+  </script>
+</Layout>
