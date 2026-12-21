@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/generar-boletas-ejemplo.mjs && astro build",
+    "build": "node scripts/generar-boletas-ejemplo.mjs && astro build && node scripts/minificar-js.mjs",
     "preview": "astro preview",
     "test": "node --test tests/calculadora-caida-tension.test.cjs"
   },
