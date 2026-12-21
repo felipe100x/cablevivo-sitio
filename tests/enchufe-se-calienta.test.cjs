@@ -18,8 +18,8 @@ test('guía enchufe publicada con simulador y cuentas intactas', () => {
   assert.match(html, /132/);
 });
 
-test('home dice once guías, hub fallas y buscador enlazan la pieza', () => {
-  assert.match(leer('index.html'), /once guías con la cuenta/);
+test('home dice doce guías, hub fallas y buscador enlazan la pieza', () => {
+  assert.match(leer('index.html'), /doce guías con la cuenta/);
   assert.match(leer('guias/fallas/index.html'), /enchufe-se-calienta/);
   assert.match(leer('index.html'), /enchufe calienta caliente quemado/);
 });

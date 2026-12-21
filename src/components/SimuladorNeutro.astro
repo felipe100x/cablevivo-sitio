@@ -1,0 +1,132 @@
+---
+/* Simulador neutro cortado (21 dic 2026): predicción → escenario tocable →
+   cómo se reparte la tensión. Física: red 380/220 V; sin neutro, las cargas
+   de dos fases quedan en serie entre 380 V y la tensión se reparte según la
+   resistencia (divisor de tensión). Ejemplo resistivo rotulado. Nunca
+   instrucciones para abrir tablero ni puentear neutro con tierra. */
+const escenarios = [
+  { id: 'sano', boton: '✅ Neutro sano', clase: 'ok', va: '220 V', vb: '220 V', estado: 'NORMAL',
+    resumen: 'Cada casa recibe 220 V entre su fase y el neutro firme',
+    texto: 'Con el neutro firme, cada casa está conectada entre su fase y el neutro: 220 V estables, prenda lo que prenda el vecino. El neutro es el punto de referencia que mantiene cada tensión en su lugar.' },
+  { id: 'parejo', boton: '⚖️ Neutro cortado, cargas parejas', clase: 'malo', va: '190 V', vb: '190 V', estado: 'SIN NEUTRO',
+    resumen: '380 V entre fases ÷ 2 cargas iguales = 190 V para cada una',
+    texto: 'Si el neutro se corta y las dos casas consumen parecido, quedan en serie entre las dos fases (380 V) y se reparten la tensión: unos 190 V cada una. Luces tenues, motores que no parten. Es el caso «con suerte»: nadie recibe de más, pero nada funciona bien.' },
+  { id: 'desparejo', boton: '🔥 Neutro cortado, cargas desparejas', clase: 'malo', va: '35 V', vb: '345 V', estado: 'SIN NEUTRO',
+    resumen: 'Casa A 2.200 W (22 Ω) y casa B 220 W (220 Ω) en serie a 380 V: A recibe ≈35 V y B ≈345 V',
+    texto: 'El caso que quema equipos: la casa que más consume se queda con menos tensión y la que menos consume recibe de más. Con cargas resistivas de ejemplo (2.200 W contra 220 W), la casa de la ampolleta sola recibe unos 345 V en vez de 220 V. Por eso se queman televisores y cargadores «de la nada» mientras al vecino apenas le alumbra la luz.' },
+  { id: 'circuito', boton: '🔌 Neutro cortado en un circuito', clase: 'malo', va: '0 V útiles', vb: 'fase presente', estado: 'SIN NEUTRO',
+    resumen: 'En un circuito monofásico sin neutro no hay retorno: no funciona, pero la fase sigue presente',
+    texto: 'Si el corte es solo en un circuito de tu casa, ese circuito simplemente deja de funcionar porque la corriente no tiene por dónde volver. Ojo: la fase sigue llegando y a través de los artefactos conectados el cable neutro cortado puede quedar con tensión. «No funciona» no significa «sin energía»: no se abre ni se toca.' },
+];
+---
+<section class="sn" data-simulador-neutro data-oculta-arriba aria-label="Simulador educativo: qué pasa cuando se corta el neutro">
+  <p class="sn-paso"><span>1</span> Primero predice: se corta el neutro de la calle. ¿Tu casa queda sin luz?</p>
+  <div class="sn-opciones" role="group" aria-label="Predicción">
+    <button type="button" data-sn-predice="sinluz" aria-pressed="false">Sí, sin neutro no hay circuito</button>
+    <button type="button" data-sn-predice="reparte" aria-pressed="false">No: la tensión se reparte y puede subir</button>
+  </div>
+  <p class="sn-veredicto" data-sn-veredicto aria-live="polite"></p>
+
+  <p class="sn-paso"><span>2</span> Toca un escenario y mira cuántos volts recibe cada casa</p>
+  <div class="sn-opciones sn-escenarios" role="group" aria-label="Escenario de neutro">
+    {escenarios.map((e, i) => (
+      <button type="button" data-sn-escenario={i} aria-pressed={i === 0 ? 'true' : 'false'} class={i === 0 ? 'activa' : ''}>{e.boton}</button>
+    ))}
+  </div>
+
+  <svg class="sn-svg ok" data-sn-svg viewBox="0 0 640 330" role="img" aria-label="Diagrama: dos casas conectadas a fases distintas de la red de 380 volts con un neutro común; al cortarse el neutro, las cargas quedan en serie y la tensión se reparte">
+    <rect x="18" y="40" width="150" height="200" rx="12" fill="#17343C"/>
+    <text x="93" y="68" text-anchor="middle" fill="#FFD34D" font-size="15" font-weight="800">RED 380/220 V</text>
+    <text x="93" y="100" text-anchor="middle" fill="#FFF8E6" font-size="13" font-weight="700">Fase 1</text>
+    <text x="93" y="150" text-anchor="middle" fill="#FFF8E6" font-size="13" font-weight="700">Neutro</text>
+    <text x="93" y="200" text-anchor="middle" fill="#FFF8E6" font-size="13" font-weight="700">Fase 2</text>
+    <text data-sn-estado x="93" y="228" text-anchor="middle" font-size="14" font-weight="900" fill="#7FE3A8">NORMAL</text>
+    <path d="M168 96 H360" stroke="#C0392B" stroke-width="5" fill="none"/>
+    <path class="sn-neutro" d="M168 146 H360" stroke="#7A8B93" stroke-width="5" fill="none"/>
+    <text class="sn-corte" x="264" y="140" text-anchor="middle" font-size="20" font-weight="900" fill="#C0392B" opacity="0">✕ CORTE</text>
+    <path d="M168 196 H360" stroke="#8E44AD" stroke-width="5" fill="none"/>
+    <text x="264" y="86" text-anchor="middle" fill="#44565E" font-size="12">380 V entre fases</text>
+    <rect x="360" y="52" width="170" height="92" rx="12" fill="#FFF8E6" stroke="#17343C" stroke-width="3"/>
+    <text x="445" y="80" text-anchor="middle" fill="#17343C" font-size="14" font-weight="800">CASA A · Fase 1</text>
+    <text data-sn-va x="445" y="112" text-anchor="middle" font-size="22" font-weight="900" fill="#0F5C30">220 V</text>
+    <rect x="360" y="162" width="170" height="92" rx="12" fill="#FFF8E6" stroke="#17343C" stroke-width="3"/>
+    <text x="445" y="190" text-anchor="middle" fill="#17343C" font-size="14" font-weight="800">CASA B · Fase 2</text>
+    <text data-sn-vb x="445" y="222" text-anchor="middle" font-size="22" font-weight="900" fill="#0F5C30">220 V</text>
+    <rect x="120" y="282" width="400" height="28" rx="14" fill="#EEF2F0" stroke="#7A8B93"/>
+    <text x="320" y="301" text-anchor="middle" fill="#33424A" font-size="13" font-weight="700">Sin neutro, la tensión se reparte según la carga</text>
+  </svg>
+
+  <div class="sn-resumen" aria-live="polite">
+    <span>La cuenta de este escenario</span>
+    <strong data-sn-resumen>{escenarios[0].resumen}</strong>
+  </div>
+  <p class="sn-texto" data-sn-texto aria-live="polite">{escenarios[0].texto}</p>
+  <p class="sn-micro">Simulación educativa con cargas resistivas de ejemplo sobre la red chilena de 380/220 V. En Chile el RIC N° 06 exige que el neutro se proteja con un interruptor de corte omnipolar que actúe simultáneamente sobre fase y neutro, y que el neutro de la red pública tenga sección como mínimo igual a la de las fases. Esto no es una instrucción para abrir el tablero ni puentear el neutro con la tierra: ante síntomas de neutro cortado se desenchufa lo sensible, se corta el general y se llama a la distribuidora o a un instalador autorizado.</p>
+  <details class="sn-porque">
+    <summary>¿Por qué sube el voltaje en una casa y baja en la otra?</summary>
+    <p>Porque sin neutro las cargas de las dos fases quedan conectadas en serie entre los 380 V que hay entre fases, como dos resistencias en fila. La tensión se reparte en proporción a cada resistencia: la casa con poca carga (resistencia alta) se queda con la mayor parte y recibe de más; la casa con mucha carga recibe de menos. Cada vez que alguien prende o apaga algo, el reparto cambia: por eso las luces suben y bajan solas.</p>
+  </details>
+  <details class="sn-porque">
+    <summary>¿El automático o el diferencial protegen de esto?</summary>
+    <p>No. El automático corta por exceso de corriente y el diferencial por fuga a tierra; con el neutro cortado la corriente puede ser normal y no hay fuga: hay exceso de tensión, que es otra cosa. Por eso esta falla «no avisa»: nada salta mientras los equipos reciben 300 V o más. La protección contra sobretensiones permanentes es un equipo específico que instala un autorizado.</p>
+  </details>
+</section>
+<script is:inline>
+  (() => {
+    const raiz = document.querySelector('[data-simulador-neutro]');
+    if (!raiz) return;
+    const datos = [
+      { va: '220 V', vb: '220 V', estado: 'NORMAL', clase: 'ok', resumen: 'Cada casa recibe 220 V entre su fase y el neutro firme', texto: 'Con el neutro firme, cada casa está conectada entre su fase y el neutro: 220 V estables, prenda lo que prenda el vecino. El neutro es el punto de referencia que mantiene cada tensión en su lugar.' },
+      { va: '190 V', vb: '190 V', estado: 'SIN NEUTRO', clase: 'malo', resumen: '380 V entre fases ÷ 2 cargas iguales = 190 V para cada una', texto: 'Si el neutro se corta y las dos casas consumen parecido, quedan en serie entre las dos fases (380 V) y se reparten la tensión: unos 190 V cada una. Luces tenues, motores que no parten. Es el caso «con suerte»: nadie recibe de más, pero nada funciona bien.' },
+      { va: '35 V', vb: '345 V', estado: 'SIN NEUTRO', clase: 'malo', resumen: 'Casa A 2.200 W (22 Ω) y casa B 220 W (220 Ω) en serie a 380 V: A recibe ≈35 V y B ≈345 V', texto: 'El caso que quema equipos: la casa que más consume se queda con menos tensión y la que menos consume recibe de más. Con cargas resistivas de ejemplo (2.200 W contra 220 W), la casa de la ampolleta sola recibe unos 345 V en vez de 220 V. Por eso se queman televisores y cargadores «de la nada» mientras al vecino apenas le alumbra la luz.' },
+      { va: '0 V útiles', vb: 'fase presente', estado: 'SIN NEUTRO', clase: 'malo', resumen: 'En un circuito monofásico sin neutro no hay retorno: no funciona, pero la fase sigue presente', texto: 'Si el corte es solo en un circuito de tu casa, ese circuito simplemente deja de funcionar porque la corriente no tiene por dónde volver. Ojo: la fase sigue llegando y a través de los artefactos conectados el cable neutro cortado puede quedar con tensión. «No funciona» no significa «sin energía»: no se abre ni se toca.' },
+    ];
+    const svg = raiz.querySelector('[data-sn-svg]');
+    const botones = [...raiz.querySelectorAll('[data-sn-escenario]')];
+    const pintar = (i) => {
+      const d = datos[i];
+      svg.classList.toggle('malo', d.clase === 'malo');
+      svg.classList.toggle('ok', d.clase === 'ok');
+      const estado = raiz.querySelector('[data-sn-estado]');
+      estado.textContent = d.estado;
+      estado.setAttribute('fill', d.clase === 'malo' ? '#FF9D8A' : '#7FE3A8');
+      const va = raiz.querySelector('[data-sn-va]'); va.textContent = d.va;
+      const vb = raiz.querySelector('[data-sn-vb]'); vb.textContent = d.vb;
+      const color = (v) => (v.includes('345') ? '#C0392B' : d.clase === 'malo' ? '#8E5A00' : '#0F5C30');
+      va.setAttribute('fill', color(d.va)); vb.setAttribute('fill', color(d.vb));
+      raiz.querySelector('.sn-corte').setAttribute('opacity', d.clase === 'malo' ? '1' : '0');
+      raiz.querySelector('[data-sn-resumen]').textContent = d.resumen;
+      raiz.querySelector('[data-sn-texto]').textContent = d.texto;
+      botones.forEach((b, j) => { b.classList.toggle('activa', j === i); b.setAttribute('aria-pressed', String(j === i)); });
+    };
+    botones.forEach((b) => b.addEventListener('click', () => pintar(Number(b.dataset.snEscenario))));
+    const veredicto = raiz.querySelector('[data-sn-veredicto]');
+    raiz.querySelectorAll('[data-sn-predice]').forEach((b) => b.addEventListener('click', () => {
+      raiz.querySelectorAll('[data-sn-predice]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      veredicto.textContent = b.dataset.snPredice === 'reparte'
+        ? '✅ Eso es: las casas de fases distintas quedan en serie entre 380 V y la tensión se reparte según la carga. Mira el escenario desparejo.'
+        : 'Ojo: en la calle no. Las casas de fases distintas quedan en serie entre 380 V y una puede recibir mucho más de 220 V. Mira el escenario desparejo.';
+    }));
+  })();
+</script>
+<style>
+  .sn { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
+  .sn-paso { font-weight: 700; color: #17343C; margin: .9rem 0 .6rem; }
+  .sn-paso:first-child { margin-top: 0; }
+  .sn-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .sn-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .sn-opciones button { flex: 1 1 10rem; padding: .7rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
+  .sn-opciones button.activa, .sn-opciones button[aria-pressed='true'] { background: #17343C; color: #FFD34D; }
+  .sn-opciones button:focus-visible { outline: 3px solid #075568; outline-offset: 2px; }
+  .sn-veredicto { min-height: 1.4em; color: #17343C; font-weight: 600; }
+  .sn-svg { width: 100%; height: auto; margin-top: .6rem; }
+  .sn-svg.malo .sn-neutro { stroke: #C0392B; stroke-dasharray: 10 8; }
+  .sn-resumen { background: #17343C; color: #FFF8E6; border-radius: 12px; padding: .8rem 1rem; margin-top: .4rem; }
+  .sn-resumen span { display: block; font-size: .85rem; opacity: .85; }
+  .sn-resumen strong { font-size: 1.12rem; color: #FFD34D; }
+  .sn-texto { color: #22333A; }
+  .sn-micro { color: #44565E; font-size: .92rem; }
+  .sn-porque { border: 1px solid #d6dedc; border-radius: 12px; padding: .6rem .9rem; background: #fff; margin-top: .5rem; }
+  .sn-porque summary { font-weight: 700; color: #17343C; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .sn * { animation: none !important; transition: none !important; } }
+</style>

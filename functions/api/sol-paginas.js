@@ -104,6 +104,15 @@ export const SOL_PAGINAS = {
       'Qué hacer: dejar de usar el punto, desenchufar sin tocar metal ni la zona dañada, cortar el automático si hay olor/marcas/derretido/chispas, no abrir la placa y llamar a un instalador autorizado SEC. Con humo o llama: salir y Bomberos 132, nunca agua.',
     ].join('\n'),
   },
+  '/guias/fallas/neutro-cortado-voltaje-sube-baja/': {
+    titulo: 'Neutro cortado: por qué el voltaje sube y baja solo',
+    contexto: [
+      'Si unas luces brillan de más, otras quedan tenues y la intensidad cambia sola al prender artefactos, sospecha del neutro cortado o suelto. La red es 380/220 V: sin neutro, las cargas de fases distintas quedan en serie entre 380 V y la tensión se reparte según el consumo.',
+      'Ejemplo resistivo de la guía: casa A 2.200 W (22 ohm) y casa B 220 W (220 ohm) en serie a 380 V dan corriente de 1,57 A, unos 35 V para A y unos 345 V para B. Con cargas iguales, 190 V cada una. La casa que menos consume recibe de más.',
+      'El automático (exceso de corriente) y el diferencial (fuga a tierra) pueden no saltar: la falla es de tensión, no de corriente ni de fuga. Norma chilena: RIC N° 06 punto 6.5 exige corte omnipolar simultáneo de fase y neutro; punto 6.6.1, neutro de red con sección como mínimo igual a las fases.',
+      'Qué hacer: desenchufar lo sensible, cortar el general si las luces brillan de más, preguntar a vecinos (si es la cuadra, distribuidora; si es un circuito de la casa, instalador autorizado SEC), no abrir el tablero ni puentear el neutro con la tierra. Con llama: salir y Bomberos 132.',
+    ].join('\n'),
+  },
   '/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/': {
     titulo: 'Cuánto cuesta instalar paneles solares en Chile (2026)',
     contexto: [

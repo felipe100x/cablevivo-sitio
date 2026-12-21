@@ -1,0 +1,149 @@
+---
+title: "Neutro cortado: por qué el voltaje sube y baja solo"
+description: "Luces que brillan de más y equipos que se queman sin que salte nada: puede ser el neutro cortado. Síntomas, la cuenta de los 380 V y qué hacer."
+pubDate: 2026-12-21
+orden: 12
+author: "Felipe, ingeniero eléctrico (CABLE VIVO)"
+category: "fallas"
+keywords: ["neutro cortado", "voltaje sube y baja", "luces brillan mucho", "se quemaron los artefactos voltaje", "neutro suelto síntomas"]
+updatedDate: 2026-12-21
+draft: false
+humanApproved: true
+faq:
+  - q: "¿Cómo sé si es el neutro cortado y no otra falla?"
+    a: "La pista clásica es que la tensión cambia sola según lo que se prende: unas luces brillan de más y otras quedan tenues al mismo tiempo, y al encender un artefacto grande las demás luces cambian de intensidad. Si además le pasa a vecinos de la misma cuadra, la sospecha es fuerte."
+  - q: "¿Por qué no salta el automático ni el diferencial?"
+    a: "Porque el automático corta por exceso de corriente y el diferencial por fuga a tierra. Con el neutro cortado puede no haber ni lo uno ni lo otro: lo que hay es exceso de tensión en una parte de la instalación, y ninguna de las dos protecciones comunes mira eso."
+  - q: "¿Puedo puentear el neutro con la tierra para salir del paso?"
+    a: "No. La tierra de protección no es un neutro de repuesto: puentearlos pone tensión donde no debe haberla, esconde la falla y puede energizar carcasas y cañerías. La reparación es restablecer el neutro, trabajo de la distribuidora o de un instalador autorizado según dónde esté el corte."
+  - q: "¿A quién llamo, a la distribuidora o a un electricista?"
+    a: "Si el síntoma afecta a varios vecinos o parte en el empalme y el medidor, es la distribuidora: el neutro de la red y del empalme es suyo. Si solo pasa dentro de tu casa y en un circuito, lo revisa un instalador autorizado por la SEC. Ante la duda, desenchufa lo sensible y corta el general primero."
+  - q: "¿Un protector de sobretensión sirve para esto?"
+    a: "Un protector contra sobretensiones permanentes, bien elegido e instalado por un autorizado, puede cortar la alimentación cuando la tensión se va de rango por un neutro cortado. Las regletas comunes con «protección» suelen ser para transitorios cortos, no para 300 V sostenidos."
+---
+
+import Toc from '../../../components/Toc.astro';
+import SimuladorNeutro from '../../../components/SimuladorNeutro.astro';
+import ChecklistInteractivo from '../../../components/ChecklistInteractivo.astro';
+
+# Neutro cortado: por qué el voltaje sube y baja solo
+
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> si unas luces brillan de más, otras quedan tenues y la intensidad cambia sola cuando alguien prende un artefacto, sospecha del neutro. Cuando el neutro se corta o se suelta, las cargas de fases distintas quedan en serie entre los 380 V de la red y la tensión se reparte según el consumo: la casa que menos gasta puede recibir 300 V o más y quemar equipos, sin que salte el automático ni el diferencial. Desenchufa lo sensible, corta el general y llama a la distribuidora o a un instalador autorizado; no abras el tablero ni puentees el neutro con la tierra.</p>
+
+<SimuladorNeutro />
+
+<p><a class="btn-primario" href="/guias/fallas/por-que-salta-el-automatico/">Entiende qué protege (y qué no) tu tablero</a><br /><span class="meta">Sin registro</span></p>
+
+<Toc items={[{ href: "#primero-seguridad-qué-hacer-en-este-minuto", texto: "Primero seguridad: qué hacer en este minuto" }, { href: "#qué-hace-el-neutro-y-qué-pasa-cuando-falta", texto: "Qué hace el neutro y qué pasa cuando falta" }, { href: "#la-cuenta-los-380-v-que-se-reparten", texto: "La cuenta: los 380 V que se reparten" }, { href: "#síntomas-tocables-neutro-u-otra-falla", texto: "Síntomas tocables: neutro u otra falla" }, { href: "#checklist-proteger-la-casa-sin-abrir-nada", texto: "Checklist: proteger la casa sin abrir nada" }, { href: "#qué-revisa-la-distribuidora-o-el-instalador", texto: "Qué revisa la distribuidora o el instalador" }, { href: "#errores-comunes", texto: "Errores comunes" }, { href: "#preguntas-frecuentes", texto: "Preguntas frecuentes" }]} />
+
+<p class="meta">Verificado: 21 dic 2026. Fuentes: RIC N° 06 puntos 6.5 y 6.6.1 (corte omnipolar del neutro; sección del neutro de red como mínimo igual a las fases) y RIC N° 02 (corte omnipolar), SEC, Resolución Exenta N° 33.877; catto.ar y vexten.net, análisis de neutro cortado en redes de baja tensión consultados el 21 dic 2026. Verifica la norma vigente antes de decidir.</p>
+
+## Primero seguridad: qué hacer en este minuto
+
+El neutro cortado es de las fallas que más equipos queman porque no avisa con un corte: la luz sigue, pero con la tensión equivocada. Mientras decides a quién llamar, protege la casa:
+
+- **Desenchufa lo sensible ya:** televisores, computadores, consolas, cargadores, refrigerador si la tensión se ve muy alta o muy baja. Un equipo puede sobrevivir minutos a 190 V y morir en segundos a 340 V.
+- **Si las luces brillan mucho más de lo normal o cambian solas:** corta el interruptor general del tablero. Es preferible quedarse sin luz que con 300 V en los enchufes.
+- **Si hay olor a quemado, humo o un equipo echando chispas:** corta el general solo si llegas sin riesgo; si hay llama, sal y llama a Bomberos al **132**. Nunca agua sobre equipos eléctricos.
+- **Pregunta a un vecino:** si en su casa pasa lo mismo al revés (a ti te sobra luz, a él le falta), es casi seguro el neutro de la red o del empalme: llama a tu distribuidora y reporta «posible neutro cortado, tensión inestable».
+
+Lo que nunca se hace: abrir el tablero para «apretar el neutro», puentear el neutro con la tierra, seguir usando los equipos «mientras aguanten», ni cambiar el automático por uno más grande. El neutro cortado no es una falla de corriente: es de tensión.
+
+## Qué hace el neutro y qué pasa cuando falta
+
+La red que llega a tu cuadra es trifásica de **380/220 V**: entre dos fases hay 380 V y entre cada fase y el neutro, 220 V. Cada casa monofásica se conecta entre una fase y el neutro, y recibe sus 220 V porque el neutro es el punto de referencia firme que mantiene esa tensión en su lugar, prenda lo que prenda cada vecino.
+
+El neutro además es el camino de vuelta de la corriente: en un circuito de 220 V lleva la misma corriente que la fase. No es un cable «sin energía» que se pueda tratar a la ligera: es un conductor activo. Por eso la norma chilena lo trata con respeto: el RIC N° 06, punto 6.5, exige protegerlo con un interruptor de **corte omnipolar** que actúe simultáneamente sobre la fase y el neutro, y el punto 6.6.1 pide que el neutro que viene de la red pública tenga **sección como mínimo igual a la de las fases**. El RIC N° 02 define el mismo corte omnipolar para los tableros.
+
+Cuando ese neutro se corta o se suelta aguas arriba —en la red, en el empalme, en el medidor o en el tablero—, las casas de fases distintas dejan de estar cada una contra su referencia y quedan **en serie entre las dos fases**: los 380 V completos se reparten entre ellas según cuánto consume cada una. Ahí empieza el reparto desigual que quema artefactos.
+
+Distinto es el corte dentro de un solo circuito de tu casa: ese circuito deja de funcionar porque la corriente no tiene por dónde volver. Pero ojo, la fase sigue llegando, y a través de los artefactos conectados el tramo de neutro cortado puede quedar con tensión. «No funciona» no significa «sin energía».
+
+## La cuenta: los 380 V que se reparten
+
+Sin neutro, dos cargas en serie se reparten la tensión en proporción a su resistencia. La casa que más consume tiene resistencia baja y se queda con poca tensión; la que menos consume, con mucha. Con cargas resistivas de ejemplo:
+
+| Escenario | Casa A | Casa B | Resultado |
+|---|---|---|---|
+| Neutro sano | 220 V | 220 V | Normal, cada una contra el neutro |
+| Neutro cortado, cargas iguales | 190 V | 190 V | 380 V ÷ 2: luces tenues, motores no parten |
+| Neutro cortado, A consume 2.200 W y B 220 W | ≈35 V | ≈345 V | B recibe 125 V de más: equipos en riesgo |
+
+La última fila es la cuenta completa: a 220 V, una carga de 2.200 W equivale a unos 22 Ω y una de 220 W a unos 220 Ω. En serie suman 242 Ω; la corriente es 380 ÷ 242 ≈ 1,57 A. Casa A recibe 1,57 × 22 ≈ **35 V** y casa B, 1,57 × 220 ≈ **345 V**. Por eso el vecino con la estufa prendida «protege» sin querer a su casa y castiga a la del lado que solo tenía una ampolleta.
+
+Y el reparto es inestable: cada vez que alguien prende o apaga algo, cambian las resistencias y cambian las tensiones. De ahí el síntoma inconfundible: las luces suben y bajan solas, al ritmo de lo que consumen las casas conectadas. Si en tu casa el problema es al revés —la tensión cae solo cuando parte un motor lejos—, revisa la guía de [caída de tensión en cable largo](/guias/fallas/caida-de-tension-cable-largo/) y su [calculadora](/calculadoras/caida-de-tension/).
+
+## Síntomas tocables: neutro u otra falla
+
+Todo esto se observa sin abrir nada:
+
+| Lo que observas | Sospecha principal | Qué sigue |
+|---|---|---|
+| Unas luces brillan de más y otras tenues, al mismo tiempo | Neutro cortado o suelto aguas arriba | Desenchufar lo sensible, cortar general, llamar |
+| Al prender un artefacto grande, las demás luces cambian | Reparto de tensión sin neutro firme | Lo mismo: no seguir probando |
+| Al vecino le pasa lo contrario que a ti | Neutro de la red o del empalme | Distribuidora: reportar tensión inestable |
+| Se quemaron varios equipos «de la nada» y nada saltó | Sobretensión por neutro | Revisar antes de reponer equipos |
+| Un solo circuito muerto, el resto normal | Neutro (o fase) cortado en ese circuito | Instalador autorizado; no abrir |
+| Todo tenue parejo en la casa y la cuadra | Baja tensión de red, no neutro | Distribuidora; guía de caída de tensión |
+| Salta el automático al prender la estufa | Sobrecarga, no neutro | Guía de [por qué salta el automático](/guias/fallas/por-que-salta-el-automatico/) |
+| Salta el diferencial cuando llueve | Fuga a tierra, no neutro | Guía del [diferencial que salta cuando llueve](/guias/fallas/diferencial-salta-cuando-llueve/) |
+
+La pista que más dice es la combinación: tensión que **sube** en una parte y **baja** en otra, cambiando con la carga. Una baja de tensión común baja todo parejo; el neutro cortado reparte, y por eso siempre hay un lado que recibe de más.
+
+## Checklist: proteger la casa sin abrir nada
+
+<ChecklistInteractivo id="neutro-seguro" titulo="Marca cada paso, sin abrir el tablero" listo="Listo: casa protegida y falla reportada. No repongas equipos sensibles hasta que la tensión esté estable y confirmada. ✅" cierre="antes de volver a enchufar" items={[
+  { titulo: 'Desenchufé televisores, computador y cargadores', detalle: '— son los primeros en morir con sobretensión.' },
+  { titulo: 'Corté el interruptor general', detalle: 'si las luces brillaban de más o cambiaban solas.' },
+  { titulo: 'Pregunté a un vecino si le pasa lo mismo', detalle: '— si es la cuadra, es la distribuidora.' },
+  { titulo: 'Anoté síntomas y hora', detalle: '— qué brillaba, qué estaba tenue, qué se quemó.' },
+  { titulo: 'No abrí el tablero ni puenteé neutro con tierra', detalle: '— eso esconde la falla y crea otra peor.' },
+  { titulo: 'Llamé a la distribuidora o a un instalador SEC', detalle: 'según si afecta a vecinos o solo a mi casa.' },
+]} />
+
+Si se quemaron equipos por una falla de la red, guarda boletas, fotos y el número de reclamo: las distribuidoras tienen procedimientos de compensación por daños atribuibles a su red, y el registro de la hora y los síntomas es tu respaldo. Las herramientas con que un instalador verifica la tensión están en [herramientas que recomiendo](/herramientas-que-recomiendo/), con precio y fecha.
+
+## Qué revisa la distribuidora o el instalador
+
+La distribuidora revisa su lado: el neutro de la red de baja tensión, las conexiones del empalme y del medidor, donde un borne suelto o sulfatado es causa clásica. Un instalador autorizado revisa el lado de la casa: apriete y estado del neutro en el tablero, continuidad del conductor, tensión fase–neutro y neutro–tierra con carga, y que el corte general sea omnipolar como pide el RIC N° 06. La medición se hace con instrumento y con la instalación en condiciones controladas: nunca aflojando el neutro «para ver qué pasa con las luces». Si la falla se repite en el sector, un autorizado puede evaluar una protección contra sobretensiones permanentes, que corta la alimentación cuando la tensión se sale de rango.
+
+## Errores comunes
+
+- **Puentear el neutro con la tierra «para que vuelva la luz»:** la tierra de protección no debe llevar la corriente de trabajo; el puente pone tensión en carcasas y cañerías y esconde la falla real.
+- **Seguir usando los equipos porque «igual funcionan»:** a 300 V un equipo puede funcionar minutos y quemarse igual; el daño por sobretensión no siempre es instantáneo.
+- **Culpar al automático y poner uno más grande:** esta falla no es de corriente; el automático no la ve y cambiarlo no protege nada.
+- **Reponer los equipos quemados sin confirmar la tensión:** si el neutro sigue suelto, los equipos nuevos corren el mismo riesgo.
+- **Abrir el tablero a apretar bornes con la instalación energizada:** el neutro cortado puede estar con tensión; ese trabajo es de personal autorizado, con corte y verificación.
+
+## Preguntas frecuentes
+
+**¿Cómo sé si es el neutro cortado y no otra falla?**
+La pista clásica es que la tensión cambia sola según lo que se prende: unas luces brillan de más y otras quedan tenues al mismo tiempo, y al encender un artefacto grande las demás luces cambian de intensidad. Si además le pasa a vecinos de la misma cuadra, la sospecha es fuerte.
+
+**¿Por qué no salta el automático ni el diferencial?**
+Porque el automático corta por exceso de corriente y el diferencial por fuga a tierra. Con el neutro cortado puede no haber ni lo uno ni lo otro: lo que hay es exceso de tensión en una parte de la instalación, y ninguna de las dos protecciones comunes mira eso.
+
+**¿Puedo puentear el neutro con la tierra para salir del paso?**
+No. La tierra de protección no es un neutro de repuesto: puentearlos pone tensión donde no debe haberla, esconde la falla y puede energizar carcasas y cañerías. La reparación es restablecer el neutro, trabajo de la distribuidora o de un instalador autorizado según dónde esté el corte.
+
+**¿A quién llamo, a la distribuidora o a un electricista?**
+Si el síntoma afecta a varios vecinos o parte en el empalme y el medidor, es la distribuidora: el neutro de la red y del empalme es suyo. Si solo pasa dentro de tu casa y en un circuito, lo revisa un instalador autorizado por la SEC. Ante la duda, desenchufa lo sensible y corta el general primero.
+
+**¿Un protector de sobretensión sirve para esto?**
+Un protector contra sobretensiones permanentes, bien elegido e instalado por un autorizado, puede cortar la alimentación cuando la tensión se va de rango por un neutro cortado. Las regletas comunes con «protección» suelen ser para transitorios cortos, no para 300 V sostenidos.
+
+## Siguiente paso
+
+Si las luces suben y bajan solas, trata la casa como si hubiera sobretensión hasta demostrar lo contrario: desenchufa lo sensible, corta el general si el brillo es anormal y reporta con síntomas y hora. Para entender qué protege cada aparato de tu tablero sigue con [por qué salta el automático](/guias/fallas/por-que-salta-el-automatico/); si el problema es que la tensión cae con la carga en un tramo largo, la cuenta está en [caída de tensión en cable largo](/guias/fallas/caida-de-tension-cable-largo/).
+
+## Disclaimer
+
+Contenido educativo. No reemplaza el proyecto eléctrico, la placa del equipo ni la norma de tu país. El trabajo con tensión presente y dentro del tablero solo lo hace personal autorizado.
+
+## Fuentes
+
+- RIC N° 06, Pliego Técnico Normativo SEC (Resolución Exenta N° 33.877, 30 dic 2020): punto 6.5, el neutro se protege con interruptor de corte omnipolar simultáneo con la fase; punto 6.6.1, el neutro de la red pública con sección como mínimo igual a las fases (mínimo 4 mm²). Texto verificado el 21 dic 2026.
+- RIC N° 02, punto 4.7: corte omnipolar, conexión y desconexión simultánea del neutro y las fases. Verificado el 21 dic 2026.
+- catto.ar — «Fallas y seguridad en redes de distribución»: neutro cortado en baja tensión, tensiones desparejas entre viviendas y ausencia de disparo de protecciones, consultado el 21 dic 2026.
+- vexten.net — «Efectos de la pérdida de neutro en sistemas monofásicos y trifásicos»: desplazamiento del punto neutro y divisor de tensión dependiente de las cargas, consultado el 21 dic 2026.
+- Cuentas con cargas resistivas de ejemplo sobre 380/220 V: 2.200 W ≈ 22 Ω y 220 W ≈ 220 Ω en serie, corriente ≈1,57 A, tensiones ≈35 V y ≈345 V; cargas iguales, 190 V cada una.
