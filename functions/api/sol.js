@@ -45,7 +45,7 @@ export const LIMITES = {
 };
 
 // Orígenes permitidos (el widget vive solo en el sitio).
-export const ORIGENES = ['https://cablevivo.cl', 'https://cablevivo.pages.dev'];
+export const ORIGENES = ['https://cablevivo.cl', 'https://www.cablevivo.cl', 'https://cablevivo.pages.dev'];
 
 export const MSG_LIMITE_MINUTO = 'Inténtalo de nuevo en un minuto';
 export const MSG_LIMITE_SESION = 'Inténtalo de nuevo en un minuto';
