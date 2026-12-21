@@ -18,8 +18,12 @@ export async function onRequest({ request, env }) {
   if (!env || !env.SOL_KV || typeof env.SOL_KV.put !== 'function') {
     return json(503, { ok: false, error: 'envio_no_configurado', mensaje: 'El registro aún no está configurado. Inténtalo más tarde.' });
   }
-  const url = new URL(request.url);
-  if (request.method === 'GET' && url.searchParams.get('conteo') === '1') {
+  if (request.method !== 'POST') return json(405, { ok: false, error: 'metodo_no_permitido' });
+  const origen = request.headers.get('Origin') || '';
+  if (!ORIGENES.includes(origen)) return json(403, { ok: false, error: 'origen_no_permitido' });
+  let datos;
+  try { datos = await request.json(); } catch { return json(400, { ok: false, error: 'json_invalido' }); }
+  if (datos?.conteo === true) {
     let total = 0, cursor;
     do {
       const pagina = await env.SOL_KV.list({ prefix: PREFIJO, cursor });
@@ -28,11 +32,6 @@ export async function onRequest({ request, env }) {
     } while (cursor);
     return json(200, { ok: true, intenciones: total });
   }
-  if (request.method !== 'POST') return json(405, { ok: false, error: 'metodo_no_permitido' });
-  const origen = request.headers.get('Origin') || '';
-  if (!ORIGENES.includes(origen)) return json(403, { ok: false, error: 'origen_no_permitido' });
-  let datos;
-  try { datos = await request.json(); } catch { return json(400, { ok: false, error: 'json_invalido' }); }
   const email = typeof datos?.email === 'string' ? datos.email.trim().toLowerCase() : '';
   if (!EMAIL_RE.test(email) || email.length > 254) return json(400, { ok: false, error: 'email_invalido' });
   if (datos.consentimiento !== true) return json(400, { ok: false, error: 'consentimiento_faltante' });
