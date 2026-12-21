@@ -1,0 +1,130 @@
+---
+title: "Colores de cables eléctricos en Chile: fase, neutro y tierra"
+description: "Fase azul, negro o rojo, neutro blanco y tierra verde: el código RIC N° 04, la trampa del azul europeo y por qué no fiarse solo del color."
+pubDate: 2026-12-21
+orden: 13
+author: "Felipe, ingeniero eléctrico (CABLE VIVO)"
+category: "fallas"
+keywords: ["colores cables eléctricos chile", "color fase neutro tierra chile", "cable azul fase o neutro", "código colores RIC 04", "qué color es el neutro en chile"]
+updatedDate: 2026-12-21
+draft: false
+humanApproved: true
+faq:
+  - q: "¿De qué color es la fase en Chile?"
+    a: "Depende de qué fase: fase 1 azul, fase 2 negro y fase 3 rojo, según el punto 5.32 del RIC N° 04. En una casa monofásica la fase que llega al enchufe suele ser roja o azul según de qué fase de la red cuelgue el circuito."
+  - q: "¿El cable azul es neutro o fase en Chile?"
+    a: "En Chile es fase 1, con tensión. El azul como neutro es el código europeo; aplicar ese criterio en una instalación chilena es un error peligroso. El neutro chileno es blanco."
+  - q: "¿De qué color es la tierra en Chile?"
+    a: "Verde o verde con amarillo, y esos colores están reservados exclusivamente para el conductor de protección: la norma prohíbe usarlos para cualquier otra función."
+  - q: "¿Puedo conectar según el color sin medir?"
+    a: "No. El color dice qué debería ser cada conductor en una instalación bien hecha, pero reparaciones antiguas o cables reutilizados pueden no respetar el código. La identificación se confirma midiendo, con la instalación cortada y por personal autorizado."
+  - q: "¿Por qué hay cables gruesos todos negros?"
+    a: "Sobre 21 mm², si el mercado solo ofrece aislaciones monocolor, el RIC N° 04 punto 5.33 permite marcar los conductores en los extremos y cada 5 m con el color del código en vez de usar aislación de color. Un cable grueso negro puede ser fase, neutro o tierra según su marca."
+---
+
+import Toc from '../../../components/Toc.astro';
+import SimuladorColores from '../../../components/SimuladorColores.astro';
+import ChecklistInteractivo from '../../../components/ChecklistInteractivo.astro';
+
+# Colores de cables eléctricos en Chile: fase, neutro y tierra
+
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> en Chile el código es fase 1 <strong>azul</strong>, fase 2 <strong>negro</strong>, fase 3 <strong>rojo</strong>, neutro <strong>blanco</strong> y tierra de protección <strong>verde o verde/amarillo</strong> (RIC N° 04, punto 5.32). La trampa clásica es el azul: en Europa es el neutro, en Chile es una fase con tensión. Y el color solo identifica cómo debió quedar la instalación: antes de tocar, se corta y se verifica midiendo.</p>
+
+<SimuladorColores />
+
+<p><a class="btn-primario" href="/calculadoras/seccion-de-cable/">Calcula qué sección de cable necesitas</a><br /><span class="meta">Sin registro</span></p>
+
+<Toc items={[{ href: "#el-código-chileno-completo", texto: "El código chileno completo" }, { href: "#la-trampa-del-azul-europa-no-es-chile", texto: "La trampa del azul: Europa no es Chile" }, { href: "#qué-hace-cada-conductor", texto: "Qué hace cada conductor" }, { href: "#errores-comunes-que-dejan-trampas", texto: "Errores comunes que dejan trampas" }, { href: "#checklist-antes-de-creerle-a-un-color", texto: "Checklist: antes de creerle a un color" }, { href: "#preguntas-frecuentes", texto: "Preguntas frecuentes" }]} />
+
+<p class="meta">Verificado: 21 dic 2026. Fuentes: Pliego Técnico Normativo RIC N° 04 (SEC, Resolución Exenta N° 33.877, 30 dic 2020), puntos 5.30, 5.32 y 5.33; catálogo de trabajos previos al empalme de Enel con el mismo código. Verifica la norma vigente antes de decidir.</p>
+
+## El código chileno completo
+
+El punto 5.32 del RIC N° 04, el pliego de conductores y canalizaciones de la SEC, fija la identificación por color para toda instalación de consumo en Chile:
+
+| Conductor | Color en Chile | Función |
+|---|---|---|
+| Fase 1 | Azul | Lleva la tensión desde el tablero |
+| Fase 2 | Negro | Segunda fase (trifásica o circuitos distintos) |
+| Fase 3 | Rojo | Tercera fase; en casas monofásicas suele ser «la fase» |
+| Neutro y tierra de servicio | Blanco | Camino de vuelta y referencia de los 220 V |
+| Tierra de protección | Verde o verde/amarillo | Desvía la corriente de falla a tierra |
+
+Dos reglas acompañan la tabla. Primera: por seguridad, las cubiertas verdes o verde/amarillo **solo** pueden identificar conductores de protección; usar un verde como fase o neutro está prohibido. Segunda: en secciones sobre **21 mm²**, donde el mercado nacional solo ofrezca aislaciones monocolor, los conductores se marcan en los extremos y **cada 5 m** con pintura u otro método permanente, respetando el mismo código (punto 5.33). Por eso un alimentador grueso puede verse todo negro y aun así estar normado, si lleva sus marcas. Dato extra del mismo pliego (punto 5.30): las canalizaciones eléctricas no pueden ser rojas, amarillas ni azules, para no confundirse con otros servicios.
+
+## La trampa del azul: Europa no es Chile
+
+Quien aprende con tutoriales europeos llega con otro mapa en la cabeza: allá el neutro es azul y las fases son marrón, negro y gris. En Chile ese mapa mata: el azul es la fase 1, con 220 V respecto al neutro blanco. Lo mismo pasa con cables y artefactos importados, cuyos conductores internos siguen el código de su país de origen, no el chileno.
+
+La comparación que hay que tener clara:
+
+| Función | Chile (RIC N° 04) | Europa (IEC) |
+|---|---|---|
+| Fase 1 | Azul | Marrón |
+| Fase 2 | Negro | Negro |
+| Fase 3 | Rojo | Gris |
+| Neutro | Blanco | Azul |
+| Protección | Verde o verde/amarillo | Verde/amarillo |
+
+Solo coinciden el negro de la fase 2 y el verde/amarillo de protección. Todo lo demás cambia, y el cambio más peligroso es el azul. Si un video, un manual o un cable de extensión dice «azul = neutro», está hablando de otro país.
+
+## Qué hace cada conductor
+
+**Las fases (azul, negro, rojo)** traen la tensión desde el tablero. Entre una fase y el neutro hay 220 V; entre dos fases, 380 V. En una casa monofásica llega una sola fase, y su color depende de cuál de las tres fases de la red alimenta el empalme: por eso en unas casas la fase del enchufe es roja y en otras azul, y ambas pueden estar bien.
+
+**El neutro (blanco)** es el camino de vuelta y la referencia que mantiene los 220 V estables. Es un conductor activo: lleva la misma corriente que la fase y, si se corta, puede quedar con tensión a través de los artefactos conectados, como cuenta la guía de [neutro cortado](/guias/fallas/neutro-cortado-voltaje-sube-baja/). Blanco no significa inofensivo.
+
+**La tierra de protección (verde o verde/amarillo)** no lleva corriente en operación normal: está para que, si una carcasa metálica queda energizada por una falla, la corriente se vaya a tierra y el [diferencial](/guias/fallas/diferencial-salta-cuando-llueve/) corte. Si alguien la usó como neutro o fase «porque sobraba cable», esa protección desapareció y quedó una trampa para el siguiente.
+
+## Errores comunes que dejan trampas
+
+- **Tratar el azul como neutro** por costumbre europea: es la fase 1 en Chile.
+- **Usar el verde como fase o neutro** porque era el cable disponible: la norma lo reserva solo a protección.
+- **Marcar con cinta de color «más o menos»** y que la cinta se caiga: la marca debe ser permanente; si no, el próximo adivina.
+- **Reutilizar un cable de extensión importado** dentro de la canalización: sus colores internos siguen otro código y su sección puede no dar para el circuito; la cuenta de sección está en la [calculadora de sección de cable](/calculadoras/seccion-de-cable/).
+- **Creer que el blanco nunca tiene tensión:** con el neutro cortado o mal conectado, el blanco puede estar energizado.
+- **Dejar dos colores distintos para la misma función** en un mismo circuito: el color de la fase debe mantenerse en todo el recorrido.
+
+## Checklist: antes de creerle a un color
+
+<ChecklistInteractivo id="colores-verificar" titulo="Marca cada paso, sin abrir nada con tensión" listo="Listo: identificaste con el código chileno y sabes que el color no basta. El trabajo dentro de cajas y tableros es de personal autorizado. ✅" cierre="antes de dar por identificado un conductor" items={[
+  { titulo: 'Confirmé el código chileno', detalle: '— fases azul/negro/rojo, neutro blanco, tierra verde o verde/amarillo.' },
+  { titulo: 'No traté el azul como neutro', detalle: '— en Chile es fase 1; el azul-neutro es europeo.' },
+  { titulo: 'Si el cable es grueso y monocolor, busqué las marcas', detalle: '— sobre 21 mm² se marca en extremos y cada 5 m.' },
+  { titulo: 'Si los colores no calzan con el código, sospeché', detalle: '— alguien metió mano antes; no adivinar.' },
+  { titulo: 'No abrí cajas ni tablero con tensión', detalle: '— identificar de verdad se hace cortando y midiendo.' },
+  { titulo: 'Llamé a un instalador autorizado SEC', detalle: 'si hay que conectar, reparar o regularizar.' },
+]} />
+
+Si estás eligiendo cable para un circuito nuevo, el color es la mitad de la decisión: la otra mitad es la sección según corriente y largo, con la tabla del RIC N° 04 en la [calculadora de sección de cable](/calculadoras/seccion-de-cable/). Las herramientas de medición que usa un instalador están en [herramientas que recomiendo](/herramientas-que-recomiendo/), con precio y fecha.
+
+## Preguntas frecuentes
+
+**¿De qué color es la fase en Chile?**
+Depende de qué fase: fase 1 azul, fase 2 negro y fase 3 rojo, según el punto 5.32 del RIC N° 04. En una casa monofásica la fase que llega al enchufe suele ser roja o azul según de qué fase de la red cuelgue el circuito.
+
+**¿El cable azul es neutro o fase en Chile?**
+En Chile es fase 1, con tensión. El azul como neutro es el código europeo; aplicar ese criterio en una instalación chilena es un error peligroso. El neutro chileno es blanco.
+
+**¿De qué color es la tierra en Chile?**
+Verde o verde con amarillo, y esos colores están reservados exclusivamente para el conductor de protección: la norma prohíbe usarlos para cualquier otra función.
+
+**¿Puedo conectar según el color sin medir?**
+No. El color dice qué debería ser cada conductor en una instalación bien hecha, pero reparaciones antiguas o cables reutilizados pueden no respetar el código. La identificación se confirma midiendo, con la instalación cortada y por personal autorizado.
+
+**¿Por qué hay cables gruesos todos negros?**
+Sobre 21 mm², si el mercado solo ofrece aislaciones monocolor, el RIC N° 04 punto 5.33 permite marcar los conductores en los extremos y cada 5 m con el color del código en vez de usar aislación de color. Un cable grueso negro puede ser fase, neutro o tierra según su marca.
+
+## Siguiente paso
+
+Memoriza el código chileno —azul, negro y rojo fases; blanco neutro; verde tierra— y desconfía de cualquier tutorial que diga que el azul es neutro. Si los colores de tu instalación no calzan con esta tabla, no adivines: corta, no toques y llama a un instalador autorizado. Para seguir, la cuenta de qué cable comprar está en la [calculadora de sección de cable](/calculadoras/seccion-de-cable/) y el porqué de los 220 V firmes, en [neutro cortado](/guias/fallas/neutro-cortado-voltaje-sube-baja/).
+
+## Disclaimer
+
+Contenido educativo. No reemplaza el proyecto eléctrico, la placa del equipo ni la norma de tu país. El trabajo con tensión presente y dentro del tablero solo lo hace personal autorizado.
+
+## Fuentes
+
+- RIC N° 04, Pliego Técnico Normativo SEC (Resolución Exenta N° 33.877, 30 dic 2020): punto 5.32, código de colores (fase 1 azul, fase 2 negro, fase 3 rojo, neutro y tierra de servicio blanco, protección verde o verde/amarillo); punto 5.33, marcado en extremos y cada 5 m sobre 21 mm² y reserva del verde/verde-amarillo solo a protección; punto 5.30, canalizaciones sin colores rojo, amarillo ni azul. Texto verificado el 21 dic 2026.
+- Enel, catálogo de trabajos previos al empalme: mismo código de colores para conductores según norma chilena, consultado el 21 dic 2026.
+- Comparación europea IEC 60445 (neutro azul, fases marrón/negro/gris) como referencia informativa del contraste, verificada el 21 dic 2026.

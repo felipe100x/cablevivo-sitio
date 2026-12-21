@@ -113,6 +113,15 @@ export const SOL_PAGINAS = {
       'Qué hacer: desenchufar lo sensible, cortar el general si las luces brillan de más, preguntar a vecinos (si es la cuadra, distribuidora; si es un circuito de la casa, instalador autorizado SEC), no abrir el tablero ni puentear el neutro con la tierra. Con llama: salir y Bomberos 132.',
     ].join('\n'),
   },
+  '/guias/fallas/colores-cables-electricos-chile/': {
+    titulo: 'Colores de cables eléctricos en Chile: fase, neutro y tierra',
+    contexto: [
+      'Código chileno RIC N° 04 punto 5.32: fase 1 azul, fase 2 negro, fase 3 rojo, neutro y tierra de servicio blanco, tierra de protección verde o verde/amarillo. El verde/verde-amarillo está reservado solo a protección.',
+      'La trampa: en Europa el neutro es azul, pero en Chile el azul es fase 1 con tensión. El neutro chileno es blanco y es conductor activo: lleva la corriente de vuelta y puede quedar con tensión si se corta.',
+      'Sobre 21 mm², si solo hay aislaciones monocolor, los conductores se marcan en los extremos y cada 5 m con el color del código (RIC N° 04 punto 5.33): un cable grueso negro puede ser cualquier conductor según su marca.',
+      'El color identifica cómo debió quedar la instalación, no garantiza cómo quedó: reparaciones antiguas pueden no respetar el código. Identificar de verdad se hace cortando y midiendo, por personal autorizado; no abrir cajas ni tablero con tensión.',
+    ].join('\n'),
+  },
   '/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/': {
     titulo: 'Cuánto cuesta instalar paneles solares en Chile (2026)',
     contexto: [

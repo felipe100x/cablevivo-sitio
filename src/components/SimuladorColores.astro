@@ -1,0 +1,119 @@
+---
+/* Simulador colores de cables (21 dic 2026): predicción → conductor tocable.
+   Código chileno RIC N° 04 punto 5.32: fase 1 azul, fase 2 negro, fase 3
+   rojo, neutro y tierra de servicio blanco, protección verde o
+   verde/amarillo. El color identifica, no garantiza: verificar siempre. */
+const conductores = [
+  { id: 'azul', boton: '🔵 Azul', nombre: 'FASE 1 · AZUL', color: '#1D5FBF',
+    resumen: 'En Chile el azul es fase 1: lleva tensión, no es neutro',
+    texto: 'La trampa más común: en Europa el azul es el neutro, pero en Chile el RIC N° 04 lo asigna a la fase 1. Un cable azul en una instalación chilena debe tratarse como conductor con tensión hasta medir lo contrario.' },
+  { id: 'negro', boton: '⚫ Negro', nombre: 'FASE 2 · NEGRO', color: '#222222',
+    resumen: 'El negro es fase 2 en el código chileno',
+    texto: 'En instalaciones trifásicas o con circuitos de fases distintas, el negro identifica la fase 2. Ojo con cables gruesos monocolor: sobre 21 mm² la norma permite marcar los extremos en vez de aislación de color, así que un negro grueso puede ser cualquier conductor marcado.' },
+  { id: 'rojo', boton: '🔴 Rojo', nombre: 'FASE 3 · ROJO', color: '#C0392B',
+    resumen: 'El rojo es fase 3 (y en una casa monofásica, suele ser la fase)',
+    texto: 'El rojo identifica la fase 3. En muchas casas monofásicas chilenas la fase que llega al enchufe es roja, porque el circuito cuelga de esa fase de la red. Rojo nunca es neutro ni tierra en corriente alterna chilena.' },
+  { id: 'blanco', boton: '⚪ Blanco', nombre: 'NEUTRO · BLANCO', color: '#E8E4D8',
+    resumen: 'El blanco es neutro y tierra de servicio',
+    texto: 'El neutro chileno es blanco, no celeste ni azul. Es conductor activo: lleva la misma corriente de vuelta que la fase y puede quedar con tensión si se corta. Blanco no significa «sin energía».' },
+  { id: 'verde', boton: '🟢 Verde / verde-amarillo', nombre: 'PROTECCIÓN · VERDE', color: '#1E8A49',
+    resumen: 'Verde o verde/amarillo: solo tierra de protección, sin excepciones',
+    texto: 'La norma reserva el verde y el verde con amarillo exclusivamente para el conductor de protección. Usarlo como fase o neutro «porque era el cable que había» es una de las trampas más peligrosas que puede encontrar el próximo que abra esa caja.' },
+];
+---
+<section class="sc" data-simulador-colores data-oculta-arriba aria-label="Simulador educativo: colores de cables eléctricos en Chile según el RIC N° 04">
+  <p class="sc-paso"><span>1</span> Primero predice: abres una caja en Chile y hay un cable azul. ¿Qué es?</p>
+  <div class="sc-opciones" role="group" aria-label="Predicción">
+    <button type="button" data-sc-predice="neutro" aria-pressed="false">El neutro, como en Europa</button>
+    <button type="button" data-sc-predice="fase" aria-pressed="false">Una fase, con tensión</button>
+  </div>
+  <p class="sc-veredicto" data-sc-veredicto aria-live="polite"></p>
+
+  <p class="sc-paso"><span>2</span> Toca cada color y mira qué conductor es en Chile</p>
+  <div class="sc-opciones sc-colores" role="group" aria-label="Color de cable">
+    {conductores.map((c, i) => (
+      <button type="button" data-sc-conductor={i} aria-pressed={i === 0 ? 'true' : 'false'} class={i === 0 ? 'activa' : ''}>{c.boton}</button>
+    ))}
+  </div>
+
+  <svg class="sc-svg" viewBox="0 0 640 300" role="img" aria-label="Diagrama de los cinco conductores del código chileno: fase 1 azul, fase 2 negro, fase 3 rojo, neutro blanco y tierra de protección verde o verde con amarillo">
+    <rect x="18" y="24" width="604" height="196" rx="14" fill="#17343C"/>
+    <text x="320" y="52" text-anchor="middle" fill="#FFD34D" font-size="15" font-weight="800">CÓDIGO CHILENO · RIC N° 04, PUNTO 5.32</text>
+    {conductores.map((c, i) => (
+      <g>
+        <rect data-sc-barra={i} x={52 + i * 112} y="78" width="84" height="26" rx="13" fill={c.color} stroke={i === 0 ? '#FFD34D' : '#FFF8E6'} stroke-width={i === 0 ? 5 : 2}/>
+        <text x={94 + i * 112} y="132" text-anchor="middle" fill="#FFF8E6" font-size="12" font-weight="800">{['FASE 1','FASE 2','FASE 3','NEUTRO','TIERRA'][i]}</text>
+        <text x={94 + i * 112} y="150" text-anchor="middle" fill="#C9D6DA" font-size="11">{['azul','negro','rojo','blanco','verde/amar.'][i]}</text>
+      </g>
+    ))}
+    <text data-sc-nombre x="320" y="196" text-anchor="middle" fill="#FFD34D" font-size="17" font-weight="900">{conductores[0].nombre}</text>
+    <rect x="90" y="240" width="460" height="30" rx="15" fill="#EEF2F0" stroke="#7A8B93"/>
+    <text x="320" y="260" text-anchor="middle" fill="#33424A" font-size="13" font-weight="700">El color identifica, no garantiza: se verifica midiendo</text>
+  </svg>
+
+  <div class="sc-resumen" aria-live="polite">
+    <span>Este color en Chile</span>
+    <strong data-sc-resumen>{conductores[0].resumen}</strong>
+  </div>
+  <p class="sc-texto" data-sc-texto aria-live="polite">{conductores[0].texto}</p>
+  <p class="sc-micro">Código del Pliego Técnico Normativo RIC N° 04 de la SEC, punto 5.32 (Resolución Exenta N° 33.877). Sobre 21 mm², si el mercado solo ofrece aislaciones monocolor, los conductores se marcan en los extremos y cada 5 m respetando el mismo código (punto 5.33), y el verde o verde/amarillo solo puede identificar protección. Esto no es una instrucción para abrir cajas ni tableros: el color es una pista de cómo debió quedar la instalación, no una prueba de que así quedó.</p>
+  <details class="sc-porque">
+    <summary>¿Por qué en Chile el azul no es neutro como en Europa?</summary>
+    <p>Porque cada país fijó su propio código. Europa (IEC) usa azul para el neutro y marrón/negro/gris para las fases; Chile usa azul, negro y rojo para las fases 1, 2 y 3, blanco para el neutro y verde o verde/amarillo para protección. Por eso un tutorial europeo o un cable importado pueden inducir el error exacto: tratar una fase azul como si fuera neutro.</p>
+  </details>
+  <details class="sc-porque">
+    <summary>¿Puedo fiarme del color para conectar algo?</summary>
+    <p>No solo del color. Instalaciones antiguas, reparaciones mal hechas, cables reutilizados o marcados con cinta pueden no respetar el código. El color dice qué debería ser cada conductor; la verificación con instrumento, con la instalación cortada y por personal autorizado, dice qué es en realidad. Si los colores no calzan con el código, es señal de que alguien metió mano antes.</p>
+  </details>
+</section>
+<script is:inline>
+  (() => {
+    const raiz = document.querySelector('[data-simulador-colores]');
+    if (!raiz) return;
+    const datos = [
+      { nombre: 'FASE 1 · AZUL', resumen: 'En Chile el azul es fase 1: lleva tensión, no es neutro', texto: 'La trampa más común: en Europa el azul es el neutro, pero en Chile el RIC N° 04 lo asigna a la fase 1. Un cable azul en una instalación chilena debe tratarse como conductor con tensión hasta medir lo contrario.' },
+      { nombre: 'FASE 2 · NEGRO', resumen: 'El negro es fase 2 en el código chileno', texto: 'En instalaciones trifásicas o con circuitos de fases distintas, el negro identifica la fase 2. Ojo con cables gruesos monocolor: sobre 21 mm² la norma permite marcar los extremos en vez de aislación de color, así que un negro grueso puede ser cualquier conductor marcado.' },
+      { nombre: 'FASE 3 · ROJO', resumen: 'El rojo es fase 3 (y en una casa monofásica, suele ser la fase)', texto: 'El rojo identifica la fase 3. En muchas casas monofásicas chilenas la fase que llega al enchufe es roja, porque el circuito cuelga de esa fase de la red. Rojo nunca es neutro ni tierra en corriente alterna chilena.' },
+      { nombre: 'NEUTRO · BLANCO', resumen: 'El blanco es neutro y tierra de servicio', texto: 'El neutro chileno es blanco, no celeste ni azul. Es conductor activo: lleva la misma corriente de vuelta que la fase y puede quedar con tensión si se corta. Blanco no significa «sin energía».' },
+      { nombre: 'PROTECCIÓN · VERDE', resumen: 'Verde o verde/amarillo: solo tierra de protección, sin excepciones', texto: 'La norma reserva el verde y el verde con amarillo exclusivamente para el conductor de protección. Usarlo como fase o neutro «porque era el cable que había» es una de las trampas más peligrosas que puede encontrar el próximo que abra esa caja.' },
+    ];
+    const botones = [...raiz.querySelectorAll('[data-sc-conductor]')];
+    const barras = [...raiz.querySelectorAll('[data-sc-barra]')];
+    const pintar = (i) => {
+      const d = datos[i];
+      raiz.querySelector('[data-sc-nombre]').textContent = d.nombre;
+      raiz.querySelector('[data-sc-resumen]').textContent = d.resumen;
+      raiz.querySelector('[data-sc-texto]').textContent = d.texto;
+      botones.forEach((b, j) => { b.classList.toggle('activa', j === i); b.setAttribute('aria-pressed', String(j === i)); });
+      barras.forEach((b, j) => { b.setAttribute('stroke', j === i ? '#FFD34D' : '#FFF8E6'); b.setAttribute('stroke-width', j === i ? '5' : '2'); });
+    };
+    botones.forEach((b) => b.addEventListener('click', () => pintar(Number(b.dataset.scConductor))));
+    const veredicto = raiz.querySelector('[data-sc-veredicto]');
+    raiz.querySelectorAll('[data-sc-predice]').forEach((b) => b.addEventListener('click', () => {
+      raiz.querySelectorAll('[data-sc-predice]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      veredicto.textContent = b.dataset.scPredice === 'fase'
+        ? '✅ Eso es: en Chile el azul es la fase 1. El neutro chileno es blanco. Toca cada color y compáralo.'
+        : 'Ojo: eso es en Europa. En Chile el azul es fase 1, con tensión; el neutro es blanco. Toca cada color y compáralo.';
+    }));
+  })();
+</script>
+<style>
+  .sc { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
+  .sc-paso { font-weight: 700; color: #17343C; margin: .9rem 0 .6rem; }
+  .sc-paso:first-child { margin-top: 0; }
+  .sc-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .sc-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .sc-opciones button { flex: 1 1 9rem; padding: .7rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
+  .sc-opciones button.activa, .sc-opciones button[aria-pressed='true'] { background: #17343C; color: #FFD34D; }
+  .sc-opciones button:focus-visible { outline: 3px solid #075568; outline-offset: 2px; }
+  .sc-veredicto { min-height: 1.4em; color: #17343C; font-weight: 600; }
+  .sc-svg { width: 100%; height: auto; margin-top: .6rem; }
+  .sc-resumen { background: #17343C; color: #FFF8E6; border-radius: 12px; padding: .8rem 1rem; margin-top: .4rem; }
+  .sc-resumen span { display: block; font-size: .85rem; opacity: .85; }
+  .sc-resumen strong { font-size: 1.12rem; color: #FFD34D; }
+  .sc-texto { color: #22333A; }
+  .sc-micro { color: #44565E; font-size: .92rem; }
+  .sc-porque { border: 1px solid #d6dedc; border-radius: 12px; padding: .6rem .9rem; background: #fff; margin-top: .5rem; }
+  .sc-porque summary { font-weight: 700; color: #17343C; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .sc * { animation: none !important; transition: none !important; } }
+</style>

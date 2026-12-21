@@ -17,7 +17,7 @@ test('guía boleta publicada con simulador y matemática intacta', () => {
   assert.match(html, /data-checklist="boleta-lectura"/);
 });
 
-test('home dice doce guías y hub solar enlaza la pieza', () => {
-  assert.match(leer('index.html'), /doce guías con la cuenta/);
+test('home dice trece guías y hub solar enlaza la pieza', () => {
+  assert.match(leer('index.html'), /trece guías con la cuenta/);
   assert.match(leer('guias/energia-solar/index.html'), /precio-kwh-chile-leer-boleta-luz/);
 });
