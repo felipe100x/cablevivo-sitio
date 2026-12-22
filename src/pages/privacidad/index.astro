@@ -1,0 +1,80 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Migas from '../../components/Migas.astro';
+const url = new URL('/privacidad/', Astro.site).href;
+// Privacidad (22 dic 2026, preparación app Play Store): describe solo lo
+// que el sitio realmente hace, verificado en el código ese día. Lector de
+// boleta con OCR en el navegador (la foto no se sube), Sol envía la
+// pregunta a /api/sol (proxy a Gemini), sin analítica de terceros,
+// guardados locales en el propio equipo.
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Privacidad | CABLE VIVO',
+  url,
+  inLanguage: 'es-CL',
+});
+---
+<Layout
+  title="Privacidad | CABLE VIVO"
+  description="Qué datos usa CABLE VIVO: la foto de tu boleta se lee en tu equipo y no se sube, Sol responde con IA y no hay analítica de terceros."
+  canonical={url}
+  jsonLd={jsonLd}
+>
+  <Migas items={[{ name: 'Privacidad' }]} />
+  <h1>Privacidad</h1>
+  <p>
+    CABLE VIVO es un sitio educativo de Felipe Almarcegui. Esta página
+    describe, en simple, qué pasa con tus datos cuando usas el sitio o la
+    app. Última actualización: 22 de diciembre de 2026.
+  </p>
+
+  <h2>La foto de tu boleta no se sube</h2>
+  <p>
+    El <a href="/lector-boleta/">lector de boleta por foto</a> lee la imagen
+    dentro de tu propio equipo, en tu navegador. La foto no se envía a
+    ningún servidor nuestro ni de terceros, y no queda guardada en el
+    sitio. Si el lector no logra leerla, puedes escribir los datos a mano:
+    esos números también se quedan en tu equipo.
+  </p>
+
+  <h2>Sol, el asistente del sitio</h2>
+  <p>
+    Si le preguntas algo a Sol, tu pregunta y la página en la que estás se
+    envían a nuestro servidor, que la reenvía a la API de Gemini de Google
+    para generar la respuesta. No escribas datos personales en tus
+    preguntas (nombre, RUT, dirección, número de cliente): no los
+    necesitamos para responder. Sol no reemplaza a un instalador
+    autorizado.
+  </p>
+
+  <h2>Calculadoras, diagnóstico y buscador</h2>
+  <p>
+    Las calculadoras, el diagnóstico guiado y el buscador funcionan en tu
+    equipo. Algunos datos que escribes en una calculadora pueden guardarse
+    en el almacenamiento local de tu navegador para que no los pierdas al
+    volver; ese guardado vive solo en tu equipo y puedes borrarlo limpiando
+    los datos del sitio en tu navegador.
+  </p>
+
+  <h2>Sin cuentas ni analítica de terceros</h2>
+  <p>
+    No necesitas crear una cuenta para usar CABLE VIVO. El sitio no carga
+    analítica ni publicidad de terceros. Como todo sitio web, el proveedor
+    que lo aloja (Cloudflare) procesa datos técnicos de la conexión, como
+    tu dirección IP, para entregar las páginas y proteger el servicio.
+  </p>
+
+  <h2>Enlaces a otros sitios</h2>
+  <p>
+    Algunas páginas enlazan a tiendas o servicios externos (por ejemplo, en
+    <a href="/herramientas-que-recomiendo/">herramientas que recomiendo</a>).
+    Al salir de CABLE VIVO rigen las políticas de esos sitios. Si nos
+    escribes por correo o WhatsApp, usamos tus datos solo para responderte.
+  </p>
+
+  <h2>Contacto</h2>
+  <p>
+    Dudas sobre esta página: <a href="mailto:contacto@cablevivo.cl">contacto@cablevivo.cl</a>.
+  </p>
+</Layout>
