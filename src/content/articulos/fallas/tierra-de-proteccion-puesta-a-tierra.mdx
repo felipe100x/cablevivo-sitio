@@ -1,0 +1,111 @@
+---
+title: "Tierra de protección: cuántos ohm exige Chile"
+description: "El 20 ohm famoso es de la tierra de servicio. La de protección se calcula: R = tensión de seguridad / corriente de la protección. RIC N° 06 explicado."
+pubDate: 2026-12-22
+orden: 15
+updatedDate: 2026-12-22
+author: "Felipe, instalador certificado SEC clase A (CABLE VIVO)"
+category: "fallas"
+keywords: ["tierra de protección", "puesta a tierra casa Chile", "cuántos ohm puesta a tierra", "barra copperweld casa", "tierra de servicio vs protección"]
+calculator: "/calculadoras/seccion-de-cable/"
+draft: false
+humanApproved: true
+faq:
+  - q: "¿Cuántos ohm debe tener la puesta a tierra de una casa en Chile?"
+    a: "Depende de cuál tierra. La de servicio (neutro del empalme) tiene máximo 20 ohm según el RIC N° 06 punto 6.1, y hasta 80 ohm solo con las condiciones del punto 6.2. La de protección no tiene un número fijo: su resistencia no debe superar la tensión de seguridad dividida por la corriente de operación de la protección (punto 7.3), con 50 V en lugares secos y 24 V en húmedos (RIC N° 05, punto 5.8)."
+  - q: "¿Para qué sirve la tierra de protección?"
+    a: "Une las carcasas metálicas de los artefactos con el suelo mediante el conductor verde o verde/amarillo. Si un cable pelado toca la carcasa, la fuga se va por ese conductor y el diferencial de 30 mA detecta la fuga y corta. Sin tierra, la carcasa queda con tensión esperando que una persona complete el circuito."
+  - q: "¿Si tengo diferencial, necesito igual la tierra?"
+    a: "Sí. La tierra le da a la fuga un camino inmediato de baja resistencia y el diferencial pone el corte. Sin tierra, el diferencial puede recién actuar cuando la corriente pasa por una persona. Ninguno reemplaza al otro."
+  - q: "¿Cómo sé si la tierra de mi casa está buena?"
+    a: "Se mide con un telurómetro o instrumento equivalente, con certificado de calibración vigente, por un instalador autorizado, y la medición debe quedar respaldada. Señales de alerta sin medir: enchufes de dos patas sin tierra, adaptadores que anulan la tercera pata, y cosquilleo al tocar carcasas metálicas: eso último se trata como falla y se deja de usar el artefacto."
+---
+
+import Toc from '../../../components/Toc.astro';
+import SimuladorTierra from '../../../components/SimuladorTierra.astro';
+import ChecklistInteractivo from '../../../components/ChecklistInteractivo.astro';
+
+# Tierra de protección: cuántos ohm exige Chile
+
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> la tierra de protección es el camino de emergencia que lleva una fuga desde la carcasa metálica hasta el suelo, para que el diferencial corte antes de que la corriente pase por ti. Y el número que todos citan está mal citado: los <strong>20 ohm</strong> del RIC N° 06 son el máximo de la <strong>tierra de servicio</strong>; la de <strong>protección</strong> no tiene cifra fija, se calcula por circuito.</p>
+
+«Mi casa no tiene tierra y nunca ha pasado nada». Esa frase es cierta hasta el día en que un cable se pela dentro de la lavadora. La puesta a tierra es la única parte de la instalación que no hace nada visible durante años: no enciende, no suena, no aparece en la boleta. Su trabajo ocurre en el peor segundo, y si no está, ese segundo lo absorbe una persona. Esta guía separa las dos tierras que se confunden, con los valores que fija la norma chilena.
+
+<SimuladorTierra />
+
+<Toc items={[{ href: "#dos-tierras-dos-trabajos", texto: "Dos tierras, dos trabajos" }, { href: "#cuantos-ohm-exige-la-norma", texto: "Cuántos ohm exige la norma" }, { href: "#senales-de-que-tu-tierra-no-esta-o-no-sirve", texto: "Señales de que tu tierra no está o no sirve" }, { href: "#preguntas-frecuentes", texto: "Preguntas frecuentes" }]} />
+
+Última revisión: 22 de diciembre de 2026. Norma: Pliegos Técnicos Normativos RIC N° 05 y N° 06 de la SEC, dictados por la Resolución Exenta N° 33.877 del 30 de diciembre de 2020, bajo el Decreto N° 8 de 2019.
+
+## Dos tierras, dos trabajos
+
+En una casa conviven dos conexiones a tierra con funciones distintas, y mezclarlas es el origen de casi todas las confusiones.
+
+- **Tierra de servicio:** une a tierra un punto de la alimentación, normalmente el neutro en el empalme. Su trabajo es que la instalación funcione estable y que, ante una falla permanente, ningún conductor activo quede con una tensión peligrosa respecto del suelo.
+- **Tierra de protección:** une a tierra las piezas metálicas que normalmente no llevan corriente —carcasas de artefactos, tablero metálico, estructuras— mediante el conductor **verde o verde/amarillo** (el código de colores está en [colores de cables eléctricos en Chile](/guias/fallas/colores-cables-electricos-chile/)). Su trabajo es proteger personas contra tensiones de contacto peligrosas: si una falla energiza una carcasa, la fuga tiene un camino de baja resistencia que no eres tú, y la protección puede operar.
+
+Pueden compartir electrodo o tener electrodos separados, según el diseño. Lo que no pueden es faltar: el RIC N° 06 establece que toda instalación de consumo a la que le aplica el pliego debe disponer de un sistema de puesta a tierra. En viviendas, el esquema de conexión a tierra es el TN-S (neutralización), según el RIC N° 10.
+
+La pareja inseparable es el **diferencial**: la tierra le da a la fuga el camino y el diferencial de 30 mA detecta que se escapa corriente y corta. Sin tierra, el diferencial puede recién actuar cuando la fuga pasa por una persona; sin diferencial, una fuga a tierra puede circular sin que nada la corte. Cómo actúa ese corte está en [por qué salta el diferencial cuando llueve](/guias/fallas/diferencial-salta-cuando-llueve/).
+
+## Cuántos ohm exige la norma
+
+Aquí está la cuenta que casi nadie hace bien, porque hay dos respuestas:
+
+| Tierra | Qué fija el RIC N° 06 | Valor |
+|---|---|---|
+| De servicio | Punto 6.1: máximo, con tensión de conductores activos ≤ 250 V ante falla permanente | **20 Ω** |
+| De servicio, casos especiales | Punto 6.2: neutralización + corte omnipolar + diferenciales u otras protecciones definidas | hasta **80 Ω** |
+| De protección | Punto 7.3: fórmula, no cifra | **R = VS / I0** |
+
+En la fórmula de protección, **VS** es la tensión de seguridad del RIC N° 05 punto 5.8: **50 V** en lugares secos y **24 V** en lugares húmedos o mojados. **I0** es la corriente de operación de la protección del circuito o equipo protegido. Es decir, el valor admisible depende de qué protección tienes aguas arriba y de dónde está el artefacto: un baño no se juzga con el mismo número que una pieza seca.
+
+Dos advertencias honestas. Primera: que la cuenta teórica con un diferencial de 30 mA dé un techo alto no autoriza una tierra mala ni improvisada; el sistema debe medirse, mantenerse y seguir cumpliendo con el terreno seco o húmedo según la estación. Segunda: el valor no se adivina mirando la barra: se comprueba con instrumento de medición de puesta a tierra, con certificado de calibración vigente, y la medición debe quedar respaldada en registros e informe. Eso lo hace un instalador autorizado, no un multímetro común.
+
+El electrodo puede ser una o más barras enterradas, una malla de conductores desnudos o la enfierradura de fundaciones que cumpla las condiciones del pliego. Los electrodos y conductores desnudos enterrados deben ser de cobre, y la camarilla de registro debe quedar accesible para poder medir.
+
+<ChecklistInteractivo id="tierra-casa" titulo="Revisa tu tierra sin abrir nada: 5 señales" listo="Listo: si alguna señal salió mala, el paso siguiente es medición con instalador autorizado, no un puente casero. ✅" cierre="antes de darla por buena" items={[
+  { titulo: "Mis enchufes tienen tercera pata y no uso adaptadores que la anulen.", detalle: "El adaptador que elimina la pata de tierra deja la carcasa sin su camino de emergencia." },
+  { titulo: "Ningún artefacto metálico me da cosquilleo al tocarlo.", detalle: "Cosquilleo en lavadora, refrigerador o cocina es señal de fuga: se deja de usar y se revisa, no se acostumbra uno." },
+  { titulo: "Sé dónde está la camarilla de registro y está accesible.", detalle: "Si quedó bajo un radier o tapada, nadie podrá medir la puesta a tierra cuando corresponda." },
+  { titulo: "El diferencial corta al apretar su botón de prueba.", detalle: "La prueba del botón verifica el mecanismo; la tierra se verifica midiendo, son dos comprobaciones distintas." },
+  { titulo: "Nadie puenteó el neutro con la tierra en un enchufe.", detalle: "Ese puente casero puede dejar carcasas con tensión si el neutro falla. La unión válida se hace donde define la norma." },
+]} />
+
+## Señales de que tu tierra no está o no sirve
+
+Sin medir, hay pistas que justifican pedir una revisión:
+
+- **Cosquilleo o «patada» leve** al tocar lavadora, refrigerador, cocina o llave metálica: trátalo como falla, deja de usar el artefacto y llama a un instalador autorizado. Si hay llama o humo, sal y llama a Bomberos al 132.
+- **Enchufes antiguos de dos patas** o con la tercera pata cortada: ese circuito no tiene conductor de protección llegando al artefacto.
+- **Diferencial que salta seguido** sin causa clara: puede ser una fuga real buscando camino; no se soluciona subiendo la sensibilidad ni puenteando.
+- **Barra suelta, conductor cortado o camarilla inaccesible** tras una ampliación: la tierra existió, pero ya no está conectada.
+
+Y el error que más daño hace: **puentear neutro y tierra en el enchufe** «para que tenga tierra». Si el neutro se corta —la falla de [neutro cortado: el voltaje sube y baja solo](/guias/fallas/neutro-cortado-voltaje-sube-baja/)— las carcasas unidas a ese puente quedan con tensión. La tierra falsa es peor que saber que no hay tierra, porque da confianza sin protección.
+
+## Preguntas frecuentes
+
+**¿Cuántos ohm debe tener la puesta a tierra de una casa en Chile?**
+La de servicio: máximo 20 Ω (RIC N° 06, punto 6.1), hasta 80 Ω solo con las condiciones del punto 6.2. La de protección: sin cifra fija, R = VS / I0 (punto 7.3), con VS de 50 V en seco y 24 V en húmedo (RIC N° 05, punto 5.8).
+
+**¿Para qué sirve la tierra de protección?**
+Para que una fuga a una carcasa metálica se vaya por el conductor verde/amarillo a tierra y el diferencial corte, en vez de que la corriente pase por la persona que toca el artefacto.
+
+**¿Si tengo diferencial, necesito igual la tierra?**
+Sí: la tierra da el camino inmediato a la fuga y el diferencial pone el corte. Ninguno reemplaza al otro.
+
+**¿Cómo sé si la tierra de mi casa está buena?**
+Midiendo con instrumento calibrado, por instalador autorizado, con registro de la medición. Las señales sin medir (tercera pata, cosquilleo, camarilla accesible) están en la lista de esta guía.
+
+## Fuentes y fecha de verificación
+
+Verificado el 22 de diciembre de 2026:
+
+- Pliego Técnico Normativo RIC N° 06 (puesta a tierra y enlace equipotencial), SEC, Resolución Exenta N° 33.877 del 30-12-2020, bajo el Decreto N° 8 de 2019: punto 6.1 (tierra de servicio ≤ 20 Ω, conductores activos ≤ 250 V ante falla permanente), punto 6.2 (hasta 80 Ω con condiciones), punto 7.3 (R = VS / I0 para protección), obligación de disponer de sistema de puesta a tierra.
+- Pliego Técnico Normativo RIC N° 05, punto 5.8: tensión de seguridad máxima 50 V CA en lugares secos y 24 V CA en lugares húmedos o mojados.
+- RIC N° 10: en viviendas el esquema de conexión a tierra es TN-S (neutralización).
+- Guías técnicas consultadas el 22-12-2026 que citan los puntos anteriores: https://www.hcys.cl/puesta-a-tierra-ric-06/ , https://www.ghmcivil.com/blog/instalaciones/puesta-a-tierra-vivienda/ , https://afiempresas.cl/blog/puesta-a-tierra-que-es/ y https://chileelectrico.cl/blog/puesta-a-tierra-malla-a-tierra-casa/
+
+## Disclaimer
+
+Contenido educativo. Medir, modificar o construir una puesta a tierra es trabajo de instalador autorizado SEC con instrumento calibrado. Si un artefacto da cosquilleo, deja de usarlo y pide revisión; con llama o humo, sal y llama a Bomberos al 132. Última revisión: 22 de diciembre de 2026.

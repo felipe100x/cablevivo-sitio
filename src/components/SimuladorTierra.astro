@@ -1,0 +1,119 @@
+---
+/* Simulador tierra de protección (22 dic 2026): predicción → escenario.
+   RIC N° 06 (SEC, Res. Ex. N° 33.877): tierra de servicio ≤20 Ω (6.1,
+   hasta 80 Ω con condiciones del 6.2); tierra de protección sin número
+   fijo: R = VS / I0 (7.3), VS 50 V seco / 24 V húmedo (RIC N° 05, 5.8). */
+const escenarios = [
+  { id: 'buena', boton: '✅ Falla con tierra y diferencial', nombre: 'CON TIERRA + DIFERENCIAL 30 mA',
+    resumen: 'La fuga se va por el cable verde y el diferencial corta',
+    texto: 'Un cable pelado toca la carcasa de la lavadora. Como la carcasa está unida por el conductor verde/amarillo a la puesta a tierra, la corriente de fuga tiene un camino de baja resistencia que no eres tú. El diferencial detecta que se escapan más de 30 mA y corta el circuito. La tierra le da el camino; el diferencial pone el corte.' },
+  { id: 'sin', boton: '⚠️ Falla sin tierra', nombre: 'SIN TIERRA: LA CARCASA ESPERA',
+    resumen: 'Sin tierra, la carcasa queda con tensión esperando una mano',
+    texto: 'La misma falla sin conductor de protección: la carcasa metálica queda energizada y nada corta, porque la fuga no tiene por dónde irse. El circuito se completa cuando alguien toca la lavadora y, a la vez, una llave, el piso mojado u otra masa. Ahí la persona pasa a ser el cable a tierra. Por eso una casa sin tierra puede «funcionar» años y ser peligrosa igual.' },
+  { id: 'servicio', boton: '🏠 Tierra de servicio (neutro)', nombre: 'TIERRA DE SERVICIO · MÁX 20 Ω',
+    resumen: 'El 20 Ω famoso es de la tierra de servicio, no de la de protección',
+    texto: 'La tierra de servicio une el neutro del empalme con el suelo para que la instalación funcione estable. El RIC N° 06 punto 6.1 le fija máximo 20 Ω, y hasta 80 Ω solo en casos definidos del punto 6.2 (neutralización, corte omnipolar y diferenciales, entre otras condiciones). Citar «20 ohm» para todo mezcla dos tierras distintas.' },
+  { id: 'proteccion', boton: '🧮 Tierra de protección (cuenta)', nombre: 'PROTECCIÓN · R = VS / I0',
+    resumen: 'La de protección no tiene número fijo: se calcula por circuito',
+    texto: 'El RIC N° 06 punto 7.3 da una fórmula, no una cifra: la resistencia de la tierra de protección no debe superar la tensión de seguridad dividida por la corriente de operación de la protección. La tensión de seguridad (RIC N° 05, punto 5.8) es 50 V en lugares secos y 24 V en húmedos o mojados. Con un diferencial de 30 mA la cuenta teórica da un techo alto, pero eso no autoriza una tierra mala: el valor real lo mide un instalador autorizado y debe mantenerse en el tiempo.' },
+];
+---
+<section class="st" data-simulador-tierra data-oculta-arriba aria-label="Simulador educativo: tierra de protección y puesta a tierra en Chile según el RIC N° 06">
+  <p class="st-paso"><span>1</span> Primero predice: ¿la norma chilena exige 20 ohm para toda puesta a tierra?</p>
+  <div class="st-opciones" role="group" aria-label="Predicción">
+    <button type="button" data-st-predice="todo" aria-pressed="false">Sí, 20 Ω para todo</button>
+    <button type="button" data-st-predice="servicio" aria-pressed="false">No: 20 Ω es solo la de servicio</button>
+  </div>
+  <p class="st-veredicto" data-st-veredicto aria-live="polite"></p>
+
+  <p class="st-paso"><span>2</span> Toca cada escenario y mira por dónde se va la falla</p>
+  <div class="st-opciones" role="group" aria-label="Escenario">
+    {escenarios.map((e, i) => (
+      <button type="button" data-st-escenario={i} aria-pressed={i === 0 ? 'true' : 'false'} class={i === 0 ? 'activa' : ''}>{e.boton}</button>
+    ))}
+  </div>
+
+  <svg class="st-svg" viewBox="0 0 640 320" role="img" aria-label="Diagrama: fase con falla toca la carcasa de una lavadora; el conductor verde amarillo lleva la fuga a la barra de puesta a tierra enterrada y el diferencial de 30 miliamperes corta el circuito">
+    <rect x="18" y="20" width="604" height="224" rx="14" fill="#17343C"/>
+    <text x="320" y="48" text-anchor="middle" fill="#FFD34D" font-size="15" font-weight="800">FALLA EN LA LAVADORA: ¿POR DÓNDE SE VA LA CORRIENTE?</text>
+    <rect x="70" y="84" width="120" height="120" rx="10" fill="#EEF2F0" stroke="#7A8B93" stroke-width="3"/>
+    <circle cx="130" cy="140" r="34" fill="#BFD9DE" stroke="#17343C" stroke-width="3"/>
+    <text x="130" y="76" text-anchor="middle" fill="#FFF8E6" font-size="12" font-weight="800">LAVADORA</text>
+    <text x="130" y="222" text-anchor="middle" fill="#C9D6DA" font-size="11">carcasa metálica</text>
+    <path d="M70 104 L34 104" stroke="#C0392B" stroke-width="6" stroke-linecap="round"/>
+    <text x="34" y="94" fill="#FF9B8A" font-size="11" font-weight="800">FASE</text>
+    <text x="196" y="110" fill="#FF9B8A" font-size="12" font-weight="800">⚡ cable pelado</text>
+    <text x="196" y="128" fill="#FF9B8A" font-size="12" font-weight="800">toca la carcasa</text>
+    <path data-st-verde d="M190 190 L420 190 L420 232" fill="none" stroke="#2ECC71" stroke-width="7" stroke-linecap="round"/>
+    <text x="300" y="180" text-anchor="middle" fill="#8FE3B0" font-size="12" font-weight="800">VERDE/AMARILLO → FUGA A TIERRA</text>
+    <rect x="452" y="84" width="132" height="86" rx="10" fill="#FFF8E6" stroke="#F5B301" stroke-width="3"/>
+    <text x="518" y="118" text-anchor="middle" fill="#17343C" font-size="13" font-weight="900">DIFERENCIAL</text>
+    <text x="518" y="140" text-anchor="middle" fill="#17343C" font-size="13" font-weight="700">30 mA · corta</text>
+    <path d="M384 232 L456 232 M420 232 L420 262" stroke="#D4A017" stroke-width="6" stroke-linecap="round"/>
+    <text x="420" y="282" text-anchor="middle" fill="#33424A" font-size="12" font-weight="800">barra / malla enterrada</text>
+    <text data-st-nombre x="320" y="312" text-anchor="middle" fill="#17343C" font-size="16" font-weight="900">{escenarios[0].nombre}</text>
+  </svg>
+
+  <div class="st-resumen" aria-live="polite">
+    <span>Este escenario</span>
+    <strong data-st-resumen>{escenarios[0].resumen}</strong>
+  </div>
+  <p class="st-texto" data-st-texto aria-live="polite">{escenarios[0].texto}</p>
+  <p class="st-micro">Pliego Técnico Normativo RIC N° 06 de la SEC (puesta a tierra y enlace equipotencial, Resolución Exenta N° 33.877): tierra de servicio máximo 20 Ω (punto 6.1; hasta 80 Ω con las condiciones del 6.2) y tierra de protección según R = VS / I0 (punto 7.3), con VS de 50 V en seco y 24 V en húmedo (RIC N° 05, punto 5.8). Esto no es una instrucción para medir ni modificar tu puesta a tierra: se comprueba con instrumento calibrado por instalador autorizado.</p>
+  <details class="st-porque">
+    <summary>¿Si tengo diferencial, igual necesito tierra?</summary>
+    <p>Sí. Trabajan juntos: la tierra le da a la fuga un camino inmediato y de baja resistencia, y el diferencial detecta esa fuga y corta. Sin tierra, el diferencial puede recién actuar cuando la corriente pasa por una persona. Y una tierra sin diferencial puede dejar una fuga circulando sin que nada la corte. Ninguno reemplaza al otro.</p>
+  </details>
+  <details class="st-porque">
+    <summary>¿Puedo puentear el neutro con la tierra en un enchufe?</summary>
+    <p>No. Ese puente casero deja la carcasa unida al neutro: si el neutro se corta o se invierte, las carcasas quedan con tensión, y además puede esconder fallas del diferencial. La unión entre neutro y tierra, cuando el esquema la contempla (neutralización TN-S en viviendas), se hace en el punto que define la norma, antes del diferencial y por instalador autorizado, no en cada enchufe.</p>
+  </details>
+</section>
+<script is:inline>
+  (() => {
+    const raiz = document.querySelector('[data-simulador-tierra]');
+    if (!raiz) return;
+    const datos = [
+      { nombre: 'CON TIERRA + DIFERENCIAL 30 mA', resumen: 'La fuga se va por el cable verde y el diferencial corta', texto: 'Un cable pelado toca la carcasa de la lavadora. Como la carcasa está unida por el conductor verde/amarillo a la puesta a tierra, la corriente de fuga tiene un camino de baja resistencia que no eres tú. El diferencial detecta que se escapan más de 30 mA y corta el circuito. La tierra le da el camino; el diferencial pone el corte.' },
+      { nombre: 'SIN TIERRA: LA CARCASA ESPERA', resumen: 'Sin tierra, la carcasa queda con tensión esperando una mano', texto: 'La misma falla sin conductor de protección: la carcasa metálica queda energizada y nada corta, porque la fuga no tiene por dónde irse. El circuito se completa cuando alguien toca la lavadora y, a la vez, una llave, el piso mojado u otra masa. Ahí la persona pasa a ser el cable a tierra. Por eso una casa sin tierra puede «funcionar» años y ser peligrosa igual.' },
+      { nombre: 'TIERRA DE SERVICIO · MÁX 20 Ω', resumen: 'El 20 Ω famoso es de la tierra de servicio, no de la de protección', texto: 'La tierra de servicio une el neutro del empalme con el suelo para que la instalación funcione estable. El RIC N° 06 punto 6.1 le fija máximo 20 Ω, y hasta 80 Ω solo en casos definidos del punto 6.2 (neutralización, corte omnipolar y diferenciales, entre otras condiciones). Citar «20 ohm» para todo mezcla dos tierras distintas.' },
+      { nombre: 'PROTECCIÓN · R = VS / I0', resumen: 'La de protección no tiene número fijo: se calcula por circuito', texto: 'El RIC N° 06 punto 7.3 da una fórmula, no una cifra: la resistencia de la tierra de protección no debe superar la tensión de seguridad dividida por la corriente de operación de la protección. La tensión de seguridad (RIC N° 05, punto 5.8) es 50 V en lugares secos y 24 V en húmedos o mojados. Con un diferencial de 30 mA la cuenta teórica da un techo alto, pero eso no autoriza una tierra mala: el valor real lo mide un instalador autorizado y debe mantenerse en el tiempo.' },
+    ];
+    const botones = [...raiz.querySelectorAll('[data-st-escenario]')];
+    const pintar = (i) => {
+      const d = datos[i];
+      raiz.querySelector('[data-st-nombre]').textContent = d.nombre;
+      raiz.querySelector('[data-st-resumen]').textContent = d.resumen;
+      raiz.querySelector('[data-st-texto]').textContent = d.texto;
+      botones.forEach((b, j) => { b.classList.toggle('activa', j === i); b.setAttribute('aria-pressed', String(j === i)); });
+    };
+    botones.forEach((b) => b.addEventListener('click', () => pintar(Number(b.dataset.stEscenario))));
+    const veredicto = raiz.querySelector('[data-st-veredicto]');
+    raiz.querySelectorAll('[data-st-predice]').forEach((b) => b.addEventListener('click', () => {
+      raiz.querySelectorAll('[data-st-predice]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      veredicto.textContent = b.dataset.stPredice === 'servicio'
+        ? '✅ Eso es: los 20 Ω son de la tierra de servicio. La de protección se calcula caso a caso. Toca los escenarios.'
+        : 'Ojo: el 20 Ω es solo de la tierra de servicio. La de protección no tiene número fijo: se calcula. Toca los escenarios.';
+    }));
+  })();
+</script>
+<style>
+  .st { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
+  .st-paso { font-weight: 700; color: #17343C; margin: .9rem 0 .6rem; }
+  .st-paso:first-child { margin-top: 0; }
+  .st-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .st-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .st-opciones button { flex: 1 1 10rem; padding: .7rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
+  .st-opciones button.activa, .st-opciones button[aria-pressed='true'] { background: #17343C; color: #FFD34D; }
+  .st-opciones button:focus-visible { outline: 3px solid #075568; outline-offset: 2px; }
+  .st-veredicto { min-height: 1.4em; color: #17343C; font-weight: 600; }
+  .st-svg { width: 100%; height: auto; margin-top: .6rem; }
+  .st-resumen { background: #17343C; color: #FFF8E6; border-radius: 12px; padding: .8rem 1rem; margin-top: .4rem; }
+  .st-resumen span { display: block; font-size: .85rem; opacity: .85; }
+  .st-resumen strong { font-size: 1.12rem; color: #FFD34D; }
+  .st-texto { color: #22333A; }
+  .st-micro { color: #44565E; font-size: .92rem; }
+  .st-porque { border: 1px solid #d6dedc; border-radius: 12px; padding: .6rem .9rem; background: #fff; margin-top: .5rem; }
+  .st-porque summary { font-weight: 700; color: #17343C; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .st * { animation: none !important; transition: none !important; } }
+</style>

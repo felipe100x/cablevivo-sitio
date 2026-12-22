@@ -131,6 +131,15 @@ export const SOL_PAGINAS = {
       'Termostato (estufa oleoeléctrica, termo, horno) corta al llegar a temperatura: la cuenta a plena potencia es el techo. Refrigerador: el compresor parte y para, su etiqueta declara kWh al mes; watts por 24 horas es cifra falsa. Enel publica tabla referencial con $236/kWh promedio feb 2026.',
     ].join('\n'),
   },
+  '/guias/fallas/tierra-de-proteccion-puesta-a-tierra/': {
+    titulo: 'Tierra de protección: cuántos ohm exige Chile',
+    contexto: [
+      'Dos tierras: la de servicio une el neutro del empalme a tierra (RIC N° 06 punto 6.1: máximo 20 ohm; hasta 80 ohm solo con las condiciones del punto 6.2) y la de protección une las carcasas metálicas por el conductor verde o verde/amarillo.',
+      'La tierra de protección no tiene cifra fija: R = VS / I0 (RIC N° 06 punto 7.3), con tensión de seguridad VS de 50 V en lugares secos y 24 V en húmedos o mojados (RIC N° 05 punto 5.8) e I0 corriente de operación de la protección.',
+      'Tierra y diferencial trabajan juntos: la tierra da el camino a la fuga y el diferencial de 30 mA corta. Sin tierra, la carcasa queda con tensión esperando que una persona complete el circuito.',
+      'Nunca puentear neutro con tierra en un enchufe: si el neutro se corta, las carcasas quedan con tensión. Cosquilleo en un artefacto metálico es falla: dejar de usar y llamar instalador autorizado SEC; con llama, Bomberos 132.',
+    ].join('\n'),
+  },
   '/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/': {
     titulo: 'Cuánto cuesta instalar paneles solares en Chile (2026)',
     contexto: [
