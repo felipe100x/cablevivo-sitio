@@ -477,6 +477,72 @@ const sintomas = [
       },
     },
   },
+  {
+    id: 'corte-total',
+    boton: '🌑 Sin luz en toda la casa',
+    resumen: 'Corte total: ¿es tu casa o la distribuidora?',
+    preguntas: [
+      { texto: '¿A los vecinos también se les cortó?', opciones: [
+        { texto: 'Sí, la cuadra o el edificio entero', etiqueta: 'red' },
+        { texto: 'No, solo mi casa', etiqueta: 'casa' },
+        { texto: 'No sé todavía', etiqueta: 'defecto' },
+      ]},
+      { texto: 'En el tablero, ¿hay alguna palanca bajada? Solo mira, sin abrir.', opciones: [
+        { texto: 'Sí, una o más palancas abajo', etiqueta: 'proteccion' },
+        { texto: 'Nada está bajado', etiqueta: 'empalme' },
+      ]},
+      { texto: '¿Hay olor a quemado, chispas o cables caídos en la calle?', opciones: [
+        { texto: 'Sí', etiqueta: 'peligro' },
+        { texto: 'No', etiqueta: 'defecto' },
+      ]},
+    ],
+    prioridad: ['peligro', 'red', 'proteccion', 'empalme', 'casa', 'defecto'],
+    resultados: {
+      peligro: {
+        causa: 'Corte total con olor a quemado, chispas o cables caídos ya no es un corte común: puede haber una falla franca en tu instalación o en la red, con riesgo de incendio o electrocución.',
+        peligro: 'Alto', nivel: 'alto',
+        hacer: ['Si hay humo o llama, o cables caídos tocando el suelo: aléjate, sal si estás dentro y llama a Bomberos al 132.', 'Avisa a tu distribuidora eléctrica del cable caído o las chispas en la calle.', 'Si el olor viene de tu tablero y puedes hacerlo sin acercarte a humo ni llama, corta el general moviendo solo la palanca y llama a un instalador autorizado SEC.'],
+        noHacer: ['No toques cables caídos ni te acerques: pueden estar con tensión aunque no echen chispas.', 'No eches agua sobre un punto eléctrico con humo o llama.', 'No abras el tablero ni el empalme.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+      red: {
+        causa: 'Si la cuadra entera está sin luz, la falla está en la red de distribución, fuera de tu casa: tu tablero no puede arreglarla.',
+        peligro: 'Bajo', nivel: 'bajo',
+        hacer: ['Reporta el corte a tu distribuidora eléctrica (el número viene en tu boleta) y pregunta por la hora de reposición.', 'Desenchufa lo sensible —televisor, computador, refrigerador— para protegerlo del retorno de la energía.', 'Deja una luz prendida para darte cuenta cuando vuelva, y anota la hora del corte.'],
+        noHacer: ['No toques el empalme ni el medidor: son de la distribuidora.', 'No conectes un generador a la instalación de la casa sin un sistema de transferencia hecho por un instalador autorizado: puede energizar la red y electrocutar a quien la repara.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+      proteccion: {
+        causa: 'Solo tu casa y con una palanca abajo: actuó una protección. El automático salta por sobrecarga o cortocircuito y el diferencial por fuga a tierra; si cayó el general, la falla es de toda la casa.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Desenchufa lo de alto consumo y sube la palanca una sola vez.', 'Si vuelve a saltar, déjala bajada: la falla sigue ahí y cada rearme es un riesgo.', 'Si saltó el diferencial ancho con botón TEST, baja los automáticos y súbelos de a uno para encontrar el circuito con la fuga.', 'Llama a un instalador autorizado SEC con el dato de qué palanca saltó.'],
+        noHacer: ['No subas la palanca repetidamente «a ver si aguanta».', 'No cambies la protección por una de más amperios.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+        guia2: { href: '/guias/fallas/diferencial-salta-cuando-llueve/', titulo: 'El diferencial salta cuando llueve: cómo encontrar la fuga' },
+      },
+      empalme: {
+        causa: 'Solo tu casa, corte total y nada bajado en el tablero: la corriente no está llegando a tu tablero. La sospecha es el empalme o el medidor, que son de la distribuidora, o la conexión general de entrada.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Llama a tu distribuidora eléctrica y reporta: sin luz solo en tu casa y ninguna palanca bajada. Ese dato acorta la visita.', 'Desenchufa lo sensible mientras tanto.', 'Si la distribuidora descarta su parte, llama a un instalador autorizado SEC.'],
+        noHacer: ['No toques el medidor ni el empalme: es de la distribuidora y manipularlo es ilegal.', 'No abras el tablero.', 'No puentees nada para «sacar luz» de un vecino.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+      casa: {
+        causa: 'Corte total solo en tu casa: o actuó una protección de tu tablero o no llega corriente desde el empalme. La palanca bajada distingue los dos casos sin abrir nada.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Mira el tablero sin abrirlo: busca la palanca bajada.', 'Si hay una abajo, desenchufa lo de alto consumo y súbela una sola vez; si vuelve a saltar, déjala bajada.', 'Si nada está bajado, llama a tu distribuidora: puede ser el empalme o el medidor.'],
+        noHacer: ['No fuerces rearmes repetidos.', 'No toques el medidor ni el empalme.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+      defecto: {
+        causa: 'Un corte total se ordena con dos datos: si le pasa a los vecinos es la distribuidora; si es solo tu casa, mira si hay una palanca bajada en tu tablero.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Pregunta a un vecino o mira si la cuadra tiene luz.', 'Mira tu tablero sin abrirlo y busca palancas bajadas.', 'Según eso: distribuidora si es la cuadra o nada está bajado; instalador autorizado SEC si una protección vuelve a saltar.'],
+        noHacer: ['No toques cables caídos, el medidor ni el empalme.', 'No conectes generadores a la casa sin sistema de transferencia autorizado.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+    },
+  },
 ];
 ---
 <section class="dg" data-diagnostico data-oculta-arriba aria-label="Diagnóstico guiado de fallas eléctricas: elige tu síntoma y responde dos o tres preguntas">
@@ -547,6 +613,20 @@ const sintomas = [
         deriva.append(a2);
       }
       caja.append(deriva);
+      const compartir = el('p', 'dg-compartir');
+      const resumen = 'Diagnóstico CABLE VIVO — ' + actual.boton.replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/, '') + '. Causa probable: ' + r.causa + ' Nivel de peligro: ' + r.peligro + '. Guía: https://cablevivo.cl' + r.guia.href + ' (causa probable, no diagnóstico cerrado; nunca abrir el tablero).';
+      const bWa = el('a', 'dg-compartir-btn', 'Compartir por WhatsApp');
+      bWa.href = 'https://wa.me/?text=' + encodeURIComponent(resumen);
+      bWa.target = '_blank'; bWa.rel = 'noopener';
+      const bCopiar = el('button', 'dg-compartir-btn', 'Copiar resumen para el instalador');
+      bCopiar.type = 'button';
+      bCopiar.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(resumen); bCopiar.textContent = '✓ Resumen copiado'; }
+        catch { bCopiar.textContent = 'No se pudo copiar: selecciona el texto del resultado'; }
+      });
+      compartir.append(bWa, bCopiar);
+      compartir.append(el('small', '', ' Sin datos personales: solo síntoma, causa probable, peligro y guía.'));
+      caja.append(compartir);
       caja.append(el('p', 'dg-micro', 'Esto es una causa probable según tus respuestas, no un diagnóstico cerrado: la confirmación se hace midiendo, y el trabajo con tensión lo hace un instalador autorizado SEC. Nunca abras el tablero: solo se mueven las palancas.'));
       zonaResultado.append(caja);
       zonaResultado.hidden = false;
@@ -627,6 +707,8 @@ const sintomas = [
   .dg-sintomas button.activa, .dg-sintomas button[aria-pressed='true'] { background: #17343C; }
   .dg-sintomas button.activa strong, .dg-sintomas button[aria-pressed='true'] strong { color: #FFD34D; }
   .dg-sintomas button.activa small, .dg-sintomas button[aria-pressed='true'] small { color: #FFF8E6; }
+  .dg-compartir { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .9rem 0 0; }
+  .dg-compartir-btn { display: inline-grid; place-items: center; min-height: 48px; padding: .6rem .9rem; border: 2px solid #17343C; border-radius: 12px; background: #17343C; color: #FFD34D; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
   .dg-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
   :global(.dg-opciones button) { flex: 1 1 12rem; padding: .8rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; min-height: 52px; font: inherit; color: #17343C; }
   :global(.dg-opciones button:hover) { background: rgba(255, 212, 0, .25); }

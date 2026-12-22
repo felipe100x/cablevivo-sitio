@@ -20,6 +20,10 @@ const faq = [
     respuesta: 'Una vez, después de desenchufar lo del circuito afectado. Si vuelve a saltar, no la subas de nuevo: la falla sigue ahí y cada rearme es un riesgo. Deja ese circuito bajado y llama a un instalador autorizado SEC.',
   },
   {
+    pregunta: 'Se cortó la luz en toda la casa, ¿es mi casa o la distribuidora?',
+    respuesta: 'Si a los vecinos también se les cortó, es la red: reporta a tu distribuidora eléctrica, cuyo número viene en tu boleta. Si es solo tu casa, mira el tablero sin abrirlo: una palanca bajada dice que actuó una protección; si nada está bajado, la corriente no llega a tu tablero y la sospecha es el empalme o el medidor, que son de la distribuidora. Nunca toques el medidor ni el empalme.',
+  },
+  {
     pregunta: '¿Este diagnóstico reemplaza a un instalador?',
     respuesta: 'No. Entrega una causa probable según tus respuestas y qué hacer sin abrir nada. La confirmación se hace midiendo en terreno, y el trabajo con tensión presente solo lo hace personal autorizado.',
   },
@@ -34,7 +38,7 @@ const jsonLd = JSON.stringify({
     {
       '@type': 'WebPage',
       name: '¿Qué te pasa? Diagnóstico guiado de fallas eléctricas | CABLE VIVO',
-      description: 'Salta el diferencial, salta el automático, el enchufe se calienta, las luces suben y bajan, el motor zumba, sin luz en parte de la casa o cosquilleo al tocar: responde 2 o 3 preguntas y recibe la causa probable, el nivel de peligro y qué hacer sin abrir el tablero.',
+      description: 'Salta el diferencial, salta el automático, el enchufe se calienta, las luces suben y bajan, el motor zumba, sin luz en parte o en toda la casa o cosquilleo al tocar: responde 2 o 3 preguntas y recibe la causa probable, el nivel de peligro y qué hacer sin abrir el tablero.',
       url,
       inLanguage: 'es-CL',
     },
@@ -51,10 +55,10 @@ const jsonLd = JSON.stringify({
 ---
 <Layout
   title="¿Qué te pasa? Diagnóstico guiado de fallas eléctricas | CABLE VIVO"
-  description="Salta el diferencial o el automático, el enchufe se calienta, las luces suben y bajan, el motor zumba, sin luz en parte de la casa o cosquilleo al tocar: toca tu síntoma, responde 2 o 3 preguntas y recibe la causa probable, el peligro y qué hacer sin abrir el tablero."
+  description="Salta el diferencial o el automático, el enchufe se calienta, las luces suben y bajan, el motor zumba, sin luz en parte o en toda la casa o cosquilleo al tocar: toca tu síntoma, responde 2 o 3 preguntas y recibe la causa probable, el peligro y qué hacer sin abrir el tablero."
   canonical={url}
   image={new URL('/og/og-diagnostico.webp', Astro.site).href}
-  keywords={['diagnóstico fallas eléctricas', 'salta el diferencial', 'salta el automático', 'enchufe se calienta', 'sin luz en parte de la casa', 'cosquilleo lavadora', 'luces suben y bajan']}
+  keywords={['diagnóstico fallas eléctricas', 'salta el diferencial', 'salta el automático', 'enchufe se calienta', 'sin luz en parte de la casa', 'corte de luz en toda la casa', 'sin luz distribuidora', 'cosquilleo lavadora', 'luces suben y bajan']}
   jsonLd={jsonLd}
 >
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Fallas', href: '/guias/fallas/' }, { name: 'Diagnóstico guiado' }]} />
@@ -112,7 +116,7 @@ const jsonLd = JSON.stringify({
     <text x="320" y="282" text-anchor="middle" fill="#17343C" font-size="14" font-weight="900">Solo se mueven las palancas. El tablero no se abre.</text>
   </svg>
 
-  <h2>Los siete síntomas y su guía</h2>
+  <h2>Los ocho síntomas y su guía</h2>
   <p>
     Si prefieres leer directo, cada síntoma tiene su guía completa con
     mediciones y norma chilena:
@@ -124,6 +128,7 @@ const jsonLd = JSON.stringify({
     <li><strong>Las luces suben y bajan</strong> → <a href="/guias/fallas/neutro-cortado-voltaje-sube-baja/">Neutro cortado: por qué el voltaje sube y baja solo</a>.</li>
     <li><strong>El motor zumba y no arranca</strong> → <a href="/guias/fallas/bomba-no-arranca-condensador/">La bomba zumba y no arranca: el condensador</a> y <a href="/guias/fallas/caida-de-tension-cable-largo/">Caída de tensión: el cable es el culpable</a>.</li>
     <li><strong>Sin luz en parte de la casa</strong> → <a href="/guias/fallas/por-que-salta-el-automatico/">Por qué salta el automático</a> y <a href="/guias/fallas/diferencial-salta-cuando-llueve/">el diferencial que salta</a>, según la palanca que esté abajo.</li>
+    <li><strong>Sin luz en toda la casa</strong> → si es la cuadra o nada está bajado en tu tablero, es tu distribuidora eléctrica; si saltó una protección, <a href="/guias/fallas/por-que-salta-el-automatico/">Por qué salta el automático</a> y <a href="/guias/fallas/diferencial-salta-cuando-llueve/">el diferencial que salta</a>.</li>
     <li><strong>Cosquilleo al tocar un artefacto metálico</strong> → <a href="/guias/fallas/tierra-de-proteccion-puesta-a-tierra/">Tierra de protección: cuántos ohm exige Chile</a>.</li>
   </ul>
 
