@@ -1,6 +1,6 @@
 ---
 // Buscador instantáneo local (21 dic 2026): índice estático generado en
-// build desde las páginas reales (15 guías de la colección + calculadoras
+// build desde las páginas reales (15 guías de la colección + diagnóstico, calculadoras
 // y hubs). Sin librerías, sin red: el índice viaja en el HTML (~16
 // entradas). Móvil primero, teclado completo (↑ ↓ Enter Esc), combobox
 // ARIA. Sin JS el input no aparece como control muerto: queda el enlace
@@ -38,6 +38,7 @@ const indice = [
     tipo: a.data.category === 'energia-solar' ? 'Guía solar' : 'Guía de fallas',
     claves: sinonimos[a.slug.split('/').pop() ?? ''] ?? '',
   })),
+  { titulo: '¿Qué te pasa? Diagnóstico guiado de fallas', descripcion: 'Toca tu síntoma, responde dos o tres preguntas y recibe la causa probable, el peligro y qué hacer sin abrir el tablero.', url: '/diagnostico/', tipo: 'Diagnóstico', claves: 'diagnostico que te pasa falla problema salta diferencial automatico enchufe calienta huele luces suben bajan motor zumba no arranca sin luz parte casa cosquilleo tocar ayuda emergencia' },
   { titulo: 'Calculadora de caída de tensión', descripcion: 'Cuántos volts pierdes en un cable largo y qué sección necesitas.', url: '/calculadoras/caida-de-tension/', tipo: 'Calculadora', claves: 'calcular cable seccion mm2 distancia voltaje' },
   { titulo: 'Calculadora de sección de cable', descripcion: 'Qué cable comprar: 1,5, 2,5, 4 o 6 mm² según corriente, largo y norma RIC.', url: '/calculadoras/seccion-de-cable/', tipo: 'Calculadora', claves: 'calcular que cable usar comprar grosor mm2 amperes aguanta enchufe ric' },
   { titulo: 'Calculadora de paneles solares', descripcion: 'Cuántos paneles necesitas según tu consumo y tu comuna.', url: '/calculadoras/cuantos-paneles-solares/', tipo: 'Calculadora', claves: 'calcular paneles consumo comuna kwp techo' },

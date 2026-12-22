@@ -45,9 +45,24 @@ const jsonLd = JSON.stringify({
     <a href="/guias/fallas/caida-de-tension-cable-largo/">la bomba que no arranca por la caída de tensión</a>.
   </p>
   <p>
+    ¿No sabes por dónde empezar? Haz el
+    <a href="/diagnostico/">diagnóstico guiado «¿Qué te pasa?»</a>: toca tu
+    síntoma, responde dos o tres preguntas y llega a la guía correcta con
+    el nivel de peligro y qué hacer sin abrir el tablero.
+  </p>
+  <p>
     Antes de leer, puedes probar tus números en la
     <a href="/calculadoras/caida-de-tension/">calculadora de caída de tensión</a>.
   </p>
+  <div class="tarjetas">
+    <TarjetaContenido
+      href="/diagnostico/"
+      titulo="¿Qué te pasa? Diagnóstico guiado de fallas"
+      descripcion="Salta el diferencial o el automático, el enchufe se calienta, las luces suben y bajan, el motor zumba, sin luz en parte de la casa o cosquilleo al tocar: causa probable y qué hacer."
+      icono="rayo"
+      meta="2 o 3 preguntas por síntoma"
+    />
+  </div>
   <div class="tarjetas">
     {
       articulos.map((a) => (

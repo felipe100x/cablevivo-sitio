@@ -8,8 +8,8 @@
 // base64…), se ignora por completo y el modelo responde sin bloque de
 // página (ver sol.js: bloquePagina).
 //
-// 19 rutas: todas las páginas que usan Layout menos la 404. La 404 no
-// lleva widget y no está en la lista.
+// 25 rutas: páginas que usan Layout con contexto fijo (22 dic 2026 se
+// sumó /diagnostico/). La 404 no lleva widget y no está en la lista.
 
 export const SOL_PAGINAS = {
   '/': {
@@ -181,6 +181,15 @@ export const SOL_PAGINAS = {
       'Entradas: consumo mensual promedio (kWh/mes, promedio de 12 meses; precargado 300), potencia del panel (por defecto 550 W), HSP de la comuna (pre-cargadas: Calama 7,91; Arica 6,52; Antofagasta 6,2; Santiago 5,73 en plano inclinado 28° al norte), factor de rendimiento global PR editable 0,70–0,90 (por defecto 0,80), margen de seguridad activado por defecto (HSP × 0,92), techo disponible opcional y orientación (la calculadora NO corrige por orientación).',
       'Caso precargado: Santiago, 300 kWh/mes, 550 W, 5,73 HSP, PR 0,80, margen activado → 75,6 kWh/panel sin margen; 69,6 con margen; 5 paneles (2,75 kWp, 13 m²); sin margen 4 paneles (2,20 kWp, 11 m²).',
       'Cálculo orientativo para aprender y estimar. No reemplaza el proyecto, la visita del instalador ni la norma. No es dimensionamiento de la instalación, del inversor, de la estructura ni de las protecciones.',
+    ].join('\n'),
+  },
+  '/diagnostico/': {
+    titulo: '¿Qué te pasa? Diagnóstico guiado de fallas eléctricas',
+    contexto: [
+      'Diagnóstico guiado por síntoma: salta el diferencial, salta el automático, el enchufe se calienta o huele, las luces suben y bajan, el motor zumba y no arranca, sin luz en parte de la casa y cosquilleo al tocar un artefacto metálico.',
+      'Cada síntoma hace dos o tres preguntas y entrega causa probable, nivel de peligro, qué hacer ahora, qué no hacer y la guía completa de fallas que corresponde.',
+      'Seguridad primero: con humo o llama, salir y Bomberos 132, nunca agua; con olor a quemado, cortar el circuito en el tablero moviendo solo la palanca; nunca abrir el tablero ni la placa de un enchufe.',
+      'Diferencial ancho con botón TEST protege a las personas de fugas (30 mA, RIC N° 10); automático angosto sin botón protege los cables de sobrecarga y cortocircuito. Cosquilleo es fuga a carcasa: tierra de protección y diferencial trabajan juntos.',
     ].join('\n'),
   },
   '/herramientas-que-recomiendo/': {

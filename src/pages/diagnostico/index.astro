@@ -1,0 +1,168 @@
+---
+// Diagnóstico guiado de fallas «¿Qué te pasa?» (22 dic 2026, tanda 1 de 4,
+// delegación sitio CABLE VIVO, nivel A reversible). Síntoma tocable →
+// 2-3 preguntas → causa probable, peligro, qué hacer, qué NO hacer y
+// deriva a la guía existente. Contenido reutilizado de las 9 guías de
+// fallas verificadas entre el 7 y el 22 dic 2026; sin cifras nuevas.
+// Seguridad primero en el aviso superior y en cada resultado.
+import Layout from '../../layouts/Layout.astro';
+import Migas from '../../components/Migas.astro';
+import DiagnosticoFallas from '../../components/DiagnosticoFallas.astro';
+
+const url = new URL('/diagnostico/', Astro.site).href;
+const faq = [
+  {
+    pregunta: '¿Cómo sé si saltó el diferencial o el automático?',
+    respuesta: 'Por el aparato que está abajo en el tablero, sin abrir nada: el diferencial es el más ancho y tiene un botón pequeño marcado T o TEST, y salta por fugas a tierra. El automático es angosto, sin botón, y salta por sobrecarga o cortocircuito. Son fallas distintas y se tratan distinto.',
+  },
+  {
+    pregunta: '¿Puedo subir la palanca que saltó?',
+    respuesta: 'Una vez, después de desenchufar lo del circuito afectado. Si vuelve a saltar, no la subas de nuevo: la falla sigue ahí y cada rearme es un riesgo. Deja ese circuito bajado y llama a un instalador autorizado SEC.',
+  },
+  {
+    pregunta: '¿Este diagnóstico reemplaza a un instalador?',
+    respuesta: 'No. Entrega una causa probable según tus respuestas y qué hacer sin abrir nada. La confirmación se hace midiendo en terreno, y el trabajo con tensión presente solo lo hace personal autorizado.',
+  },
+  {
+    pregunta: '¿Qué hago si hay humo o llama?',
+    respuesta: 'Sal de la casa con todos y llama a Bomberos al 132. Nunca eches agua sobre un punto eléctrico con llama. Solo corta el circuito en el tablero si puedes hacerlo sin acercarte al humo ni a la llama.',
+  },
+];
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: '¿Qué te pasa? Diagnóstico guiado de fallas eléctricas | CABLE VIVO',
+      description: 'Salta el diferencial, salta el automático, el enchufe se calienta, las luces suben y bajan, el motor zumba, sin luz en parte de la casa o cosquilleo al tocar: responde 2 o 3 preguntas y recibe la causa probable, el nivel de peligro y qué hacer sin abrir el tablero.',
+      url,
+      inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.pregunta,
+        acceptedAnswer: { '@type': 'Answer', text: item.respuesta },
+      })),
+    },
+  ],
+});
+---
+<Layout
+  title="¿Qué te pasa? Diagnóstico guiado de fallas eléctricas | CABLE VIVO"
+  description="Salta el diferencial o el automático, el enchufe se calienta, las luces suben y bajan, el motor zumba, sin luz en parte de la casa o cosquilleo al tocar: toca tu síntoma, responde 2 o 3 preguntas y recibe la causa probable, el peligro y qué hacer sin abrir el tablero."
+  canonical={url}
+  image={new URL('/og/og-diagnostico.webp', Astro.site).href}
+  keywords={['diagnóstico fallas eléctricas', 'salta el diferencial', 'salta el automático', 'enchufe se calienta', 'sin luz en parte de la casa', 'cosquilleo lavadora', 'luces suben y bajan']}
+  jsonLd={jsonLd}
+>
+  <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Fallas', href: '/guias/fallas/' }, { name: 'Diagnóstico guiado' }]} />
+  <h1>¿Qué te pasa? Diagnóstico guiado de fallas eléctricas</h1>
+  <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
+  <p>
+    Toca tu síntoma, responde dos o tres preguntas y recibe la causa
+    probable, el nivel de peligro, qué hacer ahora, qué no hacer y la
+    guía completa para tu caso. Todo sin abrir el tablero y sin registro:
+    en el tablero solo se miran y se mueven las palancas.
+  </p>
+
+  <div class="aviso aviso-fuerte" role="alert">
+    <strong>Seguridad primero.</strong> Si hay humo o llama: sal de la casa
+    y llama a <strong>Bomberos al 132</strong>; nunca eches agua sobre un
+    punto eléctrico. Si hay olor a quemado: corta ese circuito en el
+    tablero, moviendo solo la palanca. <strong>Nunca abras el tablero</strong>
+    ni la placa de un enchufe.
+  </div>
+
+  <DiagnosticoFallas />
+
+  <h2>Primero ubica qué saltó: diferencial o automático</h2>
+  <p>
+    La mitad del diagnóstico está en el tablero, sin abrir nada. El
+    diferencial es ancho y tiene botón T o TEST: protege a las personas
+    de las fugas a tierra. El automático es angosto y sin botón: protege
+    los cables de la sobrecarga y el cortocircuito.
+  </p>
+  <svg class="dg-tablero" viewBox="0 0 640 300" role="img" aria-label="Diagrama etiquetado de un tablero eléctrico: a la izquierda el diferencial ancho con botón TEST que protege a las personas de fugas de 30 miliamperes; a la derecha tres automáticos angostos sin botón que protegen los cables de sobrecarga y cortocircuito, rotulados alumbrado, enchufes y cocina">
+    <rect x="18" y="18" width="604" height="226" rx="14" fill="#17343C" />
+    <text x="320" y="46" text-anchor="middle" fill="#FFD34D" font-size="15" font-weight="800">TU TABLERO, SIN ABRIRLO: ¿QUÉ PALANCA ESTÁ ABAJO?</text>
+    <rect x="56" y="74" width="150" height="128" rx="10" fill="#FFF8E6" stroke="#F5B301" stroke-width="3" />
+    <rect x="112" y="92" width="38" height="54" rx="6" fill="#17343C" />
+    <circle cx="131" cy="166" r="13" fill="#C0392B" />
+    <text x="131" y="171" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="900">T</text>
+    <text x="131" y="196" text-anchor="middle" fill="#17343C" font-size="13" font-weight="900">DIFERENCIAL</text>
+    <text x="131" y="224" text-anchor="middle" fill="#FFF8E6" font-size="12" font-weight="700">ancho · botón TEST</text>
+    <text x="131" y="240" text-anchor="middle" fill="#8FE3B0" font-size="12" font-weight="800">fuga a tierra · 30 mA</text>
+    <g font-size="12" font-weight="800">
+      <rect x="262" y="74" width="84" height="128" rx="10" fill="#EEF2F0" stroke="#7A8B93" stroke-width="3" />
+      <rect x="290" y="92" width="28" height="54" rx="6" fill="#17343C" />
+      <text x="304" y="196" text-anchor="middle" fill="#17343C">AUTOM.</text>
+      <text x="304" y="224" text-anchor="middle" fill="#FFF8E6">alumbrado</text>
+      <rect x="374" y="74" width="84" height="128" rx="10" fill="#EEF2F0" stroke="#7A8B93" stroke-width="3" />
+      <rect x="402" y="92" width="28" height="54" rx="6" fill="#17343C" />
+      <text x="416" y="196" text-anchor="middle" fill="#17343C">AUTOM.</text>
+      <text x="416" y="224" text-anchor="middle" fill="#FFF8E6">enchufes</text>
+      <rect x="486" y="74" width="84" height="128" rx="10" fill="#EEF2F0" stroke="#7A8B93" stroke-width="3" />
+      <rect x="514" y="92" width="28" height="54" rx="6" fill="#17343C" />
+      <text x="528" y="196" text-anchor="middle" fill="#17343C">AUTOM.</text>
+      <text x="528" y="224" text-anchor="middle" fill="#FFF8E6">cocina</text>
+    </g>
+    <text x="416" y="240" text-anchor="middle" fill="#FF9B8A" font-size="12" font-weight="800">angostos · sin botón · sobrecarga o cortocircuito</text>
+    <text x="320" y="282" text-anchor="middle" fill="#17343C" font-size="14" font-weight="900">Solo se mueven las palancas. El tablero no se abre.</text>
+  </svg>
+
+  <h2>Los siete síntomas y su guía</h2>
+  <p>
+    Si prefieres leer directo, cada síntoma tiene su guía completa con
+    mediciones y norma chilena:
+  </p>
+  <ul>
+    <li><strong>Salta el diferencial</strong> → <a href="/guias/fallas/diferencial-salta-cuando-llueve/">El diferencial salta cuando llueve: cómo encontrar la fuga</a>.</li>
+    <li><strong>Salta el automático</strong> → <a href="/guias/fallas/por-que-salta-el-automatico/">Por qué salta el automático: sobrecarga o cortocircuito</a>.</li>
+    <li><strong>El enchufe se calienta o huele a quemado</strong> → <a href="/guias/fallas/enchufe-se-calienta/">El enchufe se calienta: causas y qué hacer ahora</a>.</li>
+    <li><strong>Las luces suben y bajan</strong> → <a href="/guias/fallas/neutro-cortado-voltaje-sube-baja/">Neutro cortado: por qué el voltaje sube y baja solo</a>.</li>
+    <li><strong>El motor zumba y no arranca</strong> → <a href="/guias/fallas/bomba-no-arranca-condensador/">La bomba zumba y no arranca: el condensador</a> y <a href="/guias/fallas/caida-de-tension-cable-largo/">Caída de tensión: el cable es el culpable</a>.</li>
+    <li><strong>Sin luz en parte de la casa</strong> → <a href="/guias/fallas/por-que-salta-el-automatico/">Por qué salta el automático</a> y <a href="/guias/fallas/diferencial-salta-cuando-llueve/">el diferencial que salta</a>, según la palanca que esté abajo.</li>
+    <li><strong>Cosquilleo al tocar un artefacto metálico</strong> → <a href="/guias/fallas/tierra-de-proteccion-puesta-a-tierra/">Tierra de protección: cuántos ohm exige Chile</a>.</li>
+  </ul>
+
+  <h2>Cómo leer el resultado</h2>
+  <p>
+    El resultado es una <strong>causa probable</strong> según tus
+    respuestas, no una certeza: dos fallas distintas pueden dar el mismo
+    síntoma y la confirmación se hace midiendo en terreno. El nivel de
+    peligro ordena la urgencia: alto significa cortar, dejar de usar y
+    llamar hoy; medio significa aislar el circuito y pedir revisión;
+    bajo, observar con el dato anotado. En todos los casos, el trabajo
+    con tensión presente lo hace un instalador autorizado SEC.
+  </p>
+
+  <h2>Preguntas frecuentes</h2>
+  {faq.map((item) => (
+    <details>
+      <summary>{item.pregunta}</summary>
+      <p>{item.respuesta}</p>
+    </details>
+  ))}
+
+  <h2>Fuentes y fecha de verificación</h2>
+  <p>Verificado el 22 de diciembre de 2026. Este diagnóstico reutiliza el contenido ya verificado de las guías de fallas de CABLE VIVO, sin cifras nuevas:</p>
+  <ul>
+    <li>Diferencial y automático: guías verificadas el 10 dic 2026; RIC N° 10 puntos 5.1.3.4 a 5.1.3.7 (diferencial de 30 mA o menos en alumbrado y enchufes, máximo 3 circuitos por diferencial), SEC, DS N° 8.</li>
+    <li>Enchufe que se calienta y neutro cortado: guías verificadas el 21 dic 2026; RIC N° 04 punto 5.4, RIC N° 10 punto 5.1.2.9, RIC N° 06 puntos 6.5 y 6.6.1 y RIC N° 02 punto 4.7 (Resolución Exenta N° 33.877, 30 dic 2020).</li>
+    <li>Bomba, contactor y caída de tensión: guías verificadas el 7 y el 10 dic 2026; tensión de mando del contactor entre el 85 % y el 110 % de la nominal según IEC 60947-4-1.</li>
+    <li>Tierra de protección: guía verificada el 22 dic 2026; RIC N° 06 puntos 6.1, 6.2 y 7.3 y RIC N° 05 punto 5.8.</li>
+    <li>Bomberos de Chile, número de emergencia 132: Biblioteca del Congreso Nacional, Ley Chile, Resolución Exenta N° 1534 del Ministerio de Transportes y Telecomunicaciones, verificada el 22 dic 2026.</li>
+  </ul>
+
+  <div class="aviso" role="note">
+    <strong>Contenido educativo.</strong> No reemplaza el proyecto
+    eléctrico, la placa del equipo ni la visita de un instalador
+    autorizado SEC. Si hay humo o llama, sal y llama a Bomberos al 132.
+    Última revisión: 22 de diciembre de 2026.
+  </div>
+  <style>
+    .dg-tablero { width: 100%; height: auto; margin: .6rem 0 1rem; }
+  </style>
+</Layout>

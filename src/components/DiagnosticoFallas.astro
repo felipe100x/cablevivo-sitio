@@ -1,0 +1,649 @@
+---
+/* Diagnóstico guiado de fallas «¿Qué te pasa?» (22 dic 2026, tanda 1 de 4,
+   delegación sitio CABLE VIVO, nivel A reversible).
+   Síntoma tocable → 2-3 preguntas tocables → causa probable, nivel de
+   peligro, qué hacer ahora, qué NO hacer y deriva a la guía existente.
+   Contenido reutilizado de las guías de fallas ya verificadas
+   (diferencial 10 dic, automático 10 dic, bomba/contactor 7-10 dic,
+   enchufe y neutro 21 dic, tierra 22 dic 2026): sin cifras nuevas.
+   Seguridad primero: humo o llama = salir y Bomberos 132; olor a
+   quemado = cortar el circuito; nunca abrir el tablero, solo mover
+   palancas. Sin JS, la página lista los síntomas con enlace a cada
+   guía (respaldo en src/pages/diagnostico/index.astro). */
+const sintomas = [
+  {
+    id: 'diferencial',
+    boton: '⚡ Salta el diferencial',
+    resumen: 'El aparato ancho con botón T o TEST',
+    preguntas: [
+      { texto: '¿Cuándo salta?', opciones: [
+        { texto: 'Cuando llueve o hay humedad', etiqueta: 'lluvia' },
+        { texto: 'Al enchufar o prender un artefacto', etiqueta: 'artefacto' },
+        { texto: 'Sin patrón, incluso de noche', etiqueta: 'permanente' },
+      ]},
+      { texto: 'Si lo subes, ¿vuelve a saltar?', opciones: [
+        { texto: 'Sí, de inmediato', etiqueta: 'permanente' },
+        { texto: 'Aguanta un rato y salta después', etiqueta: 'intermitente' },
+        { texto: 'No lo he subido todavía', etiqueta: 'defecto' },
+      ]},
+      { texto: '¿Hay puntos exteriores en la casa?', opciones: [
+        { texto: 'Sí: terraza, patio, bomba o luces exteriores', etiqueta: 'lluvia' },
+        { texto: 'No, todo es interior', etiqueta: 'defecto' },
+      ]},
+    ],
+    prioridad: ['permanente', 'lluvia', 'artefacto', 'intermitente', 'defecto'],
+    resultados: {
+      permanente: {
+        causa: 'Fuga franca y permanente a tierra: un artefacto, un cable o un punto con la aislación dañada está derivando corriente todo el tiempo, y el diferencial hace su trabajo cortando.',
+        peligro: 'Medio-alto', nivel: 'alto',
+        hacer: ['Deja el diferencial bajado y baja todos los automáticos.', 'Sube el diferencial y luego los automáticos de a uno: el circuito que lo hace saltar es el sospechoso.', 'Deja ese circuito bajado y llama a un instalador autorizado SEC.'],
+        noHacer: ['No lo subas una y otra vez: cada rearme con fuga real es un riesgo y la falla sigue ahí.', 'No lo puentees ni lo cambies por uno menos sensible: en Chile el RIC N° 10 exige diferencial de 30 mA o menos en alumbrado y enchufes.', 'No abras el tablero: solo se mueven las palancas.'],
+        guia: { href: '/guias/fallas/diferencial-salta-cuando-llueve/', titulo: 'El diferencial salta cuando llueve: cómo encontrar la fuga' },
+      },
+      lluvia: {
+        causa: 'Agua en un punto exterior: enchufe de terraza, luz de patio, caja o bomba. La humedad crea un camino de fuga a tierra y el diferencial corta. Es frecuente, pero no es normal dejarlo así.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Baja todos los automáticos, sube el diferencial y súbelos de a uno para encontrar el circuito sospechoso.', 'Deja bajado ese circuito mientras llueva y hasta que lo reparen.', 'Llama a un instalador autorizado SEC para sellar o cambiar el punto que se moja.'],
+        noHacer: ['No fuerces el rearme con todo arriba.', 'No toques enchufes ni cajas exteriores mojadas.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/diferencial-salta-cuando-llueve/', titulo: 'El diferencial salta cuando llueve: cómo encontrar la fuga' },
+      },
+      artefacto: {
+        causa: 'El artefacto que enchufas tiene una fuga interna: su carcasa o su cable derivan corriente a tierra y el diferencial lo detecta al partir.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Desenchufa ese artefacto y déjalo fuera de uso.', 'Si sin él el diferencial aguanta, el sospechoso es el artefacto: llévalo a servicio técnico o cámbialo.', 'Si salta igual sin artefactos, deja el circuito bajado y llama a un instalador autorizado SEC.'],
+        noHacer: ['No sigas usando el artefacto «mientras aguante».', 'No lo enchufes en otro circuito para probar: trasladas la fuga, no la resuelves.', 'No abras el tablero ni el artefacto.'],
+        guia: { href: '/guias/fallas/diferencial-salta-cuando-llueve/', titulo: 'El diferencial salta cuando llueve: cómo encontrar la fuga' },
+      },
+      intermitente: {
+        causa: 'Fuga intermitente: humedad que aparece y se seca, aislación degradada o un artefacto que deriva solo al calentarse. Que aguante un rato no significa que esté bueno.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Anota a qué hora salta y qué estaba funcionando: ese registro ordena el diagnóstico.', 'Prueba el botón TEST: debe saltar de inmediato; si no salta, el diferencial no está protegiendo y hay que cambiarlo.', 'Llama a un instalador autorizado SEC para medir la fuga circuito por circuito.'],
+        noHacer: ['No lo dejes pasar porque «salta poco».', 'No puentees el diferencial.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/diferencial-salta-cuando-llueve/', titulo: 'El diferencial salta cuando llueve: cómo encontrar la fuga' },
+      },
+      defecto: {
+        causa: 'Hay una fuga a tierra en algún circuito: el diferencial (ancho, con botón TEST) protege a las personas de las fugas, a diferencia del automático, que protege los cables.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Baja todos los automáticos, sube el diferencial y súbelos de a uno: el que lo hace saltar es el circuito sospechoso.', 'Deja ese circuito bajado y llama a un instalador autorizado SEC.', 'Prueba el botón TEST: debe saltar de inmediato.'],
+        noHacer: ['No lo subas repetidamente sin aislar el circuito.', 'No lo puentees ni lo cambies por uno de más miliamperes.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/diferencial-salta-cuando-llueve/', titulo: 'El diferencial salta cuando llueve: cómo encontrar la fuga' },
+      },
+    },
+  },
+  {
+    id: 'automatico',
+    boton: '🔌 Salta el automático',
+    resumen: 'El aparato angosto, sin botón',
+    preguntas: [
+      { texto: '¿Cuándo salta?', opciones: [
+        { texto: 'Al instante, al subirlo o al enchufar algo', etiqueta: 'corto' },
+        { texto: 'Después de un rato, con varias cosas funcionando', etiqueta: 'sobrecarga' },
+        { texto: 'Al partir un motor o la bomba', etiqueta: 'motor' },
+      ]},
+      { texto: '¿Hay olor a quemado, chispas o marcas oscuras?', opciones: [
+        { texto: 'Sí', etiqueta: 'peligro' },
+        { texto: 'No', etiqueta: 'defecto' },
+      ]},
+      { texto: '¿Qué estaba funcionando?', opciones: [
+        { texto: 'Estufa, hervidor, plancha u horno, varios a la vez', etiqueta: 'sobrecarga' },
+        { texto: 'Una sola cosa, y no de alto consumo', etiqueta: 'corto' },
+      ]},
+    ],
+    prioridad: ['peligro', 'corto', 'sobrecarga', 'motor', 'defecto'],
+    resultados: {
+      peligro: {
+        causa: 'Olor, chispas o marcas junto a un automático que salta hablan de un punto que se está calentando: mal contacto o falla franca. Esto ya no es solo «se cortó la luz».',
+        peligro: 'Alto', nivel: 'alto',
+        hacer: ['Deja ese circuito bajado y no lo vuelvas a subir.', 'Desenchufa lo del circuito si puedes hacerlo sin tocar la zona dañada.', 'Si hay humo o llama: sal de la casa y llama a Bomberos al 132. Si solo hay olor: llama a un instalador autorizado SEC hoy.'],
+        noHacer: ['No lo subas «para ver si aguanta».', 'No eches agua sobre un punto eléctrico con humo o llama.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+      corto: {
+        causa: 'Cortocircuito o falla franca: salta al instante porque la corriente se dispara apenas se energiza el circuito o el artefacto.',
+        peligro: 'Medio-alto', nivel: 'alto',
+        hacer: ['Desenchufa todo lo del circuito y sube el automático una sola vez.', 'Si aguanta sin nada enchufado, enchufa de a una cosa: la que lo hace saltar es la sospechosa y queda fuera de uso.', 'Si salta igual con todo desenchufado, déjalo bajado y llama a un instalador autorizado SEC.'],
+        noHacer: ['No lo subas de nuevo si vuelve a saltar: el tablero está avisando que la falla sigue ahí.', 'No cambies el automático por uno de más amperios: quitas protección al cable y el cable se calienta.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+      sobrecarga: {
+        causa: 'Sobrecarga: varios equipos de alto consumo en el mismo circuito calientan el térmico del automático, que dispara con demora. Por eso salta al rato y no al instante.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Reparte los equipos: estufa, hervidor, plancha y horno no van todos en el mismo circuito ni en la misma regleta.', 'Sube el automático una vez, ya con la carga repartida.', 'Si salta igual con poca carga, llama a un instalador autorizado SEC: puede haber un borne suelto o un automático fatigado.'],
+        noHacer: ['No subas el automático a uno de más amperios sin revisar el cable: el automático protege el cable, no al revés.', 'No uses regletas para sumar estufas y hervidores en un solo enchufe.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+      motor: {
+        causa: 'Al partir, un motor pide mucha más corriente que en marcha. Si el cable es largo y delgado, la tensión que llega cae y el motor no logra arrancar; si además zumba sin girar, sospecha del condensador o del eje trabado.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Si el motor zumba sin girar, apágalo de inmediato: se calienta rápido.', 'Anota la distancia al tablero y los datos de la placa del motor.', 'Haz la cuenta de caída de tensión antes de cambiar cable o motor.'],
+        noHacer: ['No dejes el motor zumbando «a ver si parte».', 'No subas el automático de amperios para que «aguante el arranque».', 'No abras el tablero ni el motor.'],
+        guia: { href: '/guias/fallas/caida-de-tension-cable-largo/', titulo: 'Caída de tensión: el cable es el culpable' },
+        guia2: { href: '/guias/fallas/bomba-no-arranca-condensador/', titulo: 'La bomba zumba y no arranca: el condensador' },
+      },
+      defecto: {
+        causa: 'El automático (angosto, sin botón) protege los cables de la sobrecarga y el cortocircuito. El momento en que salta distingue la causa: al instante, falla franca; al rato, sobrecarga.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Desenchufa lo del circuito y súbelo una sola vez.', 'Si vuelve a saltar, déjalo bajado: la falla sigue ahí.', 'Llama a un instalador autorizado SEC con el dato de cuándo salta.'],
+        noHacer: ['No lo cambies por uno de más amperios.', 'No lo subas repetidamente.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+    },
+  },
+  {
+    id: 'enchufe',
+    boton: '🔥 El enchufe se calienta o huele',
+    resumen: 'Caliente al tacto, olor a plástico o marcas',
+    preguntas: [
+      { texto: '¿Qué ves o hueles?', opciones: [
+        { texto: 'Humo, llama o chispas', etiqueta: 'emergencia' },
+        { texto: 'Olor a quemado, derretido o marcas oscuras', etiqueta: 'grave' },
+        { texto: 'Solo está caliente o tibio al tacto', etiqueta: 'caliente' },
+      ]},
+      { texto: '¿Qué hay enchufado ahí?', opciones: [
+        { texto: 'Estufa, hervidor, plancha o una regleta con varias cosas', etiqueta: 'sobrecarga' },
+        { texto: 'Una sola cosa, de bajo consumo', etiqueta: 'contacto' },
+      ]},
+      { texto: '¿La clavija baila o queda suelta?', opciones: [
+        { texto: 'Sí, baila o se sale fácil', etiqueta: 'contacto' },
+        { texto: 'No, queda firme', etiqueta: 'defecto' },
+      ]},
+    ],
+    prioridad: ['emergencia', 'grave', 'contacto', 'sobrecarga', 'caliente', 'defecto'],
+    resultados: {
+      emergencia: {
+        causa: 'Humo, llama o chispas en un enchufe es un incendio empezando: el calor de un mal contacto o una sobrecarga ya quemó el material.',
+        peligro: 'Alto — emergencia', nivel: 'alto',
+        hacer: ['Sal de la casa con todos y llama a Bomberos al 132.', 'Solo si puedes hacerlo sin acercarte al humo ni a la llama, corta el circuito en el tablero moviendo la palanca.', 'No vuelvas a entrar hasta que Bomberos lo autorice.'],
+        noHacer: ['Nunca eches agua sobre un enchufe con llama o humo.', 'No desenchufes tirando del cable si hay llama.', 'No abras el tablero ni la placa del enchufe.'],
+        guia: { href: '/guias/fallas/enchufe-se-calienta/', titulo: 'El enchufe se calienta: causas y qué hacer ahora' },
+      },
+      grave: {
+        causa: 'Olor a quemado, plástico derretido o marcas oscuras: un borne suelto o un contacto gastado está concentrando calor en un punto. El automático puede no saltar, porque mira la corriente total y no la temperatura de un contacto.',
+        peligro: 'Alto', nivel: 'alto',
+        hacer: ['Corta el circuito en el tablero (solo la palanca, sin abrir nada).', 'Deja ese enchufe fuera de uso y desenchufa sin tocar metal ni la zona dañada.', 'Llama a un instalador autorizado SEC: ese punto se revisa y se cambia, no se sigue usando.'],
+        noHacer: ['No sigas usando el enchufe «si solo huele un poco».', 'No abras la placa del enchufe.', 'No lo tapes con cinta ni lo cambies tú con el circuito energizado.'],
+        guia: { href: '/guias/fallas/enchufe-se-calienta/', titulo: 'El enchufe se calienta: causas y qué hacer ahora' },
+      },
+      contacto: {
+        causa: 'Mal contacto: borne suelto o contacto gastado. La corriente encuentra resistencia en ese punto y el calor nace ahí, incluso con corriente normal y con un artefacto chico. Por eso el automático no salta.',
+        peligro: 'Medio-alto', nivel: 'alto',
+        hacer: ['Deja de usar ese enchufe y desenchufa el artefacto.', 'Corta el circuito en el tablero si hay olor, marcas o la clavija baila.', 'Llama a un instalador autorizado SEC para reapretar o cambiar el módulo: el RIC N° 10 exige que la capacidad del módulo no sea inferior a la protección del circuito.'],
+        noHacer: ['No aprietes ni muevas la clavija para que «haga contacto».', 'No abras la placa del enchufe.', 'No uses ese punto con estufa o hervidor mientras tanto.'],
+        guia: { href: '/guias/fallas/enchufe-se-calienta/', titulo: 'El enchufe se calienta: causas y qué hacer ahora' },
+      },
+      sobrecarga: {
+        causa: 'Sobrecarga en un solo punto: todo lo de la regleta suma en un enchufe de pared y en su cable delgado. Una estufa más un hervidor son unos 4.000 W, cerca de 18,2 A a 220 V, sobre un enchufe de 16 A.',
+        peligro: 'Medio-alto', nivel: 'alto',
+        hacer: ['Desenchufa la regleta y reparte: estufa, hervidor y plancha en enchufes y circuitos distintos.', 'Si el enchufe huele, está derretido o tiene marcas, corta el circuito y deja el punto fuera de uso.', 'Si se repite con carga normal, llama a un instalador autorizado SEC.'],
+        noHacer: ['No encadenes regletas ni uses adaptadores para sumar equipos de alto consumo.', 'No sigas usando un enchufe que quema al tacto.', 'No abras la placa del enchufe.'],
+        guia: { href: '/guias/fallas/enchufe-se-calienta/', titulo: 'El enchufe se calienta: causas y qué hacer ahora' },
+      },
+      caliente: {
+        causa: 'Apenas tibio junto a un artefacto de alto consumo puede pasar. Que queme al tacto no es normal: es mal contacto o sobrecarga empezando.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Desenchufa y revisa si la clavija baila o hay marcas: si es así, ese punto queda fuera de uso.', 'Reparte la carga si había estufa, hervidor o regleta con varias cosas.', 'Si vuelve a calentarse con carga normal, llama a un instalador autorizado SEC.'],
+        noHacer: ['No lo dejes pasar si quema, huele o chisporrotea.', 'No abras la placa del enchufe.', 'No subas el automático de amperios: no arregla un mal contacto.'],
+        guia: { href: '/guias/fallas/enchufe-se-calienta/', titulo: 'El enchufe se calienta: causas y qué hacer ahora' },
+      },
+      defecto: {
+        causa: 'El calor en un enchufe nace donde la corriente encuentra resistencia: borne suelto, contacto gastado, sobrecarga en un punto o cable más delgado de lo que la carga pide.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Deja de usar el punto si quema, huele, está derretido o la clavija baila.', 'Corta el circuito en el tablero si hay olor o marcas.', 'Llama a un instalador autorizado SEC.'],
+        noHacer: ['No abras la placa del enchufe.', 'No sigas usando un punto que se calienta.', 'No eches agua si hay humo: sal y llama a Bomberos al 132.'],
+        guia: { href: '/guias/fallas/enchufe-se-calienta/', titulo: 'El enchufe se calienta: causas y qué hacer ahora' },
+      },
+    },
+  },
+  {
+    id: 'luces',
+    boton: '💡 Las luces suben y bajan',
+    resumen: 'Brillan de más, quedan tenues o parpadean',
+    preguntas: [
+      { texto: '¿Cómo se ve?', opciones: [
+        { texto: 'Unas brillan de más y otras quedan tenues a la vez', etiqueta: 'neutro' },
+        { texto: 'Todas bajan cuando parte un motor o la estufa', etiqueta: 'caida' },
+        { texto: 'Parpadea toda la casa, sin patrón claro', etiqueta: 'conexion' },
+      ]},
+      { texto: '¿Le pasa también a los vecinos?', opciones: [
+        { texto: 'Sí, a la cuadra o a varios vecinos', etiqueta: 'red' },
+        { texto: 'No, solo en mi casa', etiqueta: 'casa' },
+        { texto: 'No sé', etiqueta: 'defecto' },
+      ]},
+      { texto: '¿Se quemó algún artefacto o hay olor a quemado?', opciones: [
+        { texto: 'Sí', etiqueta: 'grave' },
+        { texto: 'No', etiqueta: 'defecto' },
+      ]},
+    ],
+    prioridad: ['grave', 'red', 'neutro', 'conexion', 'caida', 'casa', 'defecto'],
+    resultados: {
+      grave: {
+        causa: 'Artefactos quemados con luces que suben y bajan es la firma del neutro cortado o suelto: sin neutro, las cargas quedan en serie entre fases (380 V) y la tensión se reparte según el consumo. La casa o el circuito que menos consume recibe de más, y ni el automático ni el diferencial necesariamente saltan.',
+        peligro: 'Alto', nivel: 'alto',
+        hacer: ['Desenchufa lo sensible: televisor, computador, refrigerador, cargadores.', 'Corta el general en el tablero (solo la palanca) si las luces brillan de más.', 'Si le pasa a vecinos, llama a tu distribuidora eléctrica; si es solo tu casa, a un instalador autorizado SEC. Con llama o humo: sal y Bomberos al 132.'],
+        noHacer: ['No sigas usando los artefactos «mientras aguanten»: el exceso de tensión los quema.', 'No puentees el neutro con la tierra.', 'No abras el tablero ni el empalme.'],
+        guia: { href: '/guias/fallas/neutro-cortado-voltaje-sube-baja/', titulo: 'Neutro cortado: por qué el voltaje sube y baja solo' },
+      },
+      red: {
+        causa: 'Si le pasa a la cuadra, la sospecha es el neutro de la red o del empalme, que es de la distribuidora: las viviendas quedan con tensiones desparejas y unas reciben de más.',
+        peligro: 'Alto', nivel: 'alto',
+        hacer: ['Desenchufa lo sensible y corta el general si las luces brillan de más.', 'Llama a tu distribuidora eléctrica y reporta voltaje que sube y baja en varias casas.', 'Anota la hora y qué artefactos se dañaron, si los hay.'],
+        noHacer: ['No toques el empalme ni el medidor: es de la distribuidora.', 'No puentees el neutro con la tierra.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/neutro-cortado-voltaje-sube-baja/', titulo: 'Neutro cortado: por qué el voltaje sube y baja solo' },
+      },
+      neutro: {
+        causa: 'Neutro cortado o suelto dentro de la casa: unas luces brillan de más y otras quedan tenues, y la intensidad cambia sola al prender artefactos. La red es 380/220 V y sin neutro la tensión se reparte según el consumo de cada lado.',
+        peligro: 'Alto', nivel: 'alto',
+        hacer: ['Desenchufa lo sensible de inmediato.', 'Corta el general en el tablero (solo la palanca) si brillan de más.', 'Llama a un instalador autorizado SEC; si el síntoma parte en el empalme, es la distribuidora.'],
+        noHacer: ['No esperes a que «se arregle solo»: cada minuto con sobretensión quema equipos.', 'No puentees el neutro con la tierra.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/neutro-cortado-voltaje-sube-baja/', titulo: 'Neutro cortado: por qué el voltaje sube y baja solo' },
+      },
+      conexion: {
+        causa: 'Parpadeo general sin patrón puede ser una conexión suelta que se calienta y se enfría en el empalme, el tablero o un circuito: hace contacto a ratos y la tensión baila.',
+        peligro: 'Medio-alto', nivel: 'alto',
+        hacer: ['Desenchufa lo sensible mientras dure.', 'Si hay olor a quemado o el tablero suena, corta el general y llama a un instalador autorizado SEC hoy.', 'Pregunta a un vecino: si también le pasa, reporta a la distribuidora.'],
+        noHacer: ['No golpees el tablero ni muevas cables para «que haga contacto».', 'No abras el tablero.', 'No lo dejes semanas: una conexión suelta se calienta cada vez más.'],
+        guia: { href: '/guias/fallas/neutro-cortado-voltaje-sube-baja/', titulo: 'Neutro cortado: por qué el voltaje sube y baja solo' },
+      },
+      caida: {
+        causa: 'Caída de tensión: al partir un motor o prender una carga grande, la corriente sube y parte de la tensión se pierde en el cable, sobre todo si es largo y delgado. Las luces bajan un instante y se recuperan.',
+        peligro: 'Bajo-medio', nivel: 'medio',
+        hacer: ['Anota qué equipo hace bajar las luces y a qué distancia está del tablero.', 'Haz la cuenta de caída de tensión con el largo y la sección del cable.', 'Si el motor además no arranca o zumba, apágalo y revisa la guía de la bomba.'],
+        noHacer: ['No cambies el cable a ciegas sin hacer la cuenta.', 'No subas el automático de amperios: no corrige la caída.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/caida-de-tension-cable-largo/', titulo: 'Caída de tensión: el cable es el culpable' },
+        guia2: { href: '/calculadoras/caida-de-tension/', titulo: 'Calculadora de caída de tensión' },
+      },
+      casa: {
+        causa: 'Si solo pasa en tu casa y las luces cambian de intensidad solas, la sospecha principal es el neutro suelto o una conexión floja dentro de la instalación.',
+        peligro: 'Medio-alto', nivel: 'alto',
+        hacer: ['Desenchufa lo sensible.', 'Corta el general si las luces brillan de más.', 'Llama a un instalador autorizado SEC.'],
+        noHacer: ['No puentees el neutro con la tierra.', 'No abras el tablero.', 'No sigas usando equipos sensibles mientras dure.'],
+        guia: { href: '/guias/fallas/neutro-cortado-voltaje-sube-baja/', titulo: 'Neutro cortado: por qué el voltaje sube y baja solo' },
+      },
+      defecto: {
+        causa: 'Luces que suben y bajan solas apuntan a tensión inestable: neutro suelto o cortado, conexión floja o caída de tensión al partir una carga grande. El patrón distingue: brillo de más en unas y tenue en otras es neutro; baja breve al partir un motor es caída.',
+        peligro: 'Medio-alto', nivel: 'alto',
+        hacer: ['Desenchufa lo sensible mientras tanto.', 'Pregunta a un vecino si le pasa lo mismo.', 'Según la respuesta: distribuidora si es la cuadra, instalador autorizado SEC si es solo tu casa.'],
+        noHacer: ['No puentees el neutro con la tierra.', 'No abras el tablero.', 'No dejes equipos sensibles enchufados con sobretensión.'],
+        guia: { href: '/guias/fallas/neutro-cortado-voltaje-sube-baja/', titulo: 'Neutro cortado: por qué el voltaje sube y baja solo' },
+      },
+    },
+  },
+  {
+    id: 'motor',
+    boton: '🌀 El motor zumba y no arranca',
+    resumen: 'Bomba u otro motor que no parte',
+    preguntas: [
+      { texto: '¿Qué hace exactamente?', opciones: [
+        { texto: 'Zumba pero no gira', etiqueta: 'condensador' },
+        { texto: 'Zumba un contactor en el tablero', etiqueta: 'contactor' },
+        { texto: 'Nada: silencio total', etiqueta: 'sin-corriente' },
+      ]},
+      { texto: '¿Está lejos del tablero, con cable largo?', opciones: [
+        { texto: 'Sí, a decenas de metros', etiqueta: 'caida' },
+        { texto: 'No, está cerca', etiqueta: 'defecto' },
+      ]},
+      { texto: '¿Huele a quemado o se calienta?', opciones: [
+        { texto: 'Sí', etiqueta: 'grave' },
+        { texto: 'No', etiqueta: 'defecto' },
+      ]},
+    ],
+    prioridad: ['grave', 'contactor', 'sin-corriente', 'caida', 'condensador', 'defecto'],
+    resultados: {
+      grave: {
+        causa: 'Un motor que zumba sin girar consume mucha corriente y se calienta rápido: el olor a quemado dice que ya se está dañando el bobinado o el condensador.',
+        peligro: 'Alto', nivel: 'alto',
+        hacer: ['Apágalo de inmediato y déjalo desconectado.', 'Si hay humo o llama: sal y llama a Bomberos al 132.', 'Llama a un técnico con los datos de la placa del motor anotados.'],
+        noHacer: ['No lo dejes zumbando «a ver si parte».', 'No lo prendas repetidamente para forzarlo.', 'No abras el motor ni el tablero.'],
+        guia: { href: '/guias/fallas/bomba-no-arranca-condensador/', titulo: 'La bomba zumba y no arranca: el condensador' },
+      },
+      contactor: {
+        causa: 'Un contactor de corriente alterna zumba porque su electroimán pierde fuerza 100 veces por segundo (red de 50 Hz) y la espira de sombra mantiene el núcleo cerrado. Zumbido leve y parejo es normal; fuerte, creciente, con vibración o calor es suciedad entre las caras, espira rota o tensión de mando baja.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Escucha y compara: leve y parejo, observa; fuerte o creciente, pide revisión.', 'La primera prueba es medir la tensión de mando en A1-A2 con la orden dada: debe estar entre el 85 % y el 110 % de la nominal de la bobina. Medir con tensión es trabajo de personal autorizado.', 'Si la espira está rota no se repara en terreno: se cambia el contactor o el conjunto magnético.'],
+        noHacer: ['Nunca empujes el contactor con un destornillador: hay partes con corriente aunque la carga esté parada.', 'No abras el tablero si no eres personal autorizado.', 'No lo dejes vibrando semanas: desgasta los contactos.'],
+        guia: { href: '/guias/fallas/por-que-zumba-un-contactor/', titulo: 'Por qué zumba un contactor: la espira de sombra' },
+      },
+      'sin-corriente': {
+        causa: 'Si no hay ningún ruido, lo probable es que la corriente no llegue: automático o diferencial bajado, timer, presostato o cable cortado. No es el condensador, porque sin corriente ni siquiera zumbaría.',
+        peligro: 'Bajo-medio', nivel: 'medio',
+        hacer: ['Mira el tablero sin abrirlo: ¿hay alguna palanca bajada?', 'Revisa si el timer o el presostato están pidiendo partida, según tu instalación.', 'Si todo parece en orden y sigue el silencio, llama a un técnico o instalador autorizado SEC.'],
+        noHacer: ['No puentees el presostato ni el timer para «probar».', 'No abras el tablero ni la caja del motor.', 'No cambies el condensador a ciegas: sin zumbido, no es el sospechoso.'],
+        guia: { href: '/guias/fallas/bomba-no-arranca-condensador/', titulo: 'La bomba zumba y no arranca: el condensador' },
+      },
+      caida: {
+        causa: 'Motor lejos del tablero: al arrancar pide mucha corriente y la tensión se pierde en el cable largo y delgado, así que llega poca fuerza para partir. También puede sumarse un condensador agotado.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Si zumba sin girar, apágalo: se calienta rápido.', 'Haz la cuenta de caída de tensión con la distancia, la corriente de placa y la sección del cable.', 'Con la cuenta hecha, decide cable o motor con un instalador autorizado SEC.'],
+        noHacer: ['No cambies el cable sin hacer la cuenta.', 'No subas el automático de amperios para compensar.', 'No dejes el motor zumbando.'],
+        guia: { href: '/guias/fallas/caida-de-tension-cable-largo/', titulo: 'Caída de tensión: el cable es el culpable' },
+        guia2: { href: '/calculadoras/caida-de-tension/', titulo: 'Calculadora de caída de tensión' },
+      },
+      condensador: {
+        causa: 'El motor recibe corriente pero no logra partir: la causa más frecuente es el condensador agotado y la otra es el eje trabado. El condensador crea el desfase que da el par de arranque al motor monofásico.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Apágalo de inmediato: un motor que zumba sin girar se calienta rápido.', 'Anota la capacidad y tensión de la placa o del condensador original.', 'El cambio lo hace un técnico: el repuesto debe tener la misma capacidad en microfaradios y tensión igual o mayor, y el condensador puede conservar carga aunque esté desconectado.'],
+        noHacer: ['No pongas «cualquier condensador parecido»: un valor distinto puede hacerlo partir y dañarlo después.', 'No lo cambies tú: puede guardar carga.', 'No dejes el motor zumbando.'],
+        guia: { href: '/guias/fallas/bomba-no-arranca-condensador/', titulo: 'La bomba zumba y no arranca: el condensador' },
+      },
+      defecto: {
+        causa: 'Motor que no arranca se ordena escuchando: si zumba sin girar, condensador o eje; si hay silencio, no llega corriente; si está lejos, puede ser caída de tensión en el cable.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Si zumba sin girar, apágalo de inmediato.', 'Mira el tablero sin abrirlo y anota los datos de la placa.', 'Llama a un técnico con esos datos.'],
+        noHacer: ['No lo fuerces prendiendo y apagando.', 'No abras el motor ni el tablero.', 'No cambies piezas a ciegas.'],
+        guia: { href: '/guias/fallas/bomba-no-arranca-condensador/', titulo: 'La bomba zumba y no arranca: el condensador' },
+      },
+    },
+  },
+  {
+    id: 'sin-luz',
+    boton: '🏠 Sin luz en parte de la casa',
+    resumen: 'Un sector, los enchufes o las luces',
+    preguntas: [
+      { texto: '¿Qué quedó sin luz?', opciones: [
+        { texto: 'Un sector o una pieza completa', etiqueta: 'circuito' },
+        { texto: 'Los enchufes, pero las luces funcionan (o al revés)', etiqueta: 'circuito' },
+        { texto: 'Casi toda la casa, quedan pocas cosas con luz', etiqueta: 'neutro' },
+      ]},
+      { texto: 'En el tablero, ¿hay algo bajado? Solo mira las palancas, sin abrir.', opciones: [
+        { texto: 'Un automático angosto está bajado', etiqueta: 'automatico' },
+        { texto: 'El diferencial ancho, con botón TEST, está bajado', etiqueta: 'diferencial' },
+        { texto: 'Nada está bajado', etiqueta: 'conexion' },
+      ]},
+      { texto: '¿A los vecinos les pasa lo mismo o las luces se ven raras?', opciones: [
+        { texto: 'Los vecinos también están sin luz', etiqueta: 'red' },
+        { texto: 'Las luces que quedan brillan de más o tenues', etiqueta: 'neutro' },
+        { texto: 'No, solo es mi casa y se ve normal', etiqueta: 'defecto' },
+      ]},
+    ],
+    prioridad: ['neutro', 'red', 'diferencial', 'automatico', 'conexion', 'circuito', 'defecto'],
+    resultados: {
+      neutro: {
+        causa: 'Parte de la casa sin luz y el resto con luces raras apunta a neutro cortado o suelto: la tensión se reparte mal entre circuitos y unos quedan con exceso y otros casi sin nada.',
+        peligro: 'Alto', nivel: 'alto',
+        hacer: ['Desenchufa lo sensible de toda la casa.', 'Corta el general en el tablero (solo la palanca) si algo brilla de más.', 'Si es la cuadra, llama a la distribuidora; si es solo tu casa, a un instalador autorizado SEC.'],
+        noHacer: ['No puentees el neutro con la tierra.', 'No abras el tablero ni el empalme.', 'No sigas usando equipos sensibles mientras dure.'],
+        guia: { href: '/guias/fallas/neutro-cortado-voltaje-sube-baja/', titulo: 'Neutro cortado: por qué el voltaje sube y baja solo' },
+      },
+      red: {
+        causa: 'Si los vecinos también están sin luz, la falla está fuera de tu casa: red de distribución o un corte programado o de emergencia.',
+        peligro: 'Bajo', nivel: 'bajo',
+        hacer: ['Reporta el corte a tu distribuidora eléctrica y pregunta por reposición.', 'Desenchufa lo sensible para protegerlo del retorno de la energía.', 'Si ves cables caídos en la calle, no te acerques y avisa a la distribuidora o a Bomberos al 132 si hay riesgo.'],
+        noHacer: ['No toques cables caídos ni el empalme.', 'No abras el tablero.', 'No conectes generadores a la instalación de la casa sin un sistema de transferencia hecho por un instalador autorizado.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+      diferencial: {
+        causa: 'Saltó el diferencial: hay una fuga a tierra en uno de los circuitos que protege, y por eso quedó sin luz ese sector.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Baja todos los automáticos, sube el diferencial y súbelos de a uno: el que lo hace saltar es el circuito con la fuga.', 'Deja ese circuito bajado y llama a un instalador autorizado SEC.', 'Prueba el botón TEST: debe saltar de inmediato.'],
+        noHacer: ['No fuerces el rearme con todo arriba.', 'No puentees el diferencial.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/diferencial-salta-cuando-llueve/', titulo: 'El diferencial salta cuando llueve: cómo encontrar la fuga' },
+      },
+      automatico: {
+        causa: 'Saltó el automático de ese circuito: sobrecarga si fue al rato con varias cosas funcionando, cortocircuito si fue al instante.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Desenchufa lo del sector y sube el automático una sola vez.', 'Si aguanta, enchufa de a una cosa para encontrar la sospechosa.', 'Si vuelve a saltar, déjalo bajado y llama a un instalador autorizado SEC.'],
+        noHacer: ['No lo subas repetidamente.', 'No lo cambies por uno de más amperios.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+      conexion: {
+        causa: 'Sin luz en un sector y nada bajado en el tablero: una conexión se soltó o se quemó en el camino (caja, enchufe o el propio tablero) y el circuito quedó abierto. Una conexión que se quemó puede seguir calentándose.',
+        peligro: 'Medio-alto', nivel: 'alto',
+        hacer: ['Si hay olor a quemado en algún enchufe o en el tablero, corta el general y llama a un instalador autorizado SEC hoy.', 'Desenchufa lo del sector afectado.', 'Anota qué sector es y desde cuándo: eso acorta la búsqueda del instalador.'],
+        noHacer: ['No abras cajas, enchufes ni el tablero para buscar el cable suelto.', 'No muevas cables ni golpees la pared o el tablero.', 'No sigas usando un enchufe que huele o se calienta.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+        guia2: { href: '/guias/fallas/enchufe-se-calienta/', titulo: 'El enchufe se calienta: causas y qué hacer ahora' },
+      },
+      circuito: {
+        causa: 'Un circuito completo quedó fuera: lo más probable es que su automático o el diferencial que lo protege haya saltado por sobrecarga, cortocircuito o fuga.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Mira el tablero sin abrirlo y busca la palanca bajada.', 'Desenchufa lo del sector y sube la palanca una sola vez.', 'Si vuelve a saltar, déjala bajada y llama a un instalador autorizado SEC.'],
+        noHacer: ['No subas la palanca repetidamente.', 'No abras el tablero.', 'No cambies protecciones por otras de mayor valor.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+      defecto: {
+        causa: 'Un sector sin luz casi siempre es un circuito cortado por su protección o por una conexión abierta. La palanca bajada en el tablero dice cuál de las dos protecciones actuó.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Mira el tablero sin abrirlo.', 'Desenchufa lo del sector antes de subir cualquier palanca, y súbela una sola vez.', 'Si no hay palanca bajada o vuelve a saltar, llama a un instalador autorizado SEC.'],
+        noHacer: ['No abras el tablero.', 'No fuerces rearmes repetidos.', 'No puentees protecciones.'],
+        guia: { href: '/guias/fallas/por-que-salta-el-automatico/', titulo: 'Por qué salta el automático: sobrecarga o cortocircuito' },
+      },
+    },
+  },
+  {
+    id: 'cosquilleo',
+    boton: '✋ Me da cosquilleo al tocar',
+    resumen: 'Lavadora, refrigerador, llave o carcasa metálica',
+    preguntas: [
+      { texto: '¿Dónde te da cosquilleo?', opciones: [
+        { texto: 'En la lavadora, refrigerador u otro artefacto metálico', etiqueta: 'carcasa' },
+        { texto: 'En la llave, la cañería o la ducha', etiqueta: 'agua' },
+        { texto: 'En un artefacto con enchufe de dos patas', etiqueta: 'carcasa' },
+      ]},
+      { texto: '¿Salta el diferencial cuando pasa?', opciones: [
+        { texto: 'Sí, corta la luz', etiqueta: 'protege' },
+        { texto: 'No salta nada', etiqueta: 'sin-proteccion' },
+        { texto: 'No sé si tengo diferencial', etiqueta: 'sin-proteccion' },
+      ]},
+      { texto: '¿Estás con el piso mojado o pies descalzos cuando pasa?', opciones: [
+        { texto: 'Sí', etiqueta: 'grave' },
+        { texto: 'No', etiqueta: 'defecto' },
+      ]},
+    ],
+    prioridad: ['grave', 'agua', 'sin-proteccion', 'carcasa', 'protege', 'defecto'],
+    resultados: {
+      grave: {
+        causa: 'Cosquilleo con piso mojado o pies descalzos es el escenario de mayor riesgo: hay una fuga a la carcasa o a la cañería y tu cuerpo está completando el camino a tierra con poca resistencia. La tierra de protección está ausente o deficiente, o el diferencial no está cortando.',
+        peligro: 'Alto', nivel: 'alto',
+        hacer: ['No toques de nuevo para probar: aléjate y seca el piso antes de acercarte.', 'Corta el circuito en el tablero (solo la palanca, con las manos secas) y deja el artefacto fuera de uso.', 'Llama hoy a un instalador autorizado SEC: hay que encontrar la fuga y revisar tierra y diferencial.'],
+        noHacer: ['No sigas usando el artefacto ni la ducha mientras dé cosquilleo.', 'No puentees el neutro con la tierra en el enchufe: si el neutro se corta, las carcasas quedan con tensión.', 'No abras el artefacto ni el tablero.'],
+        guia: { href: '/guias/fallas/tierra-de-proteccion-puesta-a-tierra/', titulo: 'Tierra de protección: cuántos ohm exige Chile' },
+        guia2: { href: '/guias/fallas/diferencial-salta-cuando-llueve/', titulo: 'El diferencial salta cuando llueve: cómo encontrar la fuga' },
+      },
+      agua: {
+        causa: 'Cosquilleo en llave, cañería o ducha: una fuga eléctrica está llegando a la red de agua, y la puesta a tierra no la está derivando ni el diferencial cortando como corresponde.',
+        peligro: 'Alto', nivel: 'alto',
+        hacer: ['Deja de usar esa llave o ducha hasta revisarla.', 'Corta el circuito sospechoso en el tablero (solo la palanca, manos secas).', 'Llama a un instalador autorizado SEC hoy: es una falla de seguridad, no de comodidad.'],
+        noHacer: ['No te duches «aguantando el cosquilleo».', 'No puentees neutro con tierra ni con la cañería.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/tierra-de-proteccion-puesta-a-tierra/', titulo: 'Tierra de protección: cuántos ohm exige Chile' },
+      },
+      'sin-proteccion': {
+        causa: 'Hay fuga a la carcasa y nada corta: sin conductor de protección (verde o verde/amarillo) la carcasa queda con tensión esperando una mano, y sin diferencial de 30 mA nadie detecta la fuga. Tierra y diferencial trabajan juntos; ninguno reemplaza al otro.',
+        peligro: 'Alto', nivel: 'alto',
+        hacer: ['Deja el artefacto fuera de uso y desenchúfalo sin tocar la carcasa y una llave a la vez.', 'Corta el circuito en el tablero si el cosquilleo se repite.', 'Llama a un instalador autorizado SEC para revisar fuga, tierra y diferencial.'],
+        noHacer: ['No sigas usándolo porque «es solo un cosquilleo».', 'No puentees el neutro con la tierra en el enchufe.', 'No abras el artefacto ni el tablero.'],
+        guia: { href: '/guias/fallas/tierra-de-proteccion-puesta-a-tierra/', titulo: 'Tierra de protección: cuántos ohm exige Chile' },
+      },
+      carcasa: {
+        causa: 'Un cable pelado o una fuga interna está energizando la carcasa metálica, y la tierra de protección no la está derivando como corresponde (ausente, cortada o de alta resistencia).',
+        peligro: 'Medio-alto', nivel: 'alto',
+        hacer: ['Deja el artefacto fuera de uso.', 'Desenchúfalo sin tocar a la vez la carcasa y una llave o el piso mojado.', 'Llama a un instalador autorizado SEC: la tierra se comprueba con instrumento, no a ojo.'],
+        noHacer: ['No lo sigas usando mientras «solo cosquillea».', 'No puentees neutro con tierra.', 'No abras el artefacto.'],
+        guia: { href: '/guias/fallas/tierra-de-proteccion-puesta-a-tierra/', titulo: 'Tierra de protección: cuántos ohm exige Chile' },
+      },
+      protege: {
+        causa: 'El diferencial está haciendo su trabajo: detecta la fuga a la carcasa y corta. Pero la fuga existe y hay que repararla; el cosquilleo antes del corte dice que la tierra no deriva todo lo que debería.',
+        peligro: 'Medio', nivel: 'medio',
+        hacer: ['Deja el artefacto fuera de uso hasta repararlo.', 'No fuerces el rearme con el artefacto enchufado.', 'Llama a un instalador autorizado SEC o servicio técnico del artefacto.'],
+        noHacer: ['No puentees el diferencial para que «deje de saltar».', 'No sigas usando el artefacto entre corte y corte.', 'No abras el tablero.'],
+        guia: { href: '/guias/fallas/tierra-de-proteccion-puesta-a-tierra/', titulo: 'Tierra de protección: cuántos ohm exige Chile' },
+        guia2: { href: '/guias/fallas/diferencial-salta-cuando-llueve/', titulo: 'El diferencial salta cuando llueve: cómo encontrar la fuga' },
+      },
+      defecto: {
+        causa: 'Cosquilleo al tocar un metal es una fuga a la carcasa: la tierra de protección y el diferencial deberían derivarla y cortar antes de que la sientas.',
+        peligro: 'Medio-alto', nivel: 'alto',
+        hacer: ['Deja el artefacto fuera de uso.', 'Corta el circuito en el tablero si se repite (solo la palanca).', 'Llama a un instalador autorizado SEC.'],
+        noHacer: ['No lo sigas usando.', 'No puentees neutro con tierra.', 'No abras el artefacto ni el tablero.'],
+        guia: { href: '/guias/fallas/tierra-de-proteccion-puesta-a-tierra/', titulo: 'Tierra de protección: cuántos ohm exige Chile' },
+      },
+    },
+  },
+];
+---
+<section class="dg" data-diagnostico data-oculta-arriba aria-label="Diagnóstico guiado de fallas eléctricas: elige tu síntoma y responde dos o tres preguntas">
+  <p class="dg-paso"><span>1</span> ¿Qué te pasa? Toca tu síntoma</p>
+  <div class="dg-sintomas" role="group" aria-label="Síntoma">
+    {sintomas.map((s) => (
+      <button type="button" data-dg-sintoma={s.id} aria-pressed="false">
+        <strong>{s.boton}</strong>
+        <small>{s.resumen}</small>
+      </button>
+    ))}
+  </div>
+
+  <div data-dg-preguntas hidden></div>
+  <div data-dg-resultado hidden aria-live="polite"></div>
+  <p class="dg-reiniciar" hidden data-dg-reiniciar-wrap>
+    <button type="button" data-dg-reiniciar>↺ Empezar de nuevo con otro síntoma</button>
+  </p>
+  <script type="application/json" data-dg-datos set:html={JSON.stringify(sintomas)}></script>
+</section>
+<script is:inline>
+  (() => {
+    const raiz = document.querySelector('[data-diagnostico]');
+    if (!raiz) return;
+    const sintomas = JSON.parse(raiz.querySelector('[data-dg-datos]').textContent);
+    const zonaPreguntas = raiz.querySelector('[data-dg-preguntas]');
+    const zonaResultado = raiz.querySelector('[data-dg-resultado]');
+    const wrapReiniciar = raiz.querySelector('[data-dg-reiniciar-wrap]');
+    const botonesSintoma = [...raiz.querySelectorAll('[data-dg-sintoma]')];
+    let actual = null;
+    let respuestas = [];
+
+    const el = (tag, clase, texto) => {
+      const n = document.createElement(tag);
+      if (clase) n.className = clase;
+      if (texto) n.textContent = texto;
+      return n;
+    };
+
+    const mostrarResultado = () => {
+      const etiquetas = respuestas.map((r) => r.etiqueta);
+      const clave = actual.prioridad.find((p) => etiquetas.includes(p)) || 'defecto';
+      const r = actual.resultados[clave] || actual.resultados.defecto;
+      zonaResultado.innerHTML = '';
+      const caja = el('div', 'dg-resultado dg-nivel-' + r.nivel);
+      caja.append(el('p', 'dg-resultado-titulo', 'Causa probable'));
+      caja.append(el('p', 'dg-causa', r.causa));
+      const peligro = el('p', 'dg-peligro');
+      peligro.append(el('strong', '', 'Nivel de peligro: ' + r.peligro));
+      caja.append(peligro);
+      caja.append(el('h3', '', 'Qué hacer ahora'));
+      const ulHacer = el('ul', 'dg-lista dg-hacer');
+      r.hacer.forEach((t) => ulHacer.append(el('li', '', t)));
+      caja.append(ulHacer);
+      caja.append(el('h3', '', 'Qué NO hacer'));
+      const ulNo = el('ul', 'dg-lista dg-nohacer');
+      r.noHacer.forEach((t) => ulNo.append(el('li', '', t)));
+      caja.append(ulNo);
+      const deriva = el('p', 'dg-deriva');
+      deriva.append(document.createTextNode('Lee la guía completa: '));
+      const a = el('a', '', r.guia.titulo);
+      a.href = r.guia.href;
+      deriva.append(a);
+      if (r.guia2) {
+        deriva.append(document.createTextNode(' · También: '));
+        const a2 = el('a', '', r.guia2.titulo);
+        a2.href = r.guia2.href;
+        deriva.append(a2);
+      }
+      caja.append(deriva);
+      caja.append(el('p', 'dg-micro', 'Esto es una causa probable según tus respuestas, no un diagnóstico cerrado: la confirmación se hace midiendo, y el trabajo con tensión lo hace un instalador autorizado SEC. Nunca abras el tablero: solo se mueven las palancas.'));
+      zonaResultado.append(caja);
+      zonaResultado.hidden = false;
+      wrapReiniciar.hidden = false;
+      caja.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+    };
+
+    const mostrarPregunta = (indice) => {
+      zonaPreguntas.innerHTML = '';
+      if (indice >= actual.preguntas.length) {
+        zonaPreguntas.hidden = true;
+        mostrarResultado();
+        return;
+      }
+      const p = actual.preguntas[indice];
+      const paso = el('p', 'dg-paso');
+      paso.append(el('span', '', String(indice + 2)));
+      paso.append(document.createTextNode(' ' + p.texto + ' '));
+      paso.append(el('small', 'dg-contador', '(' + (indice + 1) + ' de ' + actual.preguntas.length + ')'));
+      zonaPreguntas.append(paso);
+      const grupo = el('div', 'dg-opciones');
+      grupo.setAttribute('role', 'group');
+      grupo.setAttribute('aria-label', p.texto);
+      p.opciones.forEach((op) => {
+        const b = el('button', '', op.texto);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          respuestas[indice] = op;
+          [...grupo.querySelectorAll('button')].forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          mostrarPregunta(indice + 1);
+        });
+        grupo.append(b);
+      });
+      zonaPreguntas.append(grupo);
+      if (indice > 0) {
+        const volver = el('button', 'dg-volver', '← Volver a la pregunta anterior');
+        volver.type = 'button';
+        volver.addEventListener('click', () => mostrarPregunta(indice - 1));
+        zonaPreguntas.append(volver);
+      }
+      zonaPreguntas.hidden = false;
+    };
+
+    botonesSintoma.forEach((b) => b.addEventListener('click', () => {
+      actual = sintomas.find((s) => s.id === b.dataset.dgSintoma);
+      respuestas = [];
+      botonesSintoma.forEach((x) => {
+        x.setAttribute('aria-pressed', String(x === b));
+        x.classList.toggle('activa', x === b);
+      });
+      zonaResultado.hidden = true;
+      wrapReiniciar.hidden = true;
+      mostrarPregunta(0);
+    }));
+
+    raiz.querySelector('[data-dg-reiniciar]').addEventListener('click', () => {
+      actual = null;
+      respuestas = [];
+      botonesSintoma.forEach((x) => { x.setAttribute('aria-pressed', 'false'); x.classList.remove('activa'); });
+      zonaPreguntas.hidden = true;
+      zonaResultado.hidden = true;
+      wrapReiniciar.hidden = true;
+      raiz.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+  })();
+</script>
+<style>
+  .dg { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
+  .dg-paso { font-weight: 700; color: #17343C; margin: .9rem 0 .6rem; }
+  .dg-paso:first-child { margin-top: 0; }
+  .dg-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .dg-contador { color: #44565E; font-weight: 600; }
+  .dg-sintomas { display: grid; grid-template-columns: 1fr; gap: .5rem; }
+  @media (min-width: 720px) { .dg-sintomas { grid-template-columns: 1fr 1fr; } }
+  .dg-sintomas button { text-align: left; padding: .8rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; cursor: pointer; min-height: 56px; font: inherit; }
+  .dg-sintomas button strong { display: block; color: #17343C; font-size: 1.02rem; }
+  .dg-sintomas button small { display: block; color: #44565E; margin-top: .15rem; }
+  .dg-sintomas button.activa, .dg-sintomas button[aria-pressed='true'] { background: #17343C; }
+  .dg-sintomas button.activa strong, .dg-sintomas button[aria-pressed='true'] strong { color: #FFD34D; }
+  .dg-sintomas button.activa small, .dg-sintomas button[aria-pressed='true'] small { color: #FFF8E6; }
+  .dg-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+  :global(.dg-opciones button) { flex: 1 1 12rem; padding: .8rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; min-height: 52px; font: inherit; color: #17343C; }
+  :global(.dg-opciones button:hover) { background: rgba(255, 212, 0, .25); }
+  :global(.dg button:focus-visible) { outline: 3px solid #075568; outline-offset: 2px; }
+  :global(.dg-volver) { margin-top: .6rem; background: none; border: none; color: #8A4D12; font-weight: 700; cursor: pointer; padding: .5rem 0; font: inherit; }
+  :global(.dg-resultado) { scroll-margin-top: 130px; border: 2px solid #17343C; border-radius: 14px; padding: 1rem; margin-top: 1rem; background: #fff; }
+  :global(.dg-nivel-alto) { border-color: #991B1B; background: #FEF2F2; }
+  :global(.dg-nivel-medio) { border-color: #B45309; background: #FFFBEB; }
+  :global(.dg-nivel-bajo) { border-color: #166534; background: #F0FDF4; }
+  :global(.dg-resultado-titulo) { margin: 0; font-size: .85rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #44565E; }
+  :global(.dg-causa) { font-size: 1.05rem; color: #17343C; margin: .4rem 0; }
+  :global(.dg-peligro) { display: inline-block; padding: .35rem .8rem; border-radius: 999px; background: #17343C; color: #FFD34D; margin: .3rem 0 .6rem; }
+  :global(.dg-resultado h3) { margin: .9rem 0 .35rem; color: #17343C; }
+  :global(.dg-lista) { margin: 0; padding-left: 1.3rem; }
+  :global(.dg-lista li) { margin: .3rem 0; }
+  :global(.dg-deriva) { margin-top: 1rem; font-weight: 600; }
+  :global(.dg-micro) { color: #44565E; font-size: .92rem; }
+  .dg-reiniciar button { padding: .7rem 1rem; border: 2px solid #17343C; border-radius: 999px; background: #fff; font-weight: 700; cursor: pointer; font: inherit; color: #17343C; }
+  @media (prefers-reduced-motion: reduce) { .dg * { animation: none !important; transition: none !important; } }
+</style>
