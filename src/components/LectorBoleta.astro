@@ -1,0 +1,243 @@
+---
+// Lector de boleta por foto (22 dic 2026, tanda 3 de 4, nivel A).
+// OCR EN EL NAVEGADOR del visitante: la foto nunca sale del teléfono
+// ni se sube a ningún servidor. Orden de intento:
+// 1) TextDetector nativo del navegador (peso 0, donde exista).
+// 2) Tesseract.js 5.1.1 + spa best_int desde CDN, SOLO si la persona
+//    toca el botón que avisa el peso (~6,2 MB medidos el 22 dic 2026:
+//    script 67 KB + worker 124 KB + núcleo wasm 3,94 MB + modelo
+//    español 2,10 MB). Nada de eso se descarga al abrir la página.
+// 3) Entrada manual kWh/total y pegado de texto, siempre disponibles.
+---
+<section class="lb" data-lector-boleta aria-label="Lector de boleta de luz por foto">
+  <p class="lb-privacidad">
+    <strong>🔒 Tu foto no sale de tu teléfono.</strong> La lectura se hace
+    en tu propio navegador: la imagen no se sube a ningún servidor, no se
+    guarda y no la ve nadie. Si prefieres no usar la foto, escribe los
+    números a mano o pega el texto de tu boleta: la explicación es la misma.
+  </p>
+
+  <div class="lb-caja">
+    <h2>1. Sube la foto de tu boleta</h2>
+    <p>
+      Que se vean el consumo en <strong>kWh</strong> y el
+      <strong>total a pagar</strong>, con buena luz y sin doblar el papel.
+      También sirve una captura de la boleta digital.
+    </p>
+    <label class="lb-boton" for="lb-foto">📷 Sacar o elegir la foto</label>
+    <input id="lb-foto" data-lb-foto type="file" accept="image/*" capture="environment" hidden />
+    <p class="lb-estado" data-lb-estado role="status" aria-live="polite"></p>
+    <div data-lb-descarga hidden>
+      <p>
+        Tu navegador no trae lector de texto propio. Puedes descargar el
+        lector gratuito (Tesseract, código abierto): pesa
+        <strong>unos 6,2 MB</strong> y se baja una sola vez, solo si tocas
+        el botón. La foto sigue sin salir de tu teléfono: el lector corre
+        acá mismo. Con wifi o datos móviles, tú decides.
+      </p>
+      <button type="button" class="lb-boton" data-lb-ocr>Descargar el lector (6,2 MB) y leer mi foto</button>
+    </div>
+    <details data-lb-texto-ocr hidden>
+      <summary>Texto que leyó el lector (para revisar)</summary>
+      <pre data-lb-texto></pre>
+    </details>
+  </div>
+
+  <div class="lb-caja">
+    <h2>2. O escribe los números / pega el texto</h2>
+    <div class="lb-manual">
+      <label>Consumo del mes (kWh)
+        <input data-lb-kwh type="number" inputmode="decimal" min="1" max="10000" placeholder="Ej.: 300" />
+      </label>
+      <label>Total a pagar ($)
+        <input data-lb-total type="number" inputmode="numeric" min="0" max="5000000" placeholder="Ej.: 74010" />
+      </label>
+    </div>
+    <label class="lb-pegar">O pega acá el texto de tu boleta digital y lo leemos igual:
+      <textarea data-lb-pegado rows="4" placeholder="Pega el texto: buscamos los kWh y el total a pagar."></textarea>
+    </label>
+    <button type="button" class="lb-boton" data-lb-pegar-btn>Leer el texto pegado</button>
+    <p class="lb-estado" data-lb-estado2 role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="lb-caja lb-resultado" data-lb-resultado hidden>
+    <h2>3. Tu boleta, explicada</h2>
+    <p data-lb-resumen></p>
+    <ul class="lb-lineas">
+      <li><span data-lb-linea-variable></span><strong data-lb-variable></strong></li>
+      <li><span>Cargo fijo mensual (referencia Enel Santiago, dic 2026)</span><strong>$738</strong></li>
+      <li class="lb-total"><span data-lb-linea-esperado></span><strong data-lb-esperado></strong></li>
+      <li data-lb-fila-total hidden><span>Total que dice tu boleta</span><strong data-lb-total-txt></strong></li>
+      <li data-lb-fila-precio hidden><span>Tu precio efectivo por kWh (total menos cargo fijo, dividido por tus kWh)</span><strong data-lb-precio></strong></li>
+    </ul>
+    <p data-lb-diferencia></p>
+    <h3>¿De qué está hecho ese total?</h3>
+    <ul>
+      <li><strong>Energía variable:</strong> tus kWh por el precio del kWh. En Santiago con Enel BT1, diciembre de 2026, son <strong>$243,33 con IVA</strong> por kWh (neto $204,48 + IVA 19&nbsp;%). Adentro van la energía, las compras de potencia, la distribución de tu barrio y el transporte.</li>
+      <li><strong>Cargo fijo:</strong> se paga igual gastes mucho o poco, porque sigues conectado a la red. En Enel Santiago es <strong>$738 al mes con IVA</strong> en diciembre de 2026. Con paneles solares este cargo <em>no</em> desaparece.</li>
+      <li><strong>Otros cargos según tu caso:</strong> cargo por servicio público, recargo del fondo de estabilización si pasas de 350 kWh, arriendo de medidor, prorrateos o subsidio aplicado. Por eso tu total puede no calzar exacto con la multiplicación.</li>
+    </ul>
+    <h3>¿Te conviene solar con este consumo?</h3>
+    <p data-lb-solar></p>
+    <p>
+      Ojo con la cuenta que venden mal: lo que inyectas a la red vale menos
+      que lo que consumes. En Santiago, Enel paga la inyección a
+      <strong>$110,46 por kWh exento de IVA</strong> (dic 2026) frente a
+      $243,33 con IVA por consumir: conviene gastar tu propia energía en el
+      día antes que inyectarla. La cuenta completa está en la
+      <a href="/guias/energia-solar/net-billing-chile/">guía de net billing</a>
+      y el dimensionamiento en la
+      <a href="/calculadoras/cuantos-paneles-solares/">calculadora de paneles</a>.
+    </p>
+  </div>
+</section>
+<style>
+  .lb-privacidad { padding: 1rem 1.1rem; border: 2px solid #17343c; border-radius: 14px; background: #eef6f4; }
+  .lb-caja { margin-top: 1rem; padding: 1rem 1.1rem; border: 2px solid #17343c; border-radius: 14px; }
+  .lb-caja h2 { margin-top: 0; }
+  .lb-boton { display: inline-block; min-height: 48px; padding: .8rem 1.2rem; border: 0; border-radius: 12px; background: #17343c; color: #ffd000; font: inherit; font-weight: 800; cursor: pointer; }
+  .lb-estado { min-height: 1.4em; font-weight: 700; }
+  .lb-manual { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .lb-manual label, .lb-pegar { display: block; font-weight: 700; margin: .6rem 0; }
+  .lb-manual input { display: block; margin-top: .3rem; padding: .6rem; font: inherit; width: min(14rem, 100%); border: 2px solid #17343c; border-radius: 10px; }
+  .lb-pegar textarea { display: block; margin-top: .3rem; padding: .6rem; font: inherit; width: 100%; border: 2px solid #17343c; border-radius: 10px; }
+  .lb-lineas { list-style: none; padding: 0; margin: 1rem 0 .5rem; }
+  .lb-lineas li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid #d8e0e2; }
+  .lb-lineas .lb-total { font-size: 1.1rem; }
+  .lb-lineas strong { white-space: nowrap; }
+  .lb-resultado pre, .lb pre { white-space: pre-wrap; word-break: break-word; }
+</style>
+<script>
+  import { extraerBoleta, explicarBoleta } from '../lib/lector-boleta.js';
+  (() => {
+    const raiz = document.querySelector('[data-lector-boleta]');
+    if (!raiz) return;
+    const $ = (s) => raiz.querySelector(s);
+    const pesos = (n) => '$' + Math.round(n).toLocaleString('es-CL');
+    const precio2 = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const estado = $('[data-lb-estado]');
+    const estado2 = $('[data-lb-estado2]');
+    let archivo = null;
+
+    function pintar(kwh, total, origen) {
+      const r = explicarBoleta(kwh, total);
+      if (!r) return false;
+      $('[data-lb-kwh]').value = r.kwh;
+      if (r.total) $('[data-lb-total]').value = r.total;
+      $('[data-lb-resultado]').hidden = false;
+      $('[data-lb-resumen]').textContent =
+        `${origen} Consumo detectado: ${r.kwh} kWh en el mes` +
+        (r.total ? ` y total a pagar de ${pesos(r.total)}.` : '. Sin total detectado: escríbelo arriba y la explicación se completa.') +
+        ' Revisa que calcen con tu boleta: si el lector se equivocó en un dígito, corrígelo arriba.';
+      $('[data-lb-linea-variable]').textContent = `Energía variable de referencia: ${r.kwh} kWh × $243,33 (Enel Santiago, dic 2026)`;
+      $('[data-lb-variable]').textContent = pesos(r.variableEnel);
+      $('[data-lb-linea-esperado]').textContent = 'Total de referencia con esa tarifa (variable + cargo fijo)';
+      $('[data-lb-esperado]').textContent = pesos(r.esperadoEnel);
+      $('[data-lb-fila-total]').hidden = !r.total;
+      if (r.total) $('[data-lb-total-txt]').textContent = pesos(r.total);
+      $('[data-lb-fila-precio]').hidden = !r.precioEfectivo;
+      if (r.precioEfectivo) $('[data-lb-precio]').textContent = precio2(r.precioEfectivo) + ' por kWh';
+      $('[data-lb-diferencia]').textContent = r.diferencia == null
+        ? 'Sin tu total no podemos comparar contra tu distribuidora: la referencia de arriba es Enel Santiago. Tu precio por comuna está en la página de precio del kWh por comuna.'
+        : Math.abs(r.diferencia) <= r.esperadoEnel * 0.05
+          ? `Tu total calza con la referencia Enel Santiago (diferencia de ${pesos(Math.abs(r.diferencia))}, explicable por servicio público y redondeos).`
+          : r.diferencia > 0
+            ? `Tu total es ${pesos(r.diferencia)} más alto que la referencia Enel Santiago: puede ser otra distribuidora o comuna, recargo sobre 350 kWh, arriendo de medidor, prorrateo o un dígito mal leído. Compara en la página de precio del kWh por comuna.`
+            : `Tu total es ${pesos(-r.diferencia)} más bajo que la referencia Enel Santiago: puede ser otra distribuidora, un subsidio aplicado, menos días facturados o un dígito mal leído.`;
+      const nivelTxt = r.nivel === 'bajo'
+        ? 'Es un consumo bajo: el cargo fijo y los costos de instalación pesan más que el ahorro, así que solar suele convenir poco salvo que tu consumo vaya a subir (auto eléctrico, aire acondicionado, ampliación).'
+        : r.nivel === 'medio'
+          ? 'Es un consumo medio: solar puede convenir si tienes techo sin sombra y gastas energía en el día, porque autoconsumir vale $243,33 y inyectar solo $110,46.'
+          : 'Es un consumo alto: eres de los casos donde solar más puede convenir, sobre todo si gastas en el día. Revisa también el recargo sobre 350 kWh: bajar de ese tramo ahorra dos veces.';
+      $('[data-lb-solar]').textContent =
+        `${nivelTxt} Como referencia de Santiago, un panel de 550 W genera unos 69,6 kWh al mes con margen, así que cubrir ${r.kwh} kWh pediría del orden de ${r.paneles} paneles. El techo de tu ahorro es la parte variable (${pesos(r.techoAhorro)} al mes): el cargo fijo de $738 se sigue pagando. El número fino sale de la calculadora de paneles con tu comuna.`;
+      $('[data-lb-resultado]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+
+    function desdeTexto(texto, origen, destino) {
+      const { kwh, total } = extraerBoleta(texto);
+      if (kwh) {
+        destino.textContent = 'Listo: revisa los números detectados en la explicación de abajo.';
+        pintar(kwh, total, origen);
+      } else {
+        destino.textContent = 'No detectamos los kWh. No pasa nada: escribe el consumo y el total a mano en el paso 2 y la explicación es la misma.';
+        $('[data-lb-kwh]').focus();
+      }
+      return Boolean(kwh);
+    }
+
+    async function ocrNativo(file) {
+      if (!('TextDetector' in window)) return null;
+      try {
+        const bmp = await createImageBitmap(file);
+        const detector = new window.TextDetector();
+        const bloques = await detector.detect(bmp);
+        return bloques.map((b) => b.rawValue).join('\n');
+      } catch { return null; }
+    }
+
+    $('[data-lb-foto]').addEventListener('change', async (e) => {
+      archivo = e.target.files && e.target.files[0];
+      if (!archivo) return;
+      $('[data-lb-descarga]').hidden = true;
+      estado.textContent = 'Leyendo tu foto en tu teléfono…';
+      const texto = await ocrNativo(archivo);
+      if (texto) {
+        $('[data-lb-texto-ocr]').hidden = false;
+        $('[data-lb-texto]').textContent = texto;
+        desdeTexto(texto, 'Leído de tu foto con el lector de tu navegador.', estado);
+      } else {
+        estado.textContent = 'Foto elegida. Tu navegador no trae lector propio: elige descargar el lector o escribe los números a mano.';
+        $('[data-lb-descarga]').hidden = false;
+      }
+    });
+
+    $('[data-lb-ocr]').addEventListener('click', async () => {
+      if (!archivo) { estado.textContent = 'Primero elige la foto en el paso 1.'; return; }
+      const boton = $('[data-lb-ocr]');
+      boton.disabled = true;
+      estado.textContent = 'Descargando el lector (unos 6,2 MB, una sola vez)…';
+      try {
+        if (!window.Tesseract) {
+          await new Promise((ok, mal) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+            s.onload = ok; s.onerror = mal;
+            document.head.appendChild(s);
+          });
+        }
+        const worker = await window.Tesseract.createWorker('spa', 1, {
+          workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+          corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
+          langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa@1.0.0/4.0.0_best_int',
+          logger: (m) => {
+            if (m.status === 'recognizing text') {
+              estado.textContent = `Leyendo tu foto en tu teléfono… ${Math.round(m.progress * 100)}%`;
+            }
+          },
+        });
+        const { data } = await worker.recognize(archivo);
+        await worker.terminate();
+        $('[data-lb-texto-ocr]').hidden = false;
+        $('[data-lb-texto]').textContent = data.text;
+        desdeTexto(data.text, 'Leído de tu foto con Tesseract en tu navegador.', estado);
+      } catch {
+        estado.textContent = 'El lector no pudo descargarse o leer la foto. Escribe el consumo y el total a mano en el paso 2: la explicación es la misma.';
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    const manual = () => {
+      const kwh = Number($('[data-lb-kwh]').value);
+      const total = Number($('[data-lb-total]').value) || null;
+      if (kwh > 0) pintar(kwh, total, 'Con los números que escribiste.');
+    };
+    $('[data-lb-kwh]').addEventListener('input', manual);
+    $('[data-lb-total]').addEventListener('input', manual);
+    $('[data-lb-pegar-btn]').addEventListener('click', () => {
+      desdeTexto($('[data-lb-pegado]').value, 'Leído del texto que pegaste.', estado2);
+    });
+  })();
+</script>

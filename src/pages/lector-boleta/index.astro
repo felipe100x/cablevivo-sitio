@@ -1,0 +1,97 @@
+---
+// Lector de boleta por foto (22 dic 2026, tanda 3 de 4, delegación
+// sitio CABLE VIVO, nivel A reversible). OCR en el navegador del
+// visitante: la foto nunca sale del teléfono. Referencia verificada:
+// Enel BT1 Santiago dic 2026 $243,33/kWh con IVA, cargo fijo $738,
+// inyección $110,46 exento (verificado el 22 dic 2026).
+import Layout from '../../layouts/Layout.astro';
+import Migas from '../../components/Migas.astro';
+import LectorBoleta from '../../components/LectorBoleta.astro';
+
+const url = new URL('/lector-boleta/', Astro.site).href;
+const faq = [
+  {
+    pregunta: '¿Mi foto de la boleta se sube a algún servidor?',
+    respuesta: 'No. La lectura se hace en tu propio navegador, en tu teléfono: la foto no se sube, no se guarda y no la ve nadie. Si tu navegador no trae lector de texto propio, puedes descargar el lector gratuito Tesseract (unos 6,2 MB, solo si tocas el botón) y también corre en tu teléfono. Y siempre puedes escribir los kWh y el total a mano o pegar el texto.',
+  },
+  {
+    pregunta: '¿Qué pasa si el lector no detecta los kWh o el total?',
+    respuesta: 'Escribes el consumo en kWh y el total a pagar en el paso 2 y la explicación es exactamente la misma. El lector puede equivocarse en un dígito con fotos borrosas, torcidas o con poca luz: por eso los números detectados quedan editables para que los revises contra tu boleta.',
+  },
+  {
+    pregunta: '¿Por qué mi total no calza con kWh por $243,33 más $738?',
+    respuesta: 'Porque $243,33 con IVA y el cargo fijo de $738 son la referencia de Enel Santiago BT1 en diciembre de 2026. Tu distribuidora o comuna puede tener otro precio, y la boleta puede sumar servicio público, recargo del fondo de estabilización sobre 350 kWh, arriendo de medidor, prorrateos o un subsidio. Tu precio por comuna está en la página de precio del kWh por comuna y distribuidora.',
+  },
+  {
+    pregunta: 'Con mi consumo, ¿me conviene instalar paneles solares?',
+    respuesta: 'Depende de cuánto gastas y a qué hora. Con consumo bajo, el cargo fijo de $738 se sigue pagando y el ahorro posible es chico. Con consumo medio o alto y gasto en el día, solar puede convenir, porque autoconsumir vale $243,33 por kWh y lo inyectado se paga a $110,46 exento en Santiago (dic 2026). El dimensionamiento con tu comuna está en la calculadora de paneles solares.',
+  },
+];
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: 'Lector de boleta de luz por foto: sube tu boleta y entiende tus cargos | CABLE VIVO',
+      description: 'Sube una foto de tu boleta de luz y el lector, en tu propio navegador, detecta tus kWh y tu total, explica cada cargo y si te conviene solar. Tu foto nunca sale de tu teléfono.',
+      url,
+      inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.pregunta,
+        acceptedAnswer: { '@type': 'Answer', text: item.respuesta },
+      })),
+    },
+  ],
+});
+---
+<Layout
+  title="Lector de boleta de luz por foto: entiende tus cargos | CABLE VIVO"
+  description="Sube una foto de tu boleta de luz: el lector corre en tu navegador (tu foto nunca sale de tu teléfono), detecta tus kWh y tu total, explica cada cargo con la referencia Enel Santiago dic 2026 ($243,33/kWh con IVA, cargo fijo $738) y si te conviene solar."
+  canonical={url}
+  image={new URL('/og/og-lector-boleta.webp', Astro.site).href}
+  keywords={['lector de boleta de luz', 'subir foto boleta luz', 'entender mi boleta de luz', 'cuánto pago por kWh en mi boleta', 'explicar cargos boleta electricidad Chile']}
+  jsonLd={jsonLd}
+>
+  <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Energía solar', href: '/guias/energia-solar/' }, { name: 'Lector de boleta por foto' }]} />
+  <h1>Lector de boleta de luz por foto</h1>
+  <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
+  <p class="respuesta-corta"><strong>Respuesta corta:</strong> sube la foto de tu boleta y te decimos tus kWh, tu precio efectivo por kWh y de qué está hecho tu total, con la referencia verificada de Enel Santiago diciembre de 2026: <strong>$243,33 por kWh con IVA</strong> y <strong>cargo fijo de $738</strong>. La foto se lee en tu teléfono y <strong>nunca sale de ahí</strong>.</p>
+
+  <LectorBoleta />
+
+  <h2>Cómo leer tu boleta sin foto</h2>
+  <p>
+    Busca dos números: el <strong>consumo del período en kWh</strong> y el
+    <strong>total a pagar</strong>. Con esos dos, tu precio efectivo es
+    (total − cargo fijo) ÷ kWh. La guía completa, línea por línea, está en
+    <a href="/guias/energia-solar/precio-kwh-chile-leer-boleta-luz/">cuánto cuesta el kWh y cómo leer tu boleta de luz</a>,
+    y el precio verificado de tu comuna en
+    <a href="/precio-kwh-por-comuna/">precio del kWh por comuna y distribuidora</a>.
+  </p>
+  <h2>Qué hace y qué no hace este lector</h2>
+  <ul>
+    <li><strong>Sí:</strong> detecta kWh y total si la foto es legible, explica los cargos y estima si solar puede convenir según tu consumo.</li>
+    <li><strong>No:</strong> no guarda tu foto ni tus datos, no reemplaza tu boleta oficial y no cotiza paneles: eso sale de la <a href="/calculadoras/cuantos-paneles-solares/">calculadora de paneles</a> con tu comuna y tu techo.</li>
+    <li><strong>Límite honesto:</strong> con foto borrosa, torcida o con reflejo, el lector puede fallar o cambiar un dígito. Por eso todo número detectado queda editable y la entrada manual siempre está disponible.</li>
+  </ul>
+
+  <h2>Preguntas frecuentes</h2>
+  {faq.map((item) => (
+    <>
+      <h3>{item.pregunta}</h3>
+      <p>{item.respuesta}</p>
+    </>
+  ))}
+
+  <p>
+    Fuentes y fecha: pliego Enel BT1 vigente desde el 1 de diciembre de 2026,
+    verificado el 22 de diciembre de 2026 ($243,33/kWh con IVA, cargo fijo
+    $738 con IVA, inyección $110,46/kWh exento en Santiago). Lector de texto:
+    el de tu navegador cuando existe, o Tesseract.js 5.1.1 con modelo español
+    (código abierto, gratis), descargado solo si lo pides.
+  </p>
+</Layout>

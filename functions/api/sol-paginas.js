@@ -201,6 +201,15 @@ export const SOL_PAGINAS = {
       'Inyección net billing en Santiago: $110,46/kWh exento de IVA (Enel, diciembre de 2026), frente a $243,33 con IVA por consumir. Una misma comuna puede tener más de una distribuidora según el sector: manda la boleta.',
     ].join('\n'),
   },
+  '/lector-boleta/': {
+    titulo: 'Lector de boleta de luz por foto',
+    contexto: [
+      'Lector de boleta por foto con OCR en el navegador del visitante: la foto nunca sale del teléfono ni se sube a ningún servidor. Detecta kWh y total a pagar si la foto es legible; si no, entrada manual o pegado de texto con la misma explicación.',
+      'Referencia verificada: Enel BT1 Santiago diciembre de 2026, $243,33/kWh con IVA (neto $204,48), cargo fijo $738 con IVA, inyección $110,46/kWh exento. Precio efectivo del visitante: (total menos cargo fijo) dividido por sus kWh.',
+      'Solar según consumo: bajo 150 kWh/mes suele convenir poco porque el cargo fijo se sigue pagando; medio y alto puede convenir si hay gasto en el día, porque autoconsumir vale $243,33 e inyectar $110,46. Referencia Santiago: un panel de 550 W genera unos 69,6 kWh/mes con margen.',
+      'Límite honesto: foto borrosa o torcida puede fallar o cambiar un dígito; los números detectados quedan editables. El lector descargable es Tesseract.js 5.1.1 con modelo español, unos 6,2 MB, solo si la persona lo pide.',
+    ].join('\n'),
+  },
   '/herramientas-que-recomiendo/': {
     titulo: 'Herramientas que recomiendo',
     contexto: [
