@@ -228,16 +228,16 @@ test('D4d: página /feed/ legible (bug 6 dic 2026): lista artículos, explica c�
   assert.match(html, /lector de feeds/);
 });
 
-test('D5: favicon SVG declarado; ICO y apple-touch NO declarados (pendiente)', () => {
-  // El conector GitHub no sube binarios (push-files rechaza UTF-8 inválido;
-  // create_or_update_file guarda el base64 como texto). Hasta subirlos por
-  // la web de GitHub, solo se declara el SVG (válido, en el repo por snapshot).
+test('D5: favicon SVG y apple-touch-icon declarados (binario ya en el repo)', () => {
+  // Actualizado 22 dic 2026 (PWA): apple-touch-icon.png ya está en el repo
+  // (subida de binarios b33bbc2), así que se declara; favicon.ico sigue
+  // sin declararse porque el SVG cubre los navegadores modernos.
   const html = leer('index.html');
   assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
-  // Solo enlaces <link>: el comentario de BaseHead menciona los nombres.
   assert.doesNotMatch(html, /<link[^>]*favicon\.ico/);
-  assert.doesNotMatch(html, /<link[^>]*apple-touch-icon/);
+  assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/);
   assert.ok(existe('favicon.svg'));
+  assert.ok(existe('apple-touch-icon.png'));
 });
 
 test('D6: página 404 con noindex y enlaces de rescate', () => {

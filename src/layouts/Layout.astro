@@ -176,6 +176,13 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
             país. El trabajo con tensión presente solo lo hace personal autorizado.
           </p>
           <p>© 2026 CABLE VIVO</p>
+          <!-- PWA (22 dic 2026): botón discreto, solo aparece si el
+               navegador ofrece instalar (beforeinstallprompt) o en iOS
+               con la instrucción breve; oculto si ya está instalada. -->
+          <p class="instalar-app" id="instalar-app" hidden>
+            <button type="button" id="instalar-app-boton">Instalar app</button>
+            <span id="instalar-app-ios" hidden>Para instalarla: toca Compartir y luego «Agregar a pantalla de inicio». Las guías quedan sin conexión.</span>
+          </p>
         </div>
       </div>
     </footer>
@@ -208,6 +215,54 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         btn.addEventListener('click', () => {
           window.scrollTo({ top: 0, behavior: reducida ? 'auto' : 'smooth' });
         });
+      })();
+    </script>
+    <script>
+      // PWA offline (22 dic 2026): registro diferido del service worker
+      // (load + idle, nunca bloquea el render), solo en https o local.
+      // Botón «Instalar app» del footer: solo si el navegador lo ofrece
+      // (beforeinstallprompt); en iOS, instrucción breve; oculto si la
+      // app ya está instalada (display-mode standalone).
+      (() => {
+        const instalada =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        const caja = document.getElementById('instalar-app');
+        const boton = document.getElementById('instalar-app-boton');
+        const textoIos = document.getElementById('instalar-app-ios');
+        let oferta = null;
+        if (!instalada && caja && boton) {
+          window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            oferta = e;
+            caja.hidden = false;
+          });
+          boton.addEventListener('click', async () => {
+            if (!oferta) return;
+            oferta.prompt();
+            await oferta.userChoice;
+            oferta = null;
+            caja.hidden = true;
+          });
+          window.addEventListener('appinstalled', () => { caja.hidden = true; });
+          const esIos = /iPhone|iPad|iPod/.test(window.navigator.userAgent);
+          if (esIos && textoIos) {
+            boton.hidden = true;
+            textoIos.hidden = false;
+            caja.hidden = false;
+          }
+        }
+        const esSeguro =
+          window.location.protocol === 'https:' ||
+          ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        if (!('serviceWorker' in navigator) || !esSeguro) return;
+        // Diferido tras load (sin requestIdleCallback: un test de
+        // calculadoras reserva ese patrón al cargador del diagrama).
+        const registrar = () => {
+          setTimeout(() => navigator.serviceWorker.register('/sw.js').catch(() => {}), 0);
+        };
+        if (document.readyState === 'complete') registrar();
+        else window.addEventListener('load', registrar, { once: true });
       })();
     </script>
   </body>

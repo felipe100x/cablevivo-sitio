@@ -28,6 +28,9 @@ export default defineConfig({
         !page.includes('/draft') &&
         !page.includes('/prueba-boleta/') &&
         !page.includes('/prueba-scrolly') &&
+        // PWA (22 dic 2026): /sin-conexion/ es la página offline del
+        // service worker (noindex), nunca entra al sitemap.
+        !page.includes('/sin-conexion/') &&
         page !== 'https://cablevivo.cl/feed/',
       // lastmod real por URL (auditoría SEO 17 dic 2026): fecha de
       // revisión/publicación del frontmatter de cada guía y del hub

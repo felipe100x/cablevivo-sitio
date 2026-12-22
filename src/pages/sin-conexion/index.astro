@@ -1,0 +1,37 @@
+---
+// Página sin conexión (PWA, 22 dic 2026): la sirve el service worker
+// cuando no hay red y la página pedida no está en caché. noindex y
+// fuera del sitemap (filtro en astro.config.mjs). Solo enlaces a
+// páginas precacheadas y el aviso de seguridad ya publicado en el
+// diagnóstico y el footer; nada nuevo ni inventado.
+import Layout from '../../layouts/Layout.astro';
+const url = new URL('/sin-conexion/', Astro.site).href;
+---
+<Layout
+  title="Sin conexión | CABLE VIVO"
+  description="Estás sin conexión. Las guías, el diagnóstico y las calculadoras de CABLE VIVO quedan guardados en tu teléfono y abren igual."
+  canonical={url}
+  noindex
+  sinSol
+>
+  <h1>Estás sin conexión</h1>
+  <p>
+    Esta página no quedó guardada en tu teléfono, pero lo principal de
+    CABLE VIVO sí: las guías, el diagnóstico y las calculadoras abren
+    sin internet. Sigue por acá:
+  </p>
+  <ul>
+    <li><a href="/diagnostico/">Diagnóstico: ¿qué te pasa?</a></li>
+    <li><a href="/guias/fallas/">Guías de fallas eléctricas</a></li>
+    <li><a href="/guias/">Todas las guías</a></li>
+    <li><a href="/calculadoras/">Calculadoras</a></li>
+    <li><a href="/lector-boleta/">Lector de boleta por foto</a></li>
+    <li><a href="/">Inicio</a></li>
+  </ul>
+  <p>
+    <strong>Seguridad primero:</strong> el trabajo con tensión presente
+    solo lo hace personal autorizado. Si hay humo o llama, sal de la
+    casa con todos y llama a <strong>Bomberos al 132</strong>; nunca
+    eches agua sobre un punto eléctrico con llama.
+  </p>
+</Layout>

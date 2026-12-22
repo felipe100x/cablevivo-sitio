@@ -1993,3 +1993,17 @@
     .brand, .site-header nav a, .nav-grupo summary { white-space: nowrap; }
     .buscador { flex: 0 1 220px; }
   }
+
+/* PWA (22 dic 2026): botón «Instalar app» del footer, táctil ≥44 px,
+   grafito+amarillo de marca; solo visible si el navegador lo ofrece. */
+.instalar-app button {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--marca-amarillo, #ffd400);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
