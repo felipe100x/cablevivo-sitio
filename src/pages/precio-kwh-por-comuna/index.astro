@@ -1,0 +1,156 @@
+---
+// Precio del kWh por comuna y distribuidora (22 dic 2026, tanda 2 de 4,
+// delegación sitio CABLE VIVO, nivel A reversible). Solo tarifas
+// leídas hoy en pliegos oficiales vigentes desde el 1 dic 2026
+// (Enel, Saesa, Frontel). CGE y Chilquinta van sin cifra: su pliego
+// de diciembre no se pudo leer directo hoy y no se inventa el número.
+import Layout from '../../layouts/Layout.astro';
+import Migas from '../../components/Migas.astro';
+import PrecioKwhComuna from '../../components/PrecioKwhComuna.astro';
+
+const url = new URL('/precio-kwh-por-comuna/', Astro.site).href;
+const faq = [
+  {
+    pregunta: '¿Por qué el precio del kWh cambia según la comuna?',
+    respuesta: 'Porque el precio suma energía, compras de potencia, distribución y transmisión, y los dos últimos dependen de la red que alimenta tu casa. Una comuna densa reparte el costo de sus postes entre miles de casas; una rural, entre pocas. Por eso Temuco sector Frontel marca $304,71 con IVA y Santiago con Enel $243,33, en el mismo mes.',
+  },
+  {
+    pregunta: '¿El precio incluye el cargo fijo?',
+    respuesta: 'No. El precio por kWh es solo la parte variable. El cargo fijo mensual se paga aparte, gastes mucho o poco: en los pliegos verificados de diciembre de 2026 es $738 con IVA en Enel, $1.252 en Saesa y $1.325 en Frontel. La calculadora de esta página lo suma como línea separada.',
+  },
+  {
+    pregunta: 'Mi comuna no está o va sin cifra, ¿qué hago?',
+    respuesta: 'Manda tu boleta: ahí sale tu distribuidora, tu tarifa (BT1 en la mayoría de las casas) y tus kWh. Divide la parte variable con IVA por tus kWh y ese es tu precio por kWh; escríbelo en la calculadora de esta página. El pliego oficial de tu comuna lo publica tu distribuidora cada mes.',
+  },
+  {
+    pregunta: '¿Cuánto vale inyectar energía con paneles?',
+    respuesta: 'Menos que comprarla. En Santiago, Enel paga la inyección a $110,46 por kWh exento de IVA en diciembre de 2026, frente a $243,33 con IVA por el kWh que consumes. La cuenta completa está en la guía de net billing.',
+  },
+];
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: 'Precio del kWh por comuna y distribuidora en Chile | CABLE VIVO',
+      description: 'Cuánto cuesta el kWh BT1 en tu comuna con pliegos de diciembre de 2026 verificados: Enel Santiago $243,33 con IVA, Saesa Puerto Montt $256,68, Frontel Temuco $304,71. Toca tu comuna y calcula tu boleta según tus kWh.',
+      url,
+      inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.pregunta,
+        acceptedAnswer: { '@type': 'Answer', text: item.respuesta },
+      })),
+    },
+  ],
+});
+---
+<Layout
+  title="Precio del kWh por comuna y distribuidora en Chile | CABLE VIVO"
+  description="Precio del kWh BT1 por comuna con pliegos de diciembre de 2026 verificados el 22 de diciembre: Enel Santiago $243,33 con IVA, Saesa Puerto Montt $256,68, Frontel Temuco $304,71. Toca tu comuna y calcula tu boleta según tus kWh al mes."
+  canonical={url}
+  image={new URL('/og/og-precio-kwh-por-comuna.webp', Astro.site).href}
+  keywords={['precio kWh por comuna', 'cuánto cuesta el kWh en mi comuna', 'tarifa BT1 Enel Saesa Frontel', 'precio luz Chile diciembre 2026', 'calcular boleta de luz kWh']}
+  jsonLd={jsonLd}
+>
+  <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Energía solar', href: '/guias/energia-solar/' }, { name: 'Precio del kWh por comuna' }]} />
+  <h1>Precio del kWh por comuna y distribuidora</h1>
+  <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
+  <p class="respuesta-corta"><strong>Respuesta corta:</strong> no hay un precio único. Con los pliegos de diciembre de 2026 verificados hoy, el kWh BT1 con IVA vale <strong>$243,33 en Santiago (Enel)</strong>, <strong>$256,68 en Puerto Montt (Saesa)</strong> y <strong>$304,71 en Temuco sector Frontel</strong>. Toca tu comuna y calcula tu boleta con tus kWh.</p>
+  <p>
+    Cada cifra de esta página salió hoy de un pliego tarifario oficial
+    vigente desde el 1 de diciembre de 2026, con el mismo método en
+    todas: tarifa BT1, red aérea, energía + compras de potencia +
+    distribución + transmisión, con IVA. El cargo fijo va aparte y la
+    calculadora lo suma como línea separada. Donde el pliego no se
+    pudo leer directo hoy (CGE y Chilquinta), la comuna va
+    <strong>sin cifra</strong> y te enseñamos a sacar tu precio de tu
+    boleta: aquí no se inventan números.
+  </p>
+  <p>
+    Ojo: una misma comuna puede tener más de una distribuidora según el
+    sector. La que manda es la que sale en tu boleta.
+  </p>
+
+  <PrecioKwhComuna />
+
+  <h2>Tabla de precios verificados (diciembre de 2026)</h2>
+  <p>Precio por kWh BT1 red aérea con IVA, sin cargo fijo. Verificado el 22 de diciembre de 2026.</p>
+  <table>
+    <thead><tr><th>Comuna</th><th>Distribuidora</th><th>Precio por kWh con IVA</th><th>Cargo fijo mensual con IVA</th></tr></thead>
+    <tbody>
+      <tr><td>Santiago</td><td>Enel</td><td>$243,33</td><td>$738</td></tr>
+      <tr><td>Maipú</td><td>Enel</td><td>$243,33</td><td>$738</td></tr>
+      <tr><td>Ancud</td><td>Saesa</td><td>$252,29</td><td>$1.252</td></tr>
+      <tr><td>Chonchi</td><td>Saesa</td><td>$252,29</td><td>$1.252</td></tr>
+      <tr><td>Alto Bío Bío</td><td>Frontel</td><td>$254,14</td><td>$1.325</td></tr>
+      <tr><td>Puerto Montt</td><td>Saesa</td><td>$256,68</td><td>$1.252</td></tr>
+      <tr><td>Calbuco</td><td>Saesa</td><td>$262,04</td><td>$1.252</td></tr>
+      <tr><td>Castro</td><td>Saesa</td><td>$262,04</td><td>$1.252</td></tr>
+      <tr><td>Corral</td><td>Saesa</td><td>$262,04</td><td>$1.252</td></tr>
+      <tr><td>Curaco de Vélez</td><td>Saesa</td><td>$262,04</td><td>$1.252</td></tr>
+      <tr><td>Antuco</td><td>Frontel</td><td>$262,58</td><td>$1.325</td></tr>
+      <tr><td>Osorno</td><td>Saesa</td><td>$266,42</td><td>$1.252</td></tr>
+      <tr><td>Puerto Varas</td><td>Saesa</td><td>$266,42</td><td>$1.252</td></tr>
+      <tr><td>Cabrero</td><td>Frontel</td><td>$292,10</td><td>$1.325</td></tr>
+      <tr><td>Arauco</td><td>Frontel</td><td>$297,02</td><td>$1.325</td></tr>
+      <tr><td>Bulnes</td><td>Frontel</td><td>$297,02</td><td>$1.325</td></tr>
+      <tr><td>Angol</td><td>Frontel</td><td>$304,71</td><td>$1.325</td></tr>
+      <tr><td>Temuco (sector Frontel)</td><td>Frontel</td><td>$304,71</td><td>$1.325</td></tr>
+      <tr><td>Concepción</td><td>CGE</td><td>Sin cifra verificada hoy</td><td>En tu boleta</td></tr>
+      <tr><td>Rancagua</td><td>CGE</td><td>Sin cifra verificada hoy</td><td>En tu boleta</td></tr>
+      <tr><td>Viña del Mar</td><td>Chilquinta</td><td>Sin cifra verificada hoy</td><td>En tu boleta</td></tr>
+      <tr><td>Valparaíso</td><td>Chilquinta</td><td>Sin cifra verificada hoy</td><td>En tu boleta</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Cómo ver tu precio en tu boleta</h2>
+  <ol>
+    <li><strong>Busca tu distribuidora y tu tarifa</strong> en el encabezado de la boleta. La residencial común es BT1.</li>
+    <li><strong>Busca tus kWh del mes.</strong> Es el número que manda: todo lo demás se construye sobre él.</li>
+    <li><strong>Divide la parte variable por tus kWh.</strong> Suma electricidad consumida y transporte, con IVA, y divide por los kWh: ese es tu precio por kWh. Si usas el valor neto sin IVA, te falta el 19 %.</li>
+    <li><strong>El cargo fijo va aparte.</strong> Sale como cargo fijo o administración del servicio y se paga igual gastes mucho o poco.</li>
+  </ol>
+  <p>La lectura línea por línea está en la guía <a href="/guias/energia-solar/precio-kwh-chile-leer-boleta-luz/">cuánto cuesta el kWh en Chile y cómo leer tu boleta de luz</a>. Y si tu consumo es alto, revisa <a href="/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/">cuántos paneles solares necesita tu casa</a> y la <a href="/calculadoras/cuantos-paneles-solares/">calculadora solar</a>: con tu precio real, cualquier promesa de ahorro se comprueba en una servilleta. Inyectar vale menos que comprar: en Santiago, $110,46 exento frente a $243,33 con IVA; la cuenta está en <a href="/guias/energia-solar/net-billing-chile/">net billing en Chile</a>.</p>
+
+  <h2>Qué incluye y qué no incluye el precio</h2>
+  <p>
+    Incluye energía, compras de potencia, distribución y transmisión,
+    con IVA del 19 %. No incluye el cargo fijo mensual (va como línea
+    separada en la calculadora), ni el cargo por servicio público de
+    $0,911 por kWh exento de IVA (la calculadora lo suma aparte), ni
+    el recargo del fondo de estabilización que parte sobre 350 kWh al
+    mes, ni arriendo de medidor, prorrateos o intereses. En Enel se
+    usa el tramo de equidad tarifaria alto (T6): con consumo bajo, la
+    componente de distribución es menor y tu precio por kWh puede ser
+    algo menor. Con red subterránea el precio también cambia.
+  </p>
+
+  <h2>Preguntas frecuentes</h2>
+  {faq.map((item) => (
+    <details>
+      <summary>{item.pregunta}</summary>
+      <p>{item.respuesta}</p>
+    </details>
+  ))}
+
+  <h2>Fuentes y fecha de verificación</h2>
+  <p>Verificado el 22 de diciembre de 2026, con pliegos vigentes desde el 1 de diciembre de 2026:</p>
+  <ul>
+    <li>Enel Distribución Chile, pliego tarifario de diciembre de 2026 (Santiago y Maipú, BT1 red aérea, tramo T6): energía $136,169 + compras de potencia $25,078 + distribución $26,012 + transmisión $17,218 = $204,48 neto por kWh; $243,33 con IVA. Cargo fijo $620,252 neto, $738,10 con IVA. Inyección Santiago $110,46 exento.</li>
+    <li>Saesa, tarifas de suministro eléctrico regulado desde el 1 de diciembre de 2026, aviso legal del pliego: por ejemplo Puerto Montt, energía $109,639 + compras de potencia $25,952 + distribución $53,771 + transmisión $26,332 = $215,69 neto; $256,68 con IVA. Cargo fijo $1.052,399 neto, $1.252,36 con IVA.</li>
+    <li>Frontel, tarifas de suministro eléctrico regulado desde el 1 de diciembre de 2026, aviso legal del pliego: por ejemplo Temuco, energía $124,153 + compras de potencia $20,125 + distribución $85,297 + transmisión $26,481 = $256,06 neto; $304,71 con IVA. Cargo fijo $1.113,737 neto, $1.325,35 con IVA.</li>
+    <li>Cargo por servicio público de $0,911 por kWh exento de IVA: viene en los tres pliegos de diciembre de 2026 citados.</li>
+    <li>CGE y Chilquinta: el pliego de diciembre de 2026 no se pudo leer directo hoy, por eso sus comunas van sin cifra. Cuando se lea el pliego oficial, se suma con la misma fecha de verificación.</li>
+  </ul>
+
+  <div class="aviso" role="note">
+    <strong>Contenido educativo.</strong> No reemplaza el pliego vigente
+    de tu distribuidora ni tu boleta: tu precio exacto está en tu
+    comuna, tu sector, tu red y tu tarifa del mes. Última revisión:
+    22 de diciembre de 2026.
+  </div>
+</Layout>

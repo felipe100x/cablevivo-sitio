@@ -192,6 +192,15 @@ export const SOL_PAGINAS = {
       'Diferencial ancho con botón TEST protege a las personas de fugas (30 mA, RIC N° 10); automático angosto sin botón protege los cables de sobrecarga y cortocircuito. Cosquilleo es fuga a carcasa: tierra de protección y diferencial trabajan juntos.',
     ].join('\n'),
   },
+  '/precio-kwh-por-comuna/': {
+    titulo: 'Precio del kWh por comuna y distribuidora',
+    contexto: [
+      'Precio del kWh BT1 red aérea con IVA por comuna, pliegos vigentes desde el 1 de diciembre de 2026 verificados el 22 de diciembre de 2026: Enel Santiago y Maipú $243,33 (neto $204,48, cargo fijo $738 con IVA); Saesa Ancud y Chonchi $252,29, Puerto Montt $256,68, Calbuco/Castro/Corral/Curaco de Vélez $262,04, Osorno y Puerto Varas $266,42 (cargo fijo $1.252); Frontel Alto Bío Bío $254,14, Antuco $262,58, Cabrero $292,10, Arauco y Bulnes $297,02, Angol y Temuco sector Frontel $304,71 (cargo fijo $1.325).',
+      'Método: energía + compras de potencia + distribución + transmisión, con IVA. Sin cargo fijo en el precio por kWh; cargo por servicio público $0,911/kWh exento aparte; recargo del fondo de estabilización sobre 350 kWh no incluido. En Enel tramo ETR alto T6: con consumo bajo el precio puede ser algo menor.',
+      'CGE (Concepción, Rancagua) y Chilquinta (Viña del Mar, Valparaíso) van SIN cifra: su pliego de diciembre no se pudo leer directo el 22 de diciembre de 2026 y no se inventa el número. El precio exacto sale de la boleta: parte variable con IVA dividida por los kWh; el cargo fijo va aparte.',
+      'Inyección net billing en Santiago: $110,46/kWh exento de IVA (Enel, diciembre de 2026), frente a $243,33 con IVA por consumir. Una misma comuna puede tener más de una distribuidora según el sector: manda la boleta.',
+    ].join('\n'),
+  },
   '/herramientas-que-recomiendo/': {
     titulo: 'Herramientas que recomiendo',
     contexto: [

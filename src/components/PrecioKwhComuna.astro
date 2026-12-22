@@ -1,0 +1,165 @@
+---
+// Precio del kWh por comuna (22 dic 2026, tanda 2 de 4, nivel A).
+// SOLO cifras leídas hoy en pliegos oficiales vigentes desde el
+// 1 dic 2026: Enel (Santiago/Maipú), Saesa y Frontel (avisos legales
+// del pliego). Método único: BT1 red aérea, energía + compras de
+// potencia + distribución (tramo ETR alto en Enel; en Saesa/Frontel
+// el ETR es igual en las comunas listadas) + transmisión, con IVA.
+// Sin cargo fijo en el precio por kWh (va aparte, verificado), sin
+// cargo por servicio público ($0,911/kWh exento, se suma aparte en
+// la calculadora) y sin recargo del fondo de estabilización (>350).
+// CGE y Chilquinta: pliego de diciembre no accesible directo hoy,
+// por eso van SIN cifra y con la forma de sacar el precio de la boleta.
+const COMUNAS = [
+  { comuna: 'Santiago', distribuidora: 'Enel', precio: 243.33, neto: 204.48, fijo: 738.10 },
+  { comuna: 'Maipú', distribuidora: 'Enel', precio: 243.33, neto: 204.48, fijo: 738.10 },
+  { comuna: 'Ancud', distribuidora: 'Saesa', precio: 252.29, neto: 212.01, fijo: 1252.36 },
+  { comuna: 'Chonchi', distribuidora: 'Saesa', precio: 252.29, neto: 212.01, fijo: 1252.36 },
+  { comuna: 'Puerto Montt', distribuidora: 'Saesa', precio: 256.68, neto: 215.69, fijo: 1252.36 },
+  { comuna: 'Calbuco', distribuidora: 'Saesa', precio: 262.04, neto: 220.20, fijo: 1252.36 },
+  { comuna: 'Castro', distribuidora: 'Saesa', precio: 262.04, neto: 220.20, fijo: 1252.36 },
+  { comuna: 'Corral', distribuidora: 'Saesa', precio: 262.04, neto: 220.20, fijo: 1252.36 },
+  { comuna: 'Curaco de Vélez', distribuidora: 'Saesa', precio: 262.04, neto: 220.20, fijo: 1252.36 },
+  { comuna: 'Osorno', distribuidora: 'Saesa', precio: 266.42, neto: 223.88, fijo: 1252.36 },
+  { comuna: 'Puerto Varas', distribuidora: 'Saesa', precio: 266.42, neto: 223.88, fijo: 1252.36 },
+  { comuna: 'Alto Bío Bío', distribuidora: 'Frontel', precio: 254.14, neto: 213.56, fijo: 1325.35 },
+  { comuna: 'Antuco', distribuidora: 'Frontel', precio: 262.58, neto: 220.65, fijo: 1325.35 },
+  { comuna: 'Cabrero', distribuidora: 'Frontel', precio: 292.10, neto: 245.46, fijo: 1325.35 },
+  { comuna: 'Arauco', distribuidora: 'Frontel', precio: 297.02, neto: 249.59, fijo: 1325.35 },
+  { comuna: 'Bulnes', distribuidora: 'Frontel', precio: 297.02, neto: 249.59, fijo: 1325.35 },
+  { comuna: 'Angol', distribuidora: 'Frontel', precio: 304.71, neto: 256.06, fijo: 1325.35 },
+  { comuna: 'Temuco (sector Frontel)', distribuidora: 'Frontel', precio: 304.71, neto: 256.06, fijo: 1325.35 },
+  { comuna: 'Concepción', distribuidora: 'CGE', precio: null, neto: null, fijo: null },
+  { comuna: 'Rancagua', distribuidora: 'CGE', precio: null, neto: null, fijo: null },
+  { comuna: 'Viña del Mar', distribuidora: 'Chilquinta', precio: null, neto: null, fijo: null },
+  { comuna: 'Valparaíso', distribuidora: 'Chilquinta', precio: null, neto: null, fijo: null },
+];
+const DISTRIBUIDORAS = ['Enel', 'Saesa', 'Frontel', 'CGE', 'Chilquinta'];
+const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+---
+<section class="pk" data-precio-kwh aria-label="Precio del kWh por comuna y calculadora de boleta">
+  {DISTRIBUIDORAS.map((dist) => (
+    <div class="pk-grupo">
+      <h3>{dist}</h3>
+      <div class="pk-chips" role="group" aria-label={`Comunas de ${dist}`}>
+        {COMUNAS.filter((c) => c.distribuidora === dist).map((c) => (
+          <button
+            type="button"
+            class="pk-chip"
+            data-pk-comuna={c.comuna}
+            data-pk-dist={c.distribuidora}
+            data-pk-precio={c.precio ?? ''}
+            data-pk-neto={c.neto ?? ''}
+            data-pk-fijo={c.fijo ?? ''}
+            aria-pressed={c.comuna === 'Santiago' ? 'true' : 'false'}
+          >
+            {c.comuna}{c.precio ? <span>{fmt(c.precio)}/kWh</span> : <span>sin cifra verificada</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  ))}
+
+  <div class="pk-detalle" data-pk-detalle aria-live="polite">
+    <p class="pk-titulo" data-pk-titulo>Santiago · Enel · BT1 red aérea</p>
+    <p class="pk-precio" data-pk-precio-grande>$243,33 <span>por kWh con IVA</span></p>
+    <p data-pk-nota>Neto $204,48/kWh. Cargo fijo verificado: $738 al mes con IVA, aparte del precio por kWh. Pliego vigente desde el 1 de diciembre de 2026, verificado el 22 de diciembre de 2026.</p>
+  </div>
+
+  <div class="pk-calc">
+    <h3>Calcula tu boleta estimada</h3>
+    <label for="pk-kwh">Tu consumo del mes: <strong data-pk-kwh-txt>300 kWh</strong></label>
+    <input id="pk-kwh" data-pk-kwh type="range" min="30" max="800" step="10" value="300" />
+    <div class="pk-manual" data-pk-manual hidden>
+      <p>Esta comuna va sin cifra porque su pliego de diciembre no se pudo leer directo hoy. Saca tu precio de tu boleta: divide la parte variable (electricidad consumida + transporte, con IVA) por tus kWh, o usa el precio por kWh que traiga tu boleta. Escríbelo aquí y la cuenta se hace igual:</p>
+      <label>Tu precio por kWh con IVA ($) <input data-pk-precio-manual type="number" min="1" step="0.01" inputmode="decimal" placeholder="Ej.: 260" /></label>
+      <label>Tu cargo fijo mensual con IVA ($) <input data-pk-fijo-manual type="number" min="0" step="1" inputmode="numeric" placeholder="Ej.: 1.080" /></label>
+    </div>
+    <ul class="pk-lineas">
+      <li><span data-pk-linea-variable>Energía variable: 300 kWh × $243,33</span><strong data-pk-variable>$72.999</strong></li>
+      <li><span>Cargo fijo mensual (verificado en el pliego)</span><strong data-pk-fijo-txt>$738</strong></li>
+      <li><span>Cargo por servicio público: 300 kWh × $0,911 exento</span><strong data-pk-sp>$273</strong></li>
+      <li class="pk-total"><span>Total estimado del mes</span><strong data-pk-total>$74.010</strong></li>
+    </ul>
+    <p class="pk-ayuda" data-pk-ayuda>Estimación con el pliego de diciembre de 2026. No incluye arriendo de medidor, prorrateos, intereses, subsidio ni el recargo del fondo de estabilización que parte sobre 350 kWh al mes. En Enel el precio usa el tramo ETR alto: con consumo bajo la distribución es menor y tu precio por kWh puede ser algo menor.</p>
+  </div>
+</section>
+<style>
+  .pk { margin: 1rem 0 1.5rem; }
+  .pk-grupo h3 { margin: 1rem 0 .4rem; }
+  .pk-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .pk-chip { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; padding: .6rem .8rem; border: 2px solid var(--marca-grafito, #17343c); border-radius: 12px; background: #fff; color: inherit; font: inherit; font-weight: 700; cursor: pointer; min-height: 48px; }
+  .pk-chip span { font-weight: 600; font-size: .85rem; opacity: .8; }
+  .pk-chip[aria-pressed="true"] { background: var(--marca-grafito, #17343c); color: #ffd34d; }
+  .pk-chip[aria-pressed="true"] span { opacity: 1; }
+  .pk-detalle { margin-top: 1.2rem; padding: 1rem 1.1rem; border-radius: 14px; background: #17343c; color: #fff; }
+  .pk-titulo { margin: 0; font-weight: 800; color: #ffd34d; }
+  .pk-precio { margin: .3rem 0; font-size: 2rem; font-weight: 900; }
+  .pk-precio span { font-size: 1rem; font-weight: 700; }
+  .pk-detalle p:last-child { margin-bottom: 0; }
+  .pk-calc { margin-top: 1rem; padding: 1rem 1.1rem; border: 2px solid #17343c; border-radius: 14px; }
+  .pk-calc input[type="range"] { width: 100%; min-height: 48px; }
+  .pk-manual label { display: block; margin: .6rem 0; font-weight: 700; }
+  .pk-manual input { display: block; margin-top: .3rem; padding: .6rem; font: inherit; width: min(16rem, 100%); border: 2px solid #17343c; border-radius: 10px; }
+  .pk-lineas { list-style: none; padding: 0; margin: 1rem 0 .5rem; }
+  .pk-lineas li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid #d8e0e2; }
+  .pk-lineas .pk-total { border-bottom: 0; font-size: 1.15rem; }
+  .pk-ayuda { font-size: .92rem; }
+</style>
+<script>
+  (() => {
+    const raiz = document.querySelector('[data-precio-kwh]');
+    if (!raiz) return;
+    const pesos = (n) => '$' + Math.round(n).toLocaleString('es-CL');
+    const precio2 = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chips = [...raiz.querySelectorAll('[data-pk-comuna]')];
+    const rango = raiz.querySelector('[data-pk-kwh]');
+    const manual = raiz.querySelector('[data-pk-manual]');
+    const precioManual = raiz.querySelector('[data-pk-precio-manual]');
+    const fijoManual = raiz.querySelector('[data-pk-fijo-manual]');
+    let actual = { comuna: 'Santiago', dist: 'Enel', precio: 243.33, neto: 204.48, fijo: 738.10 };
+
+    function pintar() {
+      const kwh = Number(rango.value);
+      raiz.querySelector('[data-pk-kwh-txt]').textContent = `${kwh} kWh`;
+      const precio = actual.precio ?? (Number(precioManual.value) || null);
+      const fijo = actual.fijo ?? (Number(fijoManual.value) || 0);
+      raiz.querySelector('[data-pk-titulo]').textContent = `${actual.comuna} · ${actual.dist} · BT1 red aérea`;
+      if (precio) {
+        raiz.querySelector('[data-pk-precio-grande]').innerHTML = `${precio2(precio)} <span>por kWh con IVA</span>`;
+        raiz.querySelector('[data-pk-nota]').textContent = actual.precio
+          ? `Neto ${precio2(actual.neto)}/kWh. Cargo fijo verificado: ${pesos(actual.fijo)} al mes con IVA, aparte del precio por kWh. Pliego vigente desde el 1 de diciembre de 2026, verificado el 22 de diciembre de 2026.`
+          : 'Precio escrito por ti desde tu boleta. Sin cifra verificada por CABLE VIVO para esta comuna hoy: no inventamos el número.';
+      } else {
+        raiz.querySelector('[data-pk-precio-grande]').innerHTML = 'Sin cifra verificada <span>hoy</span>';
+        raiz.querySelector('[data-pk-nota]').textContent = `Tu distribuidora es ${actual.dist}. El precio exacto está en tu boleta y en el pliego de tu comuna: sácalo como se explica abajo y escríbelo para calcular.`;
+      }
+      const variable = precio ? kwh * precio : 0;
+      const sp = kwh * 0.911;
+      raiz.querySelector('[data-pk-linea-variable]').textContent = precio
+        ? `Energía variable: ${kwh} kWh × ${precio2(precio)}`
+        : 'Energía variable: escribe tu precio por kWh';
+      raiz.querySelector('[data-pk-variable]').textContent = precio ? pesos(variable) : '—';
+      raiz.querySelector('[data-pk-fijo-txt]').textContent = pesos(fijo);
+      raiz.querySelector('[data-pk-sp]').textContent = pesos(sp);
+      raiz.querySelector('[data-pk-total]').textContent = precio ? pesos(variable + fijo + sp) : '—';
+    }
+
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      actual = {
+        comuna: chip.dataset.pkComuna,
+        dist: chip.dataset.pkDist,
+        precio: chip.dataset.pkPrecio ? Number(chip.dataset.pkPrecio) : null,
+        neto: chip.dataset.pkNeto ? Number(chip.dataset.pkNeto) : null,
+        fijo: chip.dataset.pkFijo ? Number(chip.dataset.pkFijo) : null,
+      };
+      manual.hidden = actual.precio !== null;
+      pintar();
+    }));
+    rango.addEventListener('input', pintar);
+    precioManual.addEventListener('input', pintar);
+    fijoManual.addEventListener('input', pintar);
+    pintar();
+  })();
+</script>
