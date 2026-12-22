@@ -1,0 +1,96 @@
+---
+/* Simulador consumo (21 dic 2026): watts × tiempo → pesos.
+   Tarifa Enel BT1 Santiago dic 2026 $243,33/kWh con IVA, verificada
+   19 dic en la guía de boleta. Potencias preset típicas de etiqueta,
+   ajustables: el número real está en la placa de cada artefacto. */
+const artefactos = [
+  { nombre: 'Hervidor', watts: 2000, minutos: 12 },
+  { nombre: 'Estufa eléctrica', watts: 2000, minutos: 240 },
+  { nombre: 'Plancha', watts: 1200, minutos: 30 },
+  { nombre: 'Microondas', watts: 1000, minutos: 15 },
+  { nombre: 'Ampolleta LED', watts: 9, minutos: 300 },
+];
+---
+<section class="sc" data-simulador-consumo data-oculta-arriba aria-label="Simulador interactivo: cuánto cuesta usar un artefacto eléctrico">
+  <p class="sc-paso"><span>1</span> Antes de tocar nada: un hervidor y una estufa tienen la misma potencia, 2.000 W. ¿Cuál gasta más en el mes?</p>
+  <div class="sc-opciones" role="group" aria-label="Predicción">
+    <button type="button" data-sc-predice="hervidor" aria-pressed="false">El hervidor</button>
+    <button type="button" data-sc-predice="estufa" aria-pressed="false">La estufa, por lejos</button>
+    <button type="button" data-sc-predice="igual" aria-pressed="false">Gastan igual</button>
+  </div>
+  <p class="sc-veredicto" data-sc-veredicto aria-live="polite"></p>
+  <p class="sc-paso"><span>2</span> Toca un artefacto y ajusta su potencia y su tiempo real</p>
+  <div class="sc-opciones" role="group" aria-label="Artefactos de ejemplo">
+    {artefactos.map((a, i) => (
+      <button type="button" data-sc-artefacto data-watts={a.watts} data-minutos={a.minutos} aria-pressed={i === 1 ? 'true' : 'false'}>{a.nombre}</button>
+    ))}
+  </div>
+  <label class="sc-etiqueta" for="sc-watts"><span>Potencia de la etiqueta</span><output data-sc-watts-salida>2.000 W</output></label>
+  <input id="sc-watts" data-sc-watts type="range" min="5" max="3000" step="5" value="2000" aria-label="Potencia en watts" />
+  <label class="sc-etiqueta" for="sc-minutos"><span>Tiempo encendido al día</span><output data-sc-minutos-salida>4 h</output></label>
+  <input id="sc-minutos" data-sc-minutos type="range" min="1" max="720" step="1" value="240" aria-label="Minutos de uso al día" />
+  <div class="sc-resumen" aria-live="polite">
+    <span data-sc-detalle>2.000 W × 4 h = 8,00 kWh al día</span>
+    <strong data-sc-mes>$58.399 al mes</strong>
+    <span data-sc-dia>$1.947 al día · kWh a $243,33 con IVA</span>
+  </div>
+  <p class="sc-micro">Potencias típicas de ejemplo: la tuya está en la placa o etiqueta del artefacto, y con el deslizador la dejas exacta. Mes de 30 días. Tarifa Enel BT1 Santiago, pliego diciembre 2026, verificada el 19 de diciembre de 2026; tu comuna puede tener otro precio.</p>
+  <details class="sc-porque">
+    <summary>¿Por qué el hervidor gasta tan poco si es de 2.000 W?</summary>
+    <p>Porque hierve en unos 3 minutos: 2.000 W × 0,05 h = 0,10 kWh, unos $24 por hervida. La potencia es la velocidad; el gasto es potencia por tiempo. La estufa tiene la misma velocidad, pero queda encendida horas.</p>
+  </details>
+  <details class="sc-porque">
+    <summary>¿Y el refrigerador, que está siempre enchufado?</summary>
+    <p>No gasta su potencia máxima las 24 horas: el compresor parte y para según la temperatura. Por eso su etiqueta de eficiencia declara el consumo en kWh al mes, y ese número por tu precio del kWh es su costo mensual. Multiplicar sus watts por 24 horas da una cifra falsa, mucho mayor.</p>
+  </details>
+</section>
+<script is:inline>
+  (() => {
+    const raiz = document.querySelector('[data-simulador-consumo]');
+    if (!raiz) return;
+    const precio = 243.33;
+    const fmt = (n) => '$' + Math.round(n).toLocaleString('es-CL');
+    const watts = raiz.querySelector('[data-sc-watts]');
+    const minutos = raiz.querySelector('[data-sc-minutos]');
+    const pintar = () => {
+      const w = Number(watts.value), min = Number(minutos.value);
+      const kwhDia = (w * min) / 60000;
+      const tiempo = min < 60 ? min + ' min' : (min / 60).toLocaleString('es-CL', { maximumFractionDigits: 2 }) + ' h';
+      raiz.querySelector('[data-sc-watts-salida]').textContent = w.toLocaleString('es-CL') + ' W';
+      raiz.querySelector('[data-sc-minutos-salida]').textContent = tiempo;
+      raiz.querySelector('[data-sc-detalle]').textContent = w.toLocaleString('es-CL') + ' W × ' + tiempo + ' = ' + kwhDia.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kWh al día';
+      raiz.querySelector('[data-sc-mes]').textContent = fmt(kwhDia * 30 * precio) + ' al mes';
+      raiz.querySelector('[data-sc-dia]').textContent = fmt(kwhDia * precio) + ' al día · kWh a $243,33 con IVA';
+    };
+    watts.addEventListener('input', pintar);
+    minutos.addEventListener('input', pintar);
+    raiz.querySelectorAll('[data-sc-artefacto]').forEach((b) => b.addEventListener('click', () => {
+      raiz.querySelectorAll('[data-sc-artefacto]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      watts.value = b.dataset.watts; minutos.value = b.dataset.minutos; pintar();
+    }));
+    const veredicto = raiz.querySelector('[data-sc-veredicto]');
+    raiz.querySelectorAll('[data-sc-predice]').forEach((b) => b.addEventListener('click', () => {
+      raiz.querySelectorAll('[data-sc-predice]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      veredicto.textContent = b.dataset.scPredice === 'estufa'
+        ? 'Exacto: misma potencia, pero la estufa queda horas encendida y el hervidor minutos. En el ejemplo, $58.399 contra $2.920 al mes. Tócalos y compruébalo.'
+        : 'La estufa, por lejos: misma potencia de 2.000 W, pero horas encendida contra minutos del hervidor. En el ejemplo, $58.399 contra $2.920 al mes. Tócalos y compruébalo.';
+    }));
+    pintar();
+  })();
+</script>
+<style>
+  .sc { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
+  .sc-paso { font-weight: 700; color: #17343C; margin: .5rem 0 .75rem; }
+  .sc-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .sc-opciones { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .5rem; }
+  .sc-opciones button { flex: 1 1 7rem; padding: .7rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
+  .sc-opciones button[aria-pressed='true'] { background: #17343C; color: #FFD34D; }
+  .sc-veredicto { min-height: 1.4em; color: #17343C; font-weight: 600; }
+  .sc-etiqueta { display: flex; justify-content: space-between; margin-top: .5rem; font-weight: 600; }
+  .sc input[type='range'] { width: 100%; accent-color: #C46A1B; height: 2rem; }
+  .sc-resumen { display: grid; gap: .15rem; margin-top: 1rem; padding: .9rem; border-radius: 12px; background: #17343C; color: #fff; text-align: center; }
+  .sc-resumen strong { font-size: clamp(1.4rem, 6vw, 2rem); color: #FFD34D; white-space: nowrap; }
+  .sc-micro { color: #44565E; font-size: .92rem; }
+  .sc-porque { margin-top: .6rem; }
+  .sc-porque summary { cursor: pointer; font-weight: 700; color: #17343C; }
+</style>

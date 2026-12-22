@@ -100,7 +100,7 @@ test('C5: el contactor aparece en Fallas, home, RSS y sitemap', () => {
   assert.match(leer('index.html'), /por-que-zumba-un-contactor/);
   // CAMBIO 10 dic 2026 (diseño F1): el hero dice ocho guías, no cinco:
   // el sitio tiene 8 artículos (5 piezas nuevas del 10 dic). Medido: 8 .mdx.
-  assert.match(leer('index.html'), /trece guías con la cuenta/);
+  assert.match(leer('index.html'), /catorce guías con la cuenta/);
   assert.match(leer('rss.xml'), /por-que-zumba-un-contactor/);
   assert.match(leer('sitemap-0.xml'), /por-que-zumba-un-contactor/);
   assert.match(leer('guias/index.html'), /8 artículos publicados · 10 min de lectura/);

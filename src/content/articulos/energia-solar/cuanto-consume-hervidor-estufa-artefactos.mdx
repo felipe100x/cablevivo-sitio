@@ -1,0 +1,110 @@
+---
+title: "Cuánto consume un hervidor y una estufa, en pesos"
+description: "Hervidor de 2.000 W: unos $24 por hervida. Estufa de 2.000 W: $58.399 al mes a 4 h diarias. Calcula cualquier artefacto con su etiqueta."
+pubDate: 2026-12-21
+orden: 14
+updatedDate: 2026-12-21
+author: "Felipe, instalador certificado SEC clase A (CABLE VIVO)"
+category: "energia-solar"
+keywords: ["cuánto consume un hervidor eléctrico", "cuánto gasta una estufa eléctrica", "consumo artefactos eléctricos pesos", "cuánto consume un electrodoméstico Chile"]
+calculator: "/calculadoras/cuantos-paneles-solares/"
+draft: false
+humanApproved: true
+faq:
+  - q: "¿Cuánto consume un hervidor eléctrico?"
+    a: "Un hervidor típico de 2.000 W que hierve en unos 3 minutos consume 0,10 kWh por hervida: unos $24 con el kWh a $243,33 con IVA (Enel BT1 Santiago, diciembre 2026). Cuatro hervidas al día son cerca de $2.920 al mes. La potencia exacta está en la etiqueta del tuyo."
+  - q: "¿Cuánto gasta una estufa eléctrica al mes?"
+    a: "Una estufa de 2.000 W encendida 4 horas al día consume 8 kWh diarios, 240 kWh al mes: $58.399 con el kWh a $243,33 con IVA. A 2 horas diarias es la mitad, unos $29.200. Si tiene termostato y corta, gasta menos que ese máximo."
+  - q: "¿Cómo calculo el consumo de cualquier artefacto?"
+    a: "Multiplica su potencia en watts por las horas de uso y divide por 1.000: eso da los kWh. Después multiplica por tu precio del kWh con IVA. Ejemplo: plancha de 1.200 W, media hora al día: 0,60 kWh diarios, unos $4.380 al mes a $243,33 el kWh."
+  - q: "¿El refrigerador gasta su potencia las 24 horas?"
+    a: "No: el compresor parte y para según la temperatura, así que multiplicar sus watts por 24 horas da una cifra falsa. Su etiqueta de eficiencia declara el consumo en kWh al mes; ese número por tu precio del kWh es su costo mensual."
+---
+
+import Toc from '../../../components/Toc.astro';
+import SimuladorConsumo from '../../../components/SimuladorConsumo.astro';
+import ChecklistInteractivo from '../../../components/ChecklistInteractivo.astro';
+
+# Cuánto consume un hervidor y una estufa, en pesos
+
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> el gasto no lo manda la potencia, lo manda el tiempo encendido. Un hervidor de 2.000 W gasta unos <strong>$24 por hervida</strong>; una estufa de los mismos 2.000 W, encendida 4 horas al día, gasta <strong>$58.399 al mes</strong>. Misma potencia, veinte veces más plata. Cuenta con el kWh a $243,33 con IVA (Enel BT1 Santiago, diciembre 2026).</p>
+
+«El hervidor es el que más gasta, si es de 2.000 watts». Esa frase se escucha en todas las casas, y es media verdad: los watts son la velocidad a la que un artefacto pide energía, no lo que gasta. Lo que pagas es velocidad por tiempo, y ahí el hervidor pierde contra casi todo lo que queda encendido horas. Esta guía hace la cuenta en pesos, artefacto por artefacto, para que sepas dónde se va tu boleta de verdad.
+
+<SimuladorConsumo />
+
+<Toc items={[{ href: "#la-cuenta-que-sirve-para-todo", texto: "La cuenta que sirve para todo" }, { href: "#artefacto-por-artefacto-en-pesos", texto: "Artefacto por artefacto, en pesos" }, { href: "#los-que-enganan-termostato-y-refrigerador", texto: "Los que engañan: termostato y refrigerador" }, { href: "#donde-esta-tu-plata-de-verdad", texto: "Dónde está tu plata de verdad" }, { href: "#preguntas-frecuentes", texto: "Preguntas frecuentes" }]} />
+
+Última revisión: 21 de diciembre de 2026. Precio del kWh de la [guía de la boleta](/guias/energia-solar/precio-kwh-chile-leer-boleta-luz/): Enel BT1 Santiago, pliego diciembre 2026 verificado el 19, $243,33 con IVA. Tu comuna puede tener otro precio: la fórmula es la misma, cambia el número.
+
+## La cuenta que sirve para todo
+
+Todo artefacto eléctrico se calcula igual, en tres pasos:
+
+1. **Busca los watts en la etiqueta.** Están en la placa del artefacto, abajo o atrás, y en el manual. Es su potencia máxima: 2.000 W en un hervidor típico, 1.200 W en una plancha.
+2. **Multiplica por las horas de uso y divide por 1.000.** Eso da los kWh, lo que cobra la boleta. Hervidor: 2.000 W × 0,05 h ÷ 1.000 = 0,10 kWh por hervida de 3 minutos.
+3. **Multiplica por tu precio del kWh con IVA.** En el ejemplo: 0,10 × $243,33 = unos $24. Para el mes, multiplica por los días de uso.
+
+La analogía que no falla: los watts son el caudal de una manguera y los kWh son los litros que salieron. Una manguera gruesa abierta 3 minutos llena menos balde que una fina abierta toda la tarde. Por eso ordenar los artefactos por watts es ordenar mal: hay que ordenarlos por watts por horas.
+
+## Artefacto por artefacto, en pesos
+
+Con potencias típicas de etiqueta y un uso de ejemplo declarado en cada caso. Si tu artefacto dice otra potencia, el simulador de arriba la deja exacta con el deslizador.
+
+- **Hervidor de 2.000 W, 4 hervidas de 3 minutos al día:** 0,40 kWh diarios, **$2.920 al mes**. Es rápido, no caro: cada hervida cuesta lo mismo que dejar una ampolleta LED encendida unas 11 horas.
+- **Estufa eléctrica de 2.000 W, 4 horas al día:** 8,00 kWh diarios, **$58.399 al mes**. Es, sola, más que toda la boleta de una casa chica. A 2 horas diarias baja a unos $29.200.
+- **Plancha de 1.200 W, media hora al día:** 0,60 kWh diarios, **$4.380 al mes**. Planchar una vez a la semana una hora: cerca de $1.260 al mes.
+- **Microondas de 1.000 W, 15 minutos al día:** 0,25 kWh diarios, **$1.825 al mes**. Calentar comida es barato; cocinar horas en horno eléctrico ya es otra historia.
+- **Ampolleta LED de 9 W, 5 horas al día:** 0,045 kWh diarios, **$329 al mes**. Diez ampolletas así, todas las tardes: unos $3.290. La iluminación LED ya no es el problema de la boleta.
+
+El patrón se repite en toda la casa: lo que calienta y queda encendido —estufa, termo, horno, secadora— manda en la cuenta. Lo que calienta unos minutos —hervidor, microondas, tostadora— apenas se nota, aunque su etiqueta asuste.
+
+<ChecklistInteractivo id="consumo-casa" titulo="Encuentra al culpable de tu boleta en 5 pasos" listo="Listo: ya sabes qué artefacto manda en tu cuenta y cuánto vale bajarle una hora. ✅" cierre="antes de comprar nada" items={[
+  { titulo: "Anoté los watts de la etiqueta de cada artefacto grande.", detalle: "Estufa, termo, horno, secadora, hervidor: placa abajo o atrás, no el número de la caja." },
+  { titulo: "Anoté cuántas horas reales pasa encendido cada uno.", detalle: "No cuántas horas está enchufado: cuántas calienta o trabaja de verdad." },
+  { titulo: "Multipliqué watts por horas y dividí por 1.000.", detalle: "Eso da los kWh diarios de cada uno. El mayor número es tu culpable." },
+  { titulo: "Multipliqué por mi precio del kWh con IVA.", detalle: "En Santiago dic 2026: $243,33. Con el precio neto siempre falta el 19 %." },
+  { titulo: "Comparé la suma con los kWh de mi boleta.", detalle: "Si tu suma queda muy bajo la boleta, hay un consumo escondido: termo, fuga o un artefacto que no contaste." },
+]} />
+
+## Los que engañan: termostato y refrigerador
+
+Dos artefactos rompen la cuenta simple, y conviene saberlo antes de sacar conclusiones.
+
+El primero es todo lo que tiene **termostato**: estufa oleoeléctrica, termo, horno. Su etiqueta dice la potencia máxima, pero al llegar a la temperatura corta y vuelve a partir. Una estufa de 2.000 W en una pieza que ya está tibia no consume 2 kWh por hora: consume lo que necesita para mantener. La cuenta de esta guía es el máximo, el techo; tu gasto real puede ser menor, nunca mayor que ese techo a plena potencia.
+
+El segundo es el **refrigerador**: está enchufado 24 horas, pero su compresor parte y para. Multiplicar sus watts por 24 da una cifra falsa y gigante. Por eso su etiqueta de eficiencia energética declara directamente el consumo en **kWh al mes**: ese número, por tu precio del kWh, es su costo mensual. Es el único artefacto donde la etiqueta ya hizo la cuenta por ti.
+
+Enel publica además una tabla referencial de consumos de artefactos del hogar, con un precio promedio de $236 por kWh calculado en febrero de 2026 para su área de concesión, y advierte que son valores referenciales que varían según el uso y el artefacto. Sirve como orden de magnitud; tu número exacto sale de tu etiqueta, tus horas y tu pliego.
+
+## Dónde está tu plata de verdad
+
+Con la cuenta hecha, las decisiones se ordenan solas. Bajar una hora diaria de estufa de 2.000 W ahorra unos **$14.600 al mes**; dejar de hervir agua cuatro veces al día ahorra $2.920 y te deja sin té. El esfuerzo rinde donde hay horas, no donde hay watts.
+
+Y si tu consumo es alto porque calientas con electricidad, ahí la conversación cambia: cada kWh que dejas de comprar vale $243,33, y es el número contra el que se mide cualquier promesa de ahorro. Revisa [cuántos paneles solares necesito para una casa](/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/) con tu consumo real, y [cuánto cuesta instalar paneles solares en Chile](/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/) antes de cotizar. Si además el enchufe de la estufa se calienta, eso ya no es consumo: es peligro, y está en [el enchufe se calienta](/guias/fallas/enchufe-se-calienta/).
+
+## Preguntas frecuentes
+
+**¿Cuánto consume un hervidor eléctrico?**
+Un hervidor típico de 2.000 W que hierve en unos 3 minutos consume 0,10 kWh por hervida: unos $24 con el kWh a $243,33 con IVA. Cuatro hervidas al día son cerca de $2.920 al mes.
+
+**¿Cuánto gasta una estufa eléctrica al mes?**
+Una de 2.000 W encendida 4 horas al día: 240 kWh al mes, $58.399 a $243,33 el kWh. A 2 horas diarias, la mitad. Con termostato cortando, menos que ese máximo.
+
+**¿Cómo calculo el consumo de cualquier artefacto?**
+Watts de la etiqueta por horas de uso, dividido por 1.000: eso da los kWh. Después, por tu precio del kWh con IVA. El simulador de esta guía lo hace tocando.
+
+**¿El refrigerador gasta su potencia las 24 horas?**
+No: el compresor parte y para. Su etiqueta declara los kWh al mes; ese número por tu precio del kWh es su costo mensual.
+
+## Fuentes y fecha de verificación
+
+Verificado el 21 de diciembre de 2026:
+
+- Precio del kWh: pliego Enel Distribución Chile diciembre 2026, Santiago BT1, $204,48 neto y $243,33 con IVA, verificado el 19 de diciembre de 2026 y desarrollado en la [guía de la boleta](/guias/energia-solar/precio-kwh-chile-leer-boleta-luz/).
+- Enel, «Consumo artefactos eléctricos en el hogar»: https://www.enel.cl/es/clientes/tarifas-y-regulacion/consumo-artefactos-electricos.html — valores referenciales con precio promedio de $236 por kWh calculado en febrero de 2026 para el área de concesión de Enel Distribución; el consumo varía según uso y artefacto.
+- Potencias de ejemplo (hervidor y estufa 2.000 W, plancha 1.200 W, microondas 1.000 W, LED 9 W) son típicas de etiqueta y se declaran como ejemplo ajustable en el simulador: el número que manda es el de la placa de tu artefacto. Usos de ejemplo declarados en cada caso; mes de 30 días; totales redondeados a pesos.
+
+## Disclaimer
+
+Contenido educativo. Tu costo exacto depende de la potencia de tu artefacto, tus horas reales de uso y el pliego de tu comuna. Última revisión: 21 de diciembre de 2026.

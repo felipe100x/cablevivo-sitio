@@ -122,6 +122,15 @@ export const SOL_PAGINAS = {
       'El color identifica cómo debió quedar la instalación, no garantiza cómo quedó: reparaciones antiguas pueden no respetar el código. Identificar de verdad se hace cortando y midiendo, por personal autorizado; no abrir cajas ni tablero con tensión.',
     ].join('\n'),
   },
+  '/guias/energia-solar/cuanto-consume-hervidor-estufa-artefactos/': {
+    titulo: 'Cuánto consume un hervidor y una estufa, en pesos (en pesos)',
+    contexto: [
+      'La cuenta: watts de la etiqueta por horas de uso dividido por 1.000 da los kWh; por el precio del kWh con IVA da los pesos. Ejemplo guía: Enel BT1 Santiago dic 2026, $243,33 con IVA, verificado 19 dic 2026.',
+      'Hervidor típico 2.000 W, hervida de 3 minutos: 0,10 kWh, unos $24; cuatro al día, cerca de $2.920 al mes. Estufa 2.000 W 4 horas al día: 8 kWh diarios, 240 al mes, $58.399. Misma potencia: manda el tiempo encendido.',
+      'Plancha 1.200 W media hora diaria: $4.380 al mes. Microondas 1.000 W 15 min diarios: $1.825. LED 9 W 5 horas diarias: $329. Potencias típicas de ejemplo ajustables; manda la placa del artefacto.',
+      'Termostato (estufa oleoeléctrica, termo, horno) corta al llegar a temperatura: la cuenta a plena potencia es el techo. Refrigerador: el compresor parte y para, su etiqueta declara kWh al mes; watts por 24 horas es cifra falsa. Enel publica tabla referencial con $236/kWh promedio feb 2026.',
+    ].join('\n'),
+  },
   '/guias/energia-solar/cuanto-cuesta-instalar-paneles-solares-en-chile/': {
     titulo: 'Cuánto cuesta instalar paneles solares en Chile (2026)',
     contexto: [

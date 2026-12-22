@@ -1,6 +1,6 @@
 ---
 // Buscador instantáneo local (21 dic 2026): índice estático generado en
-// build desde las páginas reales (13 guías de la colección + calculadoras
+// build desde las páginas reales (14 guías de la colección + calculadoras
 // y hubs). Sin librerías, sin red: el índice viaja en el HTML (~16
 // entradas). Móvil primero, teclado completo (↑ ↓ Enter Esc), combobox
 // ARIA. Sin JS el input no aparece como control muerto: queda el enlace
@@ -13,6 +13,7 @@ const articulos = ordenarArticulos(await getCollection('articulos', ({ data }) =
 // Sinónimos en lenguaje de casa por slug: lo que la gente escribe, no
 // solo el título. Términos reales de cada guía, sin inventar contenido.
 const sinonimos: Record<string, string> = {
+  'cuanto-consume-hervidor-estufa-artefactos': 'cuanto consume gasta hervidor estufa calefactor plancha microondas watts artefacto electrodomestico pesos mes',
   'precio-kwh-chile-leer-boleta-luz': 'precio kwh boleta luz cargo fijo cuanto cuesta electricidad cuenta',
   'net-billing-chile': 'vender inyectar excedentes boleta medidor bidireccional cuanto pagan kwh',
   'cuantos-paneles-solares-necesito-para-una-casa': 'cuantos paneles necesito consumo boleta techo kwp',

@@ -17,8 +17,8 @@ test('guía colores publicada con simulador y código RIC intacto', () => {
   assert.match(html, /21 mm²/);
 });
 
-test('home dice trece guías, hub fallas y buscador enlazan la pieza', () => {
-  assert.match(leer('index.html'), /trece guías con la cuenta/);
+test('home dice catorce guías, hub fallas y buscador enlazan la pieza', () => {
+  assert.match(leer('index.html'), /catorce guías con la cuenta/);
   assert.match(leer('guias/fallas/index.html'), /colores-cables-electricos-chile/);
   assert.match(leer('index.html'), /colores cables azul rojo negro/);
 });
