@@ -49,7 +49,7 @@ test('V3-11: home — una sola acción principal + imagen real del diagrama v3; 
   assert.doesNotMatch(home, /btn-secundario/);
   assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg\?v=[0-9a-f]+"/);
   assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg\?v=[0-9a-f]+"/);
-  assert.ok(home.indexOf('<h2>Calculadoras</h2>') < home.indexOf('<h2>Artículos</h2>'));
+  assert.ok(home.indexOf('<h2>Calculadoras</h2>') < home.indexOf('<h2>Guías de fallas eléctricas</h2>'  /* auditoría 22 dic 2026: artículos por categoría */));
   // Las miniaturas también están en el índice de calculadoras.
   const indice = leer('calculadoras/index.html');
   assert.match(indice, /<img[^>]*src="\/img\/diagrama-caida\.svg\?v=[0-9a-f]+"/);

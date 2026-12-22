@@ -64,7 +64,7 @@ test('F2-2: orden de landing — hero → prueba → problema → solución → 
     'id="faq-titulo"',
     'id="cta-final-titulo"',
     '<h2>Calculadoras</h2>',
-    '<h2>Artículos</h2>',
+    '<h2>Guías de fallas eléctricas</h2>'  /* auditoría 22 dic 2026: artículos por categoría */,
   ];
   let anterior = -1;
   for (const marca of orden) {

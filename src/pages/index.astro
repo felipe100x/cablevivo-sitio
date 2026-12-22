@@ -96,23 +96,12 @@ const jsonLd = JSON.stringify({
       <p class="hero-accesos">
         <a class="btn-primario" href="/calculadoras/caida-de-tension/">Calcula la caída de tensión de tu cable</a>
       </p>
-      <p class="hero-secundario">
-        ¿Se te corta la luz, salta algo o un enchufe se calienta?
-        <a href="/diagnostico/">Haz el diagnóstico guiado: ¿qué te pasa?</a>
-        en dos o tres preguntas, sin abrir el tablero.
-      </p>
-      <p class="hero-secundario">
-        ¿Cuánto vale tu kWh? <a href="/precio-kwh-por-comuna/">Mira el precio por comuna y distribuidora</a>
-        y calcula tu boleta con tus kWh al mes.
-      </p>
-      <p class="hero-secundario">
-        ¿No entiendes tu boleta? <a href="/lector-boleta/">Sube una foto y te la explicamos</a>
-        sin que la foto salga de tu teléfono.
-      </p>
-      <p class="hero-secundario">
-        ¿Paneles solares? <a href="/calculadoras/cuantos-paneles-solares/">Calcula cuántos necesita tu casa</a>
-        con tu consumo mensual, o estima ese consumo por artefactos si no tienes la boleta a mano.
-      </p>
+      <nav class="hero-problemas" aria-label="Empieza por tu problema">
+        <a href="/diagnostico/"><strong>¿Se te corta la luz o salta algo?</strong><span>Haz el diagnóstico guiado: ¿qué te pasa? En dos o tres preguntas, sin abrir el tablero.</span></a>
+        <a href="/lector-boleta/"><strong>¿No entiendes tu boleta?</strong><span>Sube una foto y te la explicamos, sin que la foto salga de tu teléfono.</span></a>
+        <a href="/precio-kwh-por-comuna/"><strong>¿Cuánto vale tu kWh?</strong><span>Mira el precio por comuna y distribuidora y calcula tu boleta con tus kWh al mes.</span></a>
+        <a href="/calculadoras/cuantos-paneles-solares/"><strong>¿Paneles solares?</strong><span>Calcula cuántos necesita tu casa con tu consumo mensual.</span></a>
+      </nav>
       <p class="hero-leyenda">Gratis, sin registro y norma chilena (RIC).</p>
     </div>
     <div class="hero-previas">
@@ -289,15 +278,30 @@ const jsonLd = JSON.stringify({
     />
   </div>
 
-  <h2>Artículos</h2>
+  <h2>Guías de fallas eléctricas</h2>
   <div class="tarjetas">
     {
-      articulosOrdenados.map((a) => (
+      articulosOrdenados.filter((a) => a.data.category === 'fallas').map((a) => (
         <TarjetaContenido
           href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}
           titulo={a.data.title.replace(' | CABLE VIVO', '')}
           descripcion={a.data.description}
-          icono={a.data.category === 'fallas' ? 'rayo' : 'chevron'}
+          icono="rayo"
+          meta={`${minutos(a)} min de lectura`}
+        />
+      ))
+    }
+  </div>
+
+  <h2>Guías de energía solar y boleta</h2>
+  <div class="tarjetas">
+    {
+      articulosOrdenados.filter((a) => a.data.category === 'energia-solar').map((a) => (
+        <TarjetaContenido
+          href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}
+          titulo={a.data.title.replace(' | CABLE VIVO', '')}
+          descripcion={a.data.description}
+          icono="chevron"
           meta={`${minutos(a)} min de lectura`}
         />
       ))

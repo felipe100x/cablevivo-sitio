@@ -49,7 +49,10 @@ interface Props {
 }
 const { title, description, canonical, image, noindex, jsonLd, keywords, sinSol = false, ogType, publishedTime, modifiedTime } = Astro.props;
 const ruta = Astro.url.pathname;
-const enGuias = ruta.startsWith('/guias/');
+const enGuias = ruta.startsWith('/guias/') || ruta === '/diagnostico/';
+const enCalculadoras = ruta.startsWith('/calculadoras/');
+const enBoleta = ruta === '/lector-boleta/' || ruta === '/precio-kwh-por-comuna/' || ruta === '/guias/energia-solar/precio-kwh-chile-leer-boleta-luz/';
+const chevron = '<svg class="chevron" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as const } : {});
 ---
 <!doctype html>
@@ -76,21 +79,38 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         <summary><span aria-hidden="true">☰</span> Menú</summary>
       </details>
       <nav aria-label="Principal">
+        <!-- Auditoría completa 22 dic 2026: tres desplegables por tarea
+             (Guías / Calculadoras / Tu boleta) para que diagnóstico,
+             precio kWh y lector de boleta no vivan solo en la home.
+             <details> nativo, sin JS: teclado y lector de pantalla
+             lo anuncian como desplegable. -->
         <details class="nav-grupo">
-          <summary class={enGuias ? 'activo' : undefined}>
-            Guías
-            <svg class="chevron" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
+          <summary class={enGuias ? 'activo' : undefined}>Guías <Fragment set:html={chevron} /></summary>
           <div class="menu">
             <a href="/guias/" {...actual('/guias/')}>Todas las guías</a>
             <a href="/guias/fallas/" {...actual('/guias/fallas/')}>Fallas</a>
             <a href="/guias/energia-solar/" {...actual('/guias/energia-solar/')}>Energía solar</a>
+            <a href="/diagnostico/" {...actual('/diagnostico/')}>Diagnóstico: ¿qué te pasa?</a>
           </div>
         </details>
-        <a href="/calculadoras/" {...actual('/calculadoras/')}>Calculadoras</a>
+        <details class="nav-grupo">
+          <summary class={enCalculadoras ? 'activo' : undefined}>Calculadoras <Fragment set:html={chevron} /></summary>
+          <div class="menu">
+            <a href="/calculadoras/" {...actual('/calculadoras/')}>Todas las calculadoras</a>
+            <a href="/calculadoras/caida-de-tension/" {...actual('/calculadoras/caida-de-tension/')}>Caída de tensión</a>
+            <a href="/calculadoras/seccion-de-cable/" {...actual('/calculadoras/seccion-de-cable/')}>Sección de cable</a>
+            <a href="/calculadoras/cuantos-paneles-solares/" {...actual('/calculadoras/cuantos-paneles-solares/')}>Paneles solares</a>
+          </div>
+        </details>
+        <details class="nav-grupo">
+          <summary class={enBoleta ? 'activo' : undefined}>Tu boleta <Fragment set:html={chevron} /></summary>
+          <div class="menu">
+            <a href="/lector-boleta/" {...actual('/lector-boleta/')}>Lector de boleta por foto</a>
+            <a href="/precio-kwh-por-comuna/" {...actual('/precio-kwh-por-comuna/')}>Precio del kWh por comuna</a>
+            <a href="/guias/energia-solar/precio-kwh-chile-leer-boleta-luz/" {...actual('/guias/energia-solar/precio-kwh-chile-leer-boleta-luz/')}>Cómo leer tu boleta</a>
+          </div>
+        </details>
         <a href="/sobre/" {...actual('/sobre/')}>Sobre</a>
-        <!-- 8 dic 2026, página de afiliados: enlace plano como Calculadoras
-             y Sobre; es la única página del sitio con enlaces de afiliado. -->
         <a href="/herramientas-que-recomiendo/" {...actual('/herramientas-que-recomiendo/')}>Herramientas que recomiendo</a>
       </nav>
       <Buscador />
@@ -107,14 +127,26 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
           <p><strong>Navegación</strong></p>
           <ul>
             <li><a href="/">Inicio</a></li>
-            <li><a href="/guias/">Guías</a></li>
-            <li><a href="/guias/fallas/">Fallas</a></li>
+            <li><a href="/guias/">Todas las guías</a></li>
+            <li><a href="/guias/fallas/">Fallas eléctricas</a></li>
             <li><a href="/guias/energia-solar/">Energía solar</a></li>
-            <li><a href="/calculadoras/caida-de-tension/">Calculadora de caída de tensión</a></li>
-            <li><a href="/calculadoras/cuantos-paneles-solares/">Calculadora de paneles solares</a></li>
-            <li><a href="/sobre/">Sobre</a></li>
-            <li><a href="/herramientas-que-recomiendo/">Herramientas que recomiendo</a></li>
+            <li><a href="/diagnostico/">Diagnóstico: ¿qué te pasa?</a></li>
           </ul>
+        </nav>
+        <div>
+          <p><strong>Calculadoras y boleta</strong></p>
+          <ul>
+            <li><a href="/calculadoras/">Todas las calculadoras</a></li>
+            <li><a href="/calculadoras/caida-de-tension/">Calculadora de caída de tensión</a></li>
+            <li><a href="/calculadoras/seccion-de-cable/">Calculadora de sección de cable</a></li>
+            <li><a href="/calculadoras/cuantos-paneles-solares/">Calculadora de paneles solares</a></li>
+            <li><a href="/lector-boleta/">Lector de boleta por foto</a></li>
+            <li><a href="/precio-kwh-por-comuna/">Precio del kWh por comuna</a></li>
+            <li><a href="/plantilla-presupuesto-electrico/">Plantilla de presupuesto eléctrico</a></li>
+            <li><a href="/herramientas-que-recomiendo/">Herramientas que recomiendo</a></li>
+            <li><a href="/sobre/">Sobre</a></li>
+          </ul>
+        </div>
         </nav>
         <div>
           <p><strong>Canal y recursos</strong></p>
