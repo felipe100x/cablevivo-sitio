@@ -24,6 +24,11 @@ interface Props {
 }
 const { title, description, canonical, image, noindex = false, jsonLd, keywords, ogType = 'website', publishedTime, modifiedTime } = Astro.props;
 const ogImage = image ?? new URL('/og/og-cablevivo.webp', Astro.site).href;
+// Medición respetuosa (22 dic 2026, consenso GPT+Gemini+Muse): Cloudflare
+// Web Analytics sin cookies, lista pero INACTIVA hasta que exista el token
+// de la cuenta (PUBLIC_CF_ANALYTICS_TOKEN en Cloudflare Pages). Sin token
+// no se carga nada; al activarla, declararla con fecha en /privacidad/.
+const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -33,6 +38,9 @@ const ogImage = image ?? new URL('/og/og-cablevivo.webp', Astro.site).href;
   desde la subida de binarios OG). El service worker se registra diferido
   en Layout.astro; sin librerías. -->
 <link rel="manifest" href="/manifest.webmanifest" />
+{cfAnalyticsToken && (
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}></script>
+)}
 <meta name="theme-color" content="#17343C" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta name="mobile-web-app-capable" content="yes" />

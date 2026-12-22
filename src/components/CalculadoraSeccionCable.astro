@@ -57,9 +57,10 @@
   </div>
 
   <div class="sc-resumen" aria-live="polite">
-    <span>Sección que cumple la norma para tu caso</span>
+    <span>Sección mínima estimada bajo estos supuestos — orientativa, no certifica la instalación</span>
     <strong data-sc-resultado>2,5 mm²</strong>
     <span data-sc-detalle></span>
+    <span data-sc-supuestos></span>
   </div>
 
   <div class="sc-tabla-envoltura">
@@ -98,6 +99,8 @@
         caidaMax: 3,
       };
       $('[data-sc-out-corriente]').textContent = op.corriente + ' A';
+      const metodoTxt = { a1: 'embutido (A1)', b1: 'ducto sobre el muro (B1)', e: 'libre al aire (E)' }[op.metodo];
+      $('[data-sc-supuestos]').textContent = 'Supuestos: ' + op.corriente + ' A, ' + op.largo + ' m, ' + metodoTxt + ', hasta ' + op.conductores + ' conductores, ' + op.temperatura + ' °C, cobre 70 °C, caída máx. 3%. La sección final la confirma un instalador autorizado SEC.';
       $('[data-sc-out-largo]').textContent = op.largo + ' m';
       const r = window.SeccionCable.evaluar(op);
       const manda = { corriente: 'manda la corriente que aguanta el cable', caida: 'manda el largo: la caída de tensión', minimo: 'manda el mínimo que exige la norma para este circuito' }[r.manda];

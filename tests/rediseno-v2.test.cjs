@@ -119,7 +119,7 @@ test('V4 (revisado 6 dic 2026, ronda v3; frente 2, 8 dic 2026, P1-1/P3-1): hero 
   assert.doesNotMatch(home, /<a class="btn-secundario" href="\/guias\/">Guías<\/a>/);
   assert.doesNotMatch(home, /<a class="btn-primario" href="\/calculadoras\/">Calculadoras<\/a>/);
   // La solar es un enlace en texto plano, no un segundo botón.
-  assert.match(home, /¿Paneles solares\?<\/strong><span>Calcula cuántos necesita tu casa/); /* auditoría 22 dic 2026: tarjeta por problema */
+  assert.match(home, /2 · Quiero calcular<\/strong>/); /* optimización GPT+Gemini+Muse 22 dic 2026: home 3 rutas */
   // Innovación ronda 1 (14 dic 2026): el diagrama estático del hero se
   // reemplaza por una vista previa interactiva con la misma cuenta; la
   // imagen del diagrama sigue en la tarjeta de la calculadora.

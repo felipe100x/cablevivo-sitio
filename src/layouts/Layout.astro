@@ -227,7 +227,10 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
       (() => {
         const instalada =
           window.matchMedia('(display-mode: standalone)').matches ||
-          window.navigator.standalone === true;
+          window.matchMedia('(display-mode: fullscreen)').matches ||
+          window.matchMedia('(display-mode: minimal-ui)').matches ||
+          window.navigator.standalone === true ||
+          document.referrer.startsWith('android-app://');
         const caja = document.getElementById('instalar-app');
         const boton = document.getElementById('instalar-app-boton');
         const textoIos = document.getElementById('instalar-app-ios');

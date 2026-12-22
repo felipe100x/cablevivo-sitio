@@ -400,6 +400,13 @@ const WA_HREF = cfg.whatsapp
       ev.preventDefault();
       const texto = input.value.trim();
       if (!texto) return;
+      if (!navigator.onLine) {
+        agregar(texto, 'sol-user-msg');
+        agregar('Estás sin conexión: Sol necesita internet para responder. Las guías, el diagnóstico y las calculadoras siguen funcionando sin conexión; vuelve a preguntarme cuando recuperes señal.', 'sol-sol-msg');
+        input.value = '';
+        cuerpo.scrollTop = cuerpo.scrollHeight;
+        return;
+      }
       input.value = '';
       input.disabled = true;
       agregar(texto, 'sol-user-msg');

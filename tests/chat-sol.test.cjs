@@ -361,7 +361,7 @@ test('W13: al llegar la respuesta de Sol el chat baja al final (B5, cacería de 
   // Rediseño 10 dic 2026: el que desplaza es el cuerpo del panel
   // (.sol-cuerpo), no la lista; la lista ya no tiene scroll propio.
   // El scroll sigue estando al agregar el mensaje y en el finally.
-  assert.strictEqual((comp.match(/cuerpo\.scrollTop = cuerpo\.scrollHeight;/g) || []).length, 2, 'el scroll debe estar en agregar() y en el finally');
+  assert.strictEqual((comp.match(/cuerpo\.scrollTop = cuerpo\.scrollHeight;/g) || []).length, 3, 'el scroll debe estar en agregar(), en el finally y en la degradación offline (22 dic)');
   const fin = comp.indexOf('} finally {');
   assert.ok(fin > 0, 'falta el finally');
   assert.ok(comp.indexOf('cuerpo.scrollTop = cuerpo.scrollHeight;', fin) > fin, 'el finally no baja al final');

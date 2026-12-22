@@ -14,7 +14,7 @@ test('header: tres desplegables por tarea con las 3 ideas nuevas', () => {
 });
 
 test('home: tarjetas por problema y artículos por categoría', () => {
-  assert.match(home, /aria-label="Empieza por tu problema"/);
+  assert.match(home, /aria-label="Elige tu ruta"/);
   assert.match(home, /<h2>Guías de fallas eléctricas<\/h2>/);
   assert.match(home, /<h2>Guías de energía solar y boleta<\/h2>/);
   assert.match(home, /Calculadora de sección de cable/);
