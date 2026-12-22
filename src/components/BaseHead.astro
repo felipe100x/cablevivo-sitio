@@ -25,9 +25,9 @@ interface Props {
 const { title, description, canonical, image, noindex = false, jsonLd, keywords, ogType = 'website', publishedTime, modifiedTime } = Astro.props;
 const ogImage = image ?? new URL('/og/og-cablevivo.webp', Astro.site).href;
 // Medición respetuosa (22 dic 2026, consenso GPT+Gemini+Muse): Cloudflare
-// Web Analytics sin cookies, lista pero INACTIVA hasta que exista el token
-// de la cuenta (PUBLIC_CF_ANALYTICS_TOKEN en Cloudflare Pages). Sin token
-// no se carga nada; al activarla, declararla con fecha en /privacidad/.
+// Web Analytics sin cookies, ACTIVA desde el 22 dic 2026 con token
+// de la cuenta (PUBLIC_CF_ANALYTICS_TOKEN en Cloudflare Pages), declarada
+// con fecha en /privacidad/. Sin token no se carga nada.
 const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 ---
 <meta charset="utf-8" />
