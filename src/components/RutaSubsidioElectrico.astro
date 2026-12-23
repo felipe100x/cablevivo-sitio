@@ -6,7 +6,7 @@
 ---
 <section class="rse" id="puedo-postular" aria-label="¿Puedo postular al Subsidio Eléctrico?">
   <div class="rse-plazo" role="note">
-    <strong>⏰ Subsidio Eléctrico: postula hasta el miércoles 23 de diciembre a las 18:00</strong>
+    <strong data-rse-plazo-titulo>⏰ Subsidio Eléctrico: postula hasta el miércoles 23 de diciembre a las 18:00</strong>
     <span data-rse-cuenta>Quedan pocos días: revisa en 30 segundos si puedes postular.</span>
   </div>
   <h2 class="rse-titulo">¿Puedo postular? Respóndete tocando</h2>
@@ -64,9 +64,14 @@
   document.querySelectorAll('.rse').forEach((raiz) => {
     const cierre = new Date('2026-12-23T18:00:00-03:00').getTime();
     const cuenta = raiz.querySelector('[data-rse-cuenta]');
+    const plazoTitulo = raiz.querySelector('[data-rse-plazo-titulo]');
     const pintaCuenta = () => {
       const falta = cierre - Date.now();
-      if (falta <= 0) { cuenta.textContent = 'La sexta convocatoria cerró el 23 de diciembre a las 18:00.'; return; }
+      if (falta <= 0) {
+        if (plazoTitulo) plazoTitulo.textContent = '⏰ Subsidio Eléctrico: la sexta convocatoria ya cerró';
+        cuenta.textContent = 'La sexta convocatoria cerró el 23 de diciembre a las 18:00. Los resultados se publican el 1 de marzo de 2027.';
+        return;
+      }
       const h = Math.floor(falta / 3600000); const d = Math.floor(h / 24);
       cuenta.textContent = d >= 1
         ? `Quedan ${d} día${d > 1 ? 's' : ''} y ${h % 24} h para postular. Revisa en 30 segundos si puedes:`
@@ -84,11 +89,15 @@
       if (estado.rsh === 'no') {
         veredicto.innerHTML = '❌ <strong>No cumples el requisito principal</strong> (tramo 0–40% del RSH). Y ojo: para paneles tampoco hay llamado abierto hoy. Deja listo lo del checklist de más abajo y dimensiona tu sistema en la <a href="/calculadoras/cuantos-paneles-solares/">calculadora solar</a>.';
       } else if (estado.rsh === 'nose') {
-        veredicto.innerHTML = '🔎 <strong>Primero revisa tu tramo</strong> del Registro Social de Hogares con tu ClaveÚnica. Si estás en 0–40%, vuelve y toca «Sí»: el plazo cierra el 23 de diciembre a las 18:00.';
+        veredicto.innerHTML = Date.now() > cierre
+          ? '🔎 <strong>La sexta convocatoria ya cerró</strong> (23 de diciembre a las 18:00), así que ya no se puede postular. Revisa tu tramo del Registro Social de Hogares con tu ClaveÚnica para quedar listo para la próxima convocatoria.'
+          : '🔎 <strong>Primero revisa tu tramo</strong> del Registro Social de Hogares con tu ClaveÚnica. Si estás en 0–40%, vuelve y toca «Sí»: el plazo cierra el 23 de diciembre a las 18:00.';
       } else if (estado.quinta === 'si') {
         veredicto.innerHTML = '✅ <strong>No necesitas postular:</strong> si recibiste la quinta convocatoria y mantienes los requisitos, tienes <strong>renovación automática</strong>. Los resultados se publican el 1 de marzo de 2027.';
       } else if (estado.quinta === 'no' && estado.integrantes) {
-        veredicto.innerHTML = `✅ <strong>Puedes postular:</strong> tu hogar recibiría <strong>${montos[estado.integrantes]}</strong> en total el primer semestre de 2027, en seis cuotas mensuales en la boleta. Postula con ClaveÚnica en <a href="https://www.subsidioelectrico.cl" rel="noopener">subsidioelectrico.cl</a> antes del <strong>23 de diciembre a las 18:00</strong>. Resultados: 1 de marzo de 2027.`;
+        veredicto.innerHTML = Date.now() > cierre
+          ? `⏰ <strong>La sexta convocatoria ya cerró</strong> el 23 de diciembre a las 18:00, así que ya no se puede postular. Tu hogar habría recibido <strong>${montos[estado.integrantes]}</strong> en total el primer semestre de 2027. Los resultados de quienes postularon se publican el 1 de marzo de 2027; deja listo tu tramo RSH para la próxima convocatoria.`
+          : `✅ <strong>Puedes postular:</strong> tu hogar recibiría <strong>${montos[estado.integrantes]}</strong> en total el primer semestre de 2027, en seis cuotas mensuales en la boleta. Postula con ClaveÚnica en <a href="https://www.subsidioelectrico.cl" rel="noopener">subsidioelectrico.cl</a> antes del <strong>23 de diciembre a las 18:00</strong>. Resultados: 1 de marzo de 2027.`;
       } else if (estado.rsh) {
         veredicto.textContent = 'Sigue con la pregunta 2 👇';
       } else {
