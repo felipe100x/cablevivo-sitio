@@ -19,6 +19,14 @@ const url = new URL('/calculadoras/caida-de-tension/', Astro.site).href;
 
 const faq = [
   {
+    pregunta: '¿Cuál es la fórmula de la caída de tensión?',
+    respuesta: 'En monofásico: ΔU = 2 · L · I · ρ / S, donde L es el largo en metros, I la corriente en amperes, ρ la resistividad del conductor y S la sección en mm². En trifásico: ΔU = √3 · L · I · ρ · cos φ / S. El porcentaje es ΔU / U · 100 y la tensión que llega es U − ΔU. Esta calculadora aplica esa fórmula con cobre o aluminio y corrección por temperatura.',
+  },
+  {
+    pregunta: '¿Cómo se calcula la caída de tensión de un cable? Ejemplo',
+    respuesta: 'Ejemplo: bomba a 80 m, 220 V, 10 A y cable de cobre de 2,5 mm². ΔU = 2 · 80 · 10 · 0,0172 / 2,5 = 11,0 V, o sea 5,0%: llegan 209,0 V. Si la caída supera el 3% recomendado para el tramo, se sube la sección o se acorta el recorrido.',
+  },
+  {
     pregunta: '¿Qué caída de tensión es aceptable?',
     respuesta: 'La recomendación usada aquí es 3% para el tramo calculado y 5% de caída total en el punto más desfavorable. El 5% total requiere sumar alimentador + ramal a la misma tensión nominal.',
   },
@@ -36,9 +44,9 @@ const jsonLd = JSON.stringify({
   '@graph': [
     {
       '@type': 'WebPage',
-      name: 'Calculadora de caída de tensión | CABLE VIVO',
+      name: 'Calculadora de caída de tensión: fórmula y ejemplo | CABLE VIVO',
       description:
-        'Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable. Cálculo orientativo, no dimensionamiento.',
+        'Fórmula de la caída de tensión (ΔU = 2 · L · I · ρ / S) y calculadora gratis: cuánta tensión se pierde en tu cable según largo y sección, con ejemplo. Orientativo, no dimensionamiento.',
       url,
       inLanguage: 'es-CL',
     },
@@ -62,8 +70,8 @@ const jsonLd = JSON.stringify({
 });
 ---
 <Layout
-  title="Calculadora de caída de tensión | CABLE VIVO"
-  description="¿Tu bomba no arranca lejos del tablero? Calcula la caída de tensión de tu cable con su largo y sección, y sabrás si aguanta antes de comprar otro cable."
+  title="Calculadora de caída de tensión: fórmula y ejemplo | CABLE VIVO"
+  description="Fórmula y calculadora de caída de tensión: ΔU = 2 · L · I · ρ / S. Pon largo, corriente y sección y sabe cuántos volts llegan al final, con ejemplo de bomba a 80 m."
   canonical={url}
   image={new URL('/og/og-calculadora-caida-de-tension.webp', Astro.site).href}
   jsonLd={jsonLd}

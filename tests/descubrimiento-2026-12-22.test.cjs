@@ -29,3 +29,17 @@ test('home: título y descripción por intención, no genéricos', () => {
   assert.match(s, /title="CABLE VIVO: diagnóstico, calculadoras y boleta de luz en Chile"/);
   assert.match(s, /¿Salta el diferencial, se calienta un enchufe o tu boleta subió\?/);
 });
+
+test('SC 22 dic: calculadora caída responde la consulta fórmula', () => {
+  const s = leer('src/pages/calculadoras/caida-de-tension/index.astro');
+  assert.match(s, /title="Calculadora de caída de tensión: fórmula y ejemplo \| CABLE VIVO"/);
+  assert.match(s, /¿Cuál es la fórmula de la caída de tensión\?/);
+  assert.match(s, /ΔU = 2 · L · I · ρ \/ S/);
+});
+
+test('SC 22 dic: subsidios enlaza lector, precio comuna y diagnóstico', () => {
+  const s = leer('src/content/articulos/energia-solar/subsidios-paneles-solares-chile.mdx');
+  for (const href of ['/lector-boleta/', '/precio-kwh-por-comuna/', '/diagnostico/']) {
+    assert.ok(s.includes(`](${href})`), href);
+  }
+});
