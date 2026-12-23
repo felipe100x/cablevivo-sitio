@@ -69,7 +69,7 @@
       const falta = cierre - Date.now();
       if (falta <= 0) {
         if (plazoTitulo) plazoTitulo.textContent = '⏰ Subsidio Eléctrico: la sexta convocatoria ya cerró';
-        cuenta.textContent = 'La sexta convocatoria cerró el 23 de diciembre a las 18:00. Los resultados se publican el 1 de marzo de 2027.';
+        cuenta.textContent = 'La sexta convocatoria cerró el 23 de diciembre a las 18:00. Si postulaste: cuenta al día o convenio de pago vigente al 11 de enero de 2027. Resultados el 1 de marzo de 2027.';
         return;
       }
       const h = Math.floor(falta / 3600000); const d = Math.floor(h / 24);
@@ -96,7 +96,7 @@
         veredicto.innerHTML = '✅ <strong>No necesitas postular:</strong> si recibiste la quinta convocatoria y mantienes los requisitos, tienes <strong>renovación automática</strong>. Los resultados se publican el 1 de marzo de 2027.';
       } else if (estado.quinta === 'no' && estado.integrantes) {
         veredicto.innerHTML = Date.now() > cierre
-          ? `⏰ <strong>La sexta convocatoria ya cerró</strong> el 23 de diciembre a las 18:00, así que ya no se puede postular. Tu hogar habría recibido <strong>${montos[estado.integrantes]}</strong> en total el primer semestre de 2027. Los resultados de quienes postularon se publican el 1 de marzo de 2027; deja listo tu tramo RSH para la próxima convocatoria.`
+          ? `⏰ <strong>La sexta convocatoria ya cerró</strong> el 23 de diciembre a las 18:00, así que ya no se puede postular. Tu hogar habría recibido <strong>${montos[estado.integrantes]}</strong> en total el primer semestre de 2027. Si postulaste, regulariza tu deuda: cuenta al día o convenio vigente al 11 de enero de 2027. Resultados el 1 de marzo de 2027.`
           : `✅ <strong>Puedes postular:</strong> tu hogar recibiría <strong>${montos[estado.integrantes]}</strong> en total el primer semestre de 2027, en seis cuotas mensuales en la boleta. Postula con ClaveÚnica en <a href="https://www.subsidioelectrico.cl" rel="noopener">subsidioelectrico.cl</a> antes del <strong>23 de diciembre a las 18:00</strong>. Resultados: 1 de marzo de 2027.`;
       } else if (estado.rsh) {
         veredicto.textContent = 'Sigue con la pregunta 2 👇';
