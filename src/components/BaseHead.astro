@@ -41,6 +41,10 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 {cfAnalyticsToken && (
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}></script>
 )}
+<!-- Conteo UTM propio (23 dic 2026): Cloudflare Web Analytics no
+  registra query strings; /js/utm.js cuenta el aterrizaje con
+  utm_campaign en /api/utm, sin cookies. Sin UTM no hace nada. -->
+<script defer src="/js/utm.js"></script>
 <meta name="theme-color" content="#17343C" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta name="mobile-web-app-capable" content="yes" />
