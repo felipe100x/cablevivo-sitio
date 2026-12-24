@@ -51,3 +51,13 @@ test('sin voseo en la página nueva', () => {
   const html = leer('precio-kwh-por-comuna/index.html');
   assert.doesNotMatch(html, /tenés|pasame|avisame|querés|tocá /);
 });
+
+test('competencia 24 dic: bidireccional kWh-pesos, aparato y referencia', () => {
+  const html = leer('precio-kwh-por-comuna/index.html');
+  assert.match(html, /data-pk-kwh-num/);
+  assert.match(html, /data-pk-total-num/);
+  assert.match(html, /la otra se calcula sola/);
+  assert.match(html, /¿Cuánto cuesta un aparato\?/);
+  assert.match(html, /data-pk-watts/);
+  assert.match(html, /Referencia rápida en tu comuna/);
+});

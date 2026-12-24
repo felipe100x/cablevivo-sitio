@@ -69,7 +69,16 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
 
   <div class="pk-calc">
     <h3>Calcula tu boleta estimada</h3>
-    <label for="pk-kwh">Tu consumo del mes: <strong data-pk-kwh-txt>300 kWh</strong></label>
+    <p class="pk-ayuda">Escribe en cualquiera de las dos casillas: la otra se calcula sola con el precio de tu comuna.</p>
+    <div class="pk-dos">
+      <label>Tu consumo del mes (kWh)
+        <input data-pk-kwh-num type="number" min="0" max="5000" step="1" inputmode="numeric" value="300" />
+      </label>
+      <label>Total de tu boleta, con cargo fijo ($)
+        <input data-pk-total-num type="number" min="0" step="100" inputmode="numeric" value="74010" />
+      </label>
+    </div>
+    <label for="pk-kwh">O mueve el deslizador: <strong data-pk-kwh-txt>300 kWh</strong></label>
     <input id="pk-kwh" data-pk-kwh type="range" min="30" max="800" step="10" value="300" />
     <div class="pk-manual" data-pk-manual hidden>
       <p>Esta comuna va sin cifra porque su pliego de diciembre no se pudo leer directo hoy. Saca tu precio de tu boleta: divide la parte variable (electricidad consumida + transporte, con IVA) por tus kWh, o usa el precio por kWh que traiga tu boleta. Escríbelo aquí y la cuenta se hace igual:</p>
@@ -79,9 +88,25 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
     <ul class="pk-lineas">
       <li><span data-pk-linea-variable>Energía variable: 300 kWh × $243,33</span><strong data-pk-variable>$72.999</strong></li>
       <li><span>Cargo fijo mensual (verificado en el pliego)</span><strong data-pk-fijo-txt>$738</strong></li>
-      <li><span>Cargo por servicio público: 300 kWh × $0,911 exento</span><strong data-pk-sp>$273</strong></li>
+      <li><span data-pk-linea-sp>Cargo por servicio público: 300 kWh × $0,911 exento</span><strong data-pk-sp>$273</strong></li>
       <li class="pk-total"><span>Total estimado del mes</span><strong data-pk-total>$74.010</strong></li>
     </ul>
+    <div class="pk-aparato">
+      <h3>¿Cuánto cuesta un aparato?</h3>
+      <div class="pk-dos">
+        <label>Potencia del aparato (W)
+          <input data-pk-watts type="number" min="1" step="10" inputmode="numeric" value="2000" />
+        </label>
+        <label>Horas de uso al día
+          <input data-pk-horas type="number" min="0" max="24" step="0.5" inputmode="decimal" value="1" />
+        </label>
+      </div>
+      <p data-pk-aparato-txt aria-live="polite"></p>
+    </div>
+    <div class="pk-ref">
+      <h3>Referencia rápida en tu comuna</h3>
+      <ul class="pk-lineas" data-pk-ref></ul>
+    </div>
     <p class="pk-ayuda" data-pk-ayuda>Estimación con el pliego de diciembre de 2026. No incluye arriendo de medidor, prorrateos, intereses, subsidio ni el recargo del fondo de estabilización que parte sobre 350 kWh al mes. En Enel el precio usa el tramo ETR alto: con consumo bajo la distribución es menor y tu precio por kWh puede ser algo menor.</p>
   </div>
 </section>
@@ -103,9 +128,14 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
   .pk-manual label { display: block; margin: .6rem 0; font-weight: 700; }
   .pk-manual input { display: block; margin-top: .3rem; padding: .6rem; font: inherit; width: min(16rem, 100%); border: 2px solid #17343c; border-radius: 10px; }
   .pk-lineas { list-style: none; padding: 0; margin: 1rem 0 .5rem; }
-  .pk-lineas li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid #d8e0e2; }
+  .pk-lineas li { display: flex; justify-content: space-between; gap: 1rem; } .pk-lineas li span { min-width: 0; } .pk-lineas li strong { white-space: nowrap; } .pk-lineas li { padding: .45rem 0; border-bottom: 1px solid #d8e0e2; }
   .pk-lineas .pk-total { border-bottom: 0; font-size: 1.15rem; }
   .pk-ayuda { font-size: .92rem; }
+  .pk-dos { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: .6rem 0; }
+  .pk-dos label { font-weight: 700; }
+  .pk-dos input { display: block; width: 100%; box-sizing: border-box; margin-top: .3rem; padding: .7rem; min-height: 48px; font: inherit; border: 2px solid #17343c; border-radius: 10px; background: #fff; color: #17181a; }
+  .pk-aparato, .pk-ref { margin-top: 1.2rem; padding-top: .4rem; border-top: 1px solid #d8e0e2; }
+  @media (max-width: 560px) { .pk-dos { grid-template-columns: 1fr; } }
 </style>
 <script>
   (() => {
@@ -118,10 +148,23 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
     const manual = raiz.querySelector('[data-pk-manual]');
     const precioManual = raiz.querySelector('[data-pk-precio-manual]');
     const fijoManual = raiz.querySelector('[data-pk-fijo-manual]');
+    const kwhNum = raiz.querySelector('[data-pk-kwh-num]');
+    const totalNum = raiz.querySelector('[data-pk-total-num]');
+    const watts = raiz.querySelector('[data-pk-watts]');
+    const horas = raiz.querySelector('[data-pk-horas]');
     let actual = { comuna: 'Santiago', dist: 'Enel', precio: 243.33, neto: 204.48, fijo: 738.10 };
 
-    function pintar() {
-      const kwh = Number(rango.value);
+    function pintar(origen) {
+      const precioActual = actual.precio ?? (Number(precioManual.value) || null);
+      const fijoActual = actual.fijo ?? (Number(fijoManual.value) || 0);
+      let kwh = Number(rango.value);
+      if (origen === 'kwhNum') kwh = Math.max(0, Number(kwhNum.value) || 0);
+      if (origen === 'totalNum' && precioActual) {
+        kwh = Math.max(0, Math.round(((Number(totalNum.value) || 0) - fijoActual) / (precioActual + 0.911)));
+      }
+      if (origen !== 'kwhNum') kwhNum.value = kwh;
+      if (origen !== 'totalNum' && precioActual) totalNum.value = Math.round(kwh * (precioActual + 0.911) + fijoActual);
+      rango.value = Math.min(800, Math.max(30, kwh));
       raiz.querySelector('[data-pk-kwh-txt]').textContent = `${kwh} kWh`;
       const precio = actual.precio ?? (Number(precioManual.value) || null);
       const fijo = actual.fijo ?? (Number(fijoManual.value) || 0);
@@ -142,8 +185,18 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
         : 'Energía variable: escribe tu precio por kWh';
       raiz.querySelector('[data-pk-variable]').textContent = precio ? pesos(variable) : '—';
       raiz.querySelector('[data-pk-fijo-txt]').textContent = pesos(fijo);
+      raiz.querySelector('[data-pk-linea-sp]').textContent = `Cargo por servicio público: ${kwh} kWh × $0,911 exento`;
       raiz.querySelector('[data-pk-sp]').textContent = pesos(sp);
       raiz.querySelector('[data-pk-total]').textContent = precio ? pesos(variable + fijo + sp) : '—';
+      const w = Math.max(0, Number(watts.value) || 0);
+      const h = Math.min(24, Math.max(0, Number(horas.value) || 0));
+      const kwhMes = w * h * 30 / 1000;
+      raiz.querySelector('[data-pk-aparato-txt]').textContent = precio
+        ? `${w.toLocaleString('es-CL')} W × ${h} h al día = ${kwhMes.toLocaleString('es-CL', { maximumFractionDigits: 1 })} kWh al mes: unos ${pesos(kwhMes * (precio + 0.911))} al mes en ${actual.comuna} (${pesos(w / 1000 * (precio + 0.911))} por hora de uso).`
+        : 'Escribe tu precio por kWh y el costo del aparato se calcula igual.';
+      raiz.querySelector('[data-pk-ref]').innerHTML = precio
+        ? [100, 180, 200, 300].map((n) => `<li><span>${n} kWh al mes</span><strong>${pesos(n * (precio + 0.911) + fijo)}</strong></li>`).join('')
+        : '<li><span>Sin cifra verificada para esta comuna hoy</span><strong>—</strong></li>';
     }
 
     chips.forEach((chip) => chip.addEventListener('click', () => {
@@ -158,9 +211,13 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
       manual.hidden = actual.precio !== null;
       pintar();
     }));
-    rango.addEventListener('input', pintar);
-    precioManual.addEventListener('input', pintar);
-    fijoManual.addEventListener('input', pintar);
+    rango.addEventListener('input', () => pintar('rango'));
+    kwhNum.addEventListener('input', () => pintar('kwhNum'));
+    totalNum.addEventListener('input', () => pintar('totalNum'));
+    watts.addEventListener('input', () => pintar('aparato'));
+    horas.addEventListener('input', () => pintar('aparato'));
+    precioManual.addEventListener('input', () => pintar('manual'));
+    fijoManual.addEventListener('input', () => pintar('manual'));
     pintar();
   })();
 </script>
