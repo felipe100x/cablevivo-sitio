@@ -47,9 +47,9 @@ test('enlazado desde home, hub fallas, guías, mapa y buscador con sinónimos', 
   assert.match(leer('guias/fallas/index.html'), /href="\/diagnostico\/"/);
   assert.match(leer('guias/index.html'), /href="\/diagnostico\/"/);
   assert.match(leer('mapa-del-sitio/index.html'), /href="\/diagnostico\/"/);
-  // El índice del buscador viaja en el HTML de todas las páginas.
-  assert.match(leer('index.html'), /diagnostico que te pasa falla problema salta diferencial/);
-  assert.match(leer('index.html'), /sin luz parte casa corte total toda casa distribuidora cosquilleo/);
+  // El índice del buscador se sirve en /indice-busqueda.json (Opus 25 dic).
+  assert.match(leer('indice-busqueda.json'), /diagnostico que te pasa falla problema salta diferencial/);
+  assert.match(leer('indice-busqueda.json'), /sin luz parte casa corte total toda casa distribuidora cosquilleo/);
 });
 
 test('Sol conoce la página: ChatSol y allowlist del proxy', () => {

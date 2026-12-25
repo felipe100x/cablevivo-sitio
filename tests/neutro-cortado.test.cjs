@@ -20,5 +20,5 @@ test('guía neutro cortado publicada con simulador y cuentas intactas', () => {
 test('home dice quince guías, hub fallas y buscador enlazan la pieza', () => {
   assert.match(leer('index.html'), /quince guías con la cuenta/);
   assert.match(leer('guias/fallas/index.html'), /neutro-cortado-voltaje-sube-baja/);
-  assert.match(leer('index.html'), /neutro cortado suelto voltaje/);
+  assert.match(leer('indice-busqueda.json'), /neutro cortado suelto voltaje/);
 });

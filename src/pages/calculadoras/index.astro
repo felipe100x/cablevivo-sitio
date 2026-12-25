@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import TarjetaContenido from '../../components/TarjetaContenido.astro';
 import RutaGuiadaCalculadoras from '../../components/RutaGuiadaCalculadoras.astro';
+import OhmAwg from '../../components/OhmAwg.astro';
 const url = new URL('/calculadoras/', Astro.site).href;
 // Auditoría SEO 10 dic 2026: el índice solo traía BreadcrumbList (de
 // Migas). Se añade CollectionPage + ItemList con las 3 calculadoras.
@@ -96,4 +97,5 @@ const jsonLd = JSON.stringify({
       </p>
     </div>
   </div>
+  <OhmAwg />
 </Layout>

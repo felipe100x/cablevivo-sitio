@@ -12,7 +12,7 @@
 //   ni orígenes externos (CDN del lector de boleta, analytics).
 // Cachés versionadas: al activar se borran las versiones viejas.
 // Al cambiar este archivo o el contenido precacheado, subir VERSION.
-const VERSION = 'cv-pwa-v1-2026-12-22';
+const VERSION = 'cv-pwa-v2-2026-12-25';
 const CACHE_PAGINAS = VERSION + '-paginas';
 const CACHE_ESTATICOS = VERSION + '-estaticos';
 const VIGENTES = [CACHE_PAGINAS, CACHE_ESTATICOS];
@@ -31,6 +31,7 @@ const NUCLEO = [
   '/lector-boleta/',
   '/precio-kwh-por-comuna/',
   '/manifest.webmanifest',
+  '/indice-busqueda.json',
   '/favicon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -104,7 +105,7 @@ self.addEventListener('activate', (evento) => {
 const esEstatico = (url, peticion) =>
   ['style', 'script', 'font', 'image'].includes(peticion.destination) ||
   /^\/(?:_astro|js|fonts|img|icons)\//.test(url.pathname) ||
-  /\.(?:css|js|woff2|svg|png|webp|ico|webmanifest)$/.test(url.pathname);
+  /\.(?:css|js|woff2|svg|png|webp|ico|webmanifest|json)$/.test(url.pathname);
 
 self.addEventListener('fetch', (evento) => {
   const peticion = evento.request;
@@ -141,7 +142,7 @@ self.addEventListener('fetch', (evento) => {
     evento.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_ESTATICOS);
-        const guardado = await cache.match(peticion);
+        const guardado = (await cache.match(peticion)) || (await (await caches.open(CACHE_PAGINAS)).match(url.pathname));
         const red = fetch(peticion)
           .then((respuesta) => {
             if (respuesta.ok) cache.put(peticion, respuesta.clone());

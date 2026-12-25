@@ -22,3 +22,7 @@
 /manifest.webmanifest
   Content-Type: application/manifest+json
   Cache-Control: public, max-age=3600
+
+# Índice del buscador (Opus 25 dic): fresco tras publicar guías.
+/indice-busqueda.json
+  Cache-Control: public, max-age=3600, must-revalidate

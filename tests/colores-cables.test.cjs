@@ -20,5 +20,5 @@ test('guía colores publicada con simulador y código RIC intacto', () => {
 test('home dice quince guías, hub fallas y buscador enlazan la pieza', () => {
   assert.match(leer('index.html'), /quince guías con la cuenta/);
   assert.match(leer('guias/fallas/index.html'), /colores-cables-electricos-chile/);
-  assert.match(leer('index.html'), /colores cables azul rojo negro/);
+  assert.match(leer('indice-busqueda.json'), /colores cables azul rojo negro/);
 });

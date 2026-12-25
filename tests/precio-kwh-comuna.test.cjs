@@ -36,7 +36,7 @@ test('enlazado desde home, hub solar, guía boleta, mapa y buscador', () => {
   assert.match(leer('guias/energia-solar/index.html'), /href="\/precio-kwh-por-comuna\/"/);
   assert.match(leer('guias/energia-solar/precio-kwh-chile-leer-boleta-luz/index.html'), /href="\/precio-kwh-por-comuna\/"/);
   assert.match(leer('mapa-del-sitio/index.html'), /href="\/precio-kwh-por-comuna\/"/);
-  assert.match(leer('index.html'), /precio kwh comuna distribuidora enel saesa frontel/);
+  assert.match(leer('indice-busqueda.json'), /precio kwh comuna distribuidora enel saesa frontel/);
 });
 
 test('Sol conoce la página: ChatSol y allowlist del proxy', () => {

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const leer = (p) => fs.readFileSync(p, 'utf8');
 
 test('buscador: índice desde páginas reales, sin librerías', () => {
-  const c = leer('src/components/Buscador.astro');
+  const c = leer('src/lib/indice-busqueda.ts') + leer('src/pages/indice-busqueda.json.ts');
   assert.match(c, /getCollection\('articulos'/);
   assert.match(c, /\/calculadoras\/caida-de-tension\//);
   assert.match(c, /\/calculadoras\/cuantos-paneles-solares\//);

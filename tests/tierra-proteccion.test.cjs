@@ -18,5 +18,5 @@ test('guía tierra publicada con simulador y valores RIC intactos', () => {
 test('home dice quince guías, hub fallas y buscador enlazan la pieza', () => {
   assert.match(leer('index.html'), /quince guías con la cuenta/);
   assert.match(leer('guias/fallas/index.html'), /tierra-de-proteccion-puesta-a-tierra/);
-  assert.match(leer('index.html'), /tierra proteccion puesta a tierra ohm copperweld/);
+  assert.match(leer('indice-busqueda.json'), /tierra proteccion puesta a tierra ohm copperweld/);
 });

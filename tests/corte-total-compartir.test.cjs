@@ -25,5 +25,5 @@ test('compartir resultado por WhatsApp o copiar, sin datos personales', () => {
 });
 
 test('buscador encuentra el corte total', () => {
-  assert.match(leer('index.html'), /corte total toda casa distribuidora/);
+  assert.match(leer('indice-busqueda.json'), /corte total toda casa distribuidora/);
 });

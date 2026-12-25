@@ -53,7 +53,7 @@ test('página, hub, buscador y ruta enlazan la calculadora', () => {
   const pagina = fs.readFileSync(path.join(raiz, 'src/pages/calculadoras/seccion-de-cable/index.astro'), 'utf8');
   assert.match(pagina, /RIC N°04/);
   assert.match(pagina, /33\.877/);
-  for (const f of ['src/pages/calculadoras/index.astro', 'src/components/Buscador.astro', 'src/components/RutaGuiadaCalculadoras.astro', 'src/pages/calculadoras/caida-de-tension/index.astro']) {
+  for (const f of ['src/pages/calculadoras/index.astro', 'src/lib/indice-busqueda.ts', 'src/components/RutaGuiadaCalculadoras.astro', 'src/pages/calculadoras/caida-de-tension/index.astro']) {
     assert.match(fs.readFileSync(path.join(raiz, f), 'utf8'), /seccion-de-cable/, f);
   }
   assert.match(fs.readFileSync(path.join(raiz, 'src/pages/index.astro'), 'utf8'), /tres calculadoras/);

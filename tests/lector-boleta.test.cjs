@@ -57,7 +57,7 @@ test('enlazado desde home, guía boleta, precio comuna, mapa y buscador', () => 
   assert.match(leer('guias/energia-solar/precio-kwh-chile-leer-boleta-luz/index.html'), /href="\/lector-boleta\/"/);
   assert.match(leer('precio-kwh-por-comuna/index.html'), /href="\/lector-boleta\/"/);
   assert.match(leer('mapa-del-sitio/index.html'), /href="\/lector-boleta\/"/);
-  assert.match(leer('index.html'), /lector boleta foto subir escanear/);
+  assert.match(leer('indice-busqueda.json'), /lector boleta foto subir escanear/);
 });
 
 test('Sol conoce la página: ChatSol y allowlist del proxy', () => {

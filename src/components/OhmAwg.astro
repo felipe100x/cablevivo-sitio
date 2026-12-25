@@ -1,0 +1,77 @@
+---
+// Ohm + AWG (Opus 25 dic 2026, brecha competencia): calculadoras chicas
+// que la competencia tiene y nosotros no. AWG->mm2 por fórmula estándar
+// d = 0,127 * 92^((36-AWG)/39) mm; área = pi*d2/4. Sin inventar: la
+// equivalencia comercial se muestra como sección normalizada cercana.
+---
+<section class="ohm-awg" aria-labelledby="ohm-awg-titulo">
+  <h2 id="ohm-awg-titulo">Ley de Ohm y conversor AWG a mm²</h2>
+  <p>Dos cuentas rápidas: voltaje, corriente o resistencia con la ley de Ohm (V = I × R), y qué sección en mm² equivale a un calibre AWG.</p>
+  <div class="ohm-grid">
+    <form data-ohm>
+      <h3>Ley de Ohm</h3>
+      <label>Voltaje (V) <input type="number" inputmode="decimal" min="0" step="any" name="v" placeholder="220"></label>
+      <label>Corriente (A) <input type="number" inputmode="decimal" min="0" step="any" name="i" placeholder="10"></label>
+      <label>Resistencia (Ω) <input type="number" inputmode="decimal" min="0" step="any" name="r" placeholder="22"></label>
+      <p data-ohm-resultado role="status">Completa dos valores y calculo el tercero y la potencia.</p>
+    </form>
+    <form data-awg>
+      <h3>AWG a mm²</h3>
+      <label>Calibre AWG
+        <select name="awg">
+          <option value="18">18 AWG</option>
+          <option value="16">16 AWG</option>
+          <option value="14" selected>14 AWG</option>
+          <option value="12">12 AWG</option>
+          <option value="10">10 AWG</option>
+          <option value="8">8 AWG</option>
+          <option value="6">6 AWG</option>
+          <option value="4">4 AWG</option>
+          <option value="2">2 AWG</option>
+          <option value="0">1/0 AWG</option>
+        </select>
+      </label>
+      <p data-awg-resultado role="status"></p>
+      <p>Para elegir el cable de una instalación manda la <a href="/calculadoras/seccion-de-cable/">calculadora de sección según norma RIC</a>, no solo la equivalencia.</p>
+    </form>
+  </div>
+</section>
+<style>
+  .ohm-awg { margin: 2.5rem 0; }
+  .ohm-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .ohm-grid form { border: 1px solid #d6d0c7; border-radius: 12px; padding: 1rem; display: grid; gap: 0.75rem; align-content: start; }
+  .ohm-grid label { display: grid; gap: 0.25rem; font-weight: 600; }
+  .ohm-grid input, .ohm-grid select { min-height: 48px; padding: 0.5rem 0.75rem; font: inherit; border: 1px solid #8a8578; border-radius: 8px; }
+  .ohm-grid p { margin: 0; }
+</style>
+<script>
+  const fmt = (n) => n.toLocaleString('es-CL', { maximumFractionDigits: 2 });
+  document.querySelectorAll('[data-ohm],[data-awg]').forEach((f) => f.addEventListener('submit', (e) => e.preventDefault()));
+  const ohm = document.querySelector('[data-ohm]');
+  if (ohm) {
+    const salida = ohm.querySelector('[data-ohm-resultado]');
+    ohm.addEventListener('input', () => {
+      const v = parseFloat(ohm.v.value), i = parseFloat(ohm.i.value), r = parseFloat(ohm.r.value);
+      const ok = (x) => Number.isFinite(x) && x > 0;
+      if (ok(v) && ok(i) && ok(r) && Math.abs(v - i * r) / v > 0.02) salida.textContent = `Ojo: tus 3 valores no cuadran (I × R = ${fmt(i * r)} V, no ${fmt(v)} V). Borra uno y calculo el tercero.`;
+      else if (ok(v) && ok(i)) salida.textContent = `Resistencia: ${fmt(v / i)} Ω · Potencia: ${fmt(v * i)} W`;
+      else if (ok(v) && ok(r)) salida.textContent = `Corriente: ${fmt(v / r)} A · Potencia: ${fmt((v * v) / r)} W`;
+      else if (ok(i) && ok(r)) salida.textContent = `Voltaje: ${fmt(i * r)} V · Potencia: ${fmt(i * i * r)} W`;
+      else salida.textContent = 'Completa dos valores y calculo el tercero y la potencia.';
+    });
+  }
+  const awgForm = document.querySelector('[data-awg]');
+  if (awgForm) {
+    const salida = awgForm.querySelector('[data-awg-resultado]');
+    const normalizadas = [0.75, 1, 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70];
+    const pintar = () => {
+      const awg = parseFloat(awgForm.awg.value);
+      const d = 0.127 * Math.pow(92, (36 - awg) / 39);
+      const area = (Math.PI * d * d) / 4;
+      const cercana = normalizadas.find((n) => n >= area) ?? 70; // nunca redondear hacia abajo en sección
+      salida.textContent = `${awg === 0 ? '1/0' : awg} AWG = ${fmt(area)} mm² (diámetro ${fmt(d)} mm), primera sección normalizada que lo cubre: ${fmt(cercana)} mm².`;
+    };
+    awgForm.addEventListener('input', pintar);
+    pintar();
+  }
+</script>

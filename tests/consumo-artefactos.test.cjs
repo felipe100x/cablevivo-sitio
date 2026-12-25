@@ -18,5 +18,5 @@ test('guía consumo publicada con simulador y cuenta intacta', () => {
 test('home dice quince guías, hub solar y buscador enlazan la pieza', () => {
   assert.match(leer('index.html'), /quince guías con la cuenta/);
   assert.match(leer('guias/energia-solar/index.html'), /cuanto-consume-hervidor-estufa-artefactos/);
-  assert.match(leer('index.html'), /cuanto consume gasta hervidor estufa/);
+  assert.match(leer('indice-busqueda.json'), /cuanto consume gasta hervidor estufa/);
 });
