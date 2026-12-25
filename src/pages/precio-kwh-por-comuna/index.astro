@@ -7,6 +7,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import PrecioKwhComuna from '../../components/PrecioKwhComuna.astro';
+import ConfianzaHeroe from '../../components/ConfianzaHeroe.astro';
 
 const url = new URL('/precio-kwh-por-comuna/', Astro.site).href;
 const faq = [
@@ -36,6 +37,8 @@ const jsonLd = JSON.stringify({
       description: 'Cuánto cuesta el kWh BT1 en tu comuna con pliegos de diciembre de 2026 verificados: Enel Santiago $243,33 con IVA, Saesa Puerto Montt $256,68, Frontel Temuco $304,71. Toca tu comuna y calcula tu boleta según tus kWh.',
       url,
       inLanguage: 'es-CL',
+      author: { '@id': 'https://cablevivo.cl/sobre/#felipe-almarcegui' },
+      dateModified: '2026-12-25',
     },
     {
       '@type': 'FAQPage',
@@ -76,6 +79,8 @@ const jsonLd = JSON.stringify({
   </p>
 
   <PrecioKwhComuna />
+
+  <ConfianzaHeroe pagina="precio-kwh" ruta="/precio-kwh-por-comuna/" textoCompartir="Precio del kWh por comuna en Chile, con pliegos verificados y calculadora de boleta." revisado="25 de diciembre de 2026" fuentes="pliegos tarifarios oficiales Enel, Saesa y Frontel vigentes desde el 1 de diciembre de 2026, verificados el 22 de diciembre de 2026. CGE y Chilquinta van sin cifra hasta leer su pliego directo: aquí no se inventan números." limites="tarifa BT1 red aérea; tu sector puede tener otra distribuidora y la boleta puede sumar otros cargos. La que manda es la distribuidora de tu boleta." />
 
   <h2>Tabla de precios verificados (diciembre de 2026)</h2>
   <p>Precio por kWh BT1 red aérea con IVA, sin cargo fijo. Verificado el 22 de diciembre de 2026.</p>

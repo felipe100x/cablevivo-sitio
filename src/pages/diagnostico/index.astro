@@ -8,6 +8,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import DiagnosticoFallas from '../../components/DiagnosticoFallas.astro';
+import ConfianzaHeroe from '../../components/ConfianzaHeroe.astro';
 
 const url = new URL('/diagnostico/', Astro.site).href;
 const faq = [
@@ -41,6 +42,8 @@ const jsonLd = JSON.stringify({
       description: 'Salta el diferencial, salta el automático, el enchufe se calienta, las luces suben y bajan, el motor zumba, sin luz en parte o en toda la casa o cosquilleo al tocar: responde 2 o 3 preguntas y recibe la causa probable, el nivel de peligro y qué hacer sin abrir el tablero.',
       url,
       inLanguage: 'es-CL',
+      author: { '@id': 'https://cablevivo.cl/sobre/#felipe-almarcegui' },
+      dateModified: '2026-12-25',
     },
     {
       '@type': 'FAQPage',
@@ -80,6 +83,8 @@ const jsonLd = JSON.stringify({
   </div>
 
   <DiagnosticoFallas />
+
+  <ConfianzaHeroe pagina="diagnostico" ruta="/diagnostico/" textoCompartir="Diagnóstico guiado de fallas eléctricas: toca tu síntoma y recibe la causa probable y qué hacer sin abrir el tablero." revisado="25 de diciembre de 2026" fuentes="guías de fallas de este sitio verificadas contra la normativa RIC y la práctica de terreno; sin cifras nuevas en esta página." limites="entrega una causa probable según tus respuestas, no un diagnóstico confirmado: eso se hace midiendo en terreno. No reemplaza a un instalador autorizado SEC." />
 
   <h2>Primero ubica qué saltó: diferencial o automático</h2>
   <p>

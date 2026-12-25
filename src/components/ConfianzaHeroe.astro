@@ -1,0 +1,36 @@
+---
+// Confianza + distribución de las 3 páginas héroe (25 dic 2026, tanda
+// Opus: medir → concentrar → confianza → distribuir; sin guía 16 ni
+// Play). Autor, fuentes, fecha de revisión y límites en un solo bloque
+// reutilizable, más compartir por WhatsApp con UTM por página para que
+// el contador propio (api/utm) y el embudo (compartida) lo midan.
+interface Props {
+  pagina: string; // slug corto para UTM: diagnostico | lector-boleta | precio-kwh
+  ruta: string; // ruta canónica, ej. /diagnostico/
+  textoCompartir: string;
+  revisado: string; // fecha visible de revisión
+  fuentes: string;
+  limites: string;
+}
+const { pagina, ruta, textoCompartir, revisado, fuentes, limites } = Astro.props;
+const urlCompartida = `https://cablevivo.cl${ruta}?utm_source=whatsapp&utm_medium=compartido&utm_campaign=heroe-${pagina}`;
+const wa = `https://wa.me/?text=${encodeURIComponent(`${textoCompartir} ${urlCompartida}`)}`;
+---
+<aside class="confianza-heroe" aria-label="Quién hizo esta página, fuentes y límites">
+  <p>
+    <strong>Quién lo hizo:</strong> <a href="/sobre/">Felipe Almarcegui</a>,
+    ingeniero eléctrico e instalador certificado SEC clase A.
+    <strong>Revisado:</strong> {revisado}.
+  </p>
+  <p><strong>Fuentes:</strong> {fuentes}</p>
+  <p><strong>Límites:</strong> {limites}</p>
+  <p class="confianza-compartir">
+    ¿Le sirve a alguien? <a href={wa} rel="noopener">Compartir por WhatsApp</a>
+    <small> Sin registro y sin datos personales.</small>
+  </p>
+</aside>
+<style>
+  .confianza-heroe { border: 2px solid #17343C; border-radius: 14px; padding: 1rem 1.1rem; margin: 1.5rem 0; background: #FFF8E6; }
+  .confianza-heroe p { margin: 0.35rem 0; }
+  .confianza-compartir a { display: inline-grid; place-items: center; min-height: 48px; padding: 0.6rem 1rem; border-radius: 12px; background: #17343C; color: #FFD34D; font-weight: 800; text-decoration: none; }
+</style>

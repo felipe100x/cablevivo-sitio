@@ -7,6 +7,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import LectorBoleta from '../../components/LectorBoleta.astro';
+import ConfianzaHeroe from '../../components/ConfianzaHeroe.astro';
 
 const url = new URL('/lector-boleta/', Astro.site).href;
 const faq = [
@@ -36,6 +37,8 @@ const jsonLd = JSON.stringify({
       description: 'Sube una foto de tu boleta de luz y el lector, en tu propio navegador, detecta tus kWh y tu total, explica cada cargo y si te conviene solar. Tu foto nunca sale de tu teléfono.',
       url,
       inLanguage: 'es-CL',
+      author: { '@id': 'https://cablevivo.cl/sobre/#felipe-almarcegui' },
+      dateModified: '2026-12-25',
     },
     {
       '@type': 'FAQPage',
@@ -62,6 +65,8 @@ const jsonLd = JSON.stringify({
   <p class="respuesta-corta"><strong>Respuesta corta:</strong> sube la foto de tu boleta y te decimos tus kWh, tu precio efectivo por kWh y de qué está hecho tu total, con la referencia verificada de Enel Santiago diciembre de 2026: <strong>$243,33 por kWh con IVA</strong> y <strong>cargo fijo de $738</strong>. La foto se lee en tu teléfono y <strong>nunca sale de ahí</strong>.</p>
 
   <LectorBoleta />
+
+  <ConfianzaHeroe pagina="lector-boleta" ruta="/lector-boleta/" textoCompartir="Lector de boleta de luz por foto: se lee en tu teléfono, nunca se sube, y te explica tus cargos." revisado="25 de diciembre de 2026" fuentes="pliego Enel BT1 Santiago diciembre de 2026 ($243,33/kWh con IVA, cargo fijo $738, inyección $110,46 exento), verificado el 22 de diciembre de 2026." limites="la foto puede leerse mal si está borrosa o torcida: todo número detectado queda editable y manda tu boleta oficial. No cotiza paneles ni guarda tu foto." />
 
   <h2>Cómo leer tu boleta sin foto</h2>
   <p>
