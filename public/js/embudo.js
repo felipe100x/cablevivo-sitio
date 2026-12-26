@@ -62,7 +62,7 @@
       revisar();
       if (window.MutationObserver) {
         new MutationObserver(revisar).observe(nodo, {
-          attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true,
+          attributes: true, attributeFilter: ['hidden', 'data-lb-ejemplo'], childList: true, subtree: true,
         });
       }
     }
@@ -71,6 +71,11 @@
     }
     if (herramienta === 'lector-boleta') {
       vigilarResultado('[data-lb-resultado]', function () {
+        var caja = document.querySelector('[data-lb-resultado]');
+        if (caja && caja.dataset && caja.dataset.lbEjemplo) {
+          enviar('ejemplo-visto');
+          return;
+        }
         enviar('completada');
         if (fotoElegida) enviar('ocr-exito');
       });

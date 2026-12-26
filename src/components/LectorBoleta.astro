@@ -25,6 +25,7 @@
       También sirve una captura de la boleta digital.
     </p>
     <label class="lb-boton" for="lb-foto">📷 Sacar o elegir la foto</label>
+    <button type="button" class="lb-boton lb-boton-suave" data-lb-ejemplo>Ver un ejemplo sin foto (300 kWh)</button>
     <input id="lb-foto" data-lb-foto type="file" accept="image/*" capture="environment" hidden />
     <p class="lb-estado" data-lb-estado role="status" aria-live="polite"></p>
     <div data-lb-descarga hidden>
@@ -96,6 +97,7 @@
   .lb-caja { margin-top: 1rem; padding: 1rem 1.1rem; border: 2px solid #17343c; border-radius: 14px; }
   .lb-caja h2 { margin-top: 0; }
   .lb-boton { display: inline-block; min-height: 48px; padding: .8rem 1.2rem; border: 0; border-radius: 12px; background: #17343c; color: #ffd000; font: inherit; font-weight: 800; cursor: pointer; }
+  .lb-boton-suave { background: #fff; color: #17343c; border: 2px solid #17343c; margin-left: .5rem; }
   .lb-estado { min-height: 1.4em; font-weight: 700; }
   .lb-manual { display: flex; flex-wrap: wrap; gap: 1rem; }
   .lb-manual label, .lb-pegar { display: block; font-weight: 700; margin: .6rem 0; }
@@ -119,12 +121,14 @@
     const estado2 = $('[data-lb-estado2]');
     let archivo = null;
 
-    function pintar(kwh, total, origen) {
+    function pintar(kwh, total, origen, esEjemplo) {
       const r = explicarBoleta(kwh, total);
       if (!r) return false;
       $('[data-lb-kwh]').value = r.kwh;
       if (r.total) $('[data-lb-total]').value = r.total;
-      $('[data-lb-resultado]').hidden = false;
+      const cajaResultado = $('[data-lb-resultado]');
+      if (esEjemplo) cajaResultado.dataset.lbEjemplo = '1'; else delete cajaResultado.dataset.lbEjemplo;
+      cajaResultado.hidden = false;
       $('[data-lb-resumen]').textContent =
         `${origen} Consumo detectado: ${r.kwh} kWh en el mes` +
         (r.total ? ` y total a pagar de ${pesos(r.total)}.` : '. Sin total detectado: escríbelo arriba y la explicación se completa.') +
@@ -236,6 +240,10 @@
     };
     $('[data-lb-kwh]').addEventListener('input', manual);
     $('[data-lb-total]').addEventListener('input', manual);
+    $('[data-lb-ejemplo]').addEventListener('click', () => {
+      // Ejemplo inventado con la tarifa de referencia: 300 x $243,33 + $738.
+      pintar(300, 73737, 'Ejemplo inventado para que veas cómo se explica, sin subir ninguna foto.', true);
+    });
     $('[data-lb-pegar-btn]').addEventListener('click', () => {
       desdeTexto($('[data-lb-pegado]').value, 'Leído del texto que pegaste.', estado2);
     });

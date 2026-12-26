@@ -17,6 +17,7 @@
 //   compartida           copiar resultado/resumen o compartir WhatsApp
 //   contacto             WhatsApp al número del sitio o correo
 //   plantilla            tocó ir a la plantilla o envió la intención
+//   ejemplo-visto        lector: vio el ejemplo sin foto (no es completada)
 //   ocr-intento/exito/fallo  lector de boleta: foto elegida, kWh
 //                        detectado, o sin detección (abandono probable)
 //
@@ -27,6 +28,7 @@ export const ORIGENES = ['https://cablevivo.cl', 'https://www.cablevivo.cl', 'ht
 export const EVENTOS = [
   'llegada', 'herramienta-abierta', 'completada', 'compartida',
   'contacto', 'plantilla', 'ocr-intento', 'ocr-exito', 'ocr-fallo',
+  'ejemplo-visto',
 ];
 export const HERRAMIENTAS = [
   'home', 'guia', 'diagnostico', 'lector-boleta', 'precio-kwh',
