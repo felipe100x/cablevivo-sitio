@@ -32,7 +32,7 @@ test('opus: metas cortas en 4 páginas', () => {
 test('opus critica: buscador offline y Ohm/AWG encontrable', () => {
   const sw = fs.readFileSync(path.join(__dirname, '..', 'public/sw.js'), 'utf8');
   assert.match(sw, /indice-busqueda\.json/);
-  assert.match(sw, /cv-pwa-v\d+-2026-12-25/); // v3 desde embudo 25 dic
+  assert.match(sw, /cv-pwa-v\d+-2026-12-26/); // v4 desde diaglink 26 dic
   const indice = JSON.parse(leer('indice-busqueda.json'));
   assert.ok(indice.some((e) => /awg/.test(e.claves)), 'awg en claves');
   const hub = leer('calculadoras/index.html');

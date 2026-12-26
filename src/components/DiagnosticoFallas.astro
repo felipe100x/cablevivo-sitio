@@ -614,7 +614,8 @@ const sintomas = [
       }
       caja.append(deriva);
       const compartir = el('p', 'dg-compartir');
-      const resumen = 'Diagnóstico CABLE VIVO — ' + actual.boton.replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/, '') + '. Causa probable: ' + r.causa + ' Nivel de peligro: ' + r.peligro + '. Guía: https://cablevivo.cl' + r.guia.href + ' (causa probable, no diagnóstico cerrado; nunca abrir el tablero).';
+      const enlaceSintoma = 'https://cablevivo.cl/diagnostico/?sintoma=' + actual.id + '&utm_source=whatsapp&utm_medium=compartido&utm_campaign=heroe-diagnostico-' + actual.id;
+      const resumen = 'Diagnóstico CABLE VIVO — ' + actual.boton.replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/, '') + '. Causa probable: ' + r.causa + ' Nivel de peligro: ' + r.peligro + '. Guía: https://cablevivo.cl' + r.guia.href + ' Haz el diagnóstico de este síntoma: ' + enlaceSintoma + ' (causa probable, no diagnóstico cerrado; nunca abrir el tablero).';
       const bWa = el('a', 'dg-compartir-btn', 'Compartir por WhatsApp');
       bWa.href = 'https://wa.me/?text=' + encodeURIComponent(resumen);
       bWa.target = '_blank'; bWa.rel = 'noopener';
@@ -670,8 +671,23 @@ const sintomas = [
       zonaPreguntas.hidden = false;
     };
 
-    botonesSintoma.forEach((b) => b.addEventListener('click', () => {
+    // Enlace directo por síntoma (26 dic 2026): ?sintoma=<id> abre ese
+    // síntoma sin buscarlo en la lista; la URL se actualiza sin recargar
+    // conservando los demás parámetros (UTM incluido hasta que el
+    // contador lo limpie). Id inválido o ausente = comportamiento de
+    // siempre, lista general.
+    const sincronizarUrl = (id) => {
+      try {
+        const url = new URL(window.location.href);
+        if (id) url.searchParams.set('sintoma', id);
+        else url.searchParams.delete('sintoma');
+        window.history.replaceState(null, '', url);
+      } catch { /* la URL nunca rompe el diagnóstico */ }
+    };
+
+    const elegirSintoma = (b) => {
       actual = sintomas.find((s) => s.id === b.dataset.dgSintoma);
+      if (!actual) return;
       respuestas = [];
       botonesSintoma.forEach((x) => {
         x.setAttribute('aria-pressed', String(x === b));
@@ -679,12 +695,20 @@ const sintomas = [
       });
       zonaResultado.hidden = true;
       wrapReiniciar.hidden = true;
+      sincronizarUrl(actual.id);
       mostrarPregunta(0);
-    }));
+    };
+
+    botonesSintoma.forEach((b) => b.addEventListener('click', () => elegirSintoma(b)));
+
+    const sintomaUrl = new URLSearchParams(window.location.search).get('sintoma');
+    const botonUrl = sintomaUrl && botonesSintoma.find((b) => b.dataset.dgSintoma === sintomaUrl);
+    if (botonUrl) elegirSintoma(botonUrl);
 
     raiz.querySelector('[data-dg-reiniciar]').addEventListener('click', () => {
       actual = null;
       respuestas = [];
+      sincronizarUrl(null);
       botonesSintoma.forEach((x) => { x.setAttribute('aria-pressed', 'false'); x.classList.remove('activa'); });
       zonaPreguntas.hidden = true;
       zonaResultado.hidden = true;
