@@ -2,6 +2,12 @@
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 const url = new URL('/plantilla-presupuesto-electrico/', Astro.site).href;
+// Distribución 26 dic 2026 (vigía 17:58, nivel A): ejemplo visible y
+// compartir por WhatsApp con UTM, mismo patrón que las 3 héroe. La
+// plantilla va en 0 intenciones (puerta 4 ene): quien llega debe ver
+// el producto y poder reenviarlo a otro instalador sin registro.
+const urlCompartida = 'https://cablevivo.cl/plantilla-presupuesto-electrico/?utm_source=whatsapp&utm_medium=compartido&utm_campaign=plantilla-compartido';
+const waCompartir = `https://wa.me/?text=${encodeURIComponent(`Plantilla para cotizar trabajos eléctricos en minutos (materiales, mano de obra, margen e IVA separados): ${urlCompartida}`)}`;
 ---
 <Layout
   title="Plantilla de presupuesto eléctrico domiciliario | CABLE VIVO"
@@ -21,6 +27,21 @@ const url = new URL('/plantilla-presupuesto-electrico/', Astro.site).href;
     <li>Un ejemplo completo resuelto paso a paso.</li>
     <li>Instrucciones cortas de uso.</li>
   </ul>
+  <h2>Así se ve un presupuesto (ejemplo inventado)</h2>
+  <table>
+    <thead><tr><th>Ítem</th><th>Monto</th></tr></thead>
+    <tbody>
+      <tr><td>Materiales</td><td>$85.000</td></tr>
+      <tr><td>Mano de obra</td><td>$120.000</td></tr>
+      <tr><td>Traslado</td><td>$15.000</td></tr>
+      <tr><td>Subtotal</td><td>$220.000</td></tr>
+      <tr><td>Margen 15&nbsp;%</td><td>$33.000</td></tr>
+      <tr><td>Neto</td><td>$253.000</td></tr>
+      <tr><td>IVA 19&nbsp;%</td><td>$48.070</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>$301.070</strong></td></tr>
+    </tbody>
+  </table>
+  <p class="nota">Cifras inventadas solo para mostrar el formato: en la plantilla cambias cantidades y precios y cada línea se recalcula sola.</p>
   <p><strong>Precio de lanzamiento: $19.990, pago único.</strong> Todavía no está a la venta: estamos validando interés antes de producirla completa.</p>
   <h2>Quiero que me avisen cuando esté lista</h2>
   <p>Deja tu correo y te avisamos una sola vez cuando se pueda comprar. Sin cobro ahora y sin spam.</p>
@@ -34,6 +55,11 @@ const url = new URL('/plantilla-presupuesto-electrico/', Astro.site).href;
     <button type="submit" class="btn-primario">Quiero que me avisen cuando esté lista</button>
     <p id="estado-intencion" role="status" aria-live="polite"></p>
   </form>
+  <p>
+    ¿Conoces a otro instalador que cotiza a mano?
+    <a href={waCompartir} rel="noopener">Compartir por WhatsApp</a>
+    <small> Sin registro y sin datos personales.</small>
+  </p>
   <p class="nota">
     Descargo: es una herramienta de cotización. No reemplaza el criterio del
     instalador ni garantiza cumplimiento normativo. Cada trabajo se verifica

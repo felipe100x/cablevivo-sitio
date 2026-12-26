@@ -23,6 +23,6 @@ test('ejemplo: embudo cuenta ejemplo-visto, no completada', () => {
 test('ejemplo: API acepta el evento en lista cerrada', () => {
   assert.match(api, /'ejemplo-visto',/);
 });
-test('ejemplo: SW v6 reemplaza cache PWA', () => {
-  assert.match(sw, /cv-pwa-v6-2026-12-26/);
+test('ejemplo: SW versionado reemplaza cache PWA', () => {
+  assert.match(sw, /cv-pwa-v\d+-2026-12-26/);
 });
