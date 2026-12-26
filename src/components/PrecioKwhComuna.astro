@@ -35,6 +35,7 @@ const COMUNAS = [
   { comuna: 'Valparaíso', distribuidora: 'Chilquinta', precio: null, neto: null, fijo: null },
 ];
 const DISTRIBUIDORAS = ['Enel', 'Saesa', 'Frontel', 'CGE', 'Chilquinta'];
+const slugComuna = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 ---
 <section class="pk" data-precio-kwh aria-label="Precio del kWh por comuna y calculadora de boleta">
@@ -47,6 +48,7 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
             type="button"
             class="pk-chip"
             data-pk-comuna={c.comuna}
+            data-pk-slug={slugComuna(c.comuna)}
             data-pk-dist={c.distribuidora}
             data-pk-precio={c.precio ?? ''}
             data-pk-neto={c.neto ?? ''}
@@ -199,7 +201,7 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
         : '<li><span>Sin cifra verificada para esta comuna hoy</span><strong>—</strong></li>';
     }
 
-    chips.forEach((chip) => chip.addEventListener('click', () => {
+    function elegir(chip, actualizarUrl) {
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
       actual = {
         comuna: chip.dataset.pkComuna,
@@ -209,8 +211,22 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
         fijo: chip.dataset.pkFijo ? Number(chip.dataset.pkFijo) : null,
       };
       manual.hidden = actual.precio !== null;
+      if (actualizarUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('comuna', chip.dataset.pkSlug);
+        window.history.replaceState(null, '', url);
+      }
+      const compartir = document.querySelector('.confianza-compartir a');
+      if (compartir) {
+        const destino = `https://cablevivo.cl/precio-kwh-por-comuna/?comuna=${chip.dataset.pkSlug}&utm_source=whatsapp&utm_medium=compartido&utm_campaign=heroe-precio-kwh-${chip.dataset.pkSlug}`;
+        compartir.href = `https://wa.me/?text=${encodeURIComponent(`Precio del kWh en ${actual.comuna} y calculadora de boleta: ${destino}`)}`;
+      }
       pintar();
-    }));
+    }
+    chips.forEach((chip) => chip.addEventListener('click', () => elegir(chip, true)));
+    const comunaUrl = new URLSearchParams(window.location.search).get('comuna');
+    const chipUrl = chips.find((c) => c.dataset.pkSlug === comunaUrl);
+    if (chipUrl) elegir(chipUrl, false);
     rango.addEventListener('input', () => pintar('rango'));
     kwhNum.addEventListener('input', () => pintar('kwhNum'));
     totalNum.addEventListener('input', () => pintar('totalNum'));

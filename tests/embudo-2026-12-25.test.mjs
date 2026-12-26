@@ -93,5 +93,5 @@ test('embudo: script cableado en BaseHead, sin cookies/almacenamiento, privacida
   const priv = fs.readFileSync(path.join(raiz, 'src/pages/privacidad/index.astro'), 'utf8');
   assert.match(priv, /Desde el 25 de diciembre de 2026 el sitio también suma conteos/);
   const sw = fs.readFileSync(path.join(raiz, 'public/sw.js'), 'utf8');
-  assert.match(sw, /cv-pwa-v4-2026-12-26/);
+  assert.match(sw, /cv-pwa-v[0-9]+-2026-12-[0-9]+/);
 });

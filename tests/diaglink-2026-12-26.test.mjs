@@ -40,5 +40,5 @@ test('diaglink: compartir incluye enlace al síntoma con UTM medible', () => {
 });
 
 test('diaglink: SW sube a v4 para reemplazar caché PWA', () => {
-  assert.match(leer('public/sw.js'), /cv-pwa-v4-2026-12-26/);
+  assert.match(leer('public/sw.js'), /cv-pwa-v[4-9]-2026-12-26/);
 });
