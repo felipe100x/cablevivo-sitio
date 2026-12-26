@@ -130,11 +130,12 @@ const jsonLd = JSON.stringify({
   </section>
 
   <p class="aviso-subsidio" data-aviso-subsidio>
-    <strong>⏰ Subsidio Eléctrico abierto hasta el 23 de diciembre a las 18:00.</strong>
-    <a href="/guias/energia-solar/subsidios-paneles-solares-chile/#puedo-postular">Revisa en 30 segundos si puedes postular →</a>
+    <strong>⏰ Subsidio Eléctrico: la 6.ª convocatoria cerró el 23 de diciembre.</strong>
+    Si postulaste, deja tu cuenta al día o con convenio de pago al 11 de enero de 2027; resultados el 1 de marzo de 2027.
+    <a href="/guias/energia-solar/subsidios-paneles-solares-chile/#puedo-postular">Revisa qué sigue →</a>
   </p>
   <script>
-    if (Date.now() > new Date('2026-12-23T18:00:00-03:00').getTime()) {
+    if (Date.now() > new Date('2027-04-01T00:00:00-03:00').getTime()) {
       document.querySelector('[data-aviso-subsidio]')?.remove();
     }
   </script>

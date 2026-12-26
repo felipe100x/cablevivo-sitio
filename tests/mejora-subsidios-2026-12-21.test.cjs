@@ -20,9 +20,10 @@ test('subsidios: ruta ¿puedo postular? antes de la tabla, solo requisitos publi
   assert.match(c, /prefers-reduced-motion/);
 });
 
-test('home: aviso subsidio con plazo que se retira solo tras el cierre', () => {
+test('home: aviso subsidio post-cierre que se retira solo tras resultados (26 dic)', () => {
   const home = leer('src/pages/index.astro');
   assert.match(home, /data-aviso-subsidio/);
   assert.match(home, /subsidios-paneles-solares-chile\/#puedo-postular/);
-  assert.match(home, /2026-12-23T18:00:00-03:00/);
+  assert.match(home, /2027-04-01T00:00:00-03:00/);
+  assert.doesNotMatch(home, /abierto hasta el 23/);
 });
