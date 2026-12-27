@@ -97,6 +97,68 @@
       actualizarGuardadoUI('Valores guardados borrados de este dispositivo.');
     });
     restaurarGuardado();
+
+    // Enlace compartible con valores (27 dic 2026, Opus item 8): los
+    // parametros de la URL mandan sobre lo guardado, con lista cerrada y
+    // rangos validados; parametro invalido se ignora y queda el valor
+    // de siempre. Sin parametros, nada cambia.
+    const CLAVES_ENLACE = ['U','sistema','tramo','modo','prioridad','I','Iarranque','P','L','S','material','tempC','cosPhi','limiteTramo','limiteTotal'];
+    const ENUM_ENLACE = {
+      U: ['120','127','208','220','230','380','400','480'],
+      sistema: ['monofasico','trifasico'],
+      tramo: ['ramal','alimentador','subalimentador'],
+      modo: ['corriente','potencia','ambos'],
+      prioridad: ['corriente','potencia'],
+      S: ['1.5','2.5','4','6','10','16','25','35','desconocida'],
+      material: ['cobre','aluminio'],
+    };
+    const RANGO_ENLACE = { I:[0,1000], Iarranque:[0,1000], P:[0,500000], L:[0,100000], tempC:[0,100], cosPhi:[0,1], limiteTramo:[0,100], limiteTotal:[0,100] };
+    function valorEnlaceValido(clave, valor) {
+      if (ENUM_ENLACE[clave]) return ENUM_ENLACE[clave].includes(valor);
+      const r = RANGO_ENLACE[clave];
+      if (!r) return false;
+      const n = num(valor);
+      return Number.isFinite(n) && n > r[0] && n <= r[1] || (clave === 'tempC' && n === 0);
+    }
+    (function aplicarParametrosUrl() {
+      let params;
+      try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+      const aplicados = {};
+      for (const clave of CLAVES_ENLACE) {
+        const valor = params.get(clave);
+        if (valor !== null && valorEnlaceValido(clave, valor)) { estado[clave] = valor; aplicados[clave] = valor; }
+      }
+      if (!Object.keys(aplicados).length) return;
+      for (const el of registrados) {
+        const key = el.dataset.estado;
+        if (!Object.prototype.hasOwnProperty.call(aplicados, key)) continue;
+        if (el.type === 'radio') el.checked = el.value === String(estado[key]);
+        else el.value = estado[key];
+      }
+    })();
+    const btnCopiarEnlace = $('calc-copiar-enlace');
+    if (btnCopiarEnlace) {
+      btnCopiarEnlace.addEventListener('click', async () => {
+        const url = new URL(window.location.pathname, window.location.origin);
+        for (const clave of CLAVES_ENLACE) {
+          const valor = String(estado[clave] === undefined ? '' : estado[clave]).trim();
+          if (valor !== '' && valorEnlaceValido(clave, valor)) url.searchParams.set(clave, valor);
+        }
+        url.searchParams.set('utm_source', 'compartido');
+        url.searchParams.set('utm_medium', 'enlace');
+        url.searchParams.set('utm_campaign', 'calc-caida-compartido');
+        let ok = false;
+        try { await navigator.clipboard.writeText(url.href); ok = true; } catch (e) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = url.href; document.body.appendChild(ta); ta.select();
+            ok = document.execCommand('copy'); document.body.removeChild(ta);
+          } catch (e2) { ok = false; }
+        }
+        btnCopiarEnlace.textContent = ok ? 'Enlace copiado ✓' : 'No se pudo copiar el enlace';
+        setTimeout(() => { btnCopiarEnlace.textContent = 'Copiar enlace con mis valores'; }, ok ? 2000 : 4000);
+      });
+    }
     // Modo efectivo en dual («ambos»): el dato prioritario decide qué
     // entrada usa el cálculo (por defecto, corriente).
     function modoEfectivo() {

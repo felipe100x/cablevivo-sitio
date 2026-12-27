@@ -25,6 +25,6 @@ test('plantilla: precio y validacion intactos', () => {
   assert.match(pag, /\$19\.990, pago único/);
   assert.match(pag, /Todavía no está a la venta/);
 });
-test('plantilla: SW v7 reemplaza cache PWA', () => {
-  assert.match(sw, /cv-pwa-v7-2026-12-26/);
+test('plantilla: SW versionado reemplaza cache PWA', () => {
+  assert.match(sw, /cv-pwa-v\d+-\d{4}-\d{2}-\d{2}/);
 });

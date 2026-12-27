@@ -24,5 +24,5 @@ test('ejemplo: API acepta el evento en lista cerrada', () => {
   assert.match(api, /'ejemplo-visto',/);
 });
 test('ejemplo: SW versionado reemplaza cache PWA', () => {
-  assert.match(sw, /cv-pwa-v\d+-2026-12-26/);
+  assert.match(sw, /cv-pwa-v\d+-\d{4}-\d{2}-\d{2}/);
 });

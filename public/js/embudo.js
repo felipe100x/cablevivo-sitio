@@ -117,7 +117,7 @@
         }
         return;
       }
-      if (t.closest('#calc-copiar, #solar-copiar, [data-copiar-btn], .dg-compartir-btn')) {
+      if (t.closest('#calc-copiar, #calc-copiar-enlace, #solar-copiar, [data-copiar-btn], .dg-compartir-btn')) {
         enviar('compartida');
       }
       if (t.closest('#calc-whatsapp, #solar-whatsapp, #solar-cotizar-whatsapp, #solar-cotizar-correo')) {
