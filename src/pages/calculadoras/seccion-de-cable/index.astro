@@ -4,6 +4,7 @@
 // (70 °C, A1/B1/E), factores 4.6/4.7, mínimos 5.4. Nivel A reversible.
 import Layout from '../../../layouts/Layout.astro';
 import CalculadoraSeccionCable from '../../../components/CalculadoraSeccionCable.astro';
+import CtaPlantilla from '../../../components/CtaPlantilla.astro';
 import TarjetaContenido from '../../../components/TarjetaContenido.astro';
 
 const url = new URL('/calculadoras/seccion-de-cable/', Astro.site).href;
@@ -71,6 +72,8 @@ const jsonLd = JSON.stringify({
   </p>
 
   <CalculadoraSeccionCable />
+
+  <CtaPlantilla origen="seccion" />
 
   <div class="aviso" role="note">
     <strong>Cálculo orientativo para aprender y estimar.</strong> No reemplaza

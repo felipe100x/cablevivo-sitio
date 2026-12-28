@@ -21,6 +21,6 @@ test('caida enlace: UTM propio calc-caida-compartido', () => {
 test('caida enlace: embudo cuenta compartida', () => {
   assert.match(embudo, /#calc-copiar-enlace/);
 });
-test('caida enlace: SW v8 reemplaza cache PWA', () => {
-  assert.match(sw, /cv-pwa-v8-2026-12-27/);
+test('caida enlace: SW v9 reemplaza cache PWA', () => {
+  assert.match(sw, /cv-pwa-v9-2026-12-28/);
 });

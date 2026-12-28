@@ -1,0 +1,23 @@
+---
+// CtaPlantilla.astro — 28 dic 2026 (orden Felipe, línea Adrián Sáenz 2):
+// CTA a la plantilla tras el resultado de la calculadora. El embudo ya
+// cuenta el clic (plantilla|plantilla) y el UTM distingue la calculadora
+// de origen. Sin promesa de venta: la plantilla está en validación
+// (puerta 4 ene 2027), se ofrece ver el ejemplo y anotarse.
+interface Props { origen: string }
+const { origen } = Astro.props;
+const href = `/plantilla-presupuesto-electrico/?utm_source=sitio&utm_medium=calculadora&utm_campaign=calc-${origen}-plantilla`;
+---
+<aside class="cta-plantilla" aria-label="Plantilla de presupuesto eléctrico">
+  <p class="cta-plantilla-texto">
+    <strong>¿Vas a cotizar este trabajo?</strong> La plantilla de
+    presupuesto eléctrico ordena materiales, mano de obra y total en una
+    hoja lista para completar. Mira el ejemplo y anótate si te sirve.
+  </p>
+  <a class="cta-plantilla-btn" href={href}>Ver la plantilla de presupuesto</a>
+</aside>
+<style>
+  .cta-plantilla { display:flex; flex-wrap:wrap; gap:.75rem 1rem; align-items:center; justify-content:space-between; border:1px solid var(--borde, #d8dee2); border-radius:.75rem; padding:1rem; margin:1.25rem 0; }
+  .cta-plantilla-texto { margin:0; flex:1 1 16rem; }
+  .cta-plantilla-btn { display:inline-flex; align-items:center; min-height:44px; padding:.6rem 1rem; border-radius:.6rem; background:#FFD400; color:#17343C; font-weight:700; text-decoration:none; }
+</style>
