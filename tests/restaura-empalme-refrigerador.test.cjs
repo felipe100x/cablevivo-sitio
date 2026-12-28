@@ -12,7 +12,7 @@ test('guía empalme publicada en su URL histórica con simulador y tabla RIC', (
   assert.match(html, /25 A = 5 kW/);
   assert.match(html, /40 A = 8 kW/);
   assert.match(html, /RIC N° 01/);
-  assert.match(html, /og-cablevivo\.webp/);
+  assert.match(html, /og:image[^>]*og-empalme-electrico-chile\.webp/);
   assert.match(html, /data-checklist="empalme-casa"/);
 });
 
@@ -23,7 +23,7 @@ test('guía refrigerador publicada en su URL histórica con simulador y cuenta',
   assert.match(html, /\$5\.110/);
   assert.match(html, /\$3\.893/);
   assert.match(html, /etiqueta E2\.0/);
-  assert.match(html, /og-cablevivo\.webp/);
+  assert.match(html, /og:image[^>]*og-cuanto-consume-refrigerador-watts\.webp/);
   assert.match(html, /data-checklist="refrigerador-consumo"/);
 });
 
