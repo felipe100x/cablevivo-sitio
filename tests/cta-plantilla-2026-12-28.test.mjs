@@ -20,5 +20,5 @@ test('cta plantilla: embudo ya cuenta clic a plantilla', () => {
 });
 test('cta plantilla: boton tactil 44px y SW v9', () => {
   assert.match(cta, /min-height:44px/);
-  assert.match(sw, /cv-pwa-v9-2026-12-28/);
+  assert.match(sw, /cv-pwa-v10-2026-12-28/);
 });

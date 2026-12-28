@@ -1,0 +1,71 @@
+---
+/* Simulador empalme (28 dic 2026): predicción → automático → potencia.
+   Tabla RIC N° 01 anexo 1.3 (monofásico): 25 A=5 kW, 40 A=8 kW, 50 A=10 kW. */
+const opciones = [
+  { a: 25, kw: 5, texto: 'Casa típica: hervidor + lavadora + luces a la vez cabe; suma una estufa de 2.000 W y un horno y el automático del empalme corta.' },
+  { a: 40, kw: 8, texto: 'Margen cómodo para casa con termo o aire acondicionado, siempre que la instalación interior y el TE1 respalden esa potencia.' },
+  { a: 50, kw: 10, texto: 'Techo monofásico habitual de la tabla: sobre esto la distribuidora evalúa otra tarifa o trifásico, con factibilidad previa.' },
+];
+---
+<section class="se" data-simulador-empalme aria-label="Simulador educativo: potencia del empalme monofásico según su automático, tabla RIC N° 01">
+  <p class="se-paso"><span>1</span> Primero predice: tu empalme monofásico tiene automático de 25 A. ¿Cuánta potencia puedes tomar a la vez?</p>
+  <div class="se-opciones" role="group" aria-label="Predicción">
+    <button type="button" data-se-predice="mal" aria-pressed="false">Unos 2,5 kW</button>
+    <button type="button" data-se-predice="bien" aria-pressed="false">Unos 5 kW</button>
+  </div>
+  <p class="se-veredicto" data-se-veredicto aria-live="polite"></p>
+  <p class="se-paso"><span>2</span> Toca el automático de tu empalme y mira su potencia normalizada</p>
+  <div class="se-opciones" role="group" aria-label="Automático del empalme">
+    {opciones.map((o, i) => (
+      <button type="button" data-se-opcion={i} aria-pressed={i === 0 ? 'true' : 'false'} class={i === 0 ? 'activa' : ''}>{o.a} A → {o.kw} kW</button>
+    ))}
+  </div>
+  <div class="se-resumen" aria-live="polite"><span>Este empalme</span><strong data-se-resumen>{opciones[0].a} A · {opciones[0].kw} kW máximo a la vez</strong></div>
+  <p class="se-texto" data-se-texto aria-live="polite">{opciones[0].texto}</p>
+  <p class="se-micro">Potencias normalizadas del Pliego Técnico Normativo RIC N° 01, anexo 1.3 (SEC): monofásico 25 A = 5 kW, 40 A = 8 kW, 50 A = 10 kW. La capacidad del empalme puede ser igual o menor que la potencia instalada declarada en el TE1, nunca mayor (RIC N° 01, punto 5.3). No abras la caja del medidor: el empalme es de la distribuidora.</p>
+  <details class="se-porque"><summary>¿Puedo cambiar yo el automático del empalme por uno mayor?</summary><p>No. El empalme y su automático son de la distribuidora y están sellados. Subirlo sin trámite deja la instalación interior sin respaldo: los cables de tu casa pueden no soportar la nueva corriente. El camino es instalador autorizado, adecuación, TE1 inscrito y solicitud de aumento a la distribuidora.</p></details>
+</section>
+<script is:inline>
+  (function () {
+    var raiz = document.querySelector('[data-simulador-empalme]');
+    if (!raiz) return;
+    var datos = [
+      { a: 25, kw: 5, texto: 'Casa típica: hervidor + lavadora + luces a la vez cabe; suma una estufa de 2.000 W y un horno y el automático del empalme corta.' },
+      { a: 40, kw: 8, texto: 'Margen cómodo para casa con termo o aire acondicionado, siempre que la instalación interior y el TE1 respalden esa potencia.' },
+      { a: 50, kw: 10, texto: 'Techo monofásico habitual de la tabla: sobre esto la distribuidora evalúa otra tarifa o trifásico, con factibilidad previa.' },
+    ];
+    var veredicto = raiz.querySelector('[data-se-veredicto]');
+    raiz.querySelectorAll('[data-se-predice]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        raiz.querySelectorAll('[data-se-predice]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        veredicto.textContent = b.getAttribute('data-se-predice') === 'bien'
+          ? '✅ Correcto: 25 A monofásico = 5 kW según la tabla del RIC N° 01.'
+          : '❌ No: 25 A monofásico = 5 kW según la tabla del RIC N° 01, no 2,5 kW.';
+      });
+    });
+    var resumen = raiz.querySelector('[data-se-resumen]');
+    var texto = raiz.querySelector('[data-se-texto]');
+    raiz.querySelectorAll('[data-se-opcion]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        raiz.querySelectorAll('[data-se-opcion]').forEach(function (x) { x.classList.remove('activa'); x.setAttribute('aria-pressed', 'false'); });
+        b.classList.add('activa'); b.setAttribute('aria-pressed', 'true');
+        var d = datos[Number(b.getAttribute('data-se-opcion'))];
+        resumen.textContent = d.a + ' A · ' + d.kw + ' kW máximo a la vez';
+        texto.textContent = d.texto;
+      });
+    });
+  })();
+</script>
+<style>
+  .se { border: 2px solid #17343C; border-radius: 14px; padding: 1rem; margin: 1.2rem 0; background: #FFF8E6; }
+  .se-paso { font-weight: 800; color: #17343C; }
+  .se-paso span { background: #FFD400; border-radius: 50%; padding: 0.1rem 0.45rem; margin-right: 0.4rem; }
+  .se-opciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+  .se-opciones button { min-height: 44px; padding: 0.5rem 0.9rem; border-radius: 999px; border: 2px solid #17343C; background: #fff; font-weight: 700; cursor: pointer; }
+  .se-opciones button.activa, .se-opciones button[aria-pressed="true"] { background: #17343C; color: #FFD400; }
+  .se-resumen { display: flex; flex-direction: column; background: #17343C; color: #FFF8E6; border-radius: 10px; padding: 0.7rem 1rem; }
+  .se-resumen strong { color: #FFD400; font-size: 1.15rem; }
+  .se-micro { font-size: 0.85rem; color: #33424A; }
+  .se-porque { margin-top: 0.6rem; }
+</style>

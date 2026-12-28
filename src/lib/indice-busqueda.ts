@@ -18,6 +18,8 @@ const sinonimos: Record<string, string> = {
   'enchufe-se-calienta': 'enchufe calienta caliente quemado derretido olor regleta estufa hervidor',
   'colores-cables-electricos-chile': 'colores cables azul rojo negro blanco verde fase neutro tierra ric codigo',
   'tierra-de-proteccion-puesta-a-tierra': 'tierra proteccion puesta a tierra ohm copperweld barra malla cosquilleo carcasa verde',
+  'empalme-electrico-chile': 'empalme electrico monofasico potencia kw automatico medidor aumento potencia te1 distribuidora enel cge',
+  'cuanto-consume-refrigerador-watts': 'cuanto consume gasta refrigerador refri watts kwh mes etiqueta eficiencia pesos',
   'neutro-cortado-voltaje-sube-baja': 'neutro cortado suelto voltaje sube baja luces brillan quemaron artefactos sobretension',
 };
 
@@ -27,7 +29,7 @@ export function construirIndice(articulos) {
     titulo: a.data.title,
     descripcion: a.data.description,
     url: `/guias/${a.slug}/`,
-    tipo: a.data.category === 'energia-solar' ? 'Guía solar' : 'Guía de fallas',
+    tipo: a.data.category === 'energia-solar' ? 'Guía solar' : a.data.category === 'instalaciones' ? 'Guía de instalaciones' : 'Guía de fallas',
     claves: sinonimos[a.slug.split('/').pop() ?? ''] ?? '',
   })),
   { titulo: '¿Qué te pasa? Diagnóstico guiado de fallas', descripcion: 'Toca tu síntoma, responde dos o tres preguntas y recibe la causa probable, el peligro y qué hacer sin abrir el tablero.', url: '/diagnostico/', tipo: 'Diagnóstico', claves: 'diagnostico que te pasa falla problema salta diferencial automatico enchufe calienta huele luces suben bajan motor zumba no arranca sin luz parte casa corte total toda casa distribuidora cosquilleo tocar ayuda emergencia' },
@@ -38,6 +40,7 @@ export function construirIndice(articulos) {
   { titulo: 'Calculadora de paneles solares', descripcion: 'Cuántos paneles necesitas según tu consumo y tu comuna.', url: '/calculadoras/cuantos-paneles-solares/', tipo: 'Calculadora', claves: 'calcular paneles consumo comuna kwp techo' },
   { titulo: 'Calculadoras', descripcion: 'Todas las calculadoras del sitio, gratis y sin registro.', url: '/calculadoras/', tipo: 'Sección', claves: 'calcular herramientas ohm awg ley de ohm resistencia calibre conversor mm2' },
   { titulo: 'Energía solar', descripcion: 'Paneles, net billing, costos y subsidios en Chile.', url: '/guias/energia-solar/', tipo: 'Sección', claves: 'solar paneles fotovoltaico' },
+  { titulo: 'Instalaciones eléctricas', descripcion: 'Empalme eléctrico y cuánto consume un refrigerador, con norma chilena.', url: '/guias/instalaciones/', tipo: 'Sección', claves: 'instalaciones empalme refrigerador potencia medidor' },
   { titulo: 'Fallas eléctricas', descripcion: 'Diferencial, automático, contactor, bomba y caída de tensión.', url: '/guias/fallas/', tipo: 'Sección', claves: 'falla problema salta zumba no parte' },
   { titulo: 'Plantilla de presupuesto eléctrico', descripcion: 'Presupuesto domiciliario listo para completar: materiales, mano de obra y total.', url: '/plantilla-presupuesto-electrico/', tipo: 'Plantilla', claves: 'plantilla presupuesto electrico cotizacion materiales mano de obra precio instalacion' },
   { titulo: 'Herramientas que recomiendo', descripcion: 'Herramientas probadas para trabajo eléctrico.', url: '/herramientas-que-recomiendo/', tipo: 'Sección', claves: 'herramientas comprar tester alicate' },

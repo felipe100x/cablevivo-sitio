@@ -1,0 +1,66 @@
+---
+/* Simulador refrigerador (28 dic 2026): predicción → kWh/mes etiqueta → pesos.
+   Ejemplos SEC etiqueta E2.0: clase B 16 kWh/mes, clase E 21 kWh/mes.
+   Precio ejemplo $243,33/kWh con IVA (Enel BT1 Santiago, dic 2026). */
+---
+<section class="sr" data-simulador-refrigerador aria-label="Simulador educativo: cuánto consume un refrigerador según los kWh al mes de su etiqueta de eficiencia">
+  <p class="sr-paso"><span>1</span> Primero predice: un refrigerador enchufado las 24 horas, ¿gasta su potencia de etiqueta todo el día?</p>
+  <div class="sr-opciones" role="group" aria-label="Predicción">
+    <button type="button" data-sr-predice="mal" aria-pressed="false">Sí, watts × 24 h</button>
+    <button type="button" data-sr-predice="bien" aria-pressed="false">No: el compresor parte y para</button>
+  </div>
+  <p class="sr-veredicto" data-sr-veredicto aria-live="polite"></p>
+  <p class="sr-paso"><span>2</span> Mueve el consumo de la etiqueta y mira el gasto mensual</p>
+  <label class="sr-control">Consumo etiqueta: <strong data-sr-kwh>21 kWh/mes</strong>
+    <input type="range" min="10" max="45" step="1" value="21" data-sr-rango aria-label="Consumo del refrigerador en kWh al mes según etiqueta">
+  </label>
+  <div class="sr-resumen" aria-live="polite">
+    <span>Con kWh a $243,33 con IVA (Enel BT1 Santiago, dic 2026)</span>
+    <strong data-sr-pesos>$5.110 al mes</strong>
+    <span data-sr-promedio>Equivale a unos 29 W promedio, todo el día</span>
+  </div>
+  <p class="sr-micro">La etiqueta E2.0 (obligatoria en la venta desde el 31 de octubre de 2026) declara el consumo en kWh al mes: ese número por tu precio del kWh es el gasto. Ejemplos mostrados por la SEC: clase B de 16 kWh/mes y clase E de 21 kWh/mes. El promedio en watts sale de dividir los kWh del mes por 720 horas; el compresor, cuando parte, pide más que ese promedio y después para.</p>
+  <details class="sr-porque"><summary>¿Por qué watts × 24 da una cifra falsa?</summary><p>Porque los watts de la placa son la potencia cuando el compresor trabaja, no un consumo permanente. El refrigerador enfría, llega a la temperatura y el compresor para; vuelve a partir cuando se calienta. La etiqueta de eficiencia ya midió ese ciclo completo en laboratorio y lo resume en kWh al mes.</p></details>
+</section>
+<script is:inline>
+  (function () {
+    var raiz = document.querySelector('[data-simulador-refrigerador]');
+    if (!raiz) return;
+    var veredicto = raiz.querySelector('[data-sr-veredicto]');
+    raiz.querySelectorAll('[data-sr-predice]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        raiz.querySelectorAll('[data-sr-predice]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        veredicto.textContent = b.getAttribute('data-sr-predice') === 'bien'
+          ? '✅ Correcto: el compresor parte y para; manda el kWh/mes de la etiqueta.'
+          : '❌ No: watts × 24 infla la cifra. El compresor parte y para; manda el kWh/mes de la etiqueta.';
+      });
+    });
+    var rango = raiz.querySelector('[data-sr-rango]');
+    var kwh = raiz.querySelector('[data-sr-kwh]');
+    var pesos = raiz.querySelector('[data-sr-pesos]');
+    var promedio = raiz.querySelector('[data-sr-promedio]');
+    function pintar() {
+      var v = Number(rango.value);
+      kwh.textContent = v + ' kWh/mes';
+      pesos.textContent = '$' + Math.round(v * 243.33).toLocaleString('es-CL') + ' al mes';
+      promedio.textContent = 'Equivale a unos ' + Math.round(v * 1000 / 720) + ' W promedio, todo el día';
+    }
+    rango.addEventListener('input', pintar);
+    pintar();
+  })();
+</script>
+<style>
+  .sr { border: 2px solid #17343C; border-radius: 14px; padding: 1rem; margin: 1.2rem 0; background: #FFF8E6; }
+  .sr-paso { font-weight: 800; color: #17343C; }
+  .sr-paso span { background: #FFD400; border-radius: 50%; padding: 0.1rem 0.45rem; margin-right: 0.4rem; }
+  .sr-opciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+  .sr-opciones button { min-height: 44px; padding: 0.5rem 0.9rem; border-radius: 999px; border: 2px solid #17343C; background: #fff; font-weight: 700; cursor: pointer; }
+  .sr-opciones button[aria-pressed="true"] { background: #17343C; color: #FFD400; }
+  .sr-control { display: block; font-weight: 700; margin: 0.6rem 0; }
+  .sr-control input { width: 100%; min-height: 44px; }
+  .sr-resumen { display: flex; flex-direction: column; background: #17343C; color: #FFF8E6; border-radius: 10px; padding: 0.7rem 1rem; }
+  .sr-resumen strong { color: #FFD400; font-size: 1.3rem; }
+  .sr-micro { font-size: 0.85rem; color: #33424A; }
+  .sr-porque { margin-top: 0.6rem; }
+</style>

@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import { ordenarArticulos } from '../../../lib/orden-articulos';
+import Layout from '../../../layouts/Layout.astro';
+import Migas from '../../../components/Migas.astro';
+import TarjetaContenido from '../../../components/TarjetaContenido.astro';
+const articulos = ordenarArticulos(await getCollection('articulos', ({ data }) => data.draft === false && data.category === 'instalaciones'));
+const url = new URL('/guias/instalaciones/', Astro.site).href;
+const minutos = (entry) => Math.max(1, Math.ceil(entry.body.split(/\s+/).filter(Boolean).length / 240));
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Instalaciones eléctricas en Chile | CABLE VIVO',
+      url,
+      inLanguage: 'es-CL',
+    },
+    {
+      '@type': 'ItemList',
+      name: 'Guías de instalaciones eléctricas',
+      itemListElement: articulos.map((a, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: a.data.title.replace(' | CABLE VIVO', ''),
+        url: new URL(`/guias/${a.data.category}/${a.slug.split('/').pop()}/`, Astro.site).href,
+      })),
+    },
+  ],
+});
+---
+<Layout title="Instalaciones eléctricas en Chile | CABLE VIVO" description="Empalme eléctrico en Chile (potencia monofásica, TE1 y aumento con la distribuidora) y cuánto consume un refrigerador en watts y pesos, con norma RIC." canonical={url} jsonLd={jsonLd}>
+  <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Instalaciones' }]} />
+  <h1>Instalaciones eléctricas en Chile</h1>
+  <p>
+    Hay dos guías publicadas: el <a href="/guias/instalaciones/empalme-electrico-chile/">empalme eléctrico</a>,
+    con cuántos kW da cada automático monofásico y el trámite de aumento de
+    potencia en orden (instalador, TE1 y distribuidora), y
+    <a href="/guias/instalaciones/cuanto-consume-refrigerador-watts/">cuánto consume un refrigerador</a>,
+    con la cuenta correcta en watts promedio y pesos desde la etiqueta E2.0.
+    Todo con la norma chilena de instalaciones eléctricas (el DS N° 8 y sus
+    pliegos RIC) como referencia.
+  </p>
+  <div class="tarjetas">
+    {
+      articulos.map((a) => (
+        <TarjetaContenido
+          href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}
+          titulo={a.data.title.replace(' | CABLE VIVO', '')}
+          descripcion={a.data.description}
+          icono="rayo"
+          meta={`${minutos(a)} min de lectura`}
+        />
+      ))
+    }
+  </div>
+</Layout>

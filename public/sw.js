@@ -12,7 +12,7 @@
 //   ni orígenes externos (CDN del lector de boleta, analytics).
 // Cachés versionadas: al activar se borran las versiones viejas.
 // Al cambiar este archivo o el contenido precacheado, subir VERSION.
-const VERSION = 'cv-pwa-v9-2026-12-28';
+const VERSION = 'cv-pwa-v10-2026-12-28';
 const CACHE_PAGINAS = VERSION + '-paginas';
 const CACHE_ESTATICOS = VERSION + '-estaticos';
 const VIGENTES = [CACHE_PAGINAS, CACHE_ESTATICOS];

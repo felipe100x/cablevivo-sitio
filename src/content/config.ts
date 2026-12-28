@@ -20,7 +20,7 @@ const articulos = defineCollection({
     // para no romper borradores viejos: sin `orden` va al final.
     orden: z.number().int().min(1).optional(),
     author: z.string().default('Felipe, ingeniero eléctrico (CABLE VIVO)'),
-    category: z.enum(['fallas', 'componentes', 'plc-automatizacion', 'energia-solar']),
+    category: z.enum(['fallas', 'componentes', 'plc-automatizacion', 'energia-solar', 'instalaciones']),
     keywords: z.array(z.string()).default([]),
     calculator: z.string().optional(),
     // FAQ visible del artículo (texto exacto del §2), para el schema

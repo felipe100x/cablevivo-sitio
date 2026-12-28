@@ -58,7 +58,7 @@ const jsonLd = JSON.stringify({
     En Energía solar hay seis guías: cuántos paneles necesita tu casa,
     cuánto cuesta instalarlos, qué subsidios hay abiertos, cuánto te
     descuentan por inyectar excedentes con net billing y cómo leer tu
-    boleta de luz y cuánto consume cada artefacto en pesos. Todo con la norma chilena de instalaciones eléctricas
+    boleta de luz y cuánto consume cada artefacto en pesos. En Instalaciones hay dos guías: el empalme eléctrico y cuánto consume un refrigerador. Todo con la norma chilena de instalaciones eléctricas
     (el DS N° 8 y sus pliegos RIC) como referencia.
   </p>
   <div class="tarjetas">
@@ -81,6 +81,14 @@ const jsonLd = JSON.stringify({
       icono="sol"
       acento="amarillo"
       meta={metaCategoria('energia-solar')}
+    />
+    <TarjetaContenido
+      href="/guias/instalaciones/"
+      titulo="Instalaciones"
+      descripcion="Empalme eléctrico y cuánto consume un refrigerador, con la cuenta hecha."
+      icono="rayo"
+      acento="cobre"
+      meta={metaCategoria('instalaciones')}
     />
   </div>
   <h2>Empieza por tu síntoma</h2>
@@ -128,6 +136,14 @@ const jsonLd = JSON.stringify({
     <li>
       «¿Cuánto gasta la estufa o el hervidor al mes?» →
       <a href="/guias/energia-solar/cuanto-consume-hervidor-estufa-artefactos/">Cuánto consume un hervidor y una estufa, en pesos (en pesos)</a>.
+    </li>
+    <li>
+      «Se corta la luz cuando prendo todo a la vez» →
+      <a href="/guias/instalaciones/empalme-electrico-chile/">Empalme eléctrico en Chile: potencia y trámite</a>.
+    </li>
+    <li>
+      «¿Cuántos watts consume el refrigerador?» →
+      <a href="/guias/instalaciones/cuanto-consume-refrigerador-watts/">Cuánto consume un refrigerador: watts y pesos</a>.
     </li>
     <li>
       «Mi casa gasta unos 300 kWh al mes, ¿cuántos paneles necesito?» →

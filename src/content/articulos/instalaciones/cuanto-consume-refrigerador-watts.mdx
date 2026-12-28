@@ -1,0 +1,108 @@
+---
+title: "Cuánto consume un refrigerador: watts y pesos"
+description: "No multipliques watts por 24: el compresor parte y para. La etiqueta E2.0 declara kWh al mes (ejemplos SEC: 16 y 21) y eso por tu kWh da el gasto."
+pubDate: 2026-12-28
+orden: 17
+updatedDate: 2026-12-28
+author: "Felipe, instalador certificado SEC clase A (CABLE VIVO)"
+category: "instalaciones"
+keywords: ["cuántos watts consume un refrigerador", "cuánto consume un refrigerador al mes", "consumo refrigerador kWh mes", "etiqueta eficiencia refrigerador Chile"]
+calculator: "/precio-kwh-por-comuna/"
+draft: false
+humanApproved: true
+faq:
+  - q: "¿Cuántos watts consume un refrigerador?"
+    a: "Depende de qué watts preguntes. Los de la placa son la potencia cuando el compresor trabaja, no un consumo permanente: el compresor parte y para. El promedio real sale de la etiqueta de eficiencia: un refrigerador que declara 21 kWh al mes promedia unos 29 W todo el día (21.000 Wh ÷ 720 h); uno de 16 kWh al mes, unos 22 W promedio."
+  - q: "¿Cuánto gasta un refrigerador al mes en pesos?"
+    a: "Multiplica los kWh al mes de su etiqueta por tu precio del kWh con IVA. Con $243,33 el kWh (Enel BT1 Santiago, diciembre 2026): 16 kWh/mes son unos $3.893 y 21 kWh/mes unos $5.110. Esos dos consumos son los ejemplos que mostró la SEC al presentar la etiqueta E2.0 (clase B y clase E)."
+  - q: "¿Dónde veo el consumo de mi refrigerador?"
+    a: "En la etiqueta de eficiencia energética: desde el 31 de octubre de 2026 la etiqueta E2.0, obligatoria en la venta en Chile, declara el consumo en kWh al mes y la clase de la A a la G, sin signos más. En etiquetas antiguas el consumo puede venir en kWh al año: divídelo por 12."
+  - q: "¿Por qué mi refrigerador gasta más que la etiqueta?"
+    a: "La etiqueta mide en laboratorio con un protocolo de ensayo. En casa gastan más la puerta que no sella, abrirlo seguido, meter comida caliente, la temperatura ambiente alta y el termostato al máximo de frío. Si el compresor nunca para o hay escarcha gruesa, ya no es consumo normal: es falla y conviene revisión técnica."
+---
+
+import Toc from '../../../components/Toc.astro';
+import SimuladorRefrigerador from '../../../components/SimuladorRefrigerador.astro';
+import ChecklistInteractivo from '../../../components/ChecklistInteractivo.astro';
+
+# Cuánto consume un refrigerador: watts y pesos
+
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> no multipliques los watts por 24 horas: el compresor parte y para, y esa cuenta da una cifra falsa. El dato que manda es el <strong>kWh al mes de la etiqueta de eficiencia</strong>. Ejemplos de la SEC con la etiqueta nueva: clase B de <strong>16 kWh/mes</strong> (unos $3.893) y clase E de <strong>21 kWh/mes</strong> (unos $5.110), con el kWh a $243,33 con IVA en Santiago, diciembre 2026. En promedio, eso es como una ampolleta de 22 a 29 W encendida todo el día.</p>
+
+«Mi refrigerador dice 150 watts y está enchufado todo el día: ¿gasta 108 kWh al mes?». Esa cuenta —watts por 24 por 30— es la más repetida y la más falsa de la casa. El refrigerador no trabaja sin parar: enfría, llega a la temperatura y el compresor se detiene. Esta guía hace la cuenta correcta con la etiqueta nueva chilena y la deja en pesos.
+
+<SimuladorRefrigerador />
+
+<Toc items={[{ href: "#por-que-watts-por-24-es-una-cuenta-falsa", texto: "Por qué watts × 24 es falso" }, { href: "#la-etiqueta-e20-el-dato-que-manda", texto: "La etiqueta E2.0: el dato que manda" }, { href: "#la-cuenta-en-pesos-con-tu-comuna", texto: "La cuenta en pesos" }, { href: "#cuando-gasta-mas-de-lo-que-dice-la-etiqueta", texto: "Cuando gasta más que la etiqueta" }, { href: "#preguntas-frecuentes", texto: "Preguntas frecuentes" }]} />
+
+Última revisión: 28 de diciembre de 2026. Precio del kWh de la [guía de la boleta](/guias/energia-solar/precio-kwh-chile-leer-boleta-luz/): Enel BT1 Santiago, pliego diciembre 2026, $243,33 con IVA. Tu comuna puede tener otro precio: revisa el [precio del kWh por comuna](/precio-kwh-por-comuna/).
+
+## Por qué watts × 24 es una cuenta falsa
+
+La placa del refrigerador declara una potencia: lo que pide el compresor **cuando trabaja**. Pero su trabajo es intermitente. Enfría el interior, el termostato corta, y queda en reposo hasta que la temperatura sube y vuelve a partir. En un día normal pasa buena parte del tiempo detenido.
+
+Por eso hay dos «watts» distintos y conviene no mezclarlos:
+
+- **Watts de placa:** la potencia máxima al trabajar. Sirve para saber si el circuito lo soporta, no para la boleta.
+- **Watts promedio:** el consumo real repartido en el día. Sale de la etiqueta: kWh al mes × 1.000 ÷ 720 horas. Para 21 kWh/mes son unos **29 W promedio**; para 16 kWh/mes, unos **22 W**.
+
+La analogía de la manguera de la [guía de consumo en pesos](/guias/energia-solar/cuanto-consume-hervidor-estufa-artefactos/) aplica igual: los watts son el caudal y los kWh los litros. El refrigerador abre la llave a ratos, todo el mes. Lo que pagas son los litros: los kWh.
+
+## La etiqueta E2.0: el dato que manda
+
+Desde el **31 de octubre de 2026**, todo refrigerador, refrigerador-congelador y congelador a la venta en Chile —tienda física o en línea— debe mostrar la **etiqueta de eficiencia E2.0**, reconocible por su sello circular verde. Trae la clase de la **A a la G** sin signos «+» y, lo importante para tu bolsillo, el **consumo en kWh al mes**.
+
+Al presentarla, la SEC mostró dos ejemplos concretos: un refrigerador **clase E de 21 kWh al mes** y uno **clase B de 16 kWh al mes**. Ojo con comparar letras entre etiquetas: la metodología nueva es más exigente, así que un equipo que antes era A+ puede aparecer hoy con una letra menor sin haber perdido eficiencia. La letra sirve para desempatar modelos parecidos; el número en kWh/mes sirve para la cuenta.
+
+Si tu refrigerador es anterior y su etiqueta declara kWh **al año**, divide por 12 y tienes el mes. Si no tienes etiqueta, el modelo está en la placa interior: con marca y modelo puedes buscar su ficha, pero el dato válido es el de la etiqueta del equipo, no el de una tabla genérica de internet.
+
+## La cuenta en pesos con tu comuna
+
+Es una multiplicación: **kWh al mes de la etiqueta × precio de tu kWh con IVA**.
+
+| Etiqueta (ejemplos SEC) | kWh/mes | Gasto a $243,33/kWh | Watts promedio |
+|---|---|---|---|
+| Clase B | 16 | **$3.893 al mes** | unos 22 W |
+| Clase E | 21 | **$5.110 al mes** | unos 29 W |
+
+La diferencia entre esos dos ejemplos es de unos $1.217 al mes, cerca de $14.600 al año, con el precio de Santiago de diciembre 2026. Con tu comuna el número cambia: el [precio del kWh por comuna](/precio-kwh-por-comuna/) trae los pliegos verificados y la calculadora watts por horas. Y si quieres ver dónde queda el refrigerador dentro de tu boleta completa, el [lector de boleta](/lector-boleta/) explica cada cargo desde una foto que no se sube a ningún servidor.
+
+<ChecklistInteractivo id="refrigerador-consumo" titulo="Revisa el gasto de tu refrigerador en 5 pasos" listo="Listo: ya tienes tu número en pesos y sabes si el gasto es normal o señal de falla. ✅" cierre="antes de culpar al refrigerador" items={[
+  { titulo: "Encontré los kWh al mes en la etiqueta de eficiencia.", detalle: "Etiqueta E2.0: sello circular verde, clase A a G y kWh/mes. Si viene anual, divide por 12." },
+  { titulo: "Multipliqué por mi precio del kWh con IVA, no por el neto.", detalle: "En Santiago dic 2026: $243,33 con IVA. Con el neto siempre falta el 19 %." },
+  { titulo: "No multipliqué los watts de placa por 24 horas.", detalle: "El compresor parte y para: el promedio real de los ejemplos SEC es 22 a 29 W." },
+  { titulo: "La puerta cierra y sella en todo el contorno.", detalle: "Un sello roto deja entrar aire tibio y el compresor trabaja de más todo el día." },
+  { titulo: "El compresor para a ratos y no hay escarcha gruesa.", detalle: "Si nunca para, hay escarcha gruesa o enfría mal, es falla: revisión técnica, no ajuste de termostato." },
+]} />
+
+## Cuando gasta más de lo que dice la etiqueta
+
+La etiqueta se mide en laboratorio, con protocolo de ensayo y puerta cerrada. En casa, el gasto sube si la puerta no sella, si se abre a cada rato, si entra comida caliente, si la cocina es muy calurosa o si el termostato quedó al frío máximo sin necesidad. Nada de eso cambia la etiqueta: cambia tu uso.
+
+La señal de falla es otra: compresor que **nunca para**, escarcha gruesa en el congelador, frío insuficiente o ruidos nuevos. Ahí el consumo se dispara porque el equipo trabaja sin lograr la temperatura, y la solución es revisión técnica del refrigerador, no un enchufe distinto. Y si además da cosquilleo al tocar la carcasa, deja de usarlo: eso es fuga a tierra y está explicado en [tierra de protección](/guias/fallas/tierra-de-proteccion-puesta-a-tierra/).
+
+## Preguntas frecuentes
+
+**¿Cuántos watts consume un refrigerador?**
+Los de placa son la potencia al trabajar el compresor. El promedio real sale de la etiqueta: 21 kWh/mes son unos 29 W promedio y 16 kWh/mes unos 22 W (ejemplos SEC de la etiqueta E2.0).
+
+**¿Cuánto gasta un refrigerador al mes en pesos?**
+kWh/mes de la etiqueta por tu precio del kWh con IVA. A $243,33 (Santiago, dic 2026): 16 kWh/mes = $3.893 y 21 kWh/mes = $5.110.
+
+**¿Dónde veo el consumo de mi refrigerador?**
+En la etiqueta de eficiencia E2.0, obligatoria en la venta desde el 31 de octubre de 2026: clase A a G y consumo en kWh al mes. Si la etiqueta antigua viene anual, divide por 12.
+
+**¿Por qué gasta más que la etiqueta?**
+Uso real contra laboratorio: puerta que no sella, aperturas, comida caliente, calor ambiente, termostato al máximo. Compresor que nunca para o escarcha gruesa ya es falla.
+
+## Fuentes y fecha de verificación
+
+Verificado el 28 de diciembre de 2026:
+
+- Etiqueta de eficiencia energética E2.0 para refrigeradores y congeladores: obligatoria en la venta en Chile desde el 31 de octubre de 2026, clase A a G sin signos «+» y consumo en kWh al mes; ejemplos mostrados por la SEC: clase E de 21 kWh/mes y clase B de 16 kWh/mes. Cobertura consultada el 28-12-2026: https://www.24horas.cl/te-sirve/nueva-etiqueta-refrigeradores-como-elegir-los-que-menos-gastan
+- Precio del kWh usado en los ejemplos: $243,33 con IVA, Enel BT1 Santiago, pliego diciembre 2026, de la guía de la boleta de este sitio.
+- Cuentas de esta guía: gasto = kWh/mes × precio del kWh; watts promedio = kWh/mes × 1.000 ÷ 720 h (mes de 30 días).
+
+## Disclaimer
+
+Contenido educativo. El gasto real depende de tu modelo, tu uso y tu tarifa: el número válido es el kWh/mes de la etiqueta de tu equipo por el precio de tu comuna. Si el refrigerador da cosquilleo, deja de usarlo y pide revisión. Última revisión: 28 de diciembre de 2026.

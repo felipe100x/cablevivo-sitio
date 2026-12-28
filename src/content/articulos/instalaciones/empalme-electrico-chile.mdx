@@ -1,0 +1,109 @@
+---
+title: "Empalme eléctrico en Chile: potencia y trámite"
+description: "Qué es el empalme, cuántos kW da cada automático monofásico (25 A = 5 kW) y cómo se aumenta la potencia: instalador, TE1 y distribuidora."
+pubDate: 2026-12-28
+orden: 16
+updatedDate: 2026-12-28
+author: "Felipe, instalador certificado SEC clase A (CABLE VIVO)"
+category: "instalaciones"
+keywords: ["empalme eléctrico Chile", "empalme monofásico", "aumento de potencia empalme", "cuántos kW empalme 25 amperes", "TE1 empalme"]
+calculator: "/calculadoras/seccion-de-cable/"
+draft: false
+humanApproved: true
+faq:
+  - q: "¿Qué es el empalme eléctrico?"
+    a: "Es el conjunto de elementos que conecta tu instalación con la red de la distribuidora: acometida, caja del medidor, medidor y el automático del empalme que limita la potencia. Lo define el Pliego Técnico Normativo RIC N° 01 de la SEC (punto 4.5). Es de la distribuidora: no se abre ni se modifica por cuenta propia."
+  - q: "¿Cuántos kW da un empalme monofásico de 25 A?"
+    a: "5 kW, según la tabla de potencias normalizadas del RIC N° 01, anexo 1.3. La misma tabla da 40 A = 8 kW y 50 A = 10 kW en monofásico. Es la potencia máxima que tu casa puede tomar a la vez: si la superas, corta el automático del empalme."
+  - q: "¿Cómo se aumenta la potencia del empalme?"
+    a: "En orden: un instalador autorizado SEC revisa y adecúa la instalación interior, declara la instalación con el TE1 ante la SEC, y con el TE1 inscrito el propietario solicita el aumento a la distribuidora. La norma exige ese orden: solo se otorga empalme a instalaciones que cumplen la normativa y tienen su comunicación de energización inscrita (RIC N° 01, punto 5.2)."
+  - q: "¿Puedo pedir más potencia de la que declara mi instalación?"
+    a: "No. La capacidad del empalme se determina según la potencia total instalada declarada ante la SEC y puede ser igual o menor que ella, nunca mayor (RIC N° 01, punto 5.3). Si necesitas más, primero se adecúa y se declara la instalación interior."
+---
+
+import Toc from '../../../components/Toc.astro';
+import SimuladorEmpalme from '../../../components/SimuladorEmpalme.astro';
+import ChecklistInteractivo from '../../../components/ChecklistInteractivo.astro';
+
+# Empalme eléctrico en Chile: potencia y trámite
+
+<p class="respuesta-corta"><strong>Respuesta corta:</strong> el empalme es la puerta de entrada de la luz a tu casa y su automático fija cuánta potencia puedes usar a la vez. En monofásico, <strong>25 A = 5 kW, 40 A = 8 kW y 50 A = 10 kW</strong> según la tabla del RIC N° 01. Aumentarlo no es cambiar un automático: es instalador autorizado, declaración TE1 en la SEC y recién después la distribuidora.</p>
+
+«Se me corta la luz cuando prendo el horno y la estufa». Antes de culpar al tablero interior, mira la puerta: si la suma de lo que enciendes a la vez supera la potencia del empalme, corta el automático del empalme, el que está junto al medidor. Esta guía explica qué es el empalme, cuánta potencia da cada tamaño y el trámite real para aumentarlo en Chile.
+
+<SimuladorEmpalme />
+
+<Toc items={[{ href: "#que-es-el-empalme-y-de-quien-es", texto: "Qué es el empalme y de quién es" }, { href: "#cuanta-potencia-da-cada-empalme-monofasico", texto: "Cuánta potencia da cada empalme" }, { href: "#cuando-necesitas-aumentar-la-potencia", texto: "Cuándo necesitas aumentar" }, { href: "#el-tramite-en-orden-instalador-te1-distribuidora", texto: "El trámite en orden" }, { href: "#preguntas-frecuentes", texto: "Preguntas frecuentes" }]} />
+
+Última revisión: 28 de diciembre de 2026. Norma: Pliego Técnico Normativo RIC N° 01 de la SEC (empalmes), bajo el Decreto N° 8 de 2019; declaración de instalación interior TE1 según el RIC N° 19.
+
+## Qué es el empalme y de quién es
+
+El RIC N° 01, punto 4.5, define el empalme como el conjunto de elementos y equipos que conecta la instalación de consumo con la red de la distribuidora. En una casa eso incluye la acometida que baja del poste, la caja del medidor, el medidor mismo y el **automático del empalme**, que es el límite físico de tu potencia: si tus consumos simultáneos lo superan, se desconecta.
+
+Dos consecuencias prácticas. Primera: el empalme es de la distribuidora y va sellado; abrir la caja o cambiar ese automático por uno mayor no es una reparación, es intervenir la red de otro y dejar tu instalación sin respaldo. Segunda: tu instalación interior —tablero, circuitos, cables— parte después del empalme, y es responsabilidad del propietario con instalador autorizado. Si salta algo dentro de la casa, el diagnóstico parte en [por qué salta el automático](/guias/fallas/por-que-salta-el-automatico/); si corta el del medidor con todo encendido a la vez, el problema puede ser de potencia contratada.
+
+## Cuánta potencia da cada empalme monofásico
+
+La distribuidora no entrega cualquier potencia: la ajusta a los valores normalizados del anexo 1.3 del RIC N° 01. Los tamaños monofásicos más comunes en vivienda:
+
+| Automático del empalme | Potencia normalizada | Para qué alcanza, en simple |
+|---|---|---|
+| 25 A | **5 kW** | Casa típica sin grandes consumos simultáneos |
+| 40 A | **8 kW** | Casa con termo, aire acondicionado u horno eléctrico |
+| 50 A | **10 kW** | Techo monofásico habitual de la tabla |
+
+La cuenta que importa es la simultánea: un hervidor de 2.000 W, una estufa de 2.000 W y un horno de 2.000 W a la vez ya son 6 kW, más que un empalme de 5 kW, aunque cada artefacto por separado funcione perfecto. Cuánto gasta cada uno en pesos está en [cuánto consume un hervidor y una estufa](/guias/energia-solar/cuanto-consume-hervidor-estufa-artefactos/).
+
+Y hay un techo normativo: la capacidad del empalme se determina en función de la potencia total instalada declarada ante la SEC, y puede ser igual o inferior a ella, **nunca superior** (RIC N° 01, punto 5.3). Es decir, no puedes contratar 10 kW si tu instalación interior declarada soporta 5 kW: primero se adecúa la casa, después se pide la puerta más grande.
+
+<ChecklistInteractivo id="empalme-casa" titulo="¿Tu empalme te queda chico? 5 señales" listo="Listo: si marcaste señales de corte por simultaneidad, el paso siguiente es cotizar evaluación con instalador autorizado y factibilidad con tu distribuidora, no cambiar automáticos. ✅" cierre="antes de pedir el aumento" items={[
+  { titulo: "Corta el automático del medidor cuando enciendo varias cosas a la vez.", detalle: "Corte por simultaneidad (horno + estufa + hervidor) apunta a potencia del empalme; corte con un solo artefacto apunta a falla interior." },
+  { titulo: "Sumé los watts de lo que uso a la vez y supera los kW de mi empalme.", detalle: "La suma simultánea manda: 25 A monofásico son 5 kW según el RIC N° 01, anexo 1.3." },
+  { titulo: "Voy a sumar un consumo grande: termo, aire, cargador de auto o taller.", detalle: "Antes de comprarlo, compara su potencia con tu empalme y tu instalación interior declarada." },
+  { titulo: "Sé de cuántos amperes es el automático de mi empalme.", detalle: "Se lee en la boleta o preguntando a la distribuidora; no hay que abrir la caja sellada del medidor." },
+  { titulo: "Mi instalación interior tiene TE1 y tablero con diferencial.", detalle: "Sin instalación declarada y conforme a norma, la distribuidora no otorga el aumento (RIC N° 01, punto 5.2)." },
+]} />
+
+## Cuándo necesitas aumentar la potencia
+
+Cuando la suma simultánea real supera tu empalme de forma repetida, o cuando vas a incorporar un consumo grande que no cabe: termo eléctrico, aire acondicionado, horno, cargador de vehículo eléctrico, un taller o una ampliación. También aparece al instalar paneles solares si la capacidad del equipo supera la del empalme, caso que se resuelve dentro del trámite de conexión de generación distribuida.
+
+Antes de pedirlo, descarta lo barato: un automático interior que salta por un circuito sobrecargado no se arregla con más empalme, y una fuga que hace saltar el diferencial tampoco. El [diagnóstico guiado](/diagnostico/) separa esos síntomas en dos o tres preguntas.
+
+## El trámite en orden: instalador, TE1, distribuidora
+
+El orden no es burocracia: es lo que fija la norma. El RIC N° 01, punto 5.2, dice que solo se otorgará empalme a instalaciones construidas según la normativa vigente y con su comunicación de energización inscrita ante la SEC. En la práctica:
+
+1. **Factibilidad.** Se consulta a la distribuidora si la red puede entregar la nueva potencia en tu dirección. Puedes pedirla tú mientras cotizas.
+2. **Evaluación y adecuación.** Un instalador eléctrico autorizado SEC revisa consumos, alimentador, tablero, protecciones y puesta a tierra, y adecúa la instalación interior a la nueva potencia: conductores y protecciones que la soporten.
+3. **Declaración TE1.** El instalador declara la instalación interior ante la SEC (trámite TE1, procedimiento del RIC N° 19) con la potencia instalada real.
+4. **Solicitud a la distribuidora.** Con el TE1 inscrito, el propietario solicita el aumento de potencia; la distribuidora cambia el empalme o el medidor y cobra el servicio según los valores regulados que correspondan.
+
+Saltarse el paso 2 y 3 es la causa típica de rechazo: la distribuidora no conecta un empalme mayor que la instalación declarada. Y ojo con los precios que circulan sin fuente: el costo total mezcla la adecuación interior (cotización de instalador) con el cargo de la distribuidora, así que cualquier cifra única sin visita ni factibilidad es inventada. Pide cotización con el detalle separado.
+
+## Preguntas frecuentes
+
+**¿Qué es el empalme eléctrico?**
+El conjunto que conecta tu instalación con la red de la distribuidora —acometida, caja, medidor y automático del empalme— definido en el RIC N° 01, punto 4.5. Es de la distribuidora y va sellado.
+
+**¿Cuántos kW da un empalme monofásico de 25 A?**
+5 kW según el anexo 1.3 del RIC N° 01; 40 A da 8 kW y 50 A da 10 kW. Es el máximo simultáneo: si lo superas, corta el automático del empalme.
+
+**¿Cómo se aumenta la potencia del empalme?**
+Factibilidad con la distribuidora, adecuación de la instalación interior por instalador autorizado, declaración TE1 inscrita en la SEC y solicitud del propietario a la distribuidora. Sin TE1 conforme, no hay aumento (RIC N° 01, punto 5.2).
+
+**¿Puedo pedir más potencia de la que declara mi instalación?**
+No: el empalme puede ser igual o menor que la potencia instalada declarada, nunca mayor (RIC N° 01, punto 5.3).
+
+## Fuentes y fecha de verificación
+
+Verificado el 28 de diciembre de 2026:
+
+- Pliego Técnico Normativo RIC N° 01 de la SEC (empalmes), bajo el Decreto N° 8 de 2019: punto 4.5 (definición de empalme), punto 5.2 (solo se otorga empalme a instalaciones conformes con comunicación de energización inscrita), punto 5.3 (capacidad igual o menor que la potencia instalada declarada, nunca mayor) y anexo 1.3 (potencias normalizadas monofásicas: 25 A = 5 kW, 40 A = 8 kW, 50 A = 10 kW).
+- Declaración de instalación interior TE1: procedimiento del Pliego Técnico Normativo RIC N° 19; la declara un instalador eléctrico autorizado ante la SEC.
+- Guías técnicas consultadas el 28-12-2026 que citan los puntos anteriores: https://afiempresas.cl/blog/aumento-potencia-empalme/ y https://hormagrup.cl/calculadora-aumento-potencia/
+
+## Disclaimer
+
+Contenido educativo. El empalme y el medidor son de la distribuidora: no abras la caja ni cambies su automático. Adecuar la instalación interior y declarar el TE1 es trabajo de instalador eléctrico autorizado SEC. Última revisión: 28 de diciembre de 2026.
