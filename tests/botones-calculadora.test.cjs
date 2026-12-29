@@ -72,14 +72,14 @@ test('B1: el §2 v7 sigue intacto (md5)', () => {
 });
 
 // ===== A1 — logo visible en el header =====
-test('A1: logo en el enlace de marca (img 32 px) en todas las páginas; CSS 28 px móvil / 32 px escritorio; zona táctil ≥44 px', () => {
+test('A1: logo en el enlace de marca (img 40 px) en todas las páginas; CSS 34 px móvil / 40 px escritorio; zona táctil ≥44 px', () => {
   for (const rel of ['index.html', ARTICULO, CALC, 'sobre/index.html', '404.html']) {
     const html = leer(rel);
-    assert.match(html, /<a class="brand" href="\/"><img src="\/favicon\.svg\?v=2" alt="" width="32" height="32" ?\/?>CABLE VIVO<\/a>/, rel);
+    assert.match(html, /<a class="brand" href="\/"><img src="\/logo\.svg" alt="" width="40" height="40" ?\/?>CABLE VIVO<\/a>/, rel);
   }
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /\.brand img \{ width: 28px; height: 28px;/);
-  assert.match(css, /@media \(min-width: 720px\) \{ \.brand img \{ width: 32px; height: 32px; \} \}/);
+  assert.match(css, /\.brand img \{ width: 34px; height: 34px;/);
+  assert.match(css, /@media \(min-width: 720px\) \{ \.brand img \{ width: 40px; height: 40px; \} \}/);
   assert.match(css, /\.brand \{[^}]*min-height: 44px;/);
 });
 

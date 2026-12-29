@@ -233,9 +233,9 @@ test('D5: favicon SVG y apple-touch-icon declarados (binario ya en el repo)', ()
   // (subida de binarios b33bbc2), así que se declara; favicon.ico sigue
   // sin declararse porque el SVG cubre los navegadores modernos.
   const html = leer('index.html');
-  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg\?v=2"/);
+  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg\?v=3"/);
   assert.doesNotMatch(html, /<link[^>]*favicon\.ico/);
-  assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/);
+  assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png\?v=3">/);
   assert.ok(existe('favicon.svg'));
   assert.ok(existe('apple-touch-icon.png'));
 });

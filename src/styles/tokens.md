@@ -126,3 +126,8 @@ la home con test A/B de un elemento.
   Regla de fichas: lo que se marca lleva cuadro (varias) o círculo (una);
   lo que lleva a otra página, flecha dorada. En celular, barra inferior en
   vez de botones flotantes; Sol se abre desde el menú.
+- 29 dic 2026, logo nuevo elegido por Felipe: la C es un cable pelado (funda
+  dorada, capa interior, hilos azul, blanco y rojo con punta de cobre).
+  Reemplaza la V. Tres versiones según tamaño: `public/logo.svg` (28 a 64 px,
+  sin fondo, para superficies azul marino), `public/favicon.svg` (pestaña, un
+  solo hilo) y la completa con hebras en `public/icons/` y perfiles.

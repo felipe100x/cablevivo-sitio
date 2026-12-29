@@ -163,8 +163,8 @@
   /* Logo de marca (A1, plan mejorado): SVG existente, 28 px en móvil,
      32 px en escritorio; el enlace tiene un único nombre accesible (el
      texto) y zona táctil ≥44×44 px. */
-  .brand img { width: 28px; height: 28px; flex: none; }
-  @media (min-width: 720px) { .brand img { width: 32px; height: 32px; } }
+  .brand img { width: 34px; height: 34px; flex: none; }
+  @media (min-width: 720px) { .brand img { width: 40px; height: 40px; } }
   .site-header nav { display: flex; gap: 0.25rem 1rem; flex-wrap: wrap; align-items: center; }
   .site-header nav a { color: #f5f1e8; text-decoration: none; min-height: 48px; display: inline-flex; align-items: center; }
   .site-header nav a:hover { color: var(--marca-amarillo); }
@@ -270,7 +270,7 @@
     text-decoration: none; padding: 0.5rem 0.75rem; border-radius: 8px;
     min-height: 48px;
   }
-  .footer-marca a img { width: 28px; height: 28px; flex: none; }
+  .footer-marca a img { width: 36px; height: 36px; flex: none; }
   .footer-grid { max-width: 41.5rem; margin: 0 auto; display: grid; gap: 1.5rem; }
   @media (min-width: 600px) { .footer-grid { grid-template-columns: repeat(3, 1fr); } }
   .footer-grid p { margin: 0.5rem 0; }

@@ -18,14 +18,14 @@ test('manifest válido: nombre, es-CL, standalone, colores e iconos 192/512/mask
   assert.equal(m.start_url, '/');
   assert.equal(m.scope, '/');
   assert.equal(m.theme_color, '#0B1F3A');
-  assert.equal(m.background_color, '#D4A017');
+  assert.equal(m.background_color, '#0B1F3A');
   const iconos = Object.fromEntries(m.icons.map((i) => [i.src, i]));
-  assert.equal(iconos['/icons/icon-192.png'].sizes, '192x192');
-  assert.equal(iconos['/icons/icon-512.png'].sizes, '512x512');
-  assert.equal(iconos['/icons/icon-maskable-512.png'].purpose, 'maskable');
-  assert.equal(iconos['/favicon.svg'].type, 'image/svg+xml');
+  assert.equal(iconos['/icons/icon-192.png?v=3'].sizes, '192x192');
+  assert.equal(iconos['/icons/icon-512.png?v=3'].sizes, '512x512');
+  assert.equal(iconos['/icons/icon-maskable-512.png?v=3'].purpose, 'maskable');
+  assert.equal(iconos['/favicon.svg?v=3'].type, 'image/svg+xml');
   for (const i of m.icons) {
-    const ruta = path.join(__dirname, '..', 'dist', i.src);
+    const ruta = path.join(__dirname, '..', 'dist', i.src.split('?')[0]);
     assert.ok(fs.existsSync(ruta) && fs.statSync(ruta).size > 0, i.src);
   }
 });
@@ -33,7 +33,7 @@ test('manifest válido: nombre, es-CL, standalone, colores e iconos 192/512/mask
 test('head: enlace manifest, theme-color y apple-touch-icon en la home', () => {
   assert.ok(home.includes('<link rel="manifest" href="/manifest.webmanifest">'));
   assert.ok(home.includes('<meta name="theme-color" content="#0B1F3A">'));
-  assert.ok(home.includes('<link rel="apple-touch-icon" href="/apple-touch-icon.png">'));
+  assert.ok(home.includes('<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">'));
 });
 
 test('service worker: precache núcleo+sitemap, network-first y fallback offline', () => {

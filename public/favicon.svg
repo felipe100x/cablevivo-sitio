@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <title>CABLE VIVO</title>
-  <rect width="100" height="100" rx="12" fill="#D4A017"/>
-  <polyline points="20,28 50,74 80,28" fill="none" stroke="#0B1F3A" stroke-width="12"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>CABLE VIVO</title><rect width="100" height="100" rx="18" fill="#0B1F3A"/><path d="M75.08 68.22A31 31 0 0 0 80.53 55.38" fill="none" stroke="#e08a4c" stroke-width="11" stroke-linecap="butt"/><path d="M38.39 78.74A31 31 0 0 0 75.70 67.33" fill="none" stroke="#f5f1e8" stroke-width="16" stroke-linecap="butt"/><path d="M70.74 26.96A31 31 0 1 0 40.42 79.48" fill="none" stroke="#d4a017" stroke-width="26" stroke-linecap="butt"/></svg>
