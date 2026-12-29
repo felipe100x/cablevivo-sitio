@@ -354,3 +354,7 @@ main summary { cursor: pointer; }
 /* Desplegables de las calculadoras: un solo signo y título en su línea */
 .calculadora details > summary { display: flex; align-items: center; min-height: 48px; list-style: none; }
 .calculadora details > summary::-webkit-details-marker { display: none; }
+
+/* Panel de síntomas con dibujos vivos */
+.tablero-inicio svg.escena { width: 100%; height: auto; aspect-ratio: 120 / 84; padding: 0; }
+.tablero-inicio li a { border-radius: 6px; }

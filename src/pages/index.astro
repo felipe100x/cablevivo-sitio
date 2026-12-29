@@ -22,6 +22,7 @@
 // síntoma: sin JS y con el automático como control.
 import { getCollection } from 'astro:content';
 import { ordenarArticulos } from '../lib/orden-articulos';
+import Escena from '../components/Escena.astro';
 import Dibujo from '../components/Dibujo.astro';
 import Casa3D from '../components/Casa3D.astro';
 import { temaDibujo } from '../lib/tema-dibujo';
@@ -130,7 +131,7 @@ const grupos = [
       <ul>
         {sintomas.map((s) => (
           <li><a href={s.href}>
-            <Dibujo tema={s.dibujo} />
+            <Escena tema={s.dibujo} />
             <span>{s.texto}</span>
           </a></li>
         ))}
