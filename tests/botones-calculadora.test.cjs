@@ -75,7 +75,7 @@ test('B1: el §2 v7 sigue intacto (md5)', () => {
 test('A1: logo en el enlace de marca (img 32 px) en todas las páginas; CSS 28 px móvil / 32 px escritorio; zona táctil ≥44 px', () => {
   for (const rel of ['index.html', ARTICULO, CALC, 'sobre/index.html', '404.html']) {
     const html = leer(rel);
-    assert.match(html, /<a class="brand" href="\/"><img src="\/favicon\.svg" alt="" width="32" height="32" ?\/?>CABLE VIVO<\/a>/, rel);
+    assert.match(html, /<a class="brand" href="\/"><img src="\/favicon\.svg\?v=2" alt="" width="32" height="32" ?\/?>CABLE VIVO<\/a>/, rel);
   }
   const css = leerSrc('src/styles/global.css');
   assert.match(css, /\.brand img \{ width: 28px; height: 28px;/);

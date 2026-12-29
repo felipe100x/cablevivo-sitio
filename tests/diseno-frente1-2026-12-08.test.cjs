@@ -126,7 +126,7 @@ test('F1-7: skip-link «Saltar al contenido» + foco visible en todas las págin
 test('F1-8: footer con logo y nombres completos de las calculadoras', () => {
   const html = leer('index.html');
   assert.match(html, /<div class="footer-marca">/);
-  assert.match(html, /<a href="\/"><img src="\/favicon\.svg"[^>]*>CABLE VIVO<\/a>/);
+  assert.match(html, /<a href="\/"><img src="\/favicon\.svg\?v=2"[^>]*>CABLE VIVO<\/a>/);
   assert.match(html, /<a href="\/calculadoras\/caida-de-tension\/">Calculadora de caída de tensión<\/a>/);
   assert.match(html, /<a href="\/calculadoras\/cuantos-paneles-solares\/">Calculadora de paneles solares<\/a>/);
 });

@@ -26,3 +26,10 @@
 # Índice del buscador (Opus 25 dic): fresco tras publicar guías.
 /indice-busqueda.json
   Cache-Control: public, max-age=3600, must-revalidate
+
+# Íconos de marca (29 dic 2026): el logo cambió con la misma dirección y
+# los navegadores seguían mostrando el viejo.
+/favicon.svg
+  Cache-Control: public, max-age=3600, must-revalidate
+/icons/*
+  Cache-Control: public, max-age=3600, must-revalidate

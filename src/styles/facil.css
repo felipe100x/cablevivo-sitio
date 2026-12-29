@@ -126,7 +126,7 @@ input[type="range"]:focus-visible { outline: 3px solid var(--marino); outline-of
 
 /* Barra del celular: reemplaza los botones flotantes que tapaban texto */
 .barra-movil { display: none; }
-@media (max-width: 719px) {
+@media (max-width: 1023px) {
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .wa-flotante { display: none; }
   .sol-chat:not([open]) { visibility: hidden; }
@@ -151,7 +151,7 @@ input[type="range"]:focus-visible { outline: 3px solid var(--marino); outline-of
 @media (max-width: 1099px) { .nav-sol { display: block; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--linea-clara); padding: 0; min-height: 56px; color: var(--crema); font-size: 1.05rem; font-weight: 600; cursor: pointer; } }
 
 /* En computador los flotantes son redondos y caben en el margen */
-@media (min-width: 720px) and (max-width: 1559px) {
+@media (min-width: 1024px) and (max-width: 1559px) {
   .wa-flotante { width: 56px; padding: 0; justify-content: center; }
   .wa-flotante span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .wa-flotante:hover, .wa-flotante:focus-visible { width: auto; padding: 0 1.15rem 0 0.95rem; }
@@ -220,4 +220,19 @@ main:not(.main-ancha) .banda > .hero-sello { color: var(--crema); border-color: 
 @media (max-width: 374px) { .cf-fichas--tres .ficha b { letter-spacing: -0.03em; } }
 /* La cabecera fija del celular no tapa la respuesta al saltar a ella */
 #resultado-facil, #calculo-completo { scroll-margin-top: 72px; }
-@media (max-width: 719px) { .volver-arriba { display: none !important; } }
+@media (max-width: 1023px) { .volver-arriba { display: none !important; } }
+/* Ventana mediana: margen propio para que los flotantes no pisen texto */
+@media (min-width: 1024px) and (max-width: 1400px) {
+  .main-ancha .ancho { padding-inline: 5.75rem; }
+  .main-ancha .hero { padding-inline: 5.75rem; }
+  .cf, .banda { padding-inline: 5.75rem; }
+}
+@media (min-width: 1024px) and (max-width: 1400px) { .aviso-subsidio { padding-inline: 5.75rem; } }
+@media (min-width: 1100px) and (max-width: 1400px) { .modo-tecnico .calculadora-lado { width: calc(100vw - 11.500rem); } }
+/* Tableta: el menú en una línea, sin repetir lo que ya está en la barra */
+@media (min-width: 720px) and (max-width: 1099px) {
+  .site-header nav .nav-solo-movil { display: none !important; }
+  .site-header nav > a, .site-header nav summary, .nav-sol { white-space: nowrap; }
+  .nav-sol { width: auto; border: 0; font-size: 1rem; min-height: 44px; overflow: hidden; max-width: 9.500rem; text-overflow: clip; }
+}
+@media (max-width: 1023px) { .cabecera-cta { display: none !important; } }

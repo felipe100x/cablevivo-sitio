@@ -69,7 +69,7 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
-      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" />CABLE VIVO</a>
+      <a class="brand" href="/"><img src="/favicon.svg?v=2" alt="" width="32" height="32" />CABLE VIVO</a>
       <!-- Menú (ronda v4-opt, 6 dic 2026; reestructurado por la corrección
            de la auditoría continua, punto 1, 6 dic 2026): el <nav> es
            HERMANO del <details>, no su hijo. Un <details> cerrado colapsa
@@ -120,7 +120,7 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         </details>
         <a href="/sobre/" {...actual('/sobre/')}>Sobre</a>
         <a href="/herramientas-que-recomiendo/" {...actual('/herramientas-que-recomiendo/')} class="nav-solo-movil">Herramientas que recomiendo</a>
-        {!sinSol && <button type="button" class="nav-sol" data-abrir-sol>Pregúntale a Sol, el asistente</button>}
+        {!sinSol && <button type="button" class="nav-sol" data-abrir-sol>Pregúntale a Sol</button>}
       </nav>
       <Buscador />
       <a class="cabecera-cta" href="/servicios-electricos/#cot">Cotiza tu visita</a>
@@ -130,7 +130,7 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
     </main>
     <footer class="site-footer">
       <div class="footer-marca">
-        <a href="/"><img src="/favicon.svg" alt="" width="28" height="28" />CABLE VIVO</a>
+        <a href="/"><img src="/favicon.svg?v=2" alt="" width="28" height="28" />CABLE VIVO</a>
         <p>Electricidad para condominios, empresas y hogares. <a href="https://wa.me/56944069154?text=Hola%20Felipe%2C%20quiero%20cotizar%20una%20visita.">WhatsApp +56 9 4406 9154</a> <a href="mailto:contacto@cablevivo.cl">contacto@cablevivo.cl</a></p>
       </div>
       <div class="footer-grid">

@@ -60,5 +60,5 @@ test('F6: celular — barra inferior en vez de botones flotantes, y sin «tel:»
     const h = leer('dist/' + r);
     assert.equal((h.match(/class="barra-movil"/g) || []).length, 1); assert.doesNotMatch(h, /href="tel:/);
   }
-  assert.match(leer('src/styles/facil.css'), /@media \(max-width: 719px\) \{\s*body \{ padding-bottom/);
+  assert.match(leer('src/styles/facil.css'), /@media \(max-width: 1023px\) \{\s*body \{ padding-bottom/);
 });
