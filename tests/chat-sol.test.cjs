@@ -154,7 +154,7 @@ test('W10: el fetch envía la página actual en el campo pagina', () => {
 
 test('W12: botón de contacto al pie del panel (7 dic 2026)', () => {
   const comp = fs.readFileSync(path.join(RAIZ, 'src/components/ChatSol.astro'), 'utf8');
-  const WA = 'https://wa.me/56940338277?text=Hola%2C%20vengo%20del%20sitio%20CABLE%20VIVO';
+  const WA = 'https://wa.me/56944069154?text=Hola%2C%20vengo%20del%20sitio%20CABLE%20VIVO';
   const MAIL = 'mailto:contacto@cablevivo.cl';
   // El componente trae los dos enlaces exactos y el texto del botón.
   assert.ok(comp.includes(WA), 'falta el enlace de WhatsApp con mensaje prellenado');
@@ -189,13 +189,13 @@ test('W12: botón de contacto al pie del panel (7 dic 2026)', () => {
   // El mapa de abajo fija el texto esperado por página; si una página
   // cambia su mensaje, este test lo dice en vez de dejarlo pasar.
   const WA_POR_PAGINA = {
-    [SOLAR]: 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20la%20gu%C3%ADa%20solar%20de%20CABLE%20VIVO',
-    'guias/energia-solar/index.html': 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20la%20gu%C3%ADa%20de%20energ%C3%ADa%20solar%20de%20CABLE%20VIVO',
-    [CAIDA]: 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20la%20gu%C3%ADa%20de%20ca%C3%ADda%20de%20tensi%C3%B3n%20de%20CABLE%20VIVO',
-    'guias/fallas/index.html': 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20las%20gu%C3%ADas%20de%20fallas%20de%20CABLE%20VIVO',
-    [CALC_SOLAR]: 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20la%20calculadora%20solar%20de%20CABLE%20VIVO',
-    [CALC_CAIDA]: 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20la%20calculadora%20de%20ca%C3%ADda%20de%20tensi%C3%B3n%20de%20CABLE%20VIVO',
-    'calculadoras/index.html': 'wa.me/56940338277?text=Hola%2C%20vengo%20de%20las%20calculadoras%20de%20CABLE%20VIVO',
+    [SOLAR]: 'wa.me/56944069154?text=Hola%2C%20vengo%20de%20la%20gu%C3%ADa%20solar%20de%20CABLE%20VIVO',
+    'guias/energia-solar/index.html': 'wa.me/56944069154?text=Hola%2C%20vengo%20de%20la%20gu%C3%ADa%20de%20energ%C3%ADa%20solar%20de%20CABLE%20VIVO',
+    [CAIDA]: 'wa.me/56944069154?text=Hola%2C%20vengo%20de%20la%20gu%C3%ADa%20de%20ca%C3%ADda%20de%20tensi%C3%B3n%20de%20CABLE%20VIVO',
+    'guias/fallas/index.html': 'wa.me/56944069154?text=Hola%2C%20vengo%20de%20las%20gu%C3%ADas%20de%20fallas%20de%20CABLE%20VIVO',
+    [CALC_SOLAR]: 'wa.me/56944069154?text=Hola%2C%20vengo%20de%20la%20calculadora%20solar%20de%20CABLE%20VIVO',
+    [CALC_CAIDA]: 'wa.me/56944069154?text=Hola%2C%20vengo%20de%20la%20calculadora%20de%20ca%C3%ADda%20de%20tensi%C3%B3n%20de%20CABLE%20VIVO',
+    'calculadoras/index.html': 'wa.me/56944069154?text=Hola%2C%20vengo%20de%20las%20calculadoras%20de%20CABLE%20VIVO',
   };
   for (const rel of CON_WIDGET) {
     const html = leer(rel);

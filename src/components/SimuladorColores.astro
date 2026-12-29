@@ -37,18 +37,18 @@ const conductores = [
   </div>
 
   <svg class="sc-svg" viewBox="0 0 640 300" role="img" aria-label="Diagrama de los cinco conductores del código chileno: fase 1 azul, fase 2 negro, fase 3 rojo, neutro blanco y tierra de protección verde o verde con amarillo">
-    <rect x="18" y="24" width="604" height="196" rx="14" fill="#0B1F3A"/>
-    <text x="320" y="52" text-anchor="middle" fill="#D4A017" font-size="15" font-weight="800">CÓDIGO CHILENO · RIC N° 04, PUNTO 5.32</text>
+    <rect x="18" y="24" width="604" height="196" rx="14" fill="#0b1f3a"/>
+    <text x="320" y="52" text-anchor="middle" fill="#ffc93c" font-size="15" font-weight="800">CÓDIGO CHILENO · RIC N° 04, PUNTO 5.32</text>
     {conductores.map((c, i) => (
       <g>
-        <rect data-sc-barra={i} x={52 + i * 112} y="78" width="84" height="26" rx="13" fill={c.color} stroke={i === 0 ? '#D4A017' : '#F5F1E8'} stroke-width={i === 0 ? 5 : 2}/>
-        <text x={94 + i * 112} y="132" text-anchor="middle" fill="#F5F1E8" font-size="12" font-weight="800">{['FASE 1','FASE 2','FASE 3','NEUTRO','TIERRA'][i]}</text>
-        <text x={94 + i * 112} y="150" text-anchor="middle" fill="#D5CDBB" font-size="11">{['azul','negro','rojo','blanco','verde/amar.'][i]}</text>
+        <rect data-sc-barra={i} x={52 + i * 112} y="78" width="84" height="26" rx="13" fill={c.color} stroke={i === 0 ? '#ffc93c' : '#FFF8E6'} stroke-width={i === 0 ? 5 : 2}/>
+        <text x={94 + i * 112} y="132" text-anchor="middle" fill="#FFF8E6" font-size="12" font-weight="800">{['FASE 1','FASE 2','FASE 3','NEUTRO','TIERRA'][i]}</text>
+        <text x={94 + i * 112} y="150" text-anchor="middle" fill="#C9D6DA" font-size="11">{['azul','negro','rojo','blanco','verde/amar.'][i]}</text>
       </g>
     ))}
-    <text data-sc-nombre x="320" y="196" text-anchor="middle" fill="#D4A017" font-size="17" font-weight="900">{conductores[0].nombre}</text>
-    <rect x="90" y="240" width="460" height="30" rx="15" fill="#E6DFD0" stroke="#4D5D75"/>
-    <text x="320" y="260" text-anchor="middle" fill="#20385A" font-size="13" font-weight="700">El color identifica, no garantiza: se verifica midiendo</text>
+    <text data-sc-nombre x="320" y="196" text-anchor="middle" fill="#ffc93c" font-size="17" font-weight="900">{conductores[0].nombre}</text>
+    <rect x="90" y="240" width="460" height="30" rx="15" fill="#EEF2F0" stroke="#7A8B93"/>
+    <text x="320" y="260" text-anchor="middle" fill="#33424A" font-size="13" font-weight="700">El color identifica, no garantiza: se verifica midiendo</text>
   </svg>
 
   <div class="sc-resumen" aria-live="polite">

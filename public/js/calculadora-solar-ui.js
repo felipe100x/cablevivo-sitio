@@ -1110,7 +1110,7 @@
     // Mensaje para enviar el resultado al instalador (ronda 2, ítem
     // 11e): el texto plano del resultado, los datos ingresados y el
     // espacio para el síntoma. El correo va a contacto@cablevivo.cl y
-    // el WhatsApp al +56 9 4033 8277 (wa.me/56940338277), espejo del
+    // el WhatsApp al +56 9 4406 9154 (wa.me/56944069154), espejo del
     // botón de correo de la calculadora de caída.
     function lineasMensajeSolar(d) {
       const lineas = [
@@ -1152,7 +1152,7 @@
           return;
         }
         const texto = lineasMensajeSolar(ultimoResultado).join('\n');
-        window.open('https://wa.me/56940338277?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+        window.open('https://wa.me/56944069154?text=' + encodeURIComponent(texto), '_blank', 'noopener');
       });
     }
 
@@ -1214,7 +1214,7 @@
           return;
         }
         const texto = lineasMensajeCotizacion(ultimoResultado).join('\n');
-        window.open('https://wa.me/56940338277?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+        window.open('https://wa.me/56944069154?text=' + encodeURIComponent(texto), '_blank', 'noopener');
       });
     }
 

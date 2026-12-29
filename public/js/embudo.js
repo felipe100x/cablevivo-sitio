@@ -111,9 +111,7 @@
       if (enlace) {
         var href = enlace.getAttribute('href') || '';
         if (href.indexOf('https://wa.me/?') === 0) enviar('compartida');
-        else if (href.indexOf('https://wa.me/56940338277') === 0) enviar('contacto');
         else if (href.indexOf('https://wa.me/56944069154') === 0) enviar('contacto');
-        else if (href.indexOf('tel:') === 0) enviar('contacto');
         else if (href.indexOf('mailto:contacto@cablevivo.cl') === 0) enviar('contacto');
         else if (href.indexOf('/plantilla-presupuesto-electrico') === 0 && herramienta !== 'plantilla') {
           enviar('plantilla', 'plantilla');

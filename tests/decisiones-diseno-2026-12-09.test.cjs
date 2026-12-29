@@ -48,22 +48,22 @@ test('D9-2: tokens de la paleta final — hover cobre oscuro, foco cobre, acento
 
 test('D9-3: diagramas en paleta de marca — hilos y voluta cobre, paneles grafito con celdas amarillas, ventanas gris claro', () => {
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /\.tablero-hilo-cobre \{ stroke: #d4a017;/);
+  assert.match(css, /\.tablero-hilo-cobre \{ stroke: #c8752d;/);
   assert.doesNotMatch(css, /\.tablero-hilo-azul/);
-  assert.match(css, /\.bomba-voluta \{ fill: #d4a017; stroke: #6b4f00;/); // redibujo 18 dic 2026: cobre sobrio, paleta anterior derogada por Felipe
+  assert.match(css, /\.bomba-voluta \{ fill: #b85f3c; stroke: #8a4d12;/); // redibujo 18 dic 2026: cobre sobrio, paleta anterior derogada por Felipe
   assert.match(css, /\.diagrama-popover \{[^}]*border: 2px solid #d4a017;/);
-  assert.match(css, /\.sol \{ fill: #d4a017; stroke: #d4a017;/);
-  assert.match(css, /\.rayo \{ stroke: #d4a017;/);
-  assert.match(css, /\.casa-panel \{ fill: #20385a;/); // redibujo 18 dic 2026: panel petróleo (estudio GPT)
-  assert.match(css, /\.casa-panel\.seleccionado \{[^}]*fill: #20385a;/); // redibujo 18 dic 2026: seleccionado sin bloque naranja
-  assert.match(css, /\.casa-celda \{ stroke: #4d5d75;/); // redibujo 18 dic 2026: celdas sutiles
-  assert.match(css, /\.ventana \{ fill: #d5cdbb; stroke: #4d5d75;/); // redibujo 18 dic 2026: vidrio celeste suave
+  assert.match(css, /\.sol \{ fill: #ffc93c; stroke: #c8752d;/);
+  assert.match(css, /\.rayo \{ stroke: #c8752d;/);
+  assert.match(css, /\.casa-panel \{ fill: #243f49;/); // redibujo 18 dic 2026: panel petróleo (estudio GPT)
+  assert.match(css, /\.casa-panel\.seleccionado \{[^}]*fill: #2e5563;/); // redibujo 18 dic 2026: seleccionado sin bloque naranja
+  assert.match(css, /\.casa-celda \{ stroke: #779098;/); // redibujo 18 dic 2026: celdas sutiles
+  assert.match(css, /\.ventana \{ fill: #cfdde2; stroke: #7a8a90;/); // redibujo 18 dic 2026: vidrio celeste suave
   assert.match(css, /\.resultado-enlace \{[^}]*color: var\(--marca-amarillo\);/);
   // Enlaces del resultado (panel oscuro): amarillo de marca, no azul
   // claro #93C5FD; el hover es ámbar claro, visible sobre grafito.
   assert.match(css, /\.resultado a \{ color: var\(--marca-amarillo\); \}/);
   assert.match(css, /\.resultado-enlace:hover \{ color: var\(--acento-calido-claro\); \}/);
-  // PERO en el aviso (fondo claro #fbf9f4) el amarillo daba 1,37:1
+  // PERO en el aviso (fondo claro #fef2f2) el amarillo daba 1,37:1
   // (Lighthouse color-contrast 0, auditoría técnica 10 dic 2026):
   // ahí manda el cobre del sistema de enlaces (6,37:1 / 10,21:1).
   assert.match(css, /\.resultado \.aviso \.resultado-enlace \{ color: var\(--link-text\); \}/);

@@ -537,8 +537,10 @@ test('D12d: los 8 enlaces Creators exactos, con precios verificados y sin tasas 
   // Sin URLs públicas de falabella.com (todo pasa por Creators) y sin
   // tasas ni montos de comisión publicados.
   assert.doesNotMatch(html, /www\.falabella\.com/);
-  assert.doesNotMatch(html, /[0-9]+%/);
-  assert.doesNotMatch(html, /10%|15%|6%|5%/);
+  // Los enlaces llevan texto codificado (%20): se mira solo lo visible.
+  const visible = html.replace(/href="[^"]*"/g, '');
+  assert.doesNotMatch(visible, /[0-9]+%/);
+  assert.doesNotMatch(visible, /10%|15%|6%|5%/);
   // CAMBIO 10 dic 2026 (NO PASA GPT): sin prometer que el aislamiento
   // basta para trabajar con tensión presente, y sin afirmar que estas
   // herramientas son las de los videos (sin verificar).

@@ -33,15 +33,22 @@ const puntos = [
       <p>Elige un punto. Te decimos qué señal mirar, qué no hacer y cuándo pedir una revisión.</p>
     </div>
     <div class="c3-cuerpo">
+      <div class="c3-marco">
       <div class="c3-visor" data-c3-visor>
         <img src="/img/casa-3d.webp" alt="" width="1200" height="760" loading="lazy" decoding="async" />
         <canvas aria-hidden="true"></canvas>
         {puntos.map((p) => <button type="button" class="c3-marca" data-c3-marca={p.id} tabindex="-1" aria-hidden="true"><span>{p.nombre}</span></button>)}
-        <div class="c3-controles">
-          <button type="button" data-c3-girar="-0.35" aria-label="Girar la casa a la derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
-          <button type="button" data-c3-girar="0.35" aria-label="Girar la casa a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+        <p class="c3-ayuda" aria-hidden="true"><span class="c3-mouse">Arrastra para girar. Haz clic y usa la rueda para acercar.</span><span class="c3-dedo">Desliza de lado para girar. Usa dos dedos para acercar.</span></p>
+      </div>
+      <div class="c3-controles" role="group" aria-label="Mover la casa">
+          <button type="button" data-c3-girar="-1" aria-label="Girar a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4.6 11a8 8 0 1 1-.6 4" /></svg></button>
+          <button type="button" data-c3-girar="1" aria-label="Girar a la derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M19.4 11a8 8 0 1 0 .6 4" /></svg></button>
+          <button type="button" data-c3-zoom="0.72" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+          <button type="button" data-c3-zoom="1.39" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+          <button type="button" data-c3-todo>Ver toda la casa</button>
           <button type="button" data-c3-luz aria-pressed="false">Cortar la luz</button>
-        </div>
+          <button type="button" data-c3-noche aria-pressed="false">Ver de noche</button>
+      </div>
       </div>
       <div class="c3-lado">
         <div class="c3-lista" role="group" aria-label="Puntos de la casa">
@@ -76,19 +83,29 @@ const puntos = [
       casa?.elegir(id);
     };
     botones.forEach((b) => b.addEventListener('click', () => elegir(b.dataset.c3Punto)));
-    raiz.querySelectorAll('[data-c3-girar]').forEach((b) => b.addEventListener('click', () => casa?.girar(Number(b.dataset.c3Girar))));
-    const luz = raiz.querySelector('[data-c3-luz]');
-    luz.addEventListener('click', () => {
-      const cortada = luz.getAttribute('aria-pressed') !== 'true';
-      luz.setAttribute('aria-pressed', String(cortada));
-      luz.textContent = cortada ? 'Dar la luz' : 'Cortar la luz';
-      casa?.energia(!cortada);
+    // Girar: un toque da un cuarto de vuelta corto; mantener apretado sigue girando.
+    raiz.querySelectorAll('[data-c3-girar]').forEach((b) => {
+      const lado = Number(b.dataset.c3Girar); let espera = 0, sostenido = false;
+      const parar = () => { clearTimeout(espera); if (sostenido) casa?.girando(0); };
+      b.addEventListener('pointerdown', () => { sostenido = false; espera = setTimeout(() => { sostenido = true; casa?.girando(lado); }, 220); });
+      ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach((n) => b.addEventListener(n, parar));
+      b.addEventListener('click', () => { if (!sostenido) casa?.girar(lado * 0.7); sostenido = false; });
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
     });
+    raiz.querySelectorAll('[data-c3-zoom]').forEach((b) => b.addEventListener('click', () => casa?.acercar(Number(b.dataset.c3Zoom))));
+    raiz.querySelector('[data-c3-todo]').addEventListener('click', () => casa?.elegir(null));
+    const alternar = (sel, encendido, apagado, hacer) => {
+      const b = raiz.querySelector(sel);
+      b.addEventListener('click', () => { const si = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(si)); b.textContent = si ? encendido : apagado; hacer(si); });
+    };
+    alternar('[data-c3-luz]', 'Dar la luz', 'Cortar la luz', (si) => casa?.luz(!si));
+    alternar('[data-c3-noche]', 'Ver de día', 'Ver de noche', (si) => casa?.noche(si));
     const cargar = async () => {
       try {
         const { montar } = await import('../scripts/casa3d.js');
         casa = montar(visor, elegir);
         visor.classList.add('lista');
+        raiz.classList.add('c3-viva');
       } catch { /* sin WebGL queda la imagen fija y la lista */ }
     };
     if (navigator.connection?.saveData || !('IntersectionObserver' in window)) return;

@@ -59,3 +59,22 @@ test('embudo: cuenta el WhatsApp y el teléfono de servicios', () => {
   assert.match(js, /'servicios'/);
   assert.match(leer('functions/api/embudo.js'), /'servicios'/);
 });
+
+test('contacto: un solo WhatsApp en todo el sitio y ningún enlace para llamar', () => {
+  for (const f of paginas()) {
+    const h = fs.readFileSync(f, 'utf8'); const r = path.relative(RAIZ, f);
+    assert.doesNotMatch(h, /href="tel:/, r);
+    assert.doesNotMatch(h, /40338277|4033 8277/, r);
+  }
+  for (const f of ['public/js/calculadora-ui.js', 'public/js/calculadora-solar-ui.js']) assert.match(leer(f), /wa\.me\/56944069154/);
+  assert.match(leer('dist/index.html'), /class="wa-flotante"/);
+});
+
+test('casa 3D: gira sin tope, acerca y aleja, y no atrapa el desplazamiento', () => {
+  const js = leer('src/scripts/casa3d.js');
+  assert.match(js, /girar\(q\) \{ f\.giro \+= q;/);
+  assert.match(js, /if \(!activo && !ev\.ctrlKey\) return;/);
+  assert.match(js, /prefers-reduced-motion/);
+  const c = leer('src/components/Casa3D.astro');
+  for (const n of ['Acercar', 'Alejar', 'Girar a la izquierda', 'Girar a la derecha', 'Ver toda la casa', 'Ver de noche']) assert.ok(c.includes(n), n);
+});

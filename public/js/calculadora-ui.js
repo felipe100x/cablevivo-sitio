@@ -1433,7 +1433,7 @@
 
     // Mensaje para enviar el resultado al instalador (correo y
     // WhatsApp comparten el mismo texto: resultado, datos pendientes y
-    // síntoma). Ronda 2, ítem 12: el WhatsApp usa wa.me/56940338277 con
+    // síntoma). Ronda 2, ítem 12: el WhatsApp usa wa.me/56944069154 con
     // el texto prellenado; el correo ya existía (auditoría 7 dic 2026).
     function lineasMensajeCaida(d) {
       const pendientes = [];
@@ -1487,7 +1487,7 @@
     }
 
     // Botón «Enviar por WhatsApp» (ronda 2, ítem 12): mismo mensaje que
-    // el correo, al WhatsApp del instalador (+56 9 4033 8277).
+    // el correo, al WhatsApp del instalador (+56 9 4406 9154).
     const btnWhatsapp = $('calc-whatsapp');
     if (btnWhatsapp) {
       btnWhatsapp.addEventListener('click', () => {
@@ -1498,7 +1498,7 @@
         }
         const d = ultimoDatos;
         const texto = lineasMensajeCaida(d).join('\n');
-        window.open('https://wa.me/56940338277?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+        window.open('https://wa.me/56944069154?text=' + encodeURIComponent(texto), '_blank', 'noopener');
       });
     }
 

@@ -833,32 +833,32 @@
   /* Paleta dibujos v3 (consenso 2–0, 5 dic 2026): tablero frontal
      abierto con riel DIN, cable de cubierta única grafito, bomba
      centrífuga lateral con voluta. Sin caras isométricas ni LED suelto. */
-  .tablero-puerta { fill: #4d5d75; stroke: #0b1f3a; stroke-width: 2; }
-  .tablero-cuerpo { fill: #20385a; stroke: #0b1f3a; stroke-width: 2.5; }
-  .tablero-interior { fill: #e6dfd0; stroke: #6b7688; stroke-width: 1.5; }
-  .tablero-riel { fill: #6b7688; }
-  .tablero-modulo { fill: #fbf9f4; stroke: #33445e; stroke-width: 1.5; }
-  .tablero-palanca { stroke: #33445e; stroke-width: 3; stroke-linecap: round; }
-  .tablero-palanca-fina { stroke: #33445e; stroke-width: 2.5; stroke-linecap: round; }
-  .tablero-test { fill: #d4a017; stroke: #6b4f00; stroke-width: 1; }
-  .tablero-hilo-cafe { stroke: #6b4f00; stroke-width: 2.5; fill: none; }
-  .tablero-hilo-cobre { stroke: #d4a017; stroke-width: 2.5; fill: none; }
-  .tablero-hilo-tierra { stroke: #6b4f00; stroke-width: 2.5; fill: none; }
-  .tablero-barra { fill: #d4a017; stroke: #6b4f00; stroke-width: 1; }
-  .tablero-tornillo { fill: #6b4f00; }
-  .bomba-base { fill: #33445e; stroke: #0b1f3a; stroke-width: 1.5; }
-  .bomba-pata { fill: #33445e; }
-  .bomba-perno { fill: #0b1f3a; }
-  .bomba-tapa-ventilador { fill: #33445e; stroke: #33445e; stroke-width: 2; }
-  .bomba-motor { fill: #33445e; stroke: #33445e; stroke-width: 2; }
-  .bomba-aleta { stroke: #33445e; stroke-width: 2; }
-  .bomba-caja-bornes { fill: #33445e; stroke: #0b1f3a; stroke-width: 1.5; }
-  .bomba-acople { fill: #33445e; }
-  .bomba-voluta { fill: #d4a017; stroke: #6b4f00; stroke-width: 2.5; }
-  .bomba-buje { fill: #6b4f00; stroke: #6b4f00; stroke-width: 2; }
-  .bomba-eje { fill: #e6dfd0; }
-  .bomba-tubo { fill: #6b7688; stroke: #33445e; stroke-width: 1.5; }
-  .bomba-brida { fill: #33445e; stroke: #33445e; stroke-width: 1.5; }
+  .tablero-puerta { fill: #7a8a90; stroke: #26282b; stroke-width: 2; }
+  .tablero-cuerpo { fill: #2c454e; stroke: #0b1f3a; stroke-width: 2.5; }
+  .tablero-interior { fill: #e7e2d9; stroke: #a39a8f; stroke-width: 1.5; }
+  .tablero-riel { fill: #a39a8f; }
+  .tablero-modulo { fill: #faf8f3; stroke: #3d3a36; stroke-width: 1.5; }
+  .tablero-palanca { stroke: #3d3a36; stroke-width: 3; stroke-linecap: round; }
+  .tablero-palanca-fina { stroke: #3d3a36; stroke-width: 2.5; stroke-linecap: round; }
+  .tablero-test { fill: #ffc93c; stroke: #92400e; stroke-width: 1; }
+  .tablero-hilo-cafe { stroke: #92400e; stroke-width: 2.5; fill: none; }
+  .tablero-hilo-cobre { stroke: #c8752d; stroke-width: 2.5; fill: none; }
+  .tablero-hilo-tierra { stroke: #65a30d; stroke-width: 2.5; fill: none; }
+  .tablero-barra { fill: #d97706; stroke: #b45309; stroke-width: 1; }
+  .tablero-tornillo { fill: #92400e; }
+  .bomba-base { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
+  .bomba-pata { fill: #57534e; }
+  .bomba-perno { fill: #26282b; }
+  .bomba-tapa-ventilador { fill: #57534e; stroke: #57534e; stroke-width: 2; }
+  .bomba-motor { fill: #596667; stroke: #43514f; stroke-width: 2; }
+  .bomba-aleta { stroke: #57534e; stroke-width: 2; }
+  .bomba-caja-bornes { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
+  .bomba-acople { fill: #57534e; }
+  .bomba-voluta { fill: #b85f3c; stroke: #8a4d12; stroke-width: 2.5; }
+  .bomba-buje { fill: #8a4d12; stroke: #5c341e; stroke-width: 2; }
+  .bomba-eje { fill: #e7e2d9; }
+  .bomba-tubo { fill: #a39a8f; stroke: #6b665f; stroke-width: 1.5; }
+  .bomba-brida { fill: #6b665f; stroke: #57534e; stroke-width: 1.5; }
   .diagrama-cable { stroke: #20385a; stroke-width: 13; fill: none; stroke-linecap: round; }
   .diagrama-cable-brillo { stroke: #b9c0c9; stroke-width: 2.5; fill: none; stroke-linecap: round; opacity: 0.9; }
   /* Flujo de corriente (sondeo §3 cambio 5, skill iart-svg-animation):
@@ -1015,44 +1015,44 @@
   /* Paleta casa solar v3 (consenso 2–0; 9 dic 2026, paleta final sin
      azul): muros #E6DCC4, techo teja #D4A017, paneles grafito #0B1F3A
      con celdas amarillas #D4A017, ventanas gris claro #E6DFD0. */
-  .casa-suelo { fill: #e6dfd0; }
+  .casa-suelo { fill: #dfe8d8; }
   .casa-sombra { fill: #0b1f3a; opacity: 0.13; }
-  .casa-sendero { fill: #e6dcc4; }
-  .sol-halo { fill: #d4a017; opacity: 0.22; }
-  .arbusto { fill: #6b7688; }
-  .arbusto-claro { fill: #6b7688; }
-  .ventana-marco { stroke: #4d5d75; stroke-width: 2; }
-  .ventana-antepecho { fill: #d4a017; }
-  .puerta-marco { fill: #e6dcc4; stroke: #d4a017; stroke-width: 1.5; }
-  .puerta-panel { fill: none; stroke: #6b4f00; stroke-width: 1.5; opacity: 0.55; }
-  .puerta-peldano { fill: #d4a017; }
-  .diagrama-suelo-banda { fill: #e6dfd0; }
-  .bomba-voluta-interior { fill: none; stroke: #6b4f00; stroke-width: 2; opacity: 0.6; }
-  .suelo-linea { stroke: #33445e; stroke-width: 2; }
-  .muro { fill: #e6dcc4; stroke: #d4a017; stroke-width: 2; }
-  .muro-lado { fill: #e6dcc4; stroke: #d4a017; stroke-width: 2; }
-  .gablete { fill: #e6dcc4; stroke: #d4a017; stroke-width: 2; }
-  .techo { fill: url(#casa-techo-luz); stroke: #6b4f00; stroke-width: 2; }
-  .techo-lado { fill: #6b4f00; stroke: #6b4f00; stroke-width: 2; }
-  .cumbrera { stroke: #6b4f00; stroke-width: 3; fill: none; }
-  .alero { stroke: #6b4f00; stroke-width: 3; fill: none; }
-  .teja { stroke: #6b4f00; stroke-width: 1; opacity: 0.5; fill: none; }
-  .chimenea { fill: #d4a017; stroke: #6b4f00; stroke-width: 1.5; }
-  .chimenea-tapa { fill: #6b4f00; }
-  .puerta { fill: #6b4f00; stroke: #6b4f00; stroke-width: 1.5; }
-  .pomo { fill: #e6dfd0; }
-  .ventana { fill: #d5cdbb; stroke: #4d5d75; stroke-width: 2; }
+  .casa-sendero { fill: #ddd2bd; }
+  .sol-halo { fill: #ffc93c; opacity: 0.22; }
+  .arbusto { fill: #7d9b76; }
+  .arbusto-claro { fill: #93b18a; }
+  .ventana-marco { stroke: #7a8a90; stroke-width: 2; }
+  .ventana-antepecho { fill: #c9b79a; }
+  .puerta-marco { fill: #e3d2b4; stroke: #c9b79a; stroke-width: 1.5; }
+  .puerta-panel { fill: none; stroke: #5c341e; stroke-width: 1.5; opacity: 0.55; }
+  .puerta-peldano { fill: #c9b79a; }
+  .diagrama-suelo-banda { fill: #e2e8dc; }
+  .bomba-voluta-interior { fill: none; stroke: #8a4d12; stroke-width: 2; opacity: 0.6; }
+  .suelo-linea { stroke: #57534e; stroke-width: 2; }
+  .muro { fill: #efe6d5; stroke: #c9b79a; stroke-width: 2; }
+  .muro-lado { fill: #e3d2b4; stroke: #c9b79a; stroke-width: 2; }
+  .gablete { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
+  .techo { fill: url(#casa-techo-luz); stroke: #7c4527; stroke-width: 2; }
+  .techo-lado { fill: #80513f; stroke: #7c4527; stroke-width: 2; }
+  .cumbrera { stroke: #5c341e; stroke-width: 3; fill: none; }
+  .alero { stroke: #5c341e; stroke-width: 3; fill: none; }
+  .teja { stroke: #7c4527; stroke-width: 1; opacity: 0.5; fill: none; }
+  .chimenea { fill: #9a5b3d; stroke: #7c4527; stroke-width: 1.5; }
+  .chimenea-tapa { fill: #7c4527; }
+  .puerta { fill: #7c4527; stroke: #5c341e; stroke-width: 1.5; }
+  .pomo { fill: #e7e2d9; }
+  .ventana { fill: #cfdde2; stroke: #7a8a90; stroke-width: 2; }
   .reflejo { stroke: #ffffff; stroke-width: 2; opacity: 0.6; }
-  .bateria { fill: #fbf9f4; stroke: #33445e; stroke-width: 2; }
-  .borne { fill: #33445e; }
-  .borne-simbolo { font-size: 16px; font-weight: 700; fill: #33445e; }
-  .bateria-simbolo-largo { stroke: #33445e; stroke-width: 2; }
-  .bateria-simbolo-corto { stroke: #33445e; stroke-width: 5; }
-  .inversor { fill: #33445e; stroke: #0b1f3a; stroke-width: 1.5; }
-  .inversor-simbolo { fill: #d4a017; font-size: 20px; font-weight: 700; }
-  .cable-bateria { stroke: #33445e; stroke-width: 2.5; fill: none; }
-  .sol { fill: #d4a017; stroke: #d4a017; stroke-width: 2; }
-  .rayo { stroke: #d4a017; stroke-width: 2; stroke-linecap: round; }
+  .bateria { fill: #faf8f3; stroke: #3d3a36; stroke-width: 2; }
+  .borne { fill: #3d3a36; }
+  .borne-simbolo { font-size: 16px; font-weight: 700; fill: #3d3a36; }
+  .bateria-simbolo-largo { stroke: #3d3a36; stroke-width: 2; }
+  .bateria-simbolo-corto { stroke: #3d3a36; stroke-width: 5; }
+  .inversor { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
+  .inversor-simbolo { fill: #ffc93c; font-size: 20px; font-weight: 700; }
+  .cable-bateria { stroke: #3d3a36; stroke-width: 2.5; fill: none; }
+  .sol { fill: #ffc93c; stroke: #c8752d; stroke-width: 2; }
+  .rayo { stroke: #c8752d; stroke-width: 2; stroke-linecap: round; }
   .brujula { stroke: #0b1f3a; stroke-width: 3; fill: none; }
   /* Rótulos con llamada externa (ronda v4-opt, D5, 6 dic 2026): fuera de
      encima de los iconos, con línea guía fina (.etiqueta-guia) al
@@ -1060,10 +1060,10 @@
      muro lateral (x=404, y=384). Antes iban bajo los iconos a 16 px con
      2,7 px de hueco entre bboxes e ilegibles a 390 px. */
   .etiqueta-dibujo-chica { font-size: 16px; }
-  .etiqueta-guia { stroke: #33445e; stroke-width: 1.5; fill: none; }
-  .casa-panel { fill: #20385a; stroke: #0b1f3a; stroke-width: 1.5; cursor: pointer; }
+  .etiqueta-guia { stroke: #3d3a36; stroke-width: 1.5; fill: none; }
+  .casa-panel { fill: #243f49; stroke: #12262e; stroke-width: 1.5; cursor: pointer; }
   .casa-panel:hover, .casa-panel:focus, .casa-panel:focus-visible { stroke: var(--marca-amarillo); stroke-width: 3; }
-  .casa-panel.seleccionado { stroke: #d4a017; stroke-width: 3; fill: #20385a; }
+  .casa-panel.seleccionado { stroke: #d99a20; stroke-width: 3; fill: #2e5563; }
   /* Bug 5 dic 2026: igual que en .diagrama-parte, el outline rectangular
      sobre el <polygon> dibujaba un cuadro fuera de las formas del panel.
      El foco sigue visible por el borde amarillo + el relleno cobre
@@ -1072,7 +1072,7 @@
      que Chromium dibujaba su outline por defecto (auto 5px) sobre el
      panel clicado; la regla es :focus (cubre ratón y teclado). */
   .casa-panel:focus { outline: none; }
-  .casa-celda { stroke: #4d5d75; stroke-width: 1; fill: none; pointer-events: none; }
+  .casa-celda { stroke: #779098; stroke-width: 1; fill: none; pointer-events: none; }
   .ficha-detalle { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 1rem; }
   .ficha-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
   .solar-advertencias { margin: 0.75rem 0 0; padding-left: 1.25rem; }

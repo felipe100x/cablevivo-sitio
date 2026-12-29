@@ -120,7 +120,6 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         <a href="/herramientas-que-recomiendo/" {...actual('/herramientas-que-recomiendo/')} class="nav-solo-movil">Herramientas que recomiendo</a>
       </nav>
       <Buscador />
-      <a class="cabecera-tel" href="tel:+56944069154">+56 9 4406 9154</a>
       <a class="cabecera-cta" href="/servicios-electricos/#cot">Cotiza tu visita</a>
     </header>
     <main id="contenido" class={ancha ? 'main-ancha' : undefined}>
@@ -129,7 +128,7 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
     <footer class="site-footer">
       <div class="footer-marca">
         <a href="/"><img src="/favicon.svg" alt="" width="28" height="28" />CABLE VIVO</a>
-        <p>Electricidad para condominios, empresas y hogares. <a href="tel:+56944069154">+56 9 4406 9154</a> <a href="mailto:contacto@cablevivo.cl">contacto@cablevivo.cl</a></p>
+        <p>Electricidad para condominios, empresas y hogares. <a href="https://wa.me/56944069154?text=Hola%20Felipe%2C%20quiero%20cotizar%20una%20visita.">WhatsApp +56 9 4406 9154</a> <a href="mailto:contacto@cablevivo.cl">contacto@cablevivo.cl</a></p>
       </div>
       <div class="footer-grid">
         <nav aria-label="Pie de página">
@@ -197,6 +196,12 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
       </div>
     </footer>
     {!sinSol && <ChatSol pagina={ruta} />}
+    <!-- WhatsApp (29 dic 2026): Felipe no atiende llamadas; todo contacto
+         directo va por aquí. El mensaje dice desde qué página escriben. -->
+    <a class="wa-flotante" href={`https://wa.me/56944069154?text=${encodeURIComponent(`Hola Felipe, vengo de la página «${title.replace(' | CABLE VIVO', '')}» y quiero hacerte una consulta.`)}`}>
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" /><path d="M8.500 11h7M8.500 14h4.500" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" /></svg>
+      <span>WhatsApp</span>
+    </a>
     <button type="button" class="volver-arriba" id="volver-arriba" aria-label="Volver arriba">↑ Arriba</button>
     <script>
       // Volver arriba (frente 1, P3-4, 8 dic 2026): aparece al bajar

@@ -193,17 +193,17 @@ test('R2-11cdf: generación y presupuesto se distinguen; el pie del banco llega 
 
 // ---------- Ítems 11e/12: correo y WhatsApp; resumen fuera del resultado; precio $0 ----------
 
-test('R2-11e/12: botones de correo y WhatsApp (solar y caída) con wa.me/56940338277', () => {
+test('R2-11e/12: botones de correo y WhatsApp (solar y caída) con wa.me/56944069154', () => {
   const htmlCaida = leer(CALC);
   assert.match(htmlCaida, /id="calc-whatsapp">Enviar por WhatsApp<\/button>/);
   const htmlSolar = leer(SOLAR);
   assert.match(htmlSolar, /id="solar-correo">Enviar por correo a contacto@cablevivo\.cl<\/button>/);
   assert.match(htmlSolar, /id="solar-whatsapp">Enviar por WhatsApp<\/button>/);
   const uiCaida = leerSrc('public/js/calculadora-ui.js');
-  assert.match(uiCaida, /https:\/\/wa\.me\/56940338277\?text=/);
+  assert.match(uiCaida, /https:\/\/wa\.me\/56944069154\?text=/);
   assert.match(uiCaida, /mailto:contacto@cablevivo\.cl/);
   const uiSolar = leerSrc('public/js/calculadora-solar-ui.js');
-  assert.match(uiSolar, /https:\/\/wa\.me\/56940338277\?text=/);
+  assert.match(uiSolar, /https:\/\/wa\.me\/56944069154\?text=/);
   assert.match(uiSolar, /mailto:contacto@cablevivo\.cl/);
 });
 
