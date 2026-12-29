@@ -95,7 +95,7 @@ export const SERVICIOS: Servicio[] = [
       ],
     },
     secciones: [
-      { h: 'Tres cosas que casi nadie te dice', l: ['El trámite en la SEC no tiene costo. Lo que pagas es el trabajo del instalador: revisar, medir, corregir, dibujar los planos y responder por la firma.', 'El TE1 no vence. Pero si después cambias o amplías la instalación, esa parte se declara de nuevo.', 'La SEC no manda a alguien a aprobar tu casa. El instalador declara que cumple y asume la responsabilidad. Si alguien te ofrece el certificado sin ir a ver, desconfía.'] },
+      { h: 'Tres cosas que casi nadie te dice', l: ['El trámite en la SEC no tiene costo. Lo que pagas es el trabajo del instalador: revisar, medir, corregir, dibujar los planos y responder por la firma.', 'El TE1 no vence. Pero si después cambias o amplías la instalación, esa parte se declara de nuevo.', 'El TE1 no es una visita de la SEC. El instalador declara que la instalación cumple y asume la responsabilidad; la SEC puede fiscalizar después. Si alguien te ofrece el certificado sin ir a ver, desconfía.'] },
       { h: 'Cómo lo hacemos', pasos: ['Revisamos la instalación completa y medimos: aislación, protecciones y puesta a tierra, entre otras pruebas.', 'Te entregamos por escrito lo que no cumple y cuánto cuesta corregirlo.', 'Se corrige. Si ya cumple, pasamos directo al paso siguiente.', 'Preparamos los documentos y declaramos en el sistema de la SEC.', 'Cuando queda inscrita, te mandamos el certificado.'] },
       { h: 'Cuánto demora', p: ['La SEC informa un plazo de respuesta de 10 días hábiles para esta declaración. El tiempo total depende de cuánto haya que corregir antes, y eso se sabe después de la visita.'] },
     ],
