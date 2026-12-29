@@ -26,5 +26,5 @@ test('piloto diferencial: detalle y respaldo plegados, texto conservado', () => 
 
 test('piloto diferencial: autor plegado solo en esta guía y SW v11', () => {
   assert.match(slug, /diferencial-salta-cuando-llueve' \? \(/);
-  assert.match(sw, /cv-pwa-v19-2026-12-29/);
+  assert.match(sw, /cv-pwa-v20-2026-12-29/);
 });
