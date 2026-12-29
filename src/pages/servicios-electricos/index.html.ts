@@ -11,7 +11,7 @@ export const GET: APIRoute = () => {
   const cf = token
     ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token, send: { to: '/cdn-cgi/rum' } })}'></script>`
     : '';
-  const medicion = `${cf}<script defer src="/js/utm.js"></script><script defer src="/js/embudo.js"></script></body>`;
+  const medicion = `<script>window.__cfBeacon={send:{to:'/cdn-cgi/rum'}}</script>${cf}<script defer src="/js/utm.js"></script><script defer src="/js/embudo.js"></script></body>`;
   // Fotos propias: si está public/fotos/<nombre>, reemplaza su espacio.
   const conFotos = pagina.replace(/<div data-foto="([\w-]+)" data-alt="([^"]*)"([^>]*)>[^<]*<\/div>/g, (hueco, nombre, alt, resto) => {
     const archivo = ['webp', 'jpg', 'png'].map((e) => `${nombre}.${e}`).find((a) => fs.existsSync(`public/fotos/${a}`));

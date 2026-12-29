@@ -41,6 +41,9 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
   en Layout.astro; sin librerías. -->
 <link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="manifest" href="/manifest.webmanifest" />
+<!-- Cloudflare Pages inyecta su propia etiqueta sin destino: esta línea
+  se lo indica (la dirección externa respondía 404 sin CORS). -->
+<script is:inline>window.__cfBeacon = { send: { to: '/cdn-cgi/rum' } };</script>
 {cfAnalyticsToken && (
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken, send: { to: '/cdn-cgi/rum' } })}></script>
 )}

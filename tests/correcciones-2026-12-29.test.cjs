@@ -30,8 +30,7 @@ test('X4: privacidad cubre las solicitudes por WhatsApp y correo', () => {
   for (const x of [/Cuando pides una cotización/, /Globalservices SpA/, /Zoho Mail/, /Meta/]) assert.match(p, x);
 });
 test('X5: la medición va a la ruta propia (la externa respondía 404 y ensuciaba la consola)', () => {
-  assert.match(leer('src/components/BaseHead.astro'), /send: \{ to: '\/cdn-cgi\/rum' \}/);
-  assert.match(leer('src/pages/servicios-electricos/index.html.ts'), /send: \{ to: '\/cdn-cgi\/rum' \}/);
+  for (const p of ['dist/index.html', 'dist/sobre/index.html', 'dist/servicios-electricos/index.html']) assert.match(leer(p), /window\.__cfBeacon\s*=\s*\{\s*send:\s*\{\s*to:\s*'\/cdn-cgi\/rum'/, p);
 });
 test('X6: hay espacio para la foto de Felipe y para tres trabajos', () => {
   const s = leer('dist/servicios-electricos/index.html');
