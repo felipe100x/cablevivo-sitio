@@ -36,47 +36,47 @@ test('D9-1: paleta final sin azul — ningún valor azul/naranja en el CSS vivo'
 
 test('D9-2: tokens de la paleta final — hover cobre oscuro, foco cobre, acento cobre', () => {
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /--link: #5c341e;/);
-  assert.match(css, /--focus: #c8752d;/);
-  assert.match(css, /--acento-cobre: #c8752d;/);
-  assert.match(css, /--link-text: #8a4d12;/);
+  assert.match(css, /--link: #6b4f00;/);
+  assert.match(css, /--focus: #d4a017;/);
+  assert.match(css, /--acento-cobre: #d4a017;/);
+  assert.match(css, /--link-text: #6b4f00;/);
   const tokens = leerSrc('src/styles/tokens.md');
   assert.match(tokens, /Paleta final \(decisión de diseño del equipo, 9 dic 2026\)/);
-  assert.match(tokens, /`--link` \| `#5C341E`/);
-  assert.match(tokens, /`--focus` \| `#C8752D`/);
+  assert.match(tokens, /`--link` \| `#6B4F00`/);
+  assert.match(tokens, /`--focus` \| `#D4A017`/);
 });
 
 test('D9-3: diagramas en paleta de marca — hilos y voluta cobre, paneles grafito con celdas amarillas, ventanas gris claro', () => {
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /\.tablero-hilo-cobre \{ stroke: #c8752d;/);
+  assert.match(css, /\.tablero-hilo-cobre \{ stroke: #d4a017;/);
   assert.doesNotMatch(css, /\.tablero-hilo-azul/);
-  assert.match(css, /\.bomba-voluta \{ fill: #b85f3c; stroke: #8a4d12;/); // redibujo 18 dic 2026: cobre sobrio, paleta anterior derogada por Felipe
-  assert.match(css, /\.diagrama-popover \{[^}]*border: 2px solid #c8752d;/);
-  assert.match(css, /\.sol \{ fill: #ffd400; stroke: #c8752d;/);
-  assert.match(css, /\.rayo \{ stroke: #c8752d;/);
-  assert.match(css, /\.casa-panel \{ fill: #243f49;/); // redibujo 18 dic 2026: panel petróleo (estudio GPT)
-  assert.match(css, /\.casa-panel\.seleccionado \{[^}]*fill: #2e5563;/); // redibujo 18 dic 2026: seleccionado sin bloque naranja
-  assert.match(css, /\.casa-celda \{ stroke: #779098;/); // redibujo 18 dic 2026: celdas sutiles
-  assert.match(css, /\.ventana \{ fill: #cfdde2; stroke: #7a8a90;/); // redibujo 18 dic 2026: vidrio celeste suave
+  assert.match(css, /\.bomba-voluta \{ fill: #d4a017; stroke: #6b4f00;/); // redibujo 18 dic 2026: cobre sobrio, paleta anterior derogada por Felipe
+  assert.match(css, /\.diagrama-popover \{[^}]*border: 2px solid #d4a017;/);
+  assert.match(css, /\.sol \{ fill: #d4a017; stroke: #d4a017;/);
+  assert.match(css, /\.rayo \{ stroke: #d4a017;/);
+  assert.match(css, /\.casa-panel \{ fill: #20385a;/); // redibujo 18 dic 2026: panel petróleo (estudio GPT)
+  assert.match(css, /\.casa-panel\.seleccionado \{[^}]*fill: #20385a;/); // redibujo 18 dic 2026: seleccionado sin bloque naranja
+  assert.match(css, /\.casa-celda \{ stroke: #4d5d75;/); // redibujo 18 dic 2026: celdas sutiles
+  assert.match(css, /\.ventana \{ fill: #d5cdbb; stroke: #4d5d75;/); // redibujo 18 dic 2026: vidrio celeste suave
   assert.match(css, /\.resultado-enlace \{[^}]*color: var\(--marca-amarillo\);/);
   // Enlaces del resultado (panel oscuro): amarillo de marca, no azul
   // claro #93C5FD; el hover es ámbar claro, visible sobre grafito.
   assert.match(css, /\.resultado a \{ color: var\(--marca-amarillo\); \}/);
   assert.match(css, /\.resultado-enlace:hover \{ color: var\(--acento-calido-claro\); \}/);
-  // PERO en el aviso (fondo claro #fef2f2) el amarillo daba 1,37:1
+  // PERO en el aviso (fondo claro #fbf9f4) el amarillo daba 1,37:1
   // (Lighthouse color-contrast 0, auditoría técnica 10 dic 2026):
   // ahí manda el cobre del sistema de enlaces (6,37:1 / 10,21:1).
   assert.match(css, /\.resultado \.aviso \.resultado-enlace \{ color: var\(--link-text\); \}/);
   assert.match(css, /\.resultado \.aviso \.resultado-enlace:hover \{ color: var\(--link\); \}/);
   assert.doesNotMatch(css, /#93c5fd/i);
   // Foco cobre en el halo de las partes del diagrama (antes azul).
-  assert.match(css, /drop-shadow\(0 0 6px rgba\(200, 117, 45, 0\.55\)\)/);
+  assert.match(css, /drop-shadow\(0 0 6px rgba\(212, 160, 23, 0\.55\)\)/);
   // Gráfico junio vs. enero del artículo solar: barras grafito, línea cobre.
   const solar = leerSrc('src/content/articulos/energia-solar/cuantos-paneles-solares-necesito-para-una-casa.mdx');
   // Relieve 18 dic 2026: gradiente petróleo en vez de grafito plano.
   assert.match(solar, /<rect x="150" y="243\.6" width="110" height="36\.4" fill="url\(#barra-solar\)" \/>/);
   assert.match(solar, /<rect x="380" y="198\.9" width="110" height="81\.1" fill="url\(#barra-solar\)" \/>/);
-  assert.match(solar, /<line x1="48" y1="40" x2="608" y2="40" stroke="#c8752d"/);
+  assert.match(solar, /<line x1="48" y1="40" x2="608" y2="40" stroke="#d4a017"/);
   assert.doesNotMatch(solar, /#1d4ed8|#ea580c/i);
 });
 
@@ -158,9 +158,6 @@ test('D9-7: SVG estáticos de public/img/ en paleta final (sin azul ni naranja)'
   assert.match(casa, /viewBox="0 0 320 140" width="320" height="140"/);
   assert.match(casa, /linearGradient id="panel"/);
   assert.doesNotMatch(casa, /#ea580c|seleccionado/i);
-  // Los SVG estáticos son los que se sirven en la home y /calculadoras/.
-  assert.match(leer('index.html'), /\/img\/diagrama-caida\.svg/);
-  assert.match(leer('index.html'), /\/img\/casa-solar\.svg/);
 });
 
 // D9-8 (misma corrección): la hoja XSL del feed RSS también es una vista
@@ -170,6 +167,6 @@ test('D9-7: SVG estáticos de public/img/ en paleta final (sin azul ni naranja)'
 test('D9-8: hoja XSL del RSS en paleta final (sin azul ni naranja)', () => {
   const xsl = leerSrc('public/rss.xsl');
   assert.doesNotMatch(xsl, /#1d4ed8|#ea580c/i);
-  assert.match(xsl, /h1 \{ border-left: 4px solid #c8752d;/);
-  assert.match(xsl, /a \{ color: #5c341e; \}/);
+  assert.match(xsl, /h1 \{ border-left: 4px solid #d4a017;/);
+  assert.match(xsl, /a \{ color: #6b4f00; \}/);
 });

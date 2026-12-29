@@ -153,7 +153,7 @@ test('D1b: el §2 solar publicado no cambió ni una palabra (md5)', () => {
 
 test('D2: home tiene desplegable Guías con solo páginas publicadas', () => {
   const html = leer('index.html');
-  assert.match(html, /<details class="nav-grupo">/);
+  assert.match(html, /<details class="nav-grupo" name="menu-principal">/);
   assert.match(html, /<summary[^>]*>\s*Guías/);
   assert.match(html, /href="\/guias\/"/);
   assert.match(html, /href="\/guias\/fallas\/"/);
@@ -167,7 +167,7 @@ test('D3: aria-current="page" marca la página exacta (Sobre y Fallas)', () => {
   const sobre = leer('sobre/index.html');
   assert.match(sobre, /<a href="\/sobre\/" aria-current="page">Sobre<\/a>/);
   const fallas = leer('guias/fallas/index.html');
-  assert.match(fallas, /<a href="\/guias\/fallas\/" aria-current="page">Fallas<\/a>/);
+  assert.match(fallas, /<a href="\/guias\/fallas\/" aria-current="page">[\s\S]*?<strong>Fallas<\/strong>/);
   const home = leer('index.html');
   assert.doesNotMatch(home, /aria-current="page"/);
 });
@@ -463,7 +463,7 @@ test('D12b: navegación — header, footer, mapa y aria-current en la propia pá
   const mapa = leer('mapa-del-sitio/index.html');
   assert.match(mapa, /<a href="\/herramientas-que-recomiendo\/">Herramientas que recomiendo<\/a>/);
   const html = leer(HERR);
-  assert.match(html, /<a href="\/herramientas-que-recomiendo\/" aria-current="page">Herramientas que recomiendo<\/a>/);
+  assert.match(html, /<a href="\/herramientas-que-recomiendo\/" aria-current="page"[^>]*>Herramientas que recomiendo<\/a>/);
   assert.match(html, /aria-label="Migas de pan"/);
   assert.match(html, /"@type":"BreadcrumbList"/);
   // Sitemap generado por Astro: la página entra sola.

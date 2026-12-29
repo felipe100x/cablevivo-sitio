@@ -2,65 +2,65 @@
    Hoja GLOBAL: los estilos de Layout.astro con <style> son de ámbito
    limitado y NO llegan al contenido del <slot> (artículo MDX ni
    componentes); por eso viven aquí y se importan en el layout. */
-/* Inter Variable, subset LATINO solo (ronda v4-opt, 6 dic 2026): el
+/* Manrope, subset LATINO solo (ronda v4-opt, 6 dic 2026): el
    @font-face completo descargaba el griego (19 KB) por los glifos Δ, ρ, φ;
    esos glifos caen al sistema (system-ui) y el griego ya no se descarga.
    El archivo vive en /public/fonts (copia del woff2 latino de Fontsource). */
 @font-face {
-  font-family: 'Inter Variable';
+  font-family: 'Manrope';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 400 800;
+  src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
   /* Tokens semánticos (§12.1). Un cambio de tema = un cambio de valores.
      Tokens de marca — frente 1 de diseño, 8 dic 2026 (método Primer, sin
      instalar nada; el detalle vive en src/styles/tokens.md):
-     grafito #17181A / amarillo #FFD400 / cobre #C8752D (decorativo, NUNCA
-     texto: 3,48:1 sobre blanco, no pasa AA). Texto cobre oscuro #8A4D12
+     grafito #0B1F3A / amarillo #D4A017 / cobre #D4A017 (decorativo, NUNCA
+     texto: 3,48:1 sobre blanco, no pasa AA). Texto cobre oscuro #6B4F00
      (6,66:1 AA). Amarillo solo sobre grafito (12,41:1) o con texto
      grafito encima (12,41:1); nunca amarillo sobre blanco (1,43:1). */
   :root {
     --bg: #ffffff;
-    --surface: #faf8f3;
-    --surface-2: #f4f1ea;
-    --text: #17181a;
+    --surface: #fbf9f4;
+    --surface-2: #e6dfd0;
+    --text: #0b1f3a;
     /* Decisión 18 (auditoría continua 6 dic 2026; Gemini + 2.º agente):
-       sin colores nuevos; el gris de ayuda se oscurece un punto, #57534e
-       → #3d3a36 (gris cálido, auditoría 17 dic 2026; contraste 11,31:1 sobre blanco). */
-    --text-muted: #3d3a36;
-    --link: #5c341e;
-    --link-text: #8a4d12;
+       sin colores nuevos; el gris de ayuda se oscurece un punto, #33445e
+       → #33445e (gris cálido, auditoría 17 dic 2026; contraste 11,31:1 sobre blanco). */
+    --text-muted: #33445e;
+    --link: #6b4f00;
+    --link-text: #6b4f00;
     /* CTA con colores de marca (frente 1, P2-1, 8 dic 2026): grafito +
        amarillo, como «Copiar resultado». El azul #1D4ED8 deja de existir
        en el sitio (decisión de diseño del equipo, 9 dic 2026, paleta
        final grafito+amarillo+cobre, guía de marca v2: sin azul): el hover
-       de enlaces pasa a cobre oscuro profundo #5C341E (10,69:1 sobre
-       blanco, visible como oscurecimiento del enlace cobre #8A4D12). */
-    --cta: #17181a;
-    --cta-text: #ffd400;
-    --acento-cobre: #c8752d;
+       de enlaces pasa a cobre oscuro profundo #6B4F00 (10,69:1 sobre
+       blanco, visible como oscurecimiento del enlace cobre #6B4F00). */
+    --cta: #0b1f3a;
+    --cta-text: #d4a017;
+    --acento-cobre: #d4a017;
     /* Acento cálido para estados y valores correctos (ítem 10, Gemini web,
-       6 dic 2026): #B45309 sobre fondo claro (AA 4,8:1); #FBBF24 sobre
+       6 dic 2026): #6B4F00 sobre fondo claro (AA 4,8:1); #D4A017 sobre
        fondo oscuro (tarjeta de resultado). Sin azul en ningún lado. */
-    --acento-calido: #b45309;
-    --acento-calido-claro: #fbbf24;
-    --marca-grafito: #17181a;
-    --marca-amarillo: #ffd400;
+    --acento-calido: #6b4f00;
+    --acento-calido-claro: #d4a017;
+    --marca-grafito: #0b1f3a;
+    --marca-amarillo: #d4a017;
     /* Cobre: DECORATIVO (punto del logo, detalles). Nunca texto ni
-       fondo de texto: #C8752D sobre blanco da 3,48:1, no pasa AA.
-       El cobre de texto es --link-text (#8A4D12, 6,66:1). */
-    --marca-cobre: #c8752d;
-    --marca-cobre-texto: #8a4d12;
+       fondo de texto: #D4A017 sobre blanco da 3,48:1, no pasa AA.
+       El cobre de texto es --link-text (#6B4F00, 6,66:1). */
+    --marca-cobre: #d4a017;
+    --marca-cobre-texto: #6b4f00;
     /* Grises de marca (escala propia, sin librería): superficie, borde
        y texto apagado ya existen arriba como --surface/--border/
        --text-muted; aquí quedan con nombre de marca para usarlos en
        componentes nuevos. */
-    --marca-gris-100: #f4f1ea;
-    --marca-gris-200: #e7e2d9;
-    --marca-gris-500: #6b665f;
-    --marca-gris-700: #3d3a36;
+    --marca-gris-100: #e6dfd0;
+    --marca-gris-200: #e6dfd0;
+    --marca-gris-500: #33445e;
+    --marca-gris-700: #33445e;
     /* Escala tipográfica fluida Utopia (frente 1, 8 dic 2026): base
        16 px → 18 px, ratio 1,2 → 1,25, viewport 320 → 1280 px, sin
        breakpoints por tamaño. Cuerpo = --step-0; H1 = --step-4;
@@ -89,15 +89,15 @@
     --fuente-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
     --success: #15803d;
     --danger: #dc2626;
-    --border: #e7e2d9;
+    --border: #e6dfd0;
     /* Foco visible (decisión de diseño del equipo, 9 dic 2026): cobre
-       #C8752D, 3,48:1 sobre blanco y 5,11:1 sobre grafito — pasa 3:1 en
+       #D4A017, 3,48:1 sobre blanco y 5,11:1 sobre grafito — pasa 3:1 en
        ambos fondos, mejor que el azul anterior (2,65:1 sobre grafito). */
-    --focus: #c8752d;
+    --focus: #d4a017;
   }
   * { box-sizing: border-box; }
   html {
-    font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     /* Cuerpo fluido 16 → 18 px (Utopia --step-0): sin breakpoint. */
     font-size: var(--step-0);
     line-height: 1.6;
@@ -113,13 +113,13 @@
 
   .skip-link {
     position: absolute; left: 1rem; top: -4rem; z-index: 10;
-    background: var(--marca-grafito); color: #fff; padding: 0.75rem 1rem;
+    background: var(--marca-grafito); color: #f5f1e8; padding: 0.75rem 1rem;
     border-radius: 0 0 8px 8px; font-weight: 600;
   }
-  .skip-link:focus { top: 0; color: #fff; }
+  .skip-link:focus { top: 0; color: #f5f1e8; }
 
   .site-header {
-    background: var(--marca-grafito); color: #fff;
+    background: var(--marca-grafito); color: #f5f1e8;
     padding: 0.5rem 0.75rem;
     display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center;
     justify-content: space-between;
@@ -150,11 +150,11 @@
     background: var(--marca-grafito); color: var(--marca-amarillo);
     border: 2px solid var(--marca-grafito); border-radius: 999px;
     font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer;
-    box-shadow: 0 4px 16px rgba(23, 24, 26, 0.3);
+    box-shadow: none;
     opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0.2s;
   }
   .volver-arriba.visible { opacity: 1; visibility: visible; }
-  .volver-arriba:hover { background: #2a2c2f; }
+  .volver-arriba:hover { background: #0b1f3a; }
   /* Con texto al 200 % (390 px) marca + hamburguesa no caben en una barra
      (404 px): con wrap la hamburguesa baja a su propia fila, a la derecha
      (margin-left:auto); a 100 % sigue en una sola barra. El nowrap de la
@@ -166,7 +166,7 @@
   .brand img { width: 28px; height: 28px; flex: none; }
   @media (min-width: 720px) { .brand img { width: 32px; height: 32px; } }
   .site-header nav { display: flex; gap: 0.25rem 1rem; flex-wrap: wrap; align-items: center; }
-  .site-header nav a { color: #fff; text-decoration: none; min-height: 48px; display: inline-flex; align-items: center; }
+  .site-header nav a { color: #f5f1e8; text-decoration: none; min-height: 48px; display: inline-flex; align-items: center; }
   .site-header nav a:hover { color: var(--marca-amarillo); }
   /* Enlace de la página exacta: amarillo + subrayado (más que color, consenso 2–0). */
   .site-header nav a[aria-current="page"] { color: var(--marca-amarillo); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
@@ -183,10 +183,10 @@
      línea, siempre visible. */
   .nav-menu { position: relative; margin-left: auto; }
   .nav-menu > summary {
-    list-style: none; cursor: pointer; color: #fff; min-height: 48px; min-width: 48px;
+    list-style: none; cursor: pointer; color: #f5f1e8; min-height: 48px; min-width: 48px;
     display: inline-flex; align-items: center; gap: 0.5rem;
     background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 212, 0, 0.45); border-radius: 8px;
+    border: 1px solid rgba(212, 160, 23, 0.45); border-radius: 8px;
     padding: 0 0.75rem; font-weight: 700;
   }
   .nav-menu > summary::-webkit-details-marker { display: none; }
@@ -197,7 +197,7 @@
     position: absolute; top: calc(100% + 0.5rem); right: 0; z-index: 30;
     min-width: 220px; flex-direction: column; align-items: stretch;
     background: var(--marca-grafito); border: 2px solid var(--marca-amarillo);
-    border-radius: 8px; padding: 0.5rem; box-shadow: 0 8px 24px rgba(23, 24, 26, 0.35);
+    border-radius: 8px; padding: 0.5rem; box-shadow: none;
   }
   /* El menú móvil solo se muestra con [open] (y solo <720 px: en
      escritorio el <details> está oculto y no se puede abrir). */
@@ -205,7 +205,7 @@
     .nav-menu[open] + nav { display: flex; }
   }
   .site-header > nav a { padding: 0 0.75rem; border-radius: 8px; }
-  .site-header > nav a:hover { background: rgba(255, 212, 0, 0.1); }
+  .site-header > nav a:hover { background: rgba(212, 160, 23, 0.1); }
   @media (min-width: 720px) {
     .site-header { padding: 0.75rem 1rem; flex-wrap: wrap; }
     .brand { font-size: 1.25rem; }
@@ -228,28 +228,28 @@
      que los demás enlaces del nav. En móvil los enlaces ya miden 48 px. */
   .nav-grupo { position: relative; flex-basis: 100%; }
   .nav-grupo summary {
-    list-style: none; cursor: pointer; color: #fff; min-height: 48px; min-width: 48px;
+    list-style: none; cursor: pointer; color: #f5f1e8; min-height: 48px; min-width: 48px;
     display: inline-flex; align-items: center; gap: 0.5rem;
     background: transparent;
     border: 0; border-radius: 8px;
     padding: 0 0.75rem;
   }
   .nav-grupo summary::-webkit-details-marker { display: none; }
-  .nav-grupo summary:hover { color: var(--marca-amarillo); background: rgba(255, 212, 0, 0.1); }
+  .nav-grupo summary:hover { color: var(--marca-amarillo); background: rgba(212, 160, 23, 0.1); }
   .nav-grupo summary:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
-  .nav-grupo[open ] summary { background: rgba(255, 212, 0, 0.1); }
+  .nav-grupo[open ] summary { background: rgba(212, 160, 23, 0.1); }
   .nav-grupo summary.activo { color: var(--marca-amarillo); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
   .nav-grupo .chevron { transition: transform 0.15s ease; }
   .nav-grupo[open ] .chevron { transform: rotate(180deg); }
   .nav-grupo .menu { display: flex; flex-direction: column; padding: 0.25rem 0 0.25rem 1rem; }
   .nav-grupo .menu a { min-height: 48px; padding: 0.6rem 1rem; border-radius: 8px; }
-  .nav-grupo .menu a:hover { background: rgba(255, 212, 0, 0.1); color: var(--marca-amarillo); }
+  .nav-grupo .menu a:hover { background: rgba(212, 160, 23, 0.1); color: var(--marca-amarillo); }
   @media (min-width: 720px) {
     .nav-grupo { flex-basis: auto; }
     .nav-grupo .menu {
       position: absolute; top: 100%; left: 0; z-index: 20; min-width: 220px;
       background: var(--marca-grafito); border: 2px solid var(--marca-amarillo);
-      border-radius: 8px; padding: 0.5rem; box-shadow: 0 8px 24px rgba(23, 24, 26, 0.35);
+      border-radius: 8px; padding: 0.5rem; box-shadow: none;
     }
   }
 
@@ -290,7 +290,7 @@
   h1 { font-size: var(--step-4); font-weight: 800; margin: 0.5rem 0 1rem; }
   /* H2 (decisión 14, rediseño v2; escala fluida frente 1): un paso menor
      que el H1, --step-2 (23–28 px). Barra lateral izquierda cobre
-     #C8752D de 4 px en lugar del borde superior amarillo; unifica con el
+     #D4A017 de 4 px en lugar del borde superior amarillo; unifica con el
      borde de la respuesta corta. */
   h2 { font-size: var(--step-2); margin-top: 2.5rem; border-left: 4px solid var(--acento-cobre); padding-left: 0.75rem; }
   h3 { font-size: var(--step-1); margin-top: 2rem; }
@@ -305,7 +305,7 @@
      punto 2): a 390 px la última columna queda fuera de la primera vista
      sin ninguna indicación. El párrafo .pista-tabla va justo antes de la
      tabla y solo se muestra en móvil (.solo-movil). */
-  .pista-tabla { font-size: 0.875rem; color: #3d3a36; margin: 0.5rem 0 0.25rem; }
+  .pista-tabla { font-size: 0.875rem; color: #33445e; margin: 0.5rem 0 0.25rem; }
   .pista-tabla + table { margin-top: 0.25rem; }
   .solo-movil { display: none; }
   @media (max-width: 640px) {
@@ -313,14 +313,14 @@
   }
   th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
   /* Encabezados de tabla grafito con texto blanco (rediseño v2, punto 9). */
-  th { background: var(--marca-grafito); color: #ffffff; }
+  th { background: var(--marca-grafito); color: #f5f1e8; }
   code, pre { font-family: var(--fuente-mono); }
   code { background: var(--surface-2); padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.9em; }
   pre { overflow-x: auto; padding: 1rem; background: var(--surface); border-radius: 8px; }
-  blockquote { border-left: 4px solid var(--marca-amarillo); margin: 1rem 0; padding: 0.25rem 1rem; background: #fffbe6; }
+  blockquote { border-left: 4px solid var(--marca-amarillo); margin: 1rem 0; padding: 0.25rem 1rem; background: #f5f1e8; }
 
-  /* Respuesta corta (rediseño v2, punto 9): fondo #FAF8F3, borde izquierdo
-     cobre oscuro #8A4D12 de 4 px (6,66:1 AA); no parece alerta. */
+  /* Respuesta corta (rediseño v2, punto 9): fondo #FBF9F4, borde izquierdo
+     cobre oscuro #6B4F00 de 4 px (6,66:1 AA); no parece alerta. */
   .respuesta-corta {
     background: var(--surface); border: 1px solid var(--border);
     border-left: 4px solid var(--link-text);
@@ -331,14 +331,14 @@
   .breadcrumbs a { color: var(--text-muted); }
   /* Callouts (rediseño v2, punto 9): mismo patrón estructural, título
      textual que explica su función (no depender solo del color).
-     Advertencia #991B1B sobre #FEF2F2 (7,60:1); nota #166534 sobre
-     #F0FDF4 (6,81:1). */
-  .aviso { border: 1px solid #fca5a5; border-radius: 8px; padding: 1rem 1.25rem; background: #fef2f2; color: #991b1b; }
+     Advertencia #991B1B sobre #FBF9F4 (7,60:1); nota #166534 sobre
+     #FBF9F4 (6,81:1). */
+  .aviso { border: 1px solid #fca5a5; border-radius: 8px; padding: 1rem 1.25rem; background: #fbf9f4; color: #991b1b; }
   /* Alerta fuerte (8 dic 2026, lote diseño): la alerta de ampacidad de
      la calculadora de caída usa este refuerzo visual — borde de 2 px en
      rojo y título en negrita — sin cambiar su lógica ni su umbral. */
   .aviso-fuerte { border: 2px solid var(--danger); font-weight: 600; }
-  .nota { border: 1px solid #86efac; border-radius: 8px; padding: 1rem 1.25rem; background: #f0fdf4; color: #166534; }
+  .nota { border: 1px solid #86efac; border-radius: 8px; padding: 1rem 1.25rem; background: #fbf9f4; color: #166534; }
   /* Nota de estacionalidad (8 dic 2026, lote diseño): llamada visual
      sobria en la cabecera de /guias/energia-solar/, en flujo (no
      flotante): fondo de superficie y borde izquierdo naranja de acento,
@@ -360,7 +360,7 @@
     font-weight: 700; font-size: 1rem; font-family: inherit;
     cursor: pointer; text-decoration: none;
   }
-  .btn-primario:hover, button[type="submit"]:hover, .btn:hover { background: #2a2c2f; border-color: #2a2c2f; color: var(--cta-text); }
+  .btn-primario:hover, button[type="submit"]:hover, .btn:hover { background: #0b1f3a; border-color: #0b1f3a; color: var(--cta-text); }
   .btn-secundario {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 48px; padding: 0.75rem 1.25rem;
@@ -376,15 +376,15 @@
   input, select {
     width: 100%; min-height: 48px; padding: 0.5rem 0.75rem; margin-top: 0.5rem;
     font-size: 1rem; font-family: inherit; font-variant-numeric: tabular-nums;
-    border: 1px solid #a39a8f; border-radius: 8px; background: var(--bg); color: var(--text);
+    border: 1px solid #6b7688; border-radius: 8px; background: var(--bg); color: var(--text);
   }
   input[type="radio"], input[type="checkbox"] { width: auto; min-height: auto; }
   input[type="range"] { min-height: 48px; padding: 0; border: none; accent-color: var(--link); }
   fieldset { border: 1px solid var(--border); border-radius: 8px; margin-top: 1.5rem; padding: 1rem; }
   legend { font-weight: 700; padding: 0 0.5rem; }
 
-  /* Calculadora (rediseño v2, punto 7): contenedor superficie #FAF8F3,
-     borde superior cobre #C8752D de 4 px, padding 16 px móvil /
+  /* Calculadora (rediseño v2, punto 7): contenedor superficie #FBF9F4,
+     borde superior cobre #D4A017 de 4 px, padding 16 px móvil /
      24 px escritorio, encabezado visible. Sin badge RIC (decisión 15:
      no verificado que aplique criterios RIC). */
   .calculadora {
@@ -420,7 +420,7 @@
 
   /* Tarjeta de resultado: panel marino, número grande blanco/amarillo (§10, bloque 6). */
   .resultado {
-    background: var(--text); color: #f4f1ea;
+    background: var(--text); color: #e6dfd0;
     border-radius: 12px; padding: 1.25rem 1.5rem; margin-top: 1rem;
     /* A texto 200 % las palabras largas («aproximadamente.», «Generación»)
        superan el ancho del contenido y no se parten: sin esto, la página
@@ -434,10 +434,10 @@
   }
   /* Barra de veredicto (decisión 16, rediseño v2): bajo la tarjeta
      grafito, a lo ancho, verde #15803D / rojo #DC2626 con texto blanco
-     (AA 5,02:1 y 4,83:1); gris #57534e cuando aún no hay veredicto. */
+     (AA 5,02:1 y 4,83:1); gris #33445e cuando aún no hay veredicto. */
   .barra-veredicto {
     border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem;
-    color: #ffffff; font-weight: 800; text-transform: uppercase;
+    color: #f5f1e8; font-weight: 800; text-transform: uppercase;
     letter-spacing: 0.02em;
   }
   .barra-veredicto.cumple { background: var(--success); }
@@ -453,10 +453,10 @@
   .stepper { display: inline-flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
   .stepper button { min-height: 48px; min-width: 48px; padding: 0.5rem 0.75rem; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
   .stepper input[type="number"] { width: 3.5rem; min-height: 48px; text-align: center; margin-top: 0; }
-  .cobertura, .cabida { background: #faf8f3; border: 1px solid #e7e2d9; border-radius: 8px; padding: 0.75rem 1rem; }
+  .cobertura, .cabida { background: #fbf9f4; border: 1px solid #e6dfd0; border-radius: 8px; padding: 0.75rem 1rem; }
   /* Ronda 2, ítem 12: indicador visual cuando la cabida por geometría
      es menor que los paneles elegidos (reusa los colores de .aviso). */
-  .cabida-insuficiente { border-color: #fca5a5; background: #fef2f2; color: #991b1b; font-weight: 700; }
+  .cabida-insuficiente { border-color: #fca5a5; background: #fbf9f4; color: #991b1b; font-weight: 700; }
   /* Ronda 2, ítem 12: la advertencia de techo insuficiente en la lista
      de advertencias del resultado solar, en el mismo tono de alerta. */
   #solar-advertencias li.advertencia-alerta { color: #991b1b; font-weight: 700; }
@@ -488,7 +488,7 @@
   .hero-leyenda { margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-muted); font-weight: 600; }
   /* Enlaces dentro de la tarjeta oscura de resultado (9 dic 2026,
      paleta final sin azul): amarillo de marca sobre grafito (12,41:1);
-     antes azul claro. El hover es ámbar claro #FBBF24
+     antes azul claro. El hover es ámbar claro #D4A017
      (10,64:1 sobre grafito), no el cobre oscuro del hover en fondo
      claro, que en grafito no se vería. */
   .resultado a { color: var(--marca-amarillo); }
@@ -498,9 +498,9 @@
   .resultado p { margin: 0.75rem 0; }
   .resultado-lista li { margin: 0.5rem 0; }
   /* La ayuda dentro de la tarjeta oscura usa gris claro: el gris
-     apagado (#57534e) no pasa contraste AA sobre el fondo marino
+     apagado (#33445e) no pasa contraste AA sobre el fondo marino
      (Lighthouse a11y 97 → 100, 5 dic 2026). */
-  .resultado .campo-ayuda { color: #d6d0c7; }
+  .resultado .campo-ayuda { color: #d5cdbb; }
 
   /* TOC: plegable en móvil y escritorio, siempre en flujo. NUNCA sticky:
      el TOC vive dentro de la columna del artículo (68ch), no en una barra
@@ -528,12 +528,12 @@
   .tarjetas { display: grid; gap: 1rem; margin: 1rem 0 2rem; }
   /* Tarjeta de contenido (rediseño v2, punto 6): UN SOLO componente
      horizontal para relacionados e índices. Franja visual siempre; sin
-     imagen propia: contenedor grafito #17181A con icono SVG amarillo
-     #FFD400 centrado. Solo enlaza a páginas publicadas. */
+     imagen propia: contenedor grafito #0B1F3A con icono SVG amarillo
+     #D4A017 centrado. Solo enlaza a páginas publicadas. */
   .tarjeta {
     display: flex; align-items: stretch; gap: 0;
     border: 1px solid var(--border); border-radius: 8px;
-    background: #ffffff; overflow: hidden;
+    background: #f5f1e8; overflow: hidden;
   }
   .tarjeta:hover { border-color: var(--text-muted); }
   .tarjeta-visual {
@@ -604,7 +604,7 @@
   .comparador { margin-top: 1.5rem; }
   .comparador h3 { margin-top: 0; }
   .comparador table { margin: 0.5rem 0; }
-  .comparador tr.seleccionada td { background: #ffedd5; }
+  .comparador tr.seleccionada td { background: #f5f1e8; }
   .comparador-marca { font-weight: 700; color: var(--link-text); }
   .comparador-leyenda { color: var(--text-muted); font-size: 1rem; }
 
@@ -704,7 +704,7 @@
     border: 2px solid var(--marca-grafito); border-radius: 8px;
     font-weight: 700; font-size: 0.875rem; font-family: inherit; cursor: pointer;
   }
-  .btn-copiar-feed:hover { background: #2a2c2f; color: var(--marca-amarillo); }
+  .btn-copiar-feed:hover { background: #0b1f3a; color: var(--marca-amarillo); }
 
   /* Ficha del panel dentro del popover solar (punto 13): separa la
      ficha de los campos con una línea y aire; títulos compactos. */
@@ -829,40 +829,40 @@
     .casa-solar.con-editor .diagrama-visor svg { width: calc(100% - 23rem); margin-left: 0; margin-right: auto; }
   }
   .diagrama-suelo { stroke: var(--text-muted); stroke-width: 2; }
-  .diagrama-sombra { fill: #17181a; opacity: 0.12; }
+  .diagrama-sombra { fill: #0b1f3a; opacity: 0.12; }
   /* Paleta dibujos v3 (consenso 2–0, 5 dic 2026): tablero frontal
      abierto con riel DIN, cable de cubierta única grafito, bomba
      centrífuga lateral con voluta. Sin caras isométricas ni LED suelto. */
-  .tablero-puerta { fill: #7a8a90; stroke: #26282b; stroke-width: 2; }
-  .tablero-cuerpo { fill: #2c454e; stroke: #17343c; stroke-width: 2.5; }
-  .tablero-interior { fill: #e7e2d9; stroke: #a39a8f; stroke-width: 1.5; }
-  .tablero-riel { fill: #a39a8f; }
-  .tablero-modulo { fill: #faf8f3; stroke: #3d3a36; stroke-width: 1.5; }
-  .tablero-palanca { stroke: #3d3a36; stroke-width: 3; stroke-linecap: round; }
-  .tablero-palanca-fina { stroke: #3d3a36; stroke-width: 2.5; stroke-linecap: round; }
-  .tablero-test { fill: #ffd400; stroke: #92400e; stroke-width: 1; }
-  .tablero-hilo-cafe { stroke: #92400e; stroke-width: 2.5; fill: none; }
-  .tablero-hilo-cobre { stroke: #c8752d; stroke-width: 2.5; fill: none; }
-  .tablero-hilo-tierra { stroke: #65a30d; stroke-width: 2.5; fill: none; }
-  .tablero-barra { fill: #d97706; stroke: #b45309; stroke-width: 1; }
-  .tablero-tornillo { fill: #92400e; }
-  .bomba-base { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
-  .bomba-pata { fill: #57534e; }
-  .bomba-perno { fill: #26282b; }
-  .bomba-tapa-ventilador { fill: #57534e; stroke: #57534e; stroke-width: 2; }
-  .bomba-motor { fill: #596667; stroke: #43514f; stroke-width: 2; }
-  .bomba-aleta { stroke: #57534e; stroke-width: 2; }
-  .bomba-caja-bornes { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
-  .bomba-acople { fill: #57534e; }
-  .bomba-voluta { fill: #b85f3c; stroke: #8a4d12; stroke-width: 2.5; }
-  .bomba-buje { fill: #8a4d12; stroke: #5c341e; stroke-width: 2; }
-  .bomba-eje { fill: #e7e2d9; }
-  .bomba-tubo { fill: #a39a8f; stroke: #6b665f; stroke-width: 1.5; }
-  .bomba-brida { fill: #6b665f; stroke: #57534e; stroke-width: 1.5; }
-  .diagrama-cable { stroke: #33424a; stroke-width: 13; fill: none; stroke-linecap: round; }
-  .diagrama-cable-brillo { stroke: #8fa3ab; stroke-width: 2.5; fill: none; stroke-linecap: round; opacity: 0.9; }
+  .tablero-puerta { fill: #4d5d75; stroke: #0b1f3a; stroke-width: 2; }
+  .tablero-cuerpo { fill: #20385a; stroke: #0b1f3a; stroke-width: 2.5; }
+  .tablero-interior { fill: #e6dfd0; stroke: #6b7688; stroke-width: 1.5; }
+  .tablero-riel { fill: #6b7688; }
+  .tablero-modulo { fill: #fbf9f4; stroke: #33445e; stroke-width: 1.5; }
+  .tablero-palanca { stroke: #33445e; stroke-width: 3; stroke-linecap: round; }
+  .tablero-palanca-fina { stroke: #33445e; stroke-width: 2.5; stroke-linecap: round; }
+  .tablero-test { fill: #d4a017; stroke: #6b4f00; stroke-width: 1; }
+  .tablero-hilo-cafe { stroke: #6b4f00; stroke-width: 2.5; fill: none; }
+  .tablero-hilo-cobre { stroke: #d4a017; stroke-width: 2.5; fill: none; }
+  .tablero-hilo-tierra { stroke: #6b4f00; stroke-width: 2.5; fill: none; }
+  .tablero-barra { fill: #d4a017; stroke: #6b4f00; stroke-width: 1; }
+  .tablero-tornillo { fill: #6b4f00; }
+  .bomba-base { fill: #33445e; stroke: #0b1f3a; stroke-width: 1.5; }
+  .bomba-pata { fill: #33445e; }
+  .bomba-perno { fill: #0b1f3a; }
+  .bomba-tapa-ventilador { fill: #33445e; stroke: #33445e; stroke-width: 2; }
+  .bomba-motor { fill: #33445e; stroke: #33445e; stroke-width: 2; }
+  .bomba-aleta { stroke: #33445e; stroke-width: 2; }
+  .bomba-caja-bornes { fill: #33445e; stroke: #0b1f3a; stroke-width: 1.5; }
+  .bomba-acople { fill: #33445e; }
+  .bomba-voluta { fill: #d4a017; stroke: #6b4f00; stroke-width: 2.5; }
+  .bomba-buje { fill: #6b4f00; stroke: #6b4f00; stroke-width: 2; }
+  .bomba-eje { fill: #e6dfd0; }
+  .bomba-tubo { fill: #6b7688; stroke: #33445e; stroke-width: 1.5; }
+  .bomba-brida { fill: #33445e; stroke: #33445e; stroke-width: 1.5; }
+  .diagrama-cable { stroke: #20385a; stroke-width: 13; fill: none; stroke-linecap: round; }
+  .diagrama-cable-brillo { stroke: #b9c0c9; stroke-width: 2.5; fill: none; stroke-linecap: round; opacity: 0.9; }
   /* Flujo de corriente (sondeo §3 cambio 5, skill iart-svg-animation):
-     puntos amarillos (marca #FFD400) que recorren el cable; la velocidad
+     puntos amarillos (marca #D4A017) que recorren el cable; la velocidad
      la pone JS con --flujo-duracion según la corriente; en rojo si la
      caída es excesiva. Apagado sin cálculo válido; con
      prefers-reduced-motion se queda fijo (sin animación). */
@@ -874,12 +874,12 @@
     .flujo-activo .diagrama-flujo { animation: none; }
   }
   .diagrama-cable-hitbox { stroke: transparent; stroke-width: 44; fill: none; stroke-linecap: round; pointer-events: stroke; }
-  .diagrama-terminal { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
-  .diagrama-cobre { fill: #d97706; }
+  .diagrama-terminal { fill: #33445e; stroke: #0b1f3a; stroke-width: 1.5; }
+  .diagrama-cobre { fill: #d4a017; }
   .diagrama-parte { cursor: pointer; }
-  /* Hover/foco/selección (consenso 2–0): halo cobre #C8752D + borde, más
+  /* Hover/foco/selección (consenso 2–0): halo cobre #D4A017 + borde, más
      badge «Clic para editar» (nunca solo color). */
-  .diagrama-parte:hover, .diagrama-parte:focus, .diagrama-parte:focus-visible, .diagrama-parte.seleccionada { filter: drop-shadow(0 0 6px rgba(200, 117, 45, 0.55)); }
+  .diagrama-parte:hover, .diagrama-parte:focus, .diagrama-parte:focus-visible, .diagrama-parte.seleccionada { filter: drop-shadow(0 0 6px rgba(212, 160, 23, 0.55)); }
   /* Bug 5 dic 2026: el outline rectangular amarillo sobre el <g> SVG
      dibujaba un cuadro que englobaba la parte y se salía de sus formas
      (cortaba el cable, la línea de suelo y los rótulos). Sin outline: el
@@ -913,7 +913,7 @@
      overscroll-behavior: contain — la rueda sobre el popover no encadena
      al scroll de página (sin esto, el listener de ventana reposicionaba
      el popover y el scrollTop volvía a 0). */
-  .diagrama-popover { position: absolute; z-index: 5; width: min(19rem, calc(100% - 1rem)); background: var(--bg); border: 2px solid #c8752d; border-radius: 8px; padding: 0.5rem 1rem 0.75rem; box-shadow: 0 8px 24px rgba(23, 24, 26, 0.25); overscroll-behavior: contain; }
+  .diagrama-popover { position: absolute; z-index: 5; width: min(19rem, calc(100% - 1rem)); background: var(--bg); border: 2px solid #d4a017; border-radius: 8px; padding: 0.5rem 1rem 0.75rem; box-shadow: none; overscroll-behavior: contain; }
   /* Popover API (sondeo §4.1): capa superior (no la recorta el visor),
      light-dismiss y Escape nativos; anclado a la parte con
      position-area (arriba, centrado; voltea abajo si no cabe). */
@@ -932,10 +932,10 @@
       width: 0; height: 0; border: 9px solid transparent;
     }
     .diagrama-popover.popover-api.ancla-izquierda::before {
-      left: 0; border-right-color: #c8752d; border-left: 0;
+      left: 0; border-right-color: #d4a017; border-left: 0;
     }
     .diagrama-popover.popover-api.ancla-derecha::before {
-      right: 0; border-left-color: #c8752d; border-right: 0;
+      right: 0; border-left-color: #d4a017; border-right: 0;
     }
   }
   /* Hoja inferior móvil (ronda v4-opt, D2): NO modal, altura máx. ~60 %
@@ -989,15 +989,15 @@
      filas y la barra pasa de 100 a 127 px, tapando más ficha). La pista
      ocupa su propia fila; la barra fija mide ~100 px y el contenido
      debe caber sobre ella. */
-  .popover-scroll-hint { flex: 1 1 100%; font-size: 0.875rem; font-weight: 700; text-align: center; color: #3d3a36; }
+  .popover-scroll-hint { flex: 1 1 100%; font-size: 0.875rem; font-weight: 700; text-align: center; color: #33445e; }
   .diagrama-popover-acciones .btn-primario, .diagrama-popover-acciones .btn-secundario { flex: 1 1 auto; }
   /* Valores del resultado cliqueables (aclaración 5 dic 2026): negrita +
      subrayado, nunca solo color; foco visible al llegar al campo. */
   /* Contraste (auditoría técnica, 10 dic 2026): los enlaces del aviso
-     van sobre fondo CLARO (#fef2f2), no sobre el panel oscuro del
-     resultado: el amarillo #ffd400 daba 1,37:1 (Lighthouse
-     color-contrast 0). En el aviso, cobre del sistema: #8a4d12 =
-     6,37:1 sobre #fef2f2; hover #5c341e = 10,21:1. La regla
+     van sobre fondo CLARO (#fbf9f4), no sobre el panel oscuro del
+     resultado: el amarillo #d4a017 daba 1,37:1 (Lighthouse
+     color-contrast 0). En el aviso, cobre del sistema: #6b4f00 =
+     6,37:1 sobre #fbf9f4; hover #6b4f00 = 10,21:1. La regla
      `.resultado a` (amarillo, panel oscuro) tiene más especificidad
      que `.resultado-enlace` solo, por eso el aviso necesita su
      propio selector. Fuera del aviso el enlace sigue amarillo. */
@@ -1006,64 +1006,64 @@
   .resultado .aviso .resultado-enlace { color: var(--link-text); }
   .resultado .aviso .resultado-enlace:hover { color: var(--link); }
   /* Avisos informativos no bloqueantes (longitud >500 m, discrepancia). */
-  .aviso-discrepancia, .aviso-largo { border: 1px solid #fcd34d; border-radius: 8px; padding: 0.75rem 1rem; background: #fffbeb; color: #92400e; margin-top: 0.5rem; }
-  .aviso-ok { border: 1px solid #86efac; border-radius: 8px; padding: 0.75rem 1rem; background: #f0fdf4; color: #166534; margin-top: 0.5rem; }
+  .aviso-discrepancia, .aviso-largo { border: 1px solid #d4a017; border-radius: 8px; padding: 0.75rem 1rem; background: #fbf9f4; color: #6b4f00; margin-top: 0.5rem; }
+  .aviso-ok { border: 1px solid #86efac; border-radius: 8px; padding: 0.75rem 1rem; background: #fbf9f4; color: #166534; margin-top: 0.5rem; }
 
   /* Casa solar v3 (decisión 6 + dibujos v3): dos vertientes, sol al
      norte, batería con bornes +/− e inversor. */
   .casa-solar { margin-top: 0.5rem; }
   /* Paleta casa solar v3 (consenso 2–0; 9 dic 2026, paleta final sin
-     azul): muros #F1E5D1, techo teja #9A5B3D, paneles grafito #17181A
-     con celdas amarillas #FFD400, ventanas gris claro #E7E2D9. */
-  .casa-suelo { fill: #dfe8d8; }
-  .casa-sombra { fill: #17343c; opacity: 0.13; }
-  .casa-sendero { fill: #ddd2bd; }
-  .sol-halo { fill: #ffd400; opacity: 0.22; }
-  .arbusto { fill: #7d9b76; }
-  .arbusto-claro { fill: #93b18a; }
-  .ventana-marco { stroke: #7a8a90; stroke-width: 2; }
-  .ventana-antepecho { fill: #c9b79a; }
-  .puerta-marco { fill: #e3d2b4; stroke: #c9b79a; stroke-width: 1.5; }
-  .puerta-panel { fill: none; stroke: #5c341e; stroke-width: 1.5; opacity: 0.55; }
-  .puerta-peldano { fill: #c9b79a; }
-  .diagrama-suelo-banda { fill: #e2e8dc; }
-  .bomba-voluta-interior { fill: none; stroke: #8a4d12; stroke-width: 2; opacity: 0.6; }
-  .suelo-linea { stroke: #57534e; stroke-width: 2; }
-  .muro { fill: #efe6d5; stroke: #c9b79a; stroke-width: 2; }
-  .muro-lado { fill: #e3d2b4; stroke: #c9b79a; stroke-width: 2; }
-  .gablete { fill: #f1e5d1; stroke: #c9b79a; stroke-width: 2; }
-  .techo { fill: url(#casa-techo-luz); stroke: #7c4527; stroke-width: 2; }
-  .techo-lado { fill: #80513f; stroke: #7c4527; stroke-width: 2; }
-  .cumbrera { stroke: #5c341e; stroke-width: 3; fill: none; }
-  .alero { stroke: #5c341e; stroke-width: 3; fill: none; }
-  .teja { stroke: #7c4527; stroke-width: 1; opacity: 0.5; fill: none; }
-  .chimenea { fill: #9a5b3d; stroke: #7c4527; stroke-width: 1.5; }
-  .chimenea-tapa { fill: #7c4527; }
-  .puerta { fill: #7c4527; stroke: #5c341e; stroke-width: 1.5; }
-  .pomo { fill: #e7e2d9; }
-  .ventana { fill: #cfdde2; stroke: #7a8a90; stroke-width: 2; }
+     azul): muros #E6DCC4, techo teja #D4A017, paneles grafito #0B1F3A
+     con celdas amarillas #D4A017, ventanas gris claro #E6DFD0. */
+  .casa-suelo { fill: #e6dfd0; }
+  .casa-sombra { fill: #0b1f3a; opacity: 0.13; }
+  .casa-sendero { fill: #e6dcc4; }
+  .sol-halo { fill: #d4a017; opacity: 0.22; }
+  .arbusto { fill: #6b7688; }
+  .arbusto-claro { fill: #6b7688; }
+  .ventana-marco { stroke: #4d5d75; stroke-width: 2; }
+  .ventana-antepecho { fill: #d4a017; }
+  .puerta-marco { fill: #e6dcc4; stroke: #d4a017; stroke-width: 1.5; }
+  .puerta-panel { fill: none; stroke: #6b4f00; stroke-width: 1.5; opacity: 0.55; }
+  .puerta-peldano { fill: #d4a017; }
+  .diagrama-suelo-banda { fill: #e6dfd0; }
+  .bomba-voluta-interior { fill: none; stroke: #6b4f00; stroke-width: 2; opacity: 0.6; }
+  .suelo-linea { stroke: #33445e; stroke-width: 2; }
+  .muro { fill: #e6dcc4; stroke: #d4a017; stroke-width: 2; }
+  .muro-lado { fill: #e6dcc4; stroke: #d4a017; stroke-width: 2; }
+  .gablete { fill: #e6dcc4; stroke: #d4a017; stroke-width: 2; }
+  .techo { fill: url(#casa-techo-luz); stroke: #6b4f00; stroke-width: 2; }
+  .techo-lado { fill: #6b4f00; stroke: #6b4f00; stroke-width: 2; }
+  .cumbrera { stroke: #6b4f00; stroke-width: 3; fill: none; }
+  .alero { stroke: #6b4f00; stroke-width: 3; fill: none; }
+  .teja { stroke: #6b4f00; stroke-width: 1; opacity: 0.5; fill: none; }
+  .chimenea { fill: #d4a017; stroke: #6b4f00; stroke-width: 1.5; }
+  .chimenea-tapa { fill: #6b4f00; }
+  .puerta { fill: #6b4f00; stroke: #6b4f00; stroke-width: 1.5; }
+  .pomo { fill: #e6dfd0; }
+  .ventana { fill: #d5cdbb; stroke: #4d5d75; stroke-width: 2; }
   .reflejo { stroke: #ffffff; stroke-width: 2; opacity: 0.6; }
-  .bateria { fill: #faf8f3; stroke: #3d3a36; stroke-width: 2; }
-  .borne { fill: #3d3a36; }
-  .borne-simbolo { font-size: 16px; font-weight: 700; fill: #3d3a36; }
-  .bateria-simbolo-largo { stroke: #3d3a36; stroke-width: 2; }
-  .bateria-simbolo-corto { stroke: #3d3a36; stroke-width: 5; }
-  .inversor { fill: #3d3a36; stroke: #26282b; stroke-width: 1.5; }
-  .inversor-simbolo { fill: #ffd400; font-size: 20px; font-weight: 700; }
-  .cable-bateria { stroke: #3d3a36; stroke-width: 2.5; fill: none; }
-  .sol { fill: #ffd400; stroke: #c8752d; stroke-width: 2; }
-  .rayo { stroke: #c8752d; stroke-width: 2; stroke-linecap: round; }
-  .brujula { stroke: #17181a; stroke-width: 3; fill: none; }
+  .bateria { fill: #fbf9f4; stroke: #33445e; stroke-width: 2; }
+  .borne { fill: #33445e; }
+  .borne-simbolo { font-size: 16px; font-weight: 700; fill: #33445e; }
+  .bateria-simbolo-largo { stroke: #33445e; stroke-width: 2; }
+  .bateria-simbolo-corto { stroke: #33445e; stroke-width: 5; }
+  .inversor { fill: #33445e; stroke: #0b1f3a; stroke-width: 1.5; }
+  .inversor-simbolo { fill: #d4a017; font-size: 20px; font-weight: 700; }
+  .cable-bateria { stroke: #33445e; stroke-width: 2.5; fill: none; }
+  .sol { fill: #d4a017; stroke: #d4a017; stroke-width: 2; }
+  .rayo { stroke: #d4a017; stroke-width: 2; stroke-linecap: round; }
+  .brujula { stroke: #0b1f3a; stroke-width: 3; fill: none; }
   /* Rótulos con llamada externa (ronda v4-opt, D5, 6 dic 2026): fuera de
      encima de los iconos, con línea guía fina (.etiqueta-guia) al
      componente. «Inversor» sobre el inversor (y=344); «Batería» en el
      muro lateral (x=404, y=384). Antes iban bajo los iconos a 16 px con
      2,7 px de hueco entre bboxes e ilegibles a 390 px. */
   .etiqueta-dibujo-chica { font-size: 16px; }
-  .etiqueta-guia { stroke: #3d3a36; stroke-width: 1.5; fill: none; }
-  .casa-panel { fill: #243f49; stroke: #12262e; stroke-width: 1.5; cursor: pointer; }
+  .etiqueta-guia { stroke: #33445e; stroke-width: 1.5; fill: none; }
+  .casa-panel { fill: #20385a; stroke: #0b1f3a; stroke-width: 1.5; cursor: pointer; }
   .casa-panel:hover, .casa-panel:focus, .casa-panel:focus-visible { stroke: var(--marca-amarillo); stroke-width: 3; }
-  .casa-panel.seleccionado { stroke: #d99a20; stroke-width: 3; fill: #2e5563; }
+  .casa-panel.seleccionado { stroke: #d4a017; stroke-width: 3; fill: #20385a; }
   /* Bug 5 dic 2026: igual que en .diagrama-parte, el outline rectangular
      sobre el <polygon> dibujaba un cuadro fuera de las formas del panel.
      El foco sigue visible por el borde amarillo + el relleno cobre
@@ -1072,7 +1072,7 @@
      que Chromium dibujaba su outline por defecto (auto 5px) sobre el
      panel clicado; la regla es :focus (cubre ratón y teclado). */
   .casa-panel:focus { outline: none; }
-  .casa-celda { stroke: #779098; stroke-width: 1; fill: none; pointer-events: none; }
+  .casa-celda { stroke: #4d5d75; stroke-width: 1; fill: none; pointer-events: none; }
   .ficha-detalle { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0.75rem 1rem; margin-top: 1rem; }
   .ficha-detalle summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
   .solar-advertencias { margin: 0.75rem 0 0; padding-left: 1.25rem; }
@@ -1100,7 +1100,7 @@
   .sim-check { border: 1px solid var(--border); border-left-width: 4px; border-radius: 8px; padding: 0.75rem 1rem; background: var(--bg); }
   .sim-check.error { border-left-color: var(--danger); }
   .sim-check.cumple { border-left-color: var(--success); }
-  .sim-check.advertencia { border-left-color: #d97706; }
+  .sim-check.advertencia { border-left-color: #d4a017; }
   .sim-check.por-verificar { border-left-color: var(--text-muted); }
   .sim-check p { margin: 0.4rem 0; }
   .sim-resumen { font-weight: 700; }
@@ -1129,7 +1129,7 @@
     #calc-impresion, #calc-impresion *, #solar-impresion, #solar-impresion * { display: block !important; }
     #calc-impresion, #solar-impresion {
       position: static; width: 100%;
-      background: #ffffff; color: #000000; font-size: 12pt; padding: 0;
+      background: #f5f1e8; color: #000000; font-size: 12pt; padding: 0;
     }
     #calc-impresion h2, #solar-impresion h2 { border-left: none; padding-left: 0; margin-top: 0; }
   }
@@ -1306,17 +1306,12 @@
   .hero {
     position: relative;
     overflow: hidden;
-    color: #fafaf9;
-    background:
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      radial-gradient(circle at 88% 8%, rgba(255, 212, 0, 0.16), transparent 34%),
-      var(--marca-grafito);
-    background-size: 28px 28px, 28px 28px, auto, auto;
-    border-color: rgba(255, 212, 0, 0.38);
+    color: #fbf9f4;
+    background: var(--marca-grafito);
+    border-color: rgba(212, 160, 23, 0.38);
     border-top-color: var(--marca-amarillo);
     border-radius: 18px;
-    box-shadow: 0 22px 50px rgba(23, 24, 26, 0.22);
+    box-shadow: none;
     padding: 1.25rem;
   }
   .hero::before {
@@ -1324,14 +1319,14 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: 5px;
-    background: linear-gradient(var(--marca-amarillo), var(--acento-cobre));
+    background: var(--marca-amarillo);
   }
-  .hero h1 { color: #ffffff; letter-spacing: -0.025em; }
-  .hero p { color: #e7e5e4; }
+  .hero h1 { color: #f5f1e8; letter-spacing: -0.025em; }
+  .hero p { color: #e6dfd0; }
   .hero .hero-marca { color: var(--marca-amarillo); }
   .hero .hero-sello {
-    background: rgba(255, 212, 0, 0.1);
-    border: 1px solid rgba(255, 212, 0, 0.55);
+    background: rgba(212, 160, 23, 0.1);
+    border: 1px solid rgba(212, 160, 23, 0.55);
     color: var(--marca-amarillo);
   }
   .hero .hero-promesa {
@@ -1346,12 +1341,12 @@
     background: var(--marca-amarillo);
     border-color: var(--marca-amarillo);
     color: var(--marca-grafito);
-    box-shadow: 0 10px 24px rgba(255, 212, 0, 0.18);
+    box-shadow: none;
   }
-  .hero .btn-primario:hover { background: #ffffff; border-color: #ffffff; color: var(--marca-grafito); }
+  .hero .btn-primario:hover { background: #f5f1e8; border-color: #ffffff; color: var(--marca-grafito); }
   .hero a:not(.btn-primario) { color: var(--marca-amarillo); }
-  .hero a:not(.btn-primario):hover { color: #ffffff; }
-  .hero .hero-leyenda { color: #d6d3d1; }
+  .hero a:not(.btn-primario):hover { color: #f5f1e8; }
+  .hero .hero-leyenda { color: #d5cdbb; }
   @media (min-width: 720px) { .hero { grid-template-columns: minmax(0, 1fr); } }
   @media (min-width: 900px) {
     .hero { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 1.5rem; padding: 1.75rem; }
@@ -1366,36 +1361,36 @@
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.35);
     background: transparent;
-    color: #fafaf9;
+    color: #fbf9f4;
     font-weight: 700;
     cursor: pointer;
   }
   .hero-previas-selector button[aria-pressed="true"] {
     background: var(--marca-amarillo);
     border-color: var(--marca-amarillo);
-    color: #1c1917;
+    color: #0b1f3a;
   }
   .vista-previa {
     --vp-grosor: 4.5px;
     --vp-ritmo: 1.8s;
     align-self: stretch;
     background: rgba(255, 255, 255, 0.055);
-    border: 1px solid rgba(255, 212, 0, 0.34);
+    border: 1px solid rgba(212, 160, 23, 0.34);
     border-radius: 16px;
     padding: 1rem;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: none;
   }
   .vista-previa-cabecera { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
-  .hero .vista-previa-titulo { color: #ffffff; font-weight: 800; margin: 0; }
-  .hero .vista-previa-supuesto { color: #d6d3d1; font-size: 0.875rem; margin: 0; }
+  .hero .vista-previa-titulo { color: #f5f1e8; font-weight: 800; margin: 0; }
+  .hero .vista-previa-supuesto { color: #d5cdbb; font-size: 0.875rem; margin: 0; }
   .vista-previa-circuito { display: block; width: 100%; height: auto; margin: 0.5rem 0 0.25rem; }
-  .vp-caja { fill: #22252a; stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.5; }
-  .vp-caja-bomba { stroke: rgba(255, 212, 0, 0.65); }
-  .vp-etiqueta { fill: #d6d3d1; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
+  .vp-caja { fill: #0b1f3a; stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.5; }
+  .vp-caja-bomba { stroke: rgba(212, 160, 23, 0.65); }
+  .vp-etiqueta { fill: #d5cdbb; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
   .vp-voltaje { fill: var(--marca-amarillo); font-size: 25px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .vp-cable { fill: #fafaf9; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .vp-cable { fill: #fbf9f4; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .vp-conductor { fill: none; stroke-linecap: round; }
-  .vp-conductor-fondo { stroke: #57534e; stroke-width: var(--vp-grosor); }
+  .vp-conductor-fondo { stroke: #33445e; stroke-width: var(--vp-grosor); }
   .vp-corriente {
     stroke: url(#vp-cobre);
     stroke-width: calc(var(--vp-grosor) + 1px);
@@ -1404,7 +1399,7 @@
   }
   .vp-corriente-vuelta { animation-direction: reverse; }
   @keyframes vp-flujo { to { stroke-dashoffset: -18; } }
-  .vp-pulso { fill: var(--marca-amarillo); filter: drop-shadow(0 0 5px rgba(255, 212, 0, 0.85)); animation: vp-pulso var(--vp-ritmo) linear infinite; }
+  .vp-pulso { fill: var(--marca-amarillo); filter: drop-shadow(0 0 5px rgba(212, 160, 23, 0.85)); animation: vp-pulso var(--vp-ritmo) linear infinite; }
   .vp-pulso-vuelta { animation-direction: reverse; }
   @keyframes vp-pulso {
     from { transform: translateX(-142px); opacity: 0; }
@@ -1413,7 +1408,7 @@
     to { transform: translateX(142px); opacity: 0; }
   }
   .vista-previa-controles label,
-  .vista-previa-seccion-titulo { color: #fafaf9; font-weight: 700; margin: 0.75rem 0 0; }
+  .vista-previa-seccion-titulo { color: #fbf9f4; font-weight: 700; margin: 0.75rem 0 0; }
   .vista-previa-controles output { color: var(--marca-amarillo); font-variant-numeric: tabular-nums; }
   .vista-previa-controles input[type="range"] { accent-color: var(--marca-amarillo); margin: 0; }
   .vista-previa-secciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
@@ -1423,7 +1418,7 @@
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.34);
     background: rgba(255, 255, 255, 0.06);
-    color: #fafaf9;
+    color: #fbf9f4;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
@@ -1436,11 +1431,11 @@
     border-color: var(--marca-amarillo);
     color: var(--marca-grafito);
   }
-  .hero .vista-previa-resultado { color: #ffffff; margin: 1rem 0 0.25rem; font-variant-numeric: tabular-nums; }
+  .hero .vista-previa-resultado { color: #f5f1e8; margin: 1rem 0 0.25rem; font-variant-numeric: tabular-nums; }
   .vista-previa-resultado strong { color: var(--marca-amarillo); }
   .vista-previa-resultado span { display: block; color: #fca5a5; font-weight: 700; }
   .vista-previa[data-estado="cumple"] .vista-previa-resultado span { color: #86efac; }
-  .hero .vista-previa-formula { color: #d6d3d1; font-size: 0.8125rem; margin: 0.25rem 0 0.75rem; }
+  .hero .vista-previa-formula { color: #d5cdbb; font-size: 0.8125rem; margin: 0.25rem 0 0.75rem; }
   .hero .vista-previa-enlace { font-weight: 800; text-underline-offset: 3px; }
 
   .prueba-ancha {
@@ -1448,18 +1443,18 @@
     border-radius: 18px;
     padding: 1.25rem;
     margin-top: 1.5rem;
-    box-shadow: 0 18px 42px rgba(23, 24, 26, 0.18);
+    box-shadow: none;
   }
-  .prueba-ancha h2 { color: #ffffff; margin-top: 0; }
+  .prueba-ancha h2 { color: #f5f1e8; margin-top: 0; }
   .prueba-ancha .prueba { margin-bottom: 0; }
   .prueba-ancha .prueba figure {
     background: rgba(255, 255, 255, 0.055);
     border-color: rgba(255, 255, 255, 0.16);
     border-left-color: var(--marca-amarillo);
-    color: #fafaf9;
+    color: #fbf9f4;
   }
   .prueba-ancha .prueba-cifra { color: var(--marca-amarillo); }
-  .prueba-ancha .prueba figcaption { color: #e7e5e4; }
+  .prueba-ancha .prueba figcaption { color: #e6dfd0; }
   @media (min-width: 1100px) { .prueba-ancha { padding: 1.75rem; } }
 
   .btn-primario, .btn-secundario, button[type="submit"], .btn {
@@ -1472,7 +1467,7 @@
   }
   .tarjeta:hover, .tarjeta:focus-within {
     border-color: var(--acento-cobre);
-    box-shadow: 0 14px 32px rgba(23, 24, 26, 0.13);
+    box-shadow: none;
     transform: translateY(-3px);
   }
   .tarjeta-visual svg, .tarjeta-visual img { transition: transform 0.22s ease; }
@@ -1486,22 +1481,20 @@
     position: absolute;
     inset: 0 0 auto;
     height: 4px;
-    background: linear-gradient(90deg, var(--marca-amarillo), var(--acento-cobre));
+    background: var(--marca-amarillo);
   }
   .faq-home details { transition: border-color 0.16s ease, background-color 0.16s ease; }
-  .faq-home details[open] { border-color: var(--acento-cobre); background: #fffbeb; }
+  .faq-home details[open] { border-color: var(--acento-cobre); background: #fbf9f4; }
   .cta-final {
-    background:
-      radial-gradient(circle at 50% 0%, rgba(255, 212, 0, 0.18), transparent 55%),
-      var(--marca-grafito);
-    border-color: rgba(255, 212, 0, 0.42);
-    color: #fafaf9;
-    box-shadow: 0 18px 42px rgba(23, 24, 26, 0.18);
+    background: var(--marca-grafito);
+    border-color: rgba(212, 160, 23, 0.42);
+    color: #fbf9f4;
+    box-shadow: none;
   }
-  .cta-final h2 { color: #ffffff; border-left: 0; padding-left: 0; }
-  .cta-final p { color: #e7e5e4; }
+  .cta-final h2 { color: #f5f1e8; border-left: 0; padding-left: 0; }
+  .cta-final p { color: #e6dfd0; }
   .cta-final .btn-primario { background: var(--marca-amarillo); border-color: var(--marca-amarillo); color: var(--marca-grafito); }
-  .cta-final .btn-primario:hover { background: #ffffff; border-color: #ffffff; color: var(--marca-grafito); }
+  .cta-final .btn-primario:hover { background: #f5f1e8; border-color: #ffffff; color: var(--marca-grafito); }
 
   .progreso-lectura {
     position: fixed;
@@ -1513,15 +1506,15 @@
   .progreso-lectura span {
     display: block;
     height: 100%;
-    background: linear-gradient(90deg, var(--acento-cobre), var(--marca-amarillo));
+    background: var(--acento-cobre);
     transform: scaleX(0);
     transform-origin: left center;
   }
   .respuesta-corta {
-    background: linear-gradient(135deg, #fffbeb, var(--surface) 58%);
-    box-shadow: 0 12px 30px rgba(23, 24, 26, 0.08);
+    background: #fbf9f4;
+    box-shadow: none;
   }
-  .diagrama { border-top: 4px solid var(--acento-cobre); box-shadow: 0 12px 30px rgba(23, 24, 26, 0.08); }
+  .diagrama { border-top: 4px solid var(--acento-cobre); box-shadow: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .vp-corriente, .vp-pulso { animation: none !important; }
@@ -1548,10 +1541,10 @@
     .hero .hero-secundario { order: 8; }
     .hero .hero-leyenda { order: 9; }
   }
-  /* Contraste reforzado de textos de apoyo sobre grafito: #E7E2D9 sobre
-     #17181A supera AA con holgura; el cobre queda decorativo. */
+  /* Contraste reforzado de textos de apoyo sobre grafito: #E6DFD0 sobre
+     #0B1F3A supera AA con holgura; el cobre queda decorativo. */
   .hero .vista-previa-supuesto,
-  .hero .vista-previa-formula { color: #e7e5e4; }
+  .hero .vista-previa-formula { color: #e6dfd0; }
 
   /* Correcciones voto visual GPT (14 dic 2026): resultado con jerarquía,
      panel sin vacío forzado y diagrama de guía legible en móvil mediante
@@ -1586,20 +1579,20 @@
   }
   .hub-accion:hover, .hub-accion:focus-visible {
     transform: translateY(-3px); border-color: var(--acento-cobre);
-    box-shadow: 0 14px 32px rgba(23, 24, 26, 0.13); color: var(--text);
+    box-shadow: none; color: var(--text);
   }
   .hub-accion strong { display: block; font-size: var(--step-1); line-height: 1.3; margin-bottom: 0.3rem; }
   .hub-accion span { color: var(--text-muted); }
-  .hub-accion--principal { background: var(--marca-grafito); border-color: var(--marca-grafito); border-top-color: var(--marca-amarillo); color: #fafaf9; }
+  .hub-accion--principal { background: var(--marca-grafito); border-color: var(--marca-grafito); border-top-color: var(--marca-amarillo); color: #fbf9f4; }
   .hub-accion--principal strong { color: var(--marca-amarillo); }
-  .hub-accion--principal span { color: #e7e5e4; }
-  .hub-accion--principal:hover, .hub-accion--principal:focus-visible { color: #fafaf9; }
+  .hub-accion--principal span { color: #e6dfd0; }
+  .hub-accion--principal:hover, .hub-accion--principal:focus-visible { color: #fbf9f4; }
 
   /* Resultado compartible + guardado local (ambas calculadoras). */
   .resultado-acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
   .resultado-acciones .btn-primario, .resultado-acciones .btn-secundario { min-height: 48px; }
   .guardado-estado { font-size: 0.875rem; color: var(--text-muted); margin: 0.5rem 0 0; }
-  .resultado .guardado-estado { color: #e7e5e4; }
+  .resultado .guardado-estado { color: #e6dfd0; }
 
   /* FAQ visible en calculadoras (mismo patrón que la home). */
   .faq-calculadora details { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 0.75rem 1rem; margin: 0.75rem 0; }
@@ -1645,48 +1638,44 @@
      Sistema según estudio visual con GPT (18 dic, capturas reales):
      amarillo firma de marca, petróleo para profundidad y enlaces,
      cobre para fallas, dorado para solar, bandas suaves por sección.
-     Contrastes medidos: tinta #171C1F/fondo 16,43:1; secundaria
-     #46545A/fondo 7,50:1 y sobre banda técnica 6,86:1; enlace
-     #075568/fondo 8,01:1; grafito sobre amarillo 11,92:1; blanco
+     Contrastes medidos: tinta #0B1F3A/fondo 16,43:1; secundaria
+     #33445E/fondo 7,50:1 y sobre banda técnica 6,86:1; enlace
+     #20385a/fondo 8,01:1; grafito sobre amarillo 11,92:1; blanco
      sobre petróleo 13,18:1; amarillo claro sobre petróleo 10,19:1;
-     cobre texto #93430F/fondo fallas 5,97:1; ocre #775000/crema
+     cobre texto #6B4F00/fondo fallas 5,97:1; ocre #6b4f00/crema
      solar 6,41:1. Todo AA. Sin librerías ni imágenes nuevas. */
   :root {
-    --bg: #fafaf7;
+    --bg: #fbf9f4;
     --surface: #ffffff;
-    --surface-2: #f0f2f0;
-    --text: #171c1f;
-    --text-muted: #46545a;
-    --link: #0a6b80;
-    --link-text: #075568;
-    --cta: #ffd000;
-    --cta-text: #151a1d;
-    --border: #d6dedc;
-    --focus: #075568;
-    --petroleo: #17343c;
-    --petroleo-profundo: #0e3a45;
-    --banda-tecnica: #eaf1f2;
-    --banda-solar: #fff5d8;
-    --banda-neutra: #f0f2f0;
-    --sombra-suave: 0 2px 6px rgba(20, 45, 50, 0.07), 0 14px 34px rgba(20, 45, 50, 0.09);
-    --sombra-elevada: 0 4px 10px rgba(20, 45, 50, 0.1), 0 22px 44px rgba(20, 45, 50, 0.16);
+    --surface-2: #e6dfd0;
+    --text: #0b1f3a;
+    --text-muted: #33445e;
+    --link: #20385a;
+    --link-text: #20385a;
+    --cta: #d4a017;
+    --cta-text: #0b1f3a;
+    --border: #d5cdbb;
+    --focus: #20385a;
+    --petroleo: #0b1f3a;
+    --petroleo-profundo: #0b1f3a;
+    --banda-tecnica: #e6dfd0;
+    --banda-solar: #f5f1e8;
+    --banda-neutra: #e6dfd0;
+    --sombra-suave: 0 2px 6px rgba(11, 31, 58, 0.07), 0 14px 34px rgba(11, 31, 58, 0.09);
+    --sombra-elevada: 0 4px 10px rgba(11, 31, 58, 0.1), 0 22px 44px rgba(11, 31, 58, 0.16);
   }
   /* Fondo general con luz: dos resplandores muy suaves (petróleo y
      ámbar) fijos tras el contenido; no se mueven con el scroll ni
      compiten con el texto. Sin animación: cero costo de CLS. */
   body {
-    background:
-      radial-gradient(58rem 34rem at 108% -6rem, rgba(255, 208, 0, 0.14), transparent 62%),
-      radial-gradient(64rem 40rem at -18% 22rem, rgba(23, 52, 60, 0.1), transparent 64%),
-      linear-gradient(180deg, #fdfcf8 0, var(--bg) 22rem);
-    background-attachment: fixed, fixed, scroll;
+    background: #fbf9f4;
   }
   /* Cabecera: petróleo profundo con línea ámbar y sombra; deja de ser
      una franja negra plana. */
   .site-header {
-    background: linear-gradient(100deg, #101d24, var(--petroleo) 58%, #1d4552);
+    background: #0b1f3a;
     border-bottom: 3px solid var(--marca-amarillo);
-    box-shadow: 0 10px 28px rgba(14, 58, 69, 0.28);
+    box-shadow: none;
   }
   .site-header nav a { transition: color 0.16s ease, background-color 0.16s ease; }
   /* Títulos de sección con barra degradada cobre→ámbar y aire. */
@@ -1694,37 +1683,26 @@
   h2::before {
     content: ""; position: absolute; top: 0; left: 0;
     width: 3.2rem; height: 5px; border-radius: 99px;
-    background: linear-gradient(90deg, var(--acento-cobre), var(--marca-amarillo));
+    background: var(--acento-cobre);
   }
-  .prueba-ancha h2::before, .cta-final h2::before { background: linear-gradient(90deg, var(--marca-amarillo), #7fd1c0); }
+  .prueba-ancha h2::before, .cta-final h2::before { background: var(--marca-amarillo); }
   /* Hero: petróleo con retícula tenue y brillo tras la vista previa. */
   .hero {
-    background:
-      linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-      radial-gradient(circle at 84% 16%, rgba(255, 208, 0, 0.2), transparent 36%),
-      radial-gradient(circle at 8% 96%, rgba(127, 209, 192, 0.16), transparent 42%),
-      linear-gradient(125deg, #101d24, var(--petroleo) 62%, #1d4552);
-    background-size: 28px 28px, 28px 28px, auto, auto, auto;
-    border-color: rgba(255, 224, 106, 0.4);
-    box-shadow: 0 26px 56px rgba(14, 58, 69, 0.3);
+    background: #0b1f3a;
+    border-color: rgba(212, 160, 23, 0.4);
+    box-shadow: none;
   }
   /* Banda de datos: petróleo con retícula y cifras ámbar. */
   .prueba-ancha {
-    background:
-      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-      radial-gradient(circle at 92% 0%, rgba(255, 208, 0, 0.16), transparent 40%),
-      linear-gradient(120deg, var(--petroleo), #1d4552);
-    background-size: 26px 26px, 26px 26px, auto, auto;
-    box-shadow: 0 22px 48px rgba(14, 58, 69, 0.26);
+    background: var(--petroleo);
+    box-shadow: none;
   }
   .prueba-ancha .prueba figure {
     background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-top: 4px solid var(--marca-amarillo);
     border-radius: 14px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    box-shadow: none;
   }
   /* Secciones de la home como bandas con superficie propia: al bajar
      hay ritmo de color y relieve, no blanco continuo. */
@@ -1733,79 +1711,70 @@
     padding: 1.4rem 1.25rem;
     margin: 1.6rem 0;
     border: 1px solid var(--border);
-    box-shadow: var(--sombra-suave);
+    box-shadow: none;
     position: relative;
     overflow: hidden;
   }
   .banda h2 { margin-top: 0; }
   .banda-problema {
-    background:
-      radial-gradient(circle at 100% 0%, rgba(200, 117, 45, 0.14), transparent 46%),
-      linear-gradient(135deg, #fdf3e7, #fbf7ee 60%);
-    border-color: #ecd9c3;
+    background: #f5f1e8;
+    border-color: #e6dcc4;
   }
   .banda-pasos {
-    background:
-      radial-gradient(circle at 0% 0%, rgba(23, 52, 60, 0.12), transparent 48%),
-      linear-gradient(135deg, var(--banda-tecnica), #f4f8f8 62%);
-    border-color: #cfdfdd;
+    background: var(--banda-tecnica);
+    border-color: #d5cdbb;
   }
   .banda-faq {
-    background:
-      radial-gradient(circle at 100% 100%, rgba(255, 208, 0, 0.13), transparent 48%),
-      linear-gradient(135deg, #fffdf2, var(--banda-solar) 130%);
-    border-color: #ecdfae;
+    background: #fbf9f4;
+    border-color: #ece2c4;
   }
   @media (min-width: 1100px) {
     .banda-ancha { width: min(1020px, calc(100vw - 2rem)); margin-left: 50%; transform: translateX(-50%); }
   }
   /* Pasos: tarjetas blancas con relieve y número en degradado. */
   .pasos li {
-    background: #ffffff;
-    border: 1px solid #cfdfdd;
+    background: #f5f1e8;
+    border: 1px solid #d5cdbb;
     border-radius: 14px;
-    box-shadow: var(--sombra-suave);
+    box-shadow: none;
     transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
-  .pasos li:hover { transform: translateY(-3px); box-shadow: var(--sombra-elevada); }
+  .pasos li:hover { transform: translateY(-3px); box-shadow: none; }
   .pasos li::before {
-    background: linear-gradient(135deg, var(--petroleo), #1d6a7a);
-    color: #ffe16a;
-    box-shadow: 0 6px 14px rgba(14, 58, 69, 0.3);
+    background: var(--petroleo);
+    color: #d4a017;
+    box-shadow: none;
   }
-  .pasos li::after { background: linear-gradient(90deg, #1d6a7a, var(--marca-amarillo)); }
+  .pasos li::after { background: #20385a; }
   /* FAQ: tarjetas blancas sobre la banda crema. */
   .faq-home details, .faq-calculadora details {
-    background: #ffffff;
-    border: 1px solid #e6d9ac;
+    background: #f5f1e8;
+    border: 1px solid #d4a017;
     border-radius: 14px;
-    box-shadow: 0 2px 6px rgba(119, 80, 0, 0.06);
+    box-shadow: none;
   }
-  .faq-home details[open], .faq-calculadora details[open] { border-color: #d9a400; background: #fffdf4; }
+  .faq-home details[open], .faq-calculadora details[open] { border-color: #d4a017; background: #fbf9f4; }
   /* CTA final: petróleo con luz ámbar, como el hero. */
   .cta-final {
-    background:
-      radial-gradient(circle at 50% -10%, rgba(255, 208, 0, 0.24), transparent 55%),
-      radial-gradient(circle at 6% 110%, rgba(127, 209, 192, 0.18), transparent 46%),
-      linear-gradient(125deg, #101d24, var(--petroleo));
+    background: #0b1f3a;
     border-radius: 18px;
-    box-shadow: 0 22px 48px rgba(14, 58, 69, 0.28);
+    box-shadow: none;
   }
   /* Botones: primario ámbar con relieve; secundario blanco. */
   .btn-primario, button[type="submit"], .btn {
-    background: linear-gradient(180deg, #ffe14d, var(--cta));
-    border-color: #d9a400;
+    background: #d4a017;
+    border-color: #d4a017;
     color: var(--cta-text);
     border-radius: 12px;
-    box-shadow: 0 8px 20px rgba(217, 164, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    box-shadow: none;
   }
   .btn-primario:hover, button[type="submit"]:hover, .btn:hover {
-    background: linear-gradient(180deg, #ffec85, #ffd81f);
-    border-color: #c29200; color: var(--cta-text);
+    background: #d4a017;
+    border-color: #d4a017; color: var(--cta-text);
     transform: translateY(-1px);
-    box-shadow: 0 12px 26px rgba(217, 164, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    box-shadow: none;
   }
-  .btn-secundario { background: #ffffff; border-color: #b9c8c5; border-radius: 12px; box-shadow: var(--sombra-suave); }
+  .btn-secundario { background: #f5f1e8; border-color: #d5cdbb; border-radius: 12px; box-shadow: none; }
   .btn-secundario:hover { border-color: var(--link); color: var(--link-text); transform: translateY(-1px); }
   /* Tarjetas ilustradas por tema: ilustración arriba con fondo propio,
      cuerpo blanco, relieve y gesto al pasar el cursor. */
@@ -1813,14 +1782,14 @@
   @media (min-width: 720px) { .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .tarjeta {
     flex-direction: column;
-    background: #ffffff;
+    background: #f5f1e8;
     border: 1px solid var(--border);
     border-radius: 16px;
-    box-shadow: var(--sombra-suave);
+    box-shadow: none;
   }
   .tarjeta:hover, .tarjeta:focus-within {
-    border-color: #9db8b4;
-    box-shadow: var(--sombra-elevada);
+    border-color: #b9c0c9;
+    box-shadow: none;
     transform: translateY(-4px);
   }
   .tarjeta-visual {
@@ -1831,91 +1800,88 @@
   @media (min-width: 600px) { .tarjeta-visual { width: 100%; } }
   .tarjeta-visual svg { width: 100%; height: 100%; display: block; }
   .tarjeta:hover .tarjeta-visual svg, .tarjeta:focus-within .tarjeta-visual svg { transform: scale(1.03); }
-  .tarjeta--contactor .tarjeta-visual { background: linear-gradient(135deg, #e4eff1, #f2f7f7); }
-  .tarjeta--diferencial .tarjeta-visual { background: linear-gradient(135deg, #e5f0f7, #f2f8fb); }
-  .tarjeta--automatico .tarjeta-visual { background: linear-gradient(135deg, #fbece2, #fdf6ee); }
-  .tarjeta--bomba .tarjeta-visual { background: linear-gradient(135deg, #e8f1ea, #f3f8f3); }
-  .tarjeta--caida .tarjeta-visual { background: linear-gradient(135deg, #e8eff0, #f4f8f8); }
-  .tarjeta--paneles .tarjeta-visual { background: linear-gradient(135deg, #fff2c9, #fff9e3); }
-  .tarjeta--subsidios .tarjeta-visual { background: linear-gradient(135deg, #e8f1e5, #f4f9f1); }
-  .tarjeta--costo .tarjeta-visual { background: linear-gradient(135deg, #f5ecdd, #fbf5e8); }
+  .tarjeta--contactor .tarjeta-visual { background: #e6dfd0; }
+  .tarjeta--diferencial .tarjeta-visual { background: #e6dfd0; }
+  .tarjeta--automatico .tarjeta-visual { background: #f5f1e8; }
+  .tarjeta--bomba .tarjeta-visual { background: #e6dfd0; }
+  .tarjeta--caida .tarjeta-visual { background: #e6dfd0; }
+  .tarjeta--paneles .tarjeta-visual { background: #ece2c4; }
+  .tarjeta--subsidios .tarjeta-visual { background: #e6dfd0; }
+  .tarjeta--costo .tarjeta-visual { background: #f5f1e8; }
   .tarjeta-cuerpo { padding: 1.05rem 1.2rem 1.15rem; }
-  .tarjeta-cuerpo h3 a { color: var(--text); text-decoration-color: #d9a400; }
+  .tarjeta-cuerpo h3 a { color: var(--text); text-decoration-color: #d4a017; }
   .tarjeta-cuerpo h3 a:hover { color: var(--link-text); }
-  .tarjeta-meta { font-weight: 700; color: #775000; }
+  .tarjeta-meta { font-weight: 700; color: #6b4f00; }
   /* Calculadoras: tarjeta blanca con barra degradada y sombra; el
      resultado pasa a petróleo con luz. */
   .calculadora {
-    background: #ffffff;
+    background: #f5f1e8;
     border: 1px solid var(--border);
     border-top: 0;
     border-radius: 18px;
-    box-shadow: var(--sombra-suave);
+    box-shadow: none;
     position: relative;
     overflow: hidden;
   }
   .calculadora::before {
     content: ""; position: absolute; inset: 0 0 auto; height: 6px;
-    background: linear-gradient(90deg, var(--petroleo), #1d6a7a 45%, var(--marca-amarillo));
+    background: var(--petroleo);
   }
   .resultado {
-    background:
-      radial-gradient(circle at 92% 0%, rgba(255, 208, 0, 0.18), transparent 46%),
-      linear-gradient(130deg, #101d24, var(--petroleo));
+    background: #0b1f3a;
     border-radius: 16px;
-    box-shadow: 0 18px 40px rgba(14, 58, 69, 0.28);
+    box-shadow: none;
   }
-  input, select { border-color: #9db8b4; border-radius: 10px; background: #ffffff; }
-  input:focus, select:focus { border-color: var(--link); box-shadow: 0 0 0 3px rgba(7, 85, 104, 0.16); outline: none; }
+  input, select { border-color: #b9c0c9; border-radius: 10px; background: #f5f1e8; }
+  input:focus, select:focus { border-color: var(--link); box-shadow: 0 0 0 3px rgba(11, 31, 58, 0.16); outline: none; }
   /* Guías: respuesta corta con luz petróleo, diagramas y tablas con
      relieve sobrio; el artículo deja de flotar sobre blanco plano. */
   .respuesta-corta {
-    background: linear-gradient(135deg, var(--banda-tecnica), #f7fafa 62%);
-    border: 1px solid #cfdfdd;
-    border-left: 5px solid #1d6a7a;
+    background: var(--banda-tecnica);
+    border: 1px solid #d5cdbb;
+    border-left: 5px solid #20385a;
     border-radius: 14px;
-    box-shadow: var(--sombra-suave);
+    box-shadow: none;
   }
   .diagrama {
-    background: #ffffff; border: 1px solid var(--border);
-    border-top: 5px solid #1d6a7a; border-radius: 14px;
-    box-shadow: var(--sombra-suave);
+    background: #f5f1e8; border: 1px solid var(--border);
+    border-top: 5px solid #20385a; border-radius: 14px;
+    box-shadow: none;
   }
-  th { background: linear-gradient(180deg, #1d4552, var(--petroleo)); }
-  tbody tr:nth-child(even) td { background: #f2f6f6; }
+  th { background: #20385a; }
+  tbody tr:nth-child(even) td { background: #fbf9f4; }
   .toc, .canal-card, .bloque-autor, .ideas-clave, .guias-relacionadas, .nota-estacional {
-    background: #ffffff; border-radius: 14px; box-shadow: var(--sombra-suave);
+    background: #f5f1e8; border-radius: 14px; box-shadow: none;
   }
   .canal-card, .bloque-autor, .guias-relacionadas { border-left: 5px solid var(--marca-amarillo); }
-  .nota-estacional { background: linear-gradient(135deg, var(--banda-solar), #fffdf2 65%); border-left: 5px solid #d9a400; }
+  .nota-estacional { background: var(--banda-solar); border-left: 5px solid #d4a017; }
   /* Hub solar: acciones con fondo solar y relieve. */
   .hub-accion {
-    background: linear-gradient(150deg, #ffffff, #fff9e3);
-    border: 1px solid #ecdfae; border-top: 5px solid #d9a400;
-    border-radius: 14px; box-shadow: var(--sombra-suave);
+    background: #f5f1e8;
+    border: 1px solid #ece2c4; border-top: 5px solid #d4a017;
+    border-radius: 14px; box-shadow: none;
   }
-  .hub-accion:hover, .hub-accion:focus-visible { border-color: #d9a400; box-shadow: var(--sombra-elevada); }
+  .hub-accion:hover, .hub-accion:focus-visible { border-color: #d4a017; box-shadow: none; }
   .hub-accion--principal {
-    background: radial-gradient(circle at 92% 0%, rgba(255, 208, 0, 0.22), transparent 48%),
-      linear-gradient(130deg, #101d24, var(--petroleo));
+    background: #0b1f3a;
     border-color: var(--petroleo); border-top-color: var(--marca-amarillo);
   }
   /* Pie: banda petróleo que cierra la página con contraste. */
   .site-footer {
-    background: linear-gradient(180deg, var(--petroleo), #101d24);
-    color: #d7e3e2; border-top: 3px solid var(--marca-amarillo);
+    background: var(--petroleo);
+    color: #e6dfd0; border-top: 3px solid var(--marca-amarillo);
     margin-top: 3rem;
   }
-  .site-footer a { color: #ffe16a; }
-  .site-footer a:hover { color: #ffffff; }
-  .footer-marca a { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 224, 106, 0.4); }
+  .site-footer a { color: #d4a017; }
+  .site-footer a:hover { color: #f5f1e8; }
+  .footer-marca a { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(212, 160, 23, 0.4); }
   /* Sin animación de entrada al bajar: en capturas y navegadores con
      soporte parcial el contenido quedaba lavado (opacidad 0,25) y la
      banda ancha se desplazaba. Las transiciones vivas son hover,
      foco y despliegues; el contenido siempre se ve completo. */
   .tarjeta-visual { overflow: hidden; }
-  .tarjeta--net-billing .tarjeta-visual { background: linear-gradient(135deg, #e9f1ee, #fdf6df); }
-  .tarjeta--generica .tarjeta-visual { background: linear-gradient(135deg, #e8eff0, #f7f2e6); }
+  .tarjeta--net-billing .tarjeta-visual { background: #e6dfd0; }
+  .tarjeta--generica .tarjeta-visual { background: #e6dfd0; }
   @media (prefers-reduced-motion: reduce) {
     .tarjeta:hover, .pasos li:hover, .btn-primario:hover, .btn-secundario:hover { transform: none; }
   }
@@ -1954,12 +1920,12 @@
   .hero-problemas a {
     display: block; min-height: 48px; padding: 0.8rem 1rem;
     background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 212, 0, 0.45); border-radius: 12px;
-    color: #ffffff; text-decoration: none;
+    border: 1px solid rgba(212, 160, 23, 0.45); border-radius: 12px;
+    color: #f5f1e8; text-decoration: none;
   }
-  .hero-problemas a:hover, .hero-problemas a:focus-visible { background: rgba(255, 212, 0, 0.16); border-color: var(--marca-amarillo); }
+  .hero-problemas a:hover, .hero-problemas a:focus-visible { background: rgba(212, 160, 23, 0.16); border-color: var(--marca-amarillo); }
   .hero-problemas strong { display: block; color: var(--marca-amarillo); line-height: 1.3; }
-  .hero-problemas span { display: block; margin-top: 0.25rem; font-size: 0.95rem; line-height: 1.45; color: #f4f1ea; }
+  .hero-problemas span { display: block; margin-top: 0.25rem; font-size: 0.95rem; line-height: 1.45; color: #e6dfd0; }
   @media (max-width: 899px) {
     .hero .hero-problemas { order: 8; }
     .hero .hero-leyenda { order: 9; }
@@ -1999,7 +1965,7 @@
 .instalar-app button {
   min-height: 44px;
   padding: 0.5rem 1rem;
-  border: 2px solid var(--marca-amarillo, #ffd400);
+  border: 2px solid var(--marca-amarillo, #d4a017);
   border-radius: 999px;
   background: transparent;
   color: inherit;

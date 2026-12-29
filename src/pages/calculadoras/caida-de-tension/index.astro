@@ -11,6 +11,7 @@
 // solo la cabecera y el título encima). Sin cambios en el ejemplo ni en
 // el método (solo «Lee primero» → «La explicación completa», porque la
 // intro ya no va primera).
+import CtaServicio from '../../../components/CtaServicio.astro';
 import Layout from '../../../layouts/Layout.astro';
 import CalculadoraCaidaTension from '../../../components/CalculadoraCaidaTension.astro';
 import CtaPlantilla from '../../../components/CtaPlantilla.astro';
@@ -171,4 +172,6 @@ const jsonLd = JSON.stringify({
       />
     </div>
   </section>
+
+  <CtaServicio />
 </Layout>

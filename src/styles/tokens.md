@@ -1,3 +1,32 @@
+# Marca CABLE VIVO: colores, letra y formas
+
+Vigente desde el 29 dic 2026 (rediseño completo pedido por Felipe). Se aplica en
+`src/styles/marca.css`, que va después de `global.css` y manda sobre él.
+
+| Uso | Valor |
+|---|---|
+| Azul marino: cabecera, pie, títulos y texto | `#0B1F3A` |
+| Crema: fondo de lectura y texto sobre azul | `#F5F1E8` |
+| Dorado: acción principal y lo encendido | `#D4A017` |
+| Texto de apoyo sobre crema | `#33445E` |
+| `--link` | `#6B4F00` |
+| `--focus` | `#D4A017` |
+
+Reglas:
+
+- Un solo botón dorado por zona. Encima del dorado, el texto va en azul marino.
+- El dorado nunca es texto sobre crema: no se lee bien.
+- Manrope para todo, pesos 400 a 800. Sin cursivas.
+- Superficies planas: sin degradados ni sombras. Radios de 4 y 8 px.
+- Los colores con significado no se cambian: fase (azul, negro, rojo), neutro
+  (blanco), tierra (verde), cumple (verde) y no cumple (rojo).
+- Los dibujos salen de `src/components/Dibujo.astro`: trazo marino y un solo
+  punto dorado, el que marca el problema.
+
+---
+
+# Historial (hasta el 28 dic 2026, reemplazado por lo de arriba)
+
 # Tokens de diseño — CABLE VIVO (frente 1, 8 dic 2026)
 
 Fuente de verdad de los valores de marca. Método Primer (tokens como

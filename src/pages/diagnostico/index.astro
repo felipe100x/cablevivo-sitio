@@ -5,6 +5,7 @@
 // deriva a la guía existente. Contenido reutilizado de las 9 guías de
 // fallas verificadas entre el 7 y el 22 dic 2026; sin cifras nuevas.
 // Seguridad primero en el aviso superior y en cada resultado.
+import CtaServicio from '../../components/CtaServicio.astro';
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import DiagnosticoFallas from '../../components/DiagnosticoFallas.astro';
@@ -94,31 +95,31 @@ const jsonLd = JSON.stringify({
     los cables de la sobrecarga y el cortocircuito.
   </p>
   <svg class="dg-tablero" viewBox="0 0 640 300" role="img" aria-label="Diagrama etiquetado de un tablero eléctrico: a la izquierda el diferencial ancho con botón TEST que protege a las personas de fugas de 30 miliamperes; a la derecha tres automáticos angostos sin botón que protegen los cables de sobrecarga y cortocircuito, rotulados alumbrado, enchufes y cocina">
-    <rect x="18" y="18" width="604" height="226" rx="14" fill="#17343C" />
-    <text x="320" y="46" text-anchor="middle" fill="#FFD34D" font-size="15" font-weight="800">TU TABLERO, SIN ABRIRLO: ¿QUÉ PALANCA ESTÁ ABAJO?</text>
-    <rect x="56" y="74" width="150" height="128" rx="10" fill="#FFF8E6" stroke="#F5B301" stroke-width="3" />
-    <rect x="112" y="92" width="38" height="54" rx="6" fill="#17343C" />
+    <rect x="18" y="18" width="604" height="226" rx="14" fill="#0B1F3A" />
+    <text x="320" y="46" text-anchor="middle" fill="#D4A017" font-size="15" font-weight="800">TU TABLERO, SIN ABRIRLO: ¿QUÉ PALANCA ESTÁ ABAJO?</text>
+    <rect x="56" y="74" width="150" height="128" rx="10" fill="#F5F1E8" stroke="#D4A017" stroke-width="3" />
+    <rect x="112" y="92" width="38" height="54" rx="6" fill="#0B1F3A" />
     <circle cx="131" cy="166" r="13" fill="#C0392B" />
     <text x="131" y="171" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="900">T</text>
-    <text x="131" y="196" text-anchor="middle" fill="#17343C" font-size="13" font-weight="900">DIFERENCIAL</text>
-    <text x="131" y="224" text-anchor="middle" fill="#FFF8E6" font-size="12" font-weight="700">ancho · botón TEST</text>
+    <text x="131" y="196" text-anchor="middle" fill="#0B1F3A" font-size="13" font-weight="900">DIFERENCIAL</text>
+    <text x="131" y="224" text-anchor="middle" fill="#F5F1E8" font-size="12" font-weight="700">ancho · botón TEST</text>
     <text x="131" y="240" text-anchor="middle" fill="#8FE3B0" font-size="12" font-weight="800">fuga a tierra · 30 mA</text>
     <g font-size="12" font-weight="800">
-      <rect x="262" y="74" width="84" height="128" rx="10" fill="#EEF2F0" stroke="#7A8B93" stroke-width="3" />
-      <rect x="290" y="92" width="28" height="54" rx="6" fill="#17343C" />
-      <text x="304" y="196" text-anchor="middle" fill="#17343C">AUTOM.</text>
-      <text x="304" y="224" text-anchor="middle" fill="#FFF8E6">alumbrado</text>
-      <rect x="374" y="74" width="84" height="128" rx="10" fill="#EEF2F0" stroke="#7A8B93" stroke-width="3" />
-      <rect x="402" y="92" width="28" height="54" rx="6" fill="#17343C" />
-      <text x="416" y="196" text-anchor="middle" fill="#17343C">AUTOM.</text>
-      <text x="416" y="224" text-anchor="middle" fill="#FFF8E6">enchufes</text>
-      <rect x="486" y="74" width="84" height="128" rx="10" fill="#EEF2F0" stroke="#7A8B93" stroke-width="3" />
-      <rect x="514" y="92" width="28" height="54" rx="6" fill="#17343C" />
-      <text x="528" y="196" text-anchor="middle" fill="#17343C">AUTOM.</text>
-      <text x="528" y="224" text-anchor="middle" fill="#FFF8E6">cocina</text>
+      <rect x="262" y="74" width="84" height="128" rx="10" fill="#E6DFD0" stroke="#4D5D75" stroke-width="3" />
+      <rect x="290" y="92" width="28" height="54" rx="6" fill="#0B1F3A" />
+      <text x="304" y="196" text-anchor="middle" fill="#0B1F3A">AUTOM.</text>
+      <text x="304" y="224" text-anchor="middle" fill="#F5F1E8">alumbrado</text>
+      <rect x="374" y="74" width="84" height="128" rx="10" fill="#E6DFD0" stroke="#4D5D75" stroke-width="3" />
+      <rect x="402" y="92" width="28" height="54" rx="6" fill="#0B1F3A" />
+      <text x="416" y="196" text-anchor="middle" fill="#0B1F3A">AUTOM.</text>
+      <text x="416" y="224" text-anchor="middle" fill="#F5F1E8">enchufes</text>
+      <rect x="486" y="74" width="84" height="128" rx="10" fill="#E6DFD0" stroke="#4D5D75" stroke-width="3" />
+      <rect x="514" y="92" width="28" height="54" rx="6" fill="#0B1F3A" />
+      <text x="528" y="196" text-anchor="middle" fill="#0B1F3A">AUTOM.</text>
+      <text x="528" y="224" text-anchor="middle" fill="#F5F1E8">cocina</text>
     </g>
     <text x="416" y="240" text-anchor="middle" fill="#FF9B8A" font-size="12" font-weight="800">angostos · sin botón · sobrecarga o cortocircuito</text>
-    <text x="320" y="282" text-anchor="middle" fill="#17343C" font-size="14" font-weight="900">Solo se mueven las palancas. El tablero no se abre.</text>
+    <text x="320" y="282" text-anchor="middle" fill="#0B1F3A" font-size="14" font-weight="900">Solo se mueven las palancas. El tablero no se abre.</text>
   </svg>
 
   <h2>Los ocho síntomas y su guía</h2>
@@ -175,4 +176,6 @@ const jsonLd = JSON.stringify({
   <style>
     .dg-tablero { width: 100%; height: auto; margin: .6rem 0 1rem; }
   </style>
+
+  <CtaServicio />
 </Layout>

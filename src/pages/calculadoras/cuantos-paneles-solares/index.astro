@@ -9,6 +9,7 @@
 // intro + aviso + ejemplo precargado + método. La intro y el aviso bajan
 // bajo la calculadora para que la casa entre en la primera pantalla sin
 // bajar (justo tras el H1, con solo la cabecera y el título encima).
+import CtaServicio from '../../../components/CtaServicio.astro';
 import Layout from '../../../layouts/Layout.astro';
 import CalculadoraSolar from '../../../components/CalculadoraSolar.astro';
 import CtaVanilla from '../../../components/CtaVanilla.astro';
@@ -175,4 +176,6 @@ const jsonLd = JSON.stringify({
       />
     </div>
   </section>
+
+  <CtaServicio />
 </Layout>

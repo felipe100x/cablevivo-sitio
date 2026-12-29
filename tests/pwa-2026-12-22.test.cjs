@@ -17,8 +17,8 @@ test('manifest válido: nombre, es-CL, standalone, colores e iconos 192/512/mask
   assert.equal(m.display, 'standalone');
   assert.equal(m.start_url, '/');
   assert.equal(m.scope, '/');
-  assert.equal(m.theme_color, '#17343C');
-  assert.equal(m.background_color, '#FFD400');
+  assert.equal(m.theme_color, '#0B1F3A');
+  assert.equal(m.background_color, '#D4A017');
   const iconos = Object.fromEntries(m.icons.map((i) => [i.src, i]));
   assert.equal(iconos['/icons/icon-192.png'].sizes, '192x192');
   assert.equal(iconos['/icons/icon-512.png'].sizes, '512x512');
@@ -32,7 +32,7 @@ test('manifest válido: nombre, es-CL, standalone, colores e iconos 192/512/mask
 
 test('head: enlace manifest, theme-color y apple-touch-icon en la home', () => {
   assert.ok(home.includes('<link rel="manifest" href="/manifest.webmanifest">'));
-  assert.ok(home.includes('<meta name="theme-color" content="#17343C">'));
+  assert.ok(home.includes('<meta name="theme-color" content="#0B1F3A">'));
   assert.ok(home.includes('<link rel="apple-touch-icon" href="/apple-touch-icon.png">'));
 });
 

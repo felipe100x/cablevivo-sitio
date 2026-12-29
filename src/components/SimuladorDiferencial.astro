@@ -4,13 +4,13 @@
    datos del artículo (RIC N° 10: 30 mA, máx. 3 circuitos); corrientes de
    ejemplo rotuladas. Nunca instrucciones para intervenir instalaciones. */
 const escenarios = [
-  { id: 'terraza', boton: '🌧️ Enchufe de terraza mojado', carga: 'Enchufe terraza', fuga: '30 mA', vuelve: '4,97 A', estado: 'SALTA', clase: 'salta',
+  { id: 'terraza', boton: 'Enchufe de terraza mojado', carga: 'Enchufe terraza', fuga: '30 mA', vuelve: '4,97 A', estado: 'SALTA', clase: 'salta',
     texto: 'El agua en el enchufe exterior abre un camino a tierra: salen 5,00 A por la fase y vuelven 4,97 A por el neutro. Faltan 30 mA — justo el límite del diferencial — y corta. Es el sospechoso n.º 1 cuando llueve.' },
-  { id: 'patio', boton: '💡 Luz de patio con agua', carga: 'Luz de patio', fuga: '45 mA', vuelve: '4,955 A', estado: 'SALTA', clase: 'salta',
+  { id: 'patio', boton: 'Luz de patio con agua', carga: 'Luz de patio', fuga: '45 mA', vuelve: '4,955 A', estado: 'SALTA', clase: 'salta',
     texto: 'La luminaria con la junta rota deja entrar agua y la fuga supera los 30 mA apenas enciendes la luz exterior. Por eso el corte coincide con encenderla, no con la lluvia en sí.' },
-  { id: 'lavadora', boton: '🧺 Lavadora con humedad', carga: 'Lavadora', fuga: '35 mA', vuelve: '4,965 A', estado: 'SALTA', clase: 'salta',
+  { id: 'lavadora', boton: 'Lavadora con humedad', carga: 'Lavadora', fuga: '35 mA', vuelve: '4,965 A', estado: 'SALTA', clase: 'salta',
     texto: 'Un aparato con humedad interna también fuga a tierra, llueva o no. Si salta siempre con el mismo aparato, la lluvia es coincidencia: el sospechoso es el equipo, no el patio.' },
-  { id: 'seco', boton: '☀️ Todo seco, sin fuga', carga: 'Circuito sano', fuga: '0 mA', vuelve: '5,00 A', estado: 'NO SALTA', clase: 'ok',
+  { id: 'seco', boton: 'Todo seco, sin fuga', carga: 'Circuito sano', fuga: '0 mA', vuelve: '5,00 A', estado: 'NO SALTA', clase: 'ok',
     texto: 'Sin fuga, lo que sale por la fase vuelve completo por el neutro: 5,00 A y 5,00 A. El diferencial no tiene nada que cortar y la casa sigue con luz.' },
 ];
 ---
@@ -34,31 +34,31 @@ const escenarios = [
       <marker id="sd-flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
     </defs>
     <!-- Tablero -->
-    <rect x="18" y="52" width="150" height="196" rx="12" fill="#17343C"/>
-    <text x="93" y="80" text-anchor="middle" fill="#FFD34D" font-size="15" font-weight="800">TABLERO</text>
-    <rect x="38" y="94" width="110" height="96" rx="8" fill="#FFF8E6" stroke="#F5B301" stroke-width="3"/>
-    <text x="93" y="118" text-anchor="middle" fill="#17343C" font-size="14" font-weight="800">DIFERENCIAL</text>
-    <text x="93" y="136" text-anchor="middle" fill="#44565E" font-size="12">30 mA · TEST</text>
-    <circle cx="62" cy="162" r="11" fill="#C46A1B"/><text x="62" y="167" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">T</text>
-    <g class="sd-palanca"><rect x="104" y="146" width="16" height="34" rx="5" fill="#17343C"/></g>
+    <rect x="18" y="52" width="150" height="196" rx="12" fill="#0B1F3A"/>
+    <text x="93" y="80" text-anchor="middle" fill="#D4A017" font-size="15" font-weight="800">TABLERO</text>
+    <rect x="38" y="94" width="110" height="96" rx="8" fill="#F5F1E8" stroke="#D4A017" stroke-width="3"/>
+    <text x="93" y="118" text-anchor="middle" fill="#0B1F3A" font-size="14" font-weight="800">DIFERENCIAL</text>
+    <text x="93" y="136" text-anchor="middle" fill="#20385A" font-size="12">30 mA · TEST</text>
+    <circle cx="62" cy="162" r="11" fill="#D4A017"/><text x="62" y="167" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">T</text>
+    <g class="sd-palanca"><rect x="104" y="146" width="16" height="34" rx="5" fill="#0B1F3A"/></g>
     <text class="sd-estado" data-sd-estado x="93" y="222" text-anchor="middle" font-size="17" font-weight="900">SALTA</text>
     <!-- Fase -->
     <path class="sd-linea sd-fase" d="M168 110 H470" stroke="#C0392B" stroke-width="6" fill="none" marker-end="url(#sd-flecha)"/>
-    <rect x="238" y="78" width="196" height="26" rx="13" fill="#FDECEA" stroke="#C0392B"/>
+    <rect x="238" y="78" width="196" height="26" rx="13" fill="#E6DFD0" stroke="#C0392B"/>
     <text x="336" y="96" text-anchor="middle" fill="#8E2418" font-size="13" font-weight="700">Fase: salen 5,00 A →</text>
     <!-- Neutro -->
-    <path class="sd-linea sd-neutro" d="M470 196 H168" stroke="#7A8B93" stroke-width="6" fill="none" marker-end="url(#sd-flecha)"/>
-    <rect x="222" y="206" width="228" height="26" rx="13" fill="#EEF2F0" stroke="#7A8B93"/>
-    <text data-sd-neutro-txt x="336" y="224" text-anchor="middle" fill="#33424A" font-size="13" font-weight="700">Neutro: vuelven 4,97 A ←</text>
+    <path class="sd-linea sd-neutro" d="M470 196 H168" stroke="#4D5D75" stroke-width="6" fill="none" marker-end="url(#sd-flecha)"/>
+    <rect x="222" y="206" width="228" height="26" rx="13" fill="#E6DFD0" stroke="#4D5D75"/>
+    <text data-sd-neutro-txt x="336" y="224" text-anchor="middle" fill="#20385A" font-size="13" font-weight="700">Neutro: vuelven 4,97 A ←</text>
     <!-- Punto de consumo / fuga -->
-    <rect x="470" y="92" width="152" height="122" rx="12" fill="#FFFFFF" stroke="#17343C" stroke-width="3"/>
-    <text data-sd-carga x="546" y="126" text-anchor="middle" fill="#17343C" font-size="15" font-weight="800">Enchufe terraza</text>
-    <circle cx="522" cy="162" r="9" fill="none" stroke="#17343C" stroke-width="3"/>
-    <circle cx="570" cy="162" r="9" fill="none" stroke="#17343C" stroke-width="3"/>
-    <text data-sd-punto x="546" y="198" text-anchor="middle" fill="#44565E" font-size="12">punto con agua</text>
+    <rect x="470" y="92" width="152" height="122" rx="12" fill="#FFFFFF" stroke="#0B1F3A" stroke-width="3"/>
+    <text data-sd-carga x="546" y="126" text-anchor="middle" fill="#0B1F3A" font-size="15" font-weight="800">Enchufe terraza</text>
+    <circle cx="522" cy="162" r="9" fill="none" stroke="#0B1F3A" stroke-width="3"/>
+    <circle cx="570" cy="162" r="9" fill="none" stroke="#0B1F3A" stroke-width="3"/>
+    <text data-sd-punto x="546" y="198" text-anchor="middle" fill="#20385A" font-size="12">punto con agua</text>
     <!-- Fuga a tierra -->
     <path class="sd-linea sd-fuga" d="M546 214 V282" stroke="#1E8E4F" stroke-width="6" stroke-dasharray="10 7" fill="none" marker-end="url(#sd-flecha)"/>
-    <rect x="416" y="248" width="196" height="26" rx="13" fill="#E7F6EC" stroke="#1E8E4F"/>
+    <rect x="416" y="248" width="196" height="26" rx="13" fill="#E6DFD0" stroke="#1E8E4F"/>
     <text data-sd-fuga-txt x="514" y="266" text-anchor="middle" fill="#0F5C30" font-size="13" font-weight="700">Fuga a tierra: 30 mA ↓</text>
     <g stroke="#1E8E4F" stroke-width="5" stroke-linecap="round">
       <path d="M516 292 H576"/><path d="M528 304 H564"/><path d="M539 316 H553"/>
@@ -109,23 +109,23 @@ const escenarios = [
     raiz.querySelectorAll('[data-sd-predice]').forEach((b) => b.addEventListener('click', () => {
       raiz.querySelectorAll('[data-sd-predice]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       veredicto.textContent = b.dataset.sdPredice === 'diferencial'
-        ? '✅ Eso es: el ancho con botón TEST. El agua crea una fuga a tierra y él corta. Mira el recorrido abajo.'
+        ? 'Eso es: el ancho con botón TEST. El agua crea una fuga a tierra y él corta. Mira el recorrido abajo.'
         : 'Casi: el automático salta por sobrecarga o cortocircuito. Con lluvia, el que salta es el diferencial — el ancho con botón TEST — porque hay una fuga a tierra.';
     }));
   })();
 </script>
 <style>
-  .sd { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
-  .sd-paso { font-weight: 700; color: #17343C; margin: .9rem 0 .6rem; }
+  .sd { border: 2px solid #0B1F3A; border-radius: 8px; padding: 1rem; margin: 1.25rem 0; background: #F5F1E8; }
+  .sd-paso { font-weight: 700; color: #0B1F3A; margin: .9rem 0 .6rem; }
   .sd-paso:first-child { margin-top: 0; }
-  .sd-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .sd-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #D4A017; color: #0B1F3A; margin-right: .4rem; }
   .sd-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
-  .sd-opciones button { flex: 1 1 10rem; padding: .7rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
-  .sd-opciones button.activa, .sd-opciones button[aria-pressed='true'] { background: #17343C; color: #FFD34D; }
-  .sd-opciones button:focus-visible { outline: 3px solid #075568; outline-offset: 2px; }
-  .sd-veredicto { min-height: 1.4em; color: #17343C; font-weight: 600; }
+  .sd-opciones button { flex: 1 1 10rem; padding: .7rem; border: 2px solid #0B1F3A; border-radius: 8px; background: #f5f1e8; font-weight: 700; cursor: pointer; }
+  .sd-opciones button.activa, .sd-opciones button[aria-pressed='true'] { background: #0B1F3A; color: #D4A017; }
+  .sd-opciones button:focus-visible { outline: 3px solid #20385a; outline-offset: 2px; }
+  .sd-veredicto { min-height: 1.4em; color: #0B1F3A; font-weight: 600; }
   .sd-svg { width: 100%; height: auto; margin-top: .6rem; }
-  .sd-estado { fill: #FFD34D; }
+  .sd-estado { fill: #D4A017; }
   .sd-svg.ok .sd-estado { fill: #7FE3A8; }
   .sd-palanca { transform-origin: 112px 180px; transition: transform .35s ease; }
   .sd-svg.salta .sd-palanca { transform: rotate(38deg); }
@@ -133,12 +133,12 @@ const escenarios = [
   .sd-fase, .sd-neutro { stroke-dasharray: none; animation: none; }
   .sd-svg.ok .sd-fuga { opacity: .18; animation: none; }
   @keyframes sd-flujo { to { stroke-dashoffset: -22; } }
-  .sd-resumen { background: #17343C; color: #FFF8E6; border-radius: 12px; padding: .8rem 1rem; margin-top: .4rem; }
+  .sd-resumen { background: #0B1F3A; color: #F5F1E8; border-radius: 8px; padding: .8rem 1rem; margin-top: .4rem; }
   .sd-resumen span { display: block; font-size: .85rem; opacity: .85; }
-  .sd-resumen strong { font-size: 1.12rem; color: #FFD34D; }
-  .sd-texto { color: #22333A; }
-  .sd-micro { color: #44565E; font-size: .92rem; }
-  .sd-porque { border: 1px solid #d6dedc; border-radius: 12px; padding: .6rem .9rem; background: #fff; }
-  .sd-porque summary { font-weight: 700; color: #17343C; cursor: pointer; }
+  .sd-resumen strong { font-size: 1.12rem; color: #D4A017; }
+  .sd-texto { color: #0B1F3A; }
+  .sd-micro { color: #20385A; font-size: .92rem; }
+  .sd-porque { border: 1px solid #d5cdbb; border-radius: 8px; padding: .6rem .9rem; background: #f5f1e8; }
+  .sd-porque summary { font-weight: 700; color: #0B1F3A; cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { .sd * { animation: none !important; transition: none !important; } }
 </style>

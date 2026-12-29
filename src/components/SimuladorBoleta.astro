@@ -5,10 +5,10 @@
    17,218 = 204,477 neto; con IVA 243,33/kWh. Cargo fijo no incluido:
    varía por comuna/distribuidora y no se inventa. */
 const componentes = [
-  { nombre: 'Energía', valor: 136.169, color: '#C46A1B' },
-  { nombre: 'Compras de potencia', valor: 25.078, color: '#1D6A7A' },
-  { nombre: 'Distribución', valor: 26.012, color: '#17343C' },
-  { nombre: 'Transporte', valor: 17.218, color: '#F5B301' },
+  { nombre: 'Energía', valor: 136.169, color: '#D4A017' },
+  { nombre: 'Compras de potencia', valor: 25.078, color: '#20385A' },
+  { nombre: 'Distribución', valor: 26.012, color: '#0B1F3A' },
+  { nombre: 'Transporte', valor: 17.218, color: '#D4A017' },
 ];
 ---
 <section class="sb" data-simulador-boleta data-oculta-arriba aria-label="Simulador interactivo: cuánto pagas por los kWh de tu boleta">
@@ -74,25 +74,25 @@ const componentes = [
   })();
 </script>
 <style>
-  .sb { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
-  .sb-paso { font-weight: 700; color: #17343C; margin: .5rem 0 .75rem; }
-  .sb-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .sb { border: 2px solid #0B1F3A; border-radius: 8px; padding: 1rem; margin: 1.25rem 0; background: #F5F1E8; }
+  .sb-paso { font-weight: 700; color: #0B1F3A; margin: .5rem 0 .75rem; }
+  .sb-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #D4A017; color: #0B1F3A; margin-right: .4rem; }
   .sb-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
-  .sb-opciones button { flex: 1 1 7rem; padding: .7rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
-  .sb-opciones button[aria-pressed='true'] { background: #17343C; color: #FFD34D; }
-  .sb-veredicto { min-height: 1.4em; color: #17343C; font-weight: 600; }
+  .sb-opciones button { flex: 1 1 7rem; padding: .7rem; border: 2px solid #0B1F3A; border-radius: 8px; background: #f5f1e8; font-weight: 700; cursor: pointer; }
+  .sb-opciones button[aria-pressed='true'] { background: #0B1F3A; color: #D4A017; }
+  .sb-veredicto { min-height: 1.4em; color: #0B1F3A; font-weight: 600; }
   .sb-etiqueta { display: flex; justify-content: space-between; margin-top: .5rem; font-weight: 600; }
-  .sb input[type='range'] { width: 100%; accent-color: #C46A1B; height: 2rem; }
+  .sb input[type='range'] { width: 100%; accent-color: #D4A017; height: 2rem; }
   .sb-barras { display: grid; gap: .45rem; margin-top: .5rem; }
   .sb-fila { display: grid; grid-template-columns: 9.5rem 1fr 5.5rem; gap: .5rem; align-items: center; font-size: .92rem; }
-  .sb-pista { background: #EEF2F0; border-radius: 99px; height: .9rem; overflow: hidden; }
+  .sb-pista { background: #E6DFD0; border-radius: 99px; height: .9rem; overflow: hidden; }
   .sb-pista i { display: block; height: 100%; border-radius: 99px; transition: width .25s ease; }
   .sb-monto { text-align: right; font-weight: 700; white-space: nowrap; }
-  .sb-resumen { display: grid; gap: .15rem; margin-top: 1rem; padding: .9rem; border-radius: 12px; background: #17343C; color: #fff; text-align: center; }
-  .sb-resumen strong { font-size: clamp(1.4rem, 6vw, 2rem); color: #FFD34D; white-space: nowrap; }
-  .sb-micro { color: #44565E; font-size: .92rem; }
+  .sb-resumen { display: grid; gap: .15rem; margin-top: 1rem; padding: .9rem; border-radius: 8px; background: #0B1F3A; color: #f5f1e8; text-align: center; }
+  .sb-resumen strong { font-size: clamp(1.4rem, 6vw, 2rem); color: #D4A017; white-space: nowrap; }
+  .sb-micro { color: #20385A; font-size: .92rem; }
   .sb-porque { margin-top: .6rem; }
-  .sb-porque summary { cursor: pointer; font-weight: 700; color: #17343C; }
+  .sb-porque summary { cursor: pointer; font-weight: 700; color: #0B1F3A; }
   @media (max-width: 560px) { .sb-fila { grid-template-columns: 7rem 1fr 4.8rem; font-size: .85rem; } }
   @media (prefers-reduced-motion: reduce) { .sb-pista i { transition: none; } }
 </style>

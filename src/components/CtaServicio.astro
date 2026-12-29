@@ -1,0 +1,26 @@
+---
+// Llamada a servicios (29 dic 2026): la gente llega desde Google a las
+// guías, no a la portada. Va al final de cada guía y herramienta, y como
+// riel al costado en pantallas anchas. No anuncia precios: la visita se
+// cotiza según la distancia (decisión de Felipe).
+interface Props { riel?: boolean }
+const { riel = false } = Astro.props;
+---
+{riel ? (
+  <aside class="riel" aria-label="Servicio eléctrico">
+    <strong>¿Prefieres que lo veamos nosotros?</strong>
+    <p>Instalador autorizado SEC clase A. Región Metropolitana, Rancagua y Los Andes.</p>
+    <a class="btn-primario" href="/servicios-electricos/#cot">Cotiza tu visita</a>
+  </aside>
+) : (
+  <aside class="cta-servicio" aria-labelledby="cta-servicio-titulo">
+    <div>
+      <h2 id="cta-servicio-titulo">¿Necesitas un electricista?</h2>
+      <p>Revisamos la instalación, te explicamos qué pasa y te dejamos una cotización por escrito. El valor de la visita depende de la distancia y te lo decimos antes de agendar.</p>
+    </div>
+    <p class="cta-servicio-acciones">
+      <a class="btn-primario" href="/servicios-electricos/#cot">Cotiza tu visita</a>
+      <a class="btn-contorno" href="tel:+56944069154">Llamar</a>
+    </p>
+  </aside>
+)}

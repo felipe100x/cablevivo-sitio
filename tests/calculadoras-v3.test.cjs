@@ -45,15 +45,12 @@ test('V3-10: dibujo abierto por defecto en ambas calculadoras (causa raíz: el p
 
 test('V3-11: home — una sola acción principal + imagen real del diagrama v3; calculadoras antes que artículos', () => {
   const home = leer(HOME);
-  assert.match(home, /<a class="btn-primario" href="\/calculadoras\/caida-de-tension\/">Calcula la caída de tensión de tu cable<\/a>/);
-  assert.doesNotMatch(home, /btn-secundario/);
-  assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg\?v=[0-9a-f]+"/);
-  assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg\?v=[0-9a-f]+"/);
-  assert.ok(home.indexOf('<h2>Calculadoras</h2>') < home.indexOf('<h2>Guías de fallas eléctricas</h2>'  /* auditoría 22 dic 2026: artículos por categoría */));
-  // Las miniaturas también están en el índice de calculadoras.
+  assert.match(home, /<a class="btn-primario" href="\/servicios-electricos\/#cot">Cotiza tu visita<\/a>/); // rediseño de marca 29 dic 2026 (orden de Felipe)
+  assert.match(home, /<a href="\/calculadoras\/caida-de-tension\/">Calcula la caída de tensión de tu cable<\/a>/);
+  assert.ok(home.indexOf('id="calcula-titulo"') < home.indexOf('<h3>Guías de fallas eléctricas</h3>'  /* auditoría 22 dic 2026: artículos por categoría */));
+  // Los dibujos también están en el índice de calculadoras.
   const indice = leer('calculadoras/index.html');
-  assert.match(indice, /<img[^>]*src="\/img\/diagrama-caida\.svg\?v=[0-9a-f]+"/);
-  assert.match(indice, /<img[^>]*src="\/img\/casa-solar\.svg\?v=[0-9a-f]+"/);
+  assert.ok((indice.match(/class="tarjeta-visual"[\s\S]{0,60}<svg class="dibujo"/g) || []).length >= 3);
 });
 
 test('V3-12: batería con +/−, símbolo e inversor con línea (ítem 2 Gemini)', () => {
@@ -212,8 +209,8 @@ test('V3-14: botón con el resultado omitido + etiqueta «Acercar / alejar» (í
 // veredicto en la misma vista.
 test('V3-15: acento cálido para estados (ítem 10) — tokens y clases, barra de veredicto sigue verde', () => {
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /--acento-calido: #b45309;/);
-  assert.match(css, /--acento-calido-claro: #fbbf24;/);
+  assert.match(css, /--acento-calido: #6b4f00;/);
+  assert.match(css, /--acento-calido-claro: #d4a017;/);
   assert.match(css, /\.resultado \.veredicto\.cumple \{ color: var\(--acento-calido-claro\); \}/);
   assert.doesNotMatch(css, /\.diagrama-estado\.dentro-limite/);
   assert.doesNotMatch(css, /\.diagrama-estado\.supera-limite/);

@@ -22,18 +22,18 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
 <section class="nb" data-simulador-nb data-oculta-arriba aria-label="Simulador interactivo de net billing">
   <p class="nb-paso"><span>1</span> ¿Quién pagará menos? Adivina y toca una casa</p>
   <div class="nb-casas" role="group" aria-label="Tres casas de ejemplo">
-    <button type="button" class="nb-casa" data-nb-casa data-paneles="5" data-auto="70" data-auto-kwh="244" data-nb-micro="Esta casa aprovecha el sol en el momento: cocina y lava de día, así que casi todo lo que genera lo usa ella misma." data-nb-veredicto="🎯 ¡Exacto! Paga menos la casa con gente de día: usa el sol en el momento y casi no compra de vuelta." aria-pressed="false">
-      <strong>🏠 Gente de día</strong>
+    <button type="button" class="nb-casa" data-nb-casa data-paneles="5" data-auto="70" data-auto-kwh="244" data-nb-micro="Esta casa aprovecha el sol en el momento: cocina y lava de día, así que casi todo lo que genera lo usa ella misma." data-nb-veredicto="¡Exacto! Paga menos la casa con gente de día: usa el sol en el momento y casi no compra de vuelta." aria-pressed="false">
+      <strong>Gente de día</strong>
       <small>Almuerzan y lavan con sol</small>
       <b>Cargo $2.139</b>
     </button>
     <button type="button" class="nb-casa activa" data-nb-casa data-paneles="5" data-auto="40" data-auto-kwh="139" data-nb-micro="Esta casa está vacía cuando más sol hay: genera mucho, pero lo usa poco, y de noche compra la energía de vuelta." data-nb-veredicto="No: paga menos la casa con gente de día. Esta genera igual, pero inyecta barato al mediodía y compra caro de noche." aria-pressed="true">
-      <strong>🏠 Vacía al mediodía</strong>
+      <strong>Vacía al mediodía</strong>
       <small>Todos fuera cuando más genera</small>
       <b>Cargo $16.090</b>
     </button>
     <button type="button" class="nb-casa" data-nb-casa data-paneles="10" data-auto="30" data-auto-kwh="209" data-nb-micro="Esta casa puso paneles de sobra pensando en vender: le sobra energía, pero venderla rinde mucho menos que usarla." data-nb-veredicto="Ojo: no paga cargo, pero no «gana» $31.651 en efectivo. Es remanente a favor, saldo que primero cubre el cargo fijo y pasa a boletas siguientes. Paga menos, sin inmovilizar plata, la casa con gente de día." aria-pressed="false">
-      <strong>🏠 El doble de paneles</strong>
+      <strong>El doble de paneles</strong>
       <small>«Para vender» energía</small>
       <b>Remanente $31.651 a favor</b>
     </button>
@@ -43,12 +43,12 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
 
   <p class="nb-paso"><span>2</span> Ahora mueve tu horario</p>
   <label class="nb-rango-etiqueta" for="nb-rango">
-    <span><span class="nb-icono" data-nb-icono aria-hidden="true">🌤️</span> De lo que generan tus paneles, ¿cuánto usas en el momento?</span>
+    <span><span class="nb-icono" data-nb-icono aria-hidden="true"></span> De lo que generan tus paneles, ¿cuánto usas en el momento?</span>
     <output id="nb-auto-salida" data-nb-auto-salida>40 %</output>
   </label>
   <input id="nb-rango" data-nb-rango type="range" min="0" max="86" step="1" value="40"
     aria-describedby="nb-ayuda" />
-  <div class="nb-extremos" aria-hidden="true"><span>🌙 Todo se inyecta</span><span>☀️ Máximo posible: <span data-nb-max-txt>86 %</span></span></div>
+  <div class="nb-extremos" aria-hidden="true"><span>Todo se inyecta</span><span>Máximo posible: <span data-nb-max-txt>86 %</span></span></div>
   <p class="nb-frase" data-nb-frase aria-live="polite">Parte se usa en casa y parte se va a la red.</p>
   <p class="nb-resumen" aria-live="polite"><span data-nb-resumen-etiqueta>Cargo variable del mes</span> <strong data-nb-resumen>$16.090</strong></p>
   <p id="nb-ayuda" class="nb-ayuda">Casa de ejemplo: consume {consumo} kWh al mes, <span data-nb-paneles-txt>5 paneles</span> que generan <span data-nb-gen-txt>{generacion5} kWh</span>. Sin paneles pagaría $72.999 de cargo variable. <span data-nb-excedente>Aunque uses todo de día, sobran 48 kWh que igual se inyectan: generas 348 y consumes 300, por eso el deslizador no llega a 100 %.</span></p>
@@ -57,110 +57,110 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
     <svg viewBox="0 0 680 384" role="img" aria-hidden="true">
       <defs>
         <linearGradient id="nb-cielo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fdf3d7"/><stop offset=".62" stop-color="#fffaf0"/><stop offset="1" stop-color="#fffdf6"/>
+          <stop offset="0" stop-color="#f5f1e8"/><stop offset=".62" stop-color="#fbf9f4"/><stop offset="1" stop-color="#fbf9f4"/>
         </linearGradient>
         <linearGradient id="nb-muro" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#fff6e3"/><stop offset=".78" stop-color="#f7ead0"/><stop offset="1" stop-color="#eedcba"/>
+          <stop offset="0" stop-color="#f5f1e8"/><stop offset=".78" stop-color="#e6dcc4"/><stop offset="1" stop-color="#e6dcc4"/>
         </linearGradient>
         <linearGradient id="nb-techo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#27545f"/><stop offset="1" stop-color="#17343c"/>
+          <stop offset="0" stop-color="#20385a"/><stop offset="1" stop-color="#0b1f3a"/>
         </linearGradient>
         <linearGradient id="nb-panel" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#2b7f9e"/><stop offset=".45" stop-color="#155e7d"/><stop offset="1" stop-color="#0d3f5c"/>
+          <stop offset="0" stop-color="#2b7f9e"/><stop offset=".45" stop-color="#20385a"/><stop offset="1" stop-color="#20385a"/>
         </linearGradient>
         <radialGradient id="nb-sol" cx=".5" cy=".5" r=".5">
-          <stop offset="0" stop-color="#ffe873"/><stop offset=".72" stop-color="#ffd000"/><stop offset="1" stop-color="#f5b301"/>
+          <stop offset="0" stop-color="#d4a017"/><stop offset=".72" stop-color="#d4a017"/><stop offset="1" stop-color="#d4a017"/>
         </radialGradient>
         <marker id="nb-flecha-verde" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e9e6b"/></marker>
-        <marker id="nb-flecha-naranja" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e07b24"/></marker>
-        <marker id="nb-flecha-gris" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#33565f"/></marker>
+        <marker id="nb-flecha-naranja" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d4a017"/></marker>
+        <marker id="nb-flecha-gris" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#20385a"/></marker>
       </defs>
 
       <rect x="0" y="0" width="680" height="384" fill="url(#nb-cielo)"/>
       <!-- sol -->
-      <circle cx="82" cy="66" r="46" fill="#ffd000" opacity=".16"/>
-      <g stroke="#e8a33d" stroke-width="4" stroke-linecap="round">
+      <circle cx="82" cy="66" r="46" fill="#d4a017" opacity=".16"/>
+      <g stroke="#d4a017" stroke-width="4" stroke-linecap="round">
         <path d="M82 18v-9M40 32l-7-7M124 32l7-7M28 66h-10M146 66h-10M44 100l-7 7M120 100l7 7"/>
       </g>
-      <circle cx="82" cy="66" r="27" fill="url(#nb-sol)" stroke="#e8a33d" stroke-width="3"/>
+      <circle cx="82" cy="66" r="27" fill="url(#nb-sol)" stroke="#d4a017" stroke-width="3"/>
 
       <!-- suelo -->
-      <rect x="0" y="322" width="680" height="62" fill="#e9e2c8"/>
-      <rect x="0" y="322" width="680" height="5" fill="#d8cda6"/>
-      <ellipse cx="292" cy="330" rx="205" ry="13" fill="#17343c" opacity=".13"/>
-      <ellipse cx="592" cy="330" rx="52" ry="8" fill="#17343c" opacity=".13"/>
+      <rect x="0" y="322" width="680" height="62" fill="#ece2c4"/>
+      <rect x="0" y="322" width="680" height="5" fill="#d4a017"/>
+      <ellipse cx="292" cy="330" rx="205" ry="13" fill="#0b1f3a" opacity=".13"/>
+      <ellipse cx="592" cy="330" rx="52" ry="8" fill="#0b1f3a" opacity=".13"/>
 
       <!-- casa -->
       <rect x="150" y="196" width="284" height="126" fill="url(#nb-muro)"/>
-      <rect x="150" y="196" width="284" height="126" fill="none" stroke="#17343c" stroke-width="3.5"/>
-      <rect x="150" y="310" width="284" height="12" fill="#d9c9a3"/>
+      <rect x="150" y="196" width="284" height="126" fill="none" stroke="#0b1f3a" stroke-width="3.5"/>
+      <rect x="150" y="310" width="284" height="12" fill="#d4a017"/>
       <!-- ventana izquierda -->
       <g>
-        <rect x="178" y="228" width="62" height="56" rx="3" fill="#ffe9a8" stroke="#17343c" stroke-width="3.5"/>
-        <path d="M209 228v56M178 256h62" stroke="#17343c" stroke-width="3"/>
+        <rect x="178" y="228" width="62" height="56" rx="3" fill="#ece2c4" stroke="#0b1f3a" stroke-width="3.5"/>
+        <path d="M209 228v56M178 256h62" stroke="#0b1f3a" stroke-width="3"/>
         <path d="M184 278 L206 234 M200 278 L222 234" stroke="#fff" stroke-width="5" opacity=".55" stroke-linecap="round"/>
-        <rect x="172" y="284" width="74" height="7" rx="2" fill="#c9b586"/>
+        <rect x="172" y="284" width="74" height="7" rx="2" fill="#d4a017"/>
       </g>
       <!-- puerta -->
       <g>
-        <rect x="286" y="234" width="52" height="88" rx="3" fill="#b8641f" stroke="#17343c" stroke-width="3.5"/>
-        <rect x="296" y="246" width="32" height="30" rx="2" fill="none" stroke="#8a4a12" stroke-width="3"/>
-        <rect x="296" y="284" width="32" height="28" rx="2" fill="none" stroke="#8a4a12" stroke-width="3"/>
-        <circle cx="329" cy="281" r="4" fill="#17343c"/>
-        <rect x="278" y="322" width="68" height="7" rx="2" fill="#c9b586"/>
+        <rect x="286" y="234" width="52" height="88" rx="3" fill="#d4a017" stroke="#0b1f3a" stroke-width="3.5"/>
+        <rect x="296" y="246" width="32" height="30" rx="2" fill="none" stroke="#6b4f00" stroke-width="3"/>
+        <rect x="296" y="284" width="32" height="28" rx="2" fill="none" stroke="#6b4f00" stroke-width="3"/>
+        <circle cx="329" cy="281" r="4" fill="#0b1f3a"/>
+        <rect x="278" y="322" width="68" height="7" rx="2" fill="#d4a017"/>
       </g>
       <!-- ventana derecha -->
       <g>
-        <rect x="362" y="228" width="48" height="44" rx="3" fill="#cfe7ec" stroke="#17343c" stroke-width="3.5"/>
-        <path d="M386 228v44M362 250h48" stroke="#17343c" stroke-width="3"/>
+        <rect x="362" y="228" width="48" height="44" rx="3" fill="#e6dfd0" stroke="#0b1f3a" stroke-width="3.5"/>
+        <path d="M386 228v44M362 250h48" stroke="#0b1f3a" stroke-width="3"/>
         <path d="M368 266 L384 234" stroke="#fff" stroke-width="5" opacity=".6" stroke-linecap="round"/>
       </g>
 
       <!-- techo -->
       <path d="M112 202 L292 104 L472 202 L438 202 L292 124 L146 202 Z" fill="url(#nb-techo)"/>
-      <g stroke="#0f272e" stroke-width="2" opacity=".5">
+      <g stroke="#0b1f3a" stroke-width="2" opacity=".5">
         <path d="M158 186 L292 113 L426 186" fill="none"/>
         <path d="M196 166 L292 113 L388 166" fill="none"/>
       </g>
-      <path d="M112 202 L292 104 L472 202" fill="none" stroke="#0f272e" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M112 202 L292 104 L472 202" fill="none" stroke="#0b1f3a" stroke-width="4" stroke-linejoin="round"/>
 
       <!-- paneles solares sobre el techo: grilla de celdas, marco y rieles -->
       <g transform="translate(133 157) rotate(-28.6)">
-        <path d="M8 40v10M44 40v10M86 40v10M122 40v10" stroke="#33565f" stroke-width="4" stroke-linecap="round"/>
-        <rect x="-3" y="-3" width="142" height="46" rx="4" fill="#d7dee0" stroke="#33565f" stroke-width="2"/>
+        <path d="M8 40v10M44 40v10M86 40v10M122 40v10" stroke="#20385a" stroke-width="4" stroke-linecap="round"/>
+        <rect x="-3" y="-3" width="142" height="46" rx="4" fill="#e6dfd0" stroke="#20385a" stroke-width="2"/>
         <rect x="0" y="0" width="136" height="40" fill="url(#nb-panel)"/>
-        <g stroke="#9fd3e8" stroke-width="1.4" opacity=".85">
+        <g stroke="#b9c0c9" stroke-width="1.4" opacity=".85">
           <path d="M17 0v40M34 0v40M51 0v40M68 0v40M85 0v40M102 0v40M119 0v40"/>
           <path d="M0 13.3h136M0 26.6h136"/>
         </g>
         <path d="M6 40 L44 0h22 L28 40Z" fill="#fff" opacity=".18"/>
-        <rect x="0" y="0" width="136" height="40" fill="none" stroke="#0d3f5c" stroke-width="2.5"/>
+        <rect x="0" y="0" width="136" height="40" fill="none" stroke="#20385a" stroke-width="2.5"/>
       </g>
 
       <!-- poste con crucetas y transformador -->
       <g>
-        <rect x="586" y="104" width="11" height="222" rx="3" fill="#5b4632"/>
-        <rect x="586" y="104" width="4" height="222" fill="#77603f"/>
-        <rect x="548" y="122" width="88" height="8" rx="2" fill="#5b4632"/>
-        <rect x="556" y="148" width="72" height="7" rx="2" fill="#5b4632"/>
-        <g fill="#17343c"><circle cx="556" cy="118" r="5"/><circle cx="592" cy="118" r="5"/><circle cx="628" cy="118" r="5"/><circle cx="566" cy="144" r="4.5"/><circle cx="618" cy="144" r="4.5"/></g>
+        <rect x="586" y="104" width="11" height="222" rx="3" fill="#6b4f00"/>
+        <rect x="586" y="104" width="4" height="222" fill="#6b4f00"/>
+        <rect x="548" y="122" width="88" height="8" rx="2" fill="#6b4f00"/>
+        <rect x="556" y="148" width="72" height="7" rx="2" fill="#6b4f00"/>
+        <g fill="#0b1f3a"><circle cx="556" cy="118" r="5"/><circle cx="592" cy="118" r="5"/><circle cx="628" cy="118" r="5"/><circle cx="566" cy="144" r="4.5"/><circle cx="618" cy="144" r="4.5"/></g>
         <g>
-          <rect x="600" y="168" width="40" height="56" rx="7" fill="#7d8b8e" stroke="#33565f" stroke-width="3"/>
-          <path d="M608 176v40M616 176v40M624 176v40M632 176v40" stroke="#5d6d70" stroke-width="3"/>
-          <rect x="596" y="160" width="48" height="10" rx="4" fill="#5d6d70"/>
-          <path d="M610 160v-9M630 160v-9" stroke="#33565f" stroke-width="3.5" stroke-linecap="round"/>
-          <circle cx="610" cy="148" r="4" fill="#17343c"/><circle cx="630" cy="148" r="4" fill="#17343c"/>
+          <rect x="600" y="168" width="40" height="56" rx="7" fill="#6b7688" stroke="#20385a" stroke-width="3"/>
+          <path d="M608 176v40M616 176v40M624 176v40M632 176v40" stroke="#33445e" stroke-width="3"/>
+          <rect x="596" y="160" width="48" height="10" rx="4" fill="#33445e"/>
+          <path d="M610 160v-9M630 160v-9" stroke="#20385a" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="610" cy="148" r="4" fill="#0b1f3a"/><circle cx="630" cy="148" r="4" fill="#0b1f3a"/>
         </g>
-        <path d="M628 118 C652 112 668 114 680 120M628 118 C600 106 560 104 520 116" fill="none" stroke="#33565f" stroke-width="2.5"/>
+        <path d="M628 118 C652 112 668 114 680 120M628 118 C600 106 560 104 520 116" fill="none" stroke="#20385a" stroke-width="2.5"/>
       </g>
 
       <!-- acometida poste -> medidor (cable continuo) -->
-      <path d="M566 150 C532 178 512 198 500 219" fill="none" stroke="#33565f" stroke-width="2.5"/>
+      <path d="M566 150 C532 178 512 198 500 219" fill="none" stroke="#20385a" stroke-width="2.5"/>
 
       <!-- flujos con flecha de dirección -->
       <path class="nb-flujo" data-nb-flujo-auto d="M212 178 C210 198 209 210 209 221" fill="none" stroke="#2e9e6b" stroke-width="6" stroke-linecap="round" marker-end="url(#nb-flecha-verde)"/>
-      <path class="nb-flujo" data-nb-flujo-iny d="M252 118 C360 62 486 74 552 112" fill="none" stroke="#e07b24" stroke-width="6" stroke-linecap="round" marker-end="url(#nb-flecha-naranja)"/>
-      <path class="nb-flujo" data-nb-flujo-compra d="M562 192 C540 204 524 210 508 215" fill="none" stroke="#33565f" stroke-width="6" stroke-linecap="round" marker-end="url(#nb-flecha-gris)"/>
+      <path class="nb-flujo" data-nb-flujo-iny d="M252 118 C360 62 486 74 552 112" fill="none" stroke="#d4a017" stroke-width="6" stroke-linecap="round" marker-end="url(#nb-flecha-naranja)"/>
+      <path class="nb-flujo" data-nb-flujo-compra d="M562 192 C540 204 524 210 508 215" fill="none" stroke="#20385a" stroke-width="6" stroke-linecap="round" marker-end="url(#nb-flecha-gris)"/>
 
       <!-- etiquetas de flujo con kWh en vivo -->
       <g font-size="16" font-weight="700">
@@ -169,19 +169,19 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
           <text x="189" y="357" text-anchor="middle" fill="#fff">Usas en casa · <tspan data-nb-tag-auto>139</tspan></text>
         </g>
         <g>
-          <rect x="322" y="30" width="212" height="32" rx="16" fill="#e07b24"/>
+          <rect x="322" y="30" width="212" height="32" rx="16" fill="#d4a017"/>
           <text x="428" y="51" text-anchor="middle" fill="#fff">Inyectas a la red · <tspan data-nb-tag-iny>209</tspan></text>
         </g>
         <g>
-          <rect x="424" y="336" width="232" height="32" rx="16" fill="#33565f"/>
+          <rect x="424" y="336" width="232" height="32" rx="16" fill="#20385a"/>
           <text x="540" y="357" text-anchor="middle" fill="#fff">Compras de noche · <tspan data-nb-tag-compra>161</tspan></text>
         </g>
       </g>
 
       <!-- medidor: texto completo dentro de su caja -->
       <g data-nb-medidor>
-        <rect x="446" y="212" width="128" height="64" rx="8" fill="#17343c" stroke="#0f272e" stroke-width="2"/>
-        <text x="510" y="233" text-anchor="middle" fill="#ffe16a" font-size="13" font-weight="800" letter-spacing="1.5">MEDIDOR</text>
+        <rect x="446" y="212" width="128" height="64" rx="8" fill="#0b1f3a" stroke="#0b1f3a" stroke-width="2"/>
+        <text x="510" y="233" text-anchor="middle" fill="#d4a017" font-size="13" font-weight="800" letter-spacing="1.5">MEDIDOR</text>
         <text x="510" y="252" text-anchor="middle" fill="#fff" font-size="14" data-nb-medidor-compra>compra 161</text>
         <text x="510" y="270" text-anchor="middle" fill="#fff" font-size="14" data-nb-medidor-iny>inyecta 209</text>
       </g>
@@ -232,63 +232,63 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
 </section>
 
 <style>
-  .nb { background: linear-gradient(160deg,#fffdf2,#fff5d8 130%); border:1px solid #ecdfae; border-radius:18px; padding:1.2rem 1.1rem 1.3rem; margin:1.4rem 0; box-shadow: var(--sombra-suave, 0 14px 34px rgba(20,45,50,.09)); }
-  .nb-paso { font-weight:800; color:var(--petroleo,#17343c); margin:1.1rem 0 .7rem; display:flex; align-items:center; gap:.55rem; }
+  .nb { background: #fbf9f4; border:1px solid #ece2c4; border-radius: 8px; padding:1.2rem 1.1rem 1.3rem; margin:1.4rem 0; box-shadow: none; }
+  .nb-paso { font-weight:800; color:var(--petroleo,#0b1f3a); margin:1.1rem 0 .7rem; display:flex; align-items:center; gap:.55rem; }
   .nb-paso:first-child { margin-top:0; }
-  .nb-paso span { background:linear-gradient(135deg,var(--petroleo,#17343c),#1d6a7a); color:#ffe16a; width:1.7rem; height:1.7rem; border-radius:50%; display:inline-grid; place-items:center; flex:none; }
+  .nb-paso span { background: var(--petroleo,#0b1f3a); color:#d4a017; width:1.7rem; height:1.7rem; border-radius:50%; display:inline-grid; place-items:center; flex:none; }
   .nb-casas { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; }
-  .nb-casa { text-align:left; background:#fff; border:2px solid #d6dedc; border-radius:14px; padding:.8rem; cursor:pointer; font:inherit; display:grid; gap:.25rem; transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease; }
-  .nb-casa small { color:var(--text-muted,#46545a); }
-  .nb-casa b { color:var(--petroleo,#17343c); }
+  .nb-casa { text-align:left; background:#f5f1e8; border:2px solid #d5cdbb; border-radius: 8px; padding:.8rem; cursor:pointer; font:inherit; display:grid; gap:.25rem; transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease; }
+  .nb-casa small { color:var(--text-muted,#33445e); }
+  .nb-casa b { color:var(--petroleo,#0b1f3a); }
   .nb-casa:hover { transform:translateY(-2px); }
-  .nb-casa.activa { border-color:var(--acento-cobre,#c8752d); box-shadow:0 10px 24px rgba(200,117,45,.22); background:#fffaf0; }
-  .nb-casa:focus-visible, .nb input:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; }
+  .nb-casa.activa { border-color:var(--acento-cobre,#d4a017); box-shadow: none; background:#fbf9f4; }
+  .nb-casa:focus-visible, .nb input:focus-visible { outline:3px solid var(--focus,#20385a); outline-offset:2px; }
   .nb-rango-etiqueta { display:flex; justify-content:space-between; gap:1rem; font-weight:700; }
-  .nb-rango-etiqueta output { white-space:nowrap; flex:none; min-width:4.2ch; text-align:right; font-size:1.5rem; color:var(--petroleo,#17343c); }
+  .nb-rango-etiqueta output { white-space:nowrap; flex:none; min-width:4.2ch; text-align:right; font-size:1.5rem; color:var(--petroleo,#0b1f3a); }
   .nb-cifra b, .nb-total strong, .nb-casa b, .nb-resumen strong { white-space:nowrap; }
   .nb.sin-revelar .nb-casa b { filter:blur(7px); }
   .nb-resumen { display:none; }
-  .nb-grupo { margin:.7rem 0 .1rem; font-size:.92rem; color:var(--text-muted,#46545a); }
+  .nb-grupo { margin:.7rem 0 .1rem; font-size:.92rem; color:var(--text-muted,#33445e); }
   .nb-grupo:first-child { margin-top:0; }
-  .nb-casa-svg { margin:.9rem 0 0; background:#fff; border:1px solid #e3d9b8; border-radius:14px; padding:.6rem .8rem .8rem; }
+  .nb-casa-svg { margin:.9rem 0 0; background:#f5f1e8; border:1px solid #ece2c4; border-radius: 8px; padding:.6rem .8rem .8rem; }
   .nb-casa-svg svg { width:100%; height:auto; display:block; }
   .nb-casa-svg figcaption { display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; font-size:.88rem; }
   .nb-casa-svg .punto { display:inline-block; width:.7rem; height:.7rem; border-radius:50%; margin-right:.35rem; }
-  .punto.verde { background:#2e9e6b; } .punto.naranja { background:#e07b24; } .punto.compra { background:#33565f; }
+  .punto.verde { background:#2e9e6b; } .punto.naranja { background:#d4a017; } .punto.compra { background:#20385a; }
   .nb-flujo { stroke-dasharray:7 7; animation:nb-fluye 1.1s linear infinite; transition:opacity .25s ease, stroke-width .25s ease; }
   @keyframes nb-fluye { to { stroke-dashoffset:-14; } }
-  .nb input[type=range] { width:100%; height:2.4rem; accent-color:#c8752d; cursor:pointer; }
-  .nb-extremos { display:flex; justify-content:space-between; font-size:.85rem; color:var(--text-muted,#46545a); }
-  .nb-ayuda { font-size:.92rem; color:var(--text-muted,#46545a); }
-  .nb-boleta { background:#fff; border:1px solid #e3d9b8; border-radius:14px; padding:1rem; margin-top:.8rem; }
-  .nb-fila { display:grid; grid-template-columns:1fr auto; gap:.2rem .8rem; padding:.45rem 0; border-bottom:1px dashed #e6e0cc; }
-  .nb-fila small { color:var(--text-muted,#46545a); }
-  .nb-barra { grid-column:1/-1; height:.65rem; background:#eef2f0; border-radius:99px; overflow:hidden; }
-  .nb-barra i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#1d6a7a,#37a58c); transition:width .25s ease; }
-  .nb-barra.iny i { background:linear-gradient(90deg,#c8752d,#e8a33d); }
-  .nb-barra.compra i { background:linear-gradient(90deg,#17343c,#33565f); }
+  .nb input[type=range] { width:100%; height:2.4rem; accent-color:#d4a017; cursor:pointer; }
+  .nb-extremos { display:flex; justify-content:space-between; font-size:.85rem; color:var(--text-muted,#33445e); }
+  .nb-ayuda { font-size:.92rem; color:var(--text-muted,#33445e); }
+  .nb-boleta { background:#f5f1e8; border:1px solid #ece2c4; border-radius: 8px; padding:1rem; margin-top:.8rem; }
+  .nb-fila { display:grid; grid-template-columns:1fr auto; gap:.2rem .8rem; padding:.45rem 0; border-bottom:1px dashed #ece2c4; }
+  .nb-fila small { color:var(--text-muted,#33445e); }
+  .nb-barra { grid-column:1/-1; height:.65rem; background:#e6dfd0; border-radius:99px; overflow:hidden; }
+  .nb-barra i { display:block; height:100%; border-radius:99px; background: #20385a; transition:width .25s ease; }
+  .nb-barra.iny i { background: #d4a017; }
+  .nb-barra.compra i { background: #0b1f3a; }
   .nb-total { display:flex; justify-content:space-between; align-items:baseline; font-size:1.05rem; margin:.8rem 0 .3rem; }
-  .nb-total strong { font-size:1.9rem; color:var(--petroleo,#17343c); }
+  .nb-total strong { font-size:1.9rem; color:var(--petroleo,#0b1f3a); }
   .nb-leccion { margin:.2rem 0 0; }
-  .nb-trampa { background:#fff; border:1px solid #e3d9b8; border-radius:14px; padding:1rem; display:grid; gap:.7rem; }
+  .nb-trampa { background:#f5f1e8; border:1px solid #ece2c4; border-radius: 8px; padding:1rem; display:grid; gap:.7rem; }
   .nb-trampa > div { display:grid; grid-template-columns:1fr auto; gap:.25rem .8rem; align-items:center; }
-  .nb-trampa small { color:var(--text-muted,#46545a); }
-  .nb-barra.trampa i { background:repeating-linear-gradient(45deg,#b8c4c2 0 8px,#9fb3b0 8px 16px); }
-  .nb-barra.real i { background:linear-gradient(90deg,#c8752d,#ffd000); }
+  .nb-trampa small { color:var(--text-muted,#33445e); }
+  .nb-barra.trampa i { background: #d5cdbb; }
+  .nb-barra.real i { background: #d4a017; }
   .nb-trampa p { margin:0; font-weight:700; }
-  .nb-micro { margin:.7rem 0 0; background:#fff; border-left:4px solid var(--acento-cobre,#c8752d); border-radius:0 12px 12px 0; padding:.65rem .85rem; }
+  .nb-micro { margin:.7rem 0 0; background:#f5f1e8; border-left:4px solid var(--acento-cobre,#d4a017); border-radius:0 12px 12px 0; padding:.65rem .85rem; }
   .nb-icono { font-size:1.25rem; }
-  .nb-frase { margin:.35rem 0 0; font-weight:700; color:var(--petroleo,#17343c); }
+  .nb-frase { margin:.35rem 0 0; font-weight:700; color:var(--petroleo,#0b1f3a); }
   .nb-cifra { display:inline-flex; align-items:baseline; gap:.45rem; flex-wrap:wrap; justify-content:flex-end; }
   .nb-porque { display:inline-block; font-size:.85rem; }
-  .nb-porque summary { cursor:pointer; color:var(--focus,#075568); font-weight:700; list-style:none; }
+  .nb-porque summary { cursor:pointer; color:var(--focus,#20385a); font-weight:700; list-style:none; }
   .nb-porque summary::-webkit-details-marker { display:none; }
-  .nb-porque summary:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; border-radius:4px; }
-  .nb-porque p { margin:.4rem 0 .2rem; font-weight:400; color:var(--text-muted,#46545a); max-width:22rem; text-align:left; }
+  .nb-porque summary:focus-visible { outline:3px solid var(--focus,#20385a); outline-offset:2px; border-radius:4px; }
+  .nb-porque p { margin:.4rem 0 .2rem; font-weight:400; color:var(--text-muted,#33445e); max-width:22rem; text-align:left; }
   @media (max-width:640px){
     .nb-casas{grid-template-columns:1fr;} .nb-casa{grid-template-columns:1fr auto;} .nb-casa small{grid-column:1/-1;}
-    .nb-resumen { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; background:#17343c; color:#fff; border-radius:12px; padding:.65rem .9rem; margin:.7rem 0 0; font-weight:700; }
-    .nb-resumen strong { font-size:1.45rem; color:#ffe16a; }
+    .nb-resumen { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; background:#0b1f3a; color:#f5f1e8; border-radius: 8px; padding:.65rem .9rem; margin:.7rem 0 0; font-weight:700; }
+    .nb-resumen strong { font-size:1.45rem; color:#d4a017; }
   }
   @media (prefers-reduced-motion:reduce){ .nb *{transition:none!important;} .nb-flujo{animation:none!important;} }
 </style>
@@ -358,7 +358,7 @@ const relBoleta = Math.round((inyeccion / compraConIva) * 1000) / 10;
         pon('[data-nb-resumen-etiqueta]', 'Remanente a favor');
         pon('[data-nb-resumen]', fmt(cargo));
       }
-      const icono = pct >= 65 ? '☀️' : pct <= 35 ? '🌙' : '🌤️';
+      const icono = pct >= 65 ? '' : pct <= 35 ? '' : '';
       pon('[data-nb-icono]', icono);
       pon('[data-nb-frase]', pct >= 65
         ? 'Tus paneles trabajando al máximo: casi todo se usa en casa.'

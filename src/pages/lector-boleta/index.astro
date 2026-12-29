@@ -4,6 +4,7 @@
 // visitante: la foto nunca sale del teléfono. Referencia verificada:
 // Enel BT1 Santiago dic 2026 $243,33/kWh con IVA, cargo fijo $738,
 // inyección $110,46 exento (verificado el 22 dic 2026).
+import CtaServicio from '../../components/CtaServicio.astro';
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import LectorBoleta from '../../components/LectorBoleta.astro';
@@ -99,4 +100,6 @@ const jsonLd = JSON.stringify({
     el de tu navegador cuando existe, o Tesseract.js 5.1.1 con modelo español
     (código abierto, gratis), descargado solo si lo pides.
   </p>
+
+  <CtaServicio />
 </Layout>

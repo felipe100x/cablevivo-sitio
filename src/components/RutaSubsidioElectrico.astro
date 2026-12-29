@@ -6,7 +6,7 @@
 ---
 <section class="rse" id="puedo-postular" aria-label="¿Puedo postular al Subsidio Eléctrico?">
   <div class="rse-plazo" role="note">
-    <strong data-rse-plazo-titulo>⏰ Subsidio Eléctrico: la sexta convocatoria ya cerró</strong>
+    <strong data-rse-plazo-titulo>Subsidio Eléctrico: la sexta convocatoria ya cerró</strong>
     <span data-rse-cuenta>La sexta convocatoria cerró el 23 de diciembre a las 18:00. Si postulaste: cuenta al día o convenio de pago vigente al 11 de enero de 2027. Resultados el 1 de marzo de 2027.</span>
   </div>
   <h2 class="rse-titulo">¿Puedo postular? Respóndete tocando</h2>
@@ -43,21 +43,21 @@
   <p class="rse-fuente">Requisitos y montos según la sexta convocatoria (Res. Ex. N° 87, Ministerio de Energía), verificados el 20 de diciembre de 2026. La decisión final es del organismo: confirma en el sitio oficial antes de postular.</p>
 </section>
 <style>
-  .rse { background:#fff; border:1px solid var(--border,#d6dedc); border-radius:16px; padding:1.1rem; margin:1.2rem 0; box-shadow:var(--sombra-suave,0 14px 34px rgba(20,45,50,.09)); }
-  .rse-plazo { background:linear-gradient(90deg,#17343c,#1d6a7a); color:#fff; border-radius:12px; padding:.8rem 1rem; display:grid; gap:.25rem; }
-  .rse-plazo strong { color:#ffd000; font-size:1.05rem; }
-  .rse-titulo { margin:.9rem 0 .2rem; color:var(--petroleo,#17343c); }
-  .rse-intro { margin:0 0 .6rem; color:var(--text-muted,#46545a); }
+  .rse { background:#f5f1e8; border:1px solid var(--border,#d5cdbb); border-radius: 8px; padding:1.1rem; margin:1.2rem 0; box-shadow: none; }
+  .rse-plazo { background: #0b1f3a; color:#f5f1e8; border-radius: 8px; padding:.8rem 1rem; display:grid; gap:.25rem; }
+  .rse-plazo strong { color:#d4a017; font-size:1.05rem; }
+  .rse-titulo { margin:.9rem 0 .2rem; color:var(--petroleo,#0b1f3a); }
+  .rse-intro { margin:0 0 .6rem; color:var(--text-muted,#33445e); }
   .rse-paso { border:0; margin:0; padding:.6rem 0; }
-  .rse-paso legend { font-weight:800; color:var(--petroleo,#17343c); padding:0 0 .45rem; }
+  .rse-paso legend { font-weight:800; color:var(--petroleo,#0b1f3a); padding:0 0 .45rem; }
   .rse-opciones { display:flex; flex-wrap:wrap; gap:.5rem; }
-  .rse-opciones button { font:inherit; font-weight:700; padding:.6rem .9rem; border-radius:99px; border:2px solid #1d6a7a; background:#fff; color:#17343c; cursor:pointer; }
-  .rse-opciones button[aria-pressed="true"] { background:#ffd000; border-color:#b8860b; }
-  .rse-opciones button:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; }
+  .rse-opciones button { font:inherit; font-weight:700; padding:.6rem .9rem; border-radius:99px; border:2px solid #20385a; background:#f5f1e8; color:#0b1f3a; cursor:pointer; }
+  .rse-opciones button[aria-pressed="true"] { background:#d4a017; border-color:#d4a017; }
+  .rse-opciones button:focus-visible { outline:3px solid var(--focus,#20385a); outline-offset:2px; }
   .rse-veredicto { margin:.8rem 0 0; font-size:1.05rem; }
   .rse-veredicto:empty { margin:0; }
   .rse-veredicto a { font-weight:800; }
-  .rse-fuente { margin:.7rem 0 0; font-size:.88rem; color:var(--text-muted,#46545a); }
+  .rse-fuente { margin:.7rem 0 0; font-size:.88rem; color:var(--text-muted,#33445e); }
   @media (prefers-reduced-motion:reduce){ .rse *{transition:none!important;} }
 </style>
 <script>
@@ -68,7 +68,7 @@
     const pintaCuenta = () => {
       const falta = cierre - Date.now();
       if (falta <= 0) {
-        if (plazoTitulo) plazoTitulo.textContent = '⏰ Subsidio Eléctrico: la sexta convocatoria ya cerró';
+        if (plazoTitulo) plazoTitulo.textContent = 'Subsidio Eléctrico: la sexta convocatoria ya cerró';
         cuenta.textContent = 'La sexta convocatoria cerró el 23 de diciembre a las 18:00. Si postulaste: cuenta al día o convenio de pago vigente al 11 de enero de 2027. Resultados el 1 de marzo de 2027.';
         return;
       }
@@ -87,19 +87,19 @@
       paso('quinta').hidden = !(estado.rsh === 'si' || estado.rsh === 'electro');
       paso('integrantes').hidden = !(estado.quinta === 'no');
       if (estado.rsh === 'no') {
-        veredicto.innerHTML = '❌ <strong>No cumples el requisito principal</strong> (tramo 0–40% del RSH). Y ojo: para paneles tampoco hay llamado abierto hoy. Deja listo lo del checklist de más abajo y dimensiona tu sistema en la <a href="/calculadoras/cuantos-paneles-solares/">calculadora solar</a>.';
+        veredicto.innerHTML = '<strong>No cumples el requisito principal</strong> (tramo 0–40% del RSH). Y ojo: para paneles tampoco hay llamado abierto hoy. Deja listo lo del checklist de más abajo y dimensiona tu sistema en la <a href="/calculadoras/cuantos-paneles-solares/">calculadora solar</a>.';
       } else if (estado.rsh === 'nose') {
         veredicto.innerHTML = Date.now() > cierre
-          ? '🔎 <strong>La sexta convocatoria ya cerró</strong> (23 de diciembre a las 18:00), así que ya no se puede postular. Revisa tu tramo del Registro Social de Hogares con tu ClaveÚnica para quedar listo para la próxima convocatoria.'
-          : '🔎 <strong>Primero revisa tu tramo</strong> del Registro Social de Hogares con tu ClaveÚnica. Si estás en 0–40%, vuelve y toca «Sí»: el plazo cierra el 23 de diciembre a las 18:00.';
+          ? '<strong>La sexta convocatoria ya cerró</strong> (23 de diciembre a las 18:00), así que ya no se puede postular. Revisa tu tramo del Registro Social de Hogares con tu ClaveÚnica para quedar listo para la próxima convocatoria.'
+          : '<strong>Primero revisa tu tramo</strong> del Registro Social de Hogares con tu ClaveÚnica. Si estás en 0–40%, vuelve y toca «Sí»: el plazo cierra el 23 de diciembre a las 18:00.';
       } else if (estado.quinta === 'si') {
-        veredicto.innerHTML = '✅ <strong>No necesitas postular:</strong> si recibiste la quinta convocatoria y mantienes los requisitos, tienes <strong>renovación automática</strong>. Los resultados se publican el 1 de marzo de 2027.';
+        veredicto.innerHTML = '<strong>No necesitas postular:</strong> si recibiste la quinta convocatoria y mantienes los requisitos, tienes <strong>renovación automática</strong>. Los resultados se publican el 1 de marzo de 2027.';
       } else if (estado.quinta === 'no' && estado.integrantes) {
         veredicto.innerHTML = Date.now() > cierre
-          ? `⏰ <strong>La sexta convocatoria ya cerró</strong> el 23 de diciembre a las 18:00, así que ya no se puede postular. Tu hogar habría recibido <strong>${montos[estado.integrantes]}</strong> en total el primer semestre de 2027. Si postulaste, regulariza tu deuda: cuenta al día o convenio vigente al 11 de enero de 2027. Resultados el 1 de marzo de 2027.`
-          : `✅ <strong>Puedes postular:</strong> tu hogar recibiría <strong>${montos[estado.integrantes]}</strong> en total el primer semestre de 2027, en seis cuotas mensuales en la boleta. Postula con ClaveÚnica en <a href="https://www.subsidioelectrico.cl" rel="noopener">subsidioelectrico.cl</a> antes del <strong>23 de diciembre a las 18:00</strong>. Resultados: 1 de marzo de 2027.`;
+          ? `<strong>La sexta convocatoria ya cerró</strong> el 23 de diciembre a las 18:00, así que ya no se puede postular. Tu hogar habría recibido <strong>${montos[estado.integrantes]}</strong> en total el primer semestre de 2027. Si postulaste, regulariza tu deuda: cuenta al día o convenio vigente al 11 de enero de 2027. Resultados el 1 de marzo de 2027.`
+          : `<strong>Puedes postular:</strong> tu hogar recibiría <strong>${montos[estado.integrantes]}</strong> en total el primer semestre de 2027, en seis cuotas mensuales en la boleta. Postula con ClaveÚnica en <a href="https://www.subsidioelectrico.cl" rel="noopener">subsidioelectrico.cl</a> antes del <strong>23 de diciembre a las 18:00</strong>. Resultados: 1 de marzo de 2027.`;
       } else if (estado.rsh) {
-        veredicto.textContent = 'Sigue con la pregunta 2 👇';
+        veredicto.textContent = 'Sigue con la pregunta 2 ';
       } else {
         veredicto.textContent = '';
       }

@@ -1,13 +1,13 @@
 ---
 // Layout base — CABLE VIVO, rediseño 5 dic 2026 (estudio de diseño §12) +
 // completitud 5 dic 2026 (consenso GPT + Gemini 2–0).
-// Paleta clara final: fondo #FFFFFF, texto #17181A (17,77:1 AAA), secundario
-// #3d3a36 (11,31:1 AAA; gris cálido desde auditoría 17 dic 2026; antes #57534e, oscurecido un punto por la decisión
+// Paleta clara final: fondo #FFFFFF, texto #0B1F3A (17,77:1 AAA), secundario
+// #33445e (11,31:1 AAA; gris cálido desde auditoría 17 dic 2026; antes #33445e, oscurecido un punto por la decisión
 // 18 de la auditoría continua, 6 dic 2026), CTA grafito+amarillo
 // (12,41:1; antes botón azul #1D4ED8 — frente 1 de diseño, P2-1, 8 dic
-// 2026). Amarillo de marca #FFD400 solo no-textual (sobre grafito
-// 12,41:1). Enlaces de texto siguen en #8A4D12 (6,66:1 AA): la P5 de
-// Gemini (cobre #C8752D, 3,48:1) se RECHAZÓ con medición. Sin modo oscuro
+// 2026). Amarillo de marca #D4A017 solo no-textual (sobre grafito
+// 12,41:1). Enlaces de texto siguen en #6B4F00 (6,66:1 AA): la P5 de
+// Gemini (cobre #D4A017, 3,48:1) se RECHAZÓ con medición. Sin modo oscuro
 // en el lanzamiento (P0-7 del estudio).
 // Cabecera fija solo en móvil + botón «volver arriba» (frente 1, P3-4).
 // Skip-link «Saltar al contenido» antes de la cabecera (frente 1, §d;
@@ -26,8 +26,10 @@
 // la página exacta; la sección activa se marca solo visualmente.
 // Footer en 3 bloques: navegación, canal y recursos, disclaimer.
 import '../styles/global.css';
+import '../styles/marca.css';
 import BaseHead from '../components/BaseHead.astro';
 import ChatSol from '../components/ChatSol.astro';
+import Dibujo from '../components/Dibujo.astro';
 import Buscador from '../components/Buscador.astro';
 
 interface Props {
@@ -46,8 +48,10 @@ interface Props {
   ogType?: 'website' | 'article';
   publishedTime?: string;
   modifiedTime?: string;
+  // Rediseño de marca 29 dic 2026: la portada usa secciones a todo el ancho.
+  ancha?: boolean;
 }
-const { title, description, canonical, image, noindex, jsonLd, keywords, sinSol = false, ogType, publishedTime, modifiedTime } = Astro.props;
+const { title, description, canonical, image, noindex, jsonLd, keywords, sinSol = false, ogType, publishedTime, modifiedTime, ancha = false } = Astro.props;
 const ruta = Astro.url.pathname;
 const enGuias = ruta.startsWith('/guias/') || ruta === '/diagnostico/';
 const enCalculadoras = ruta.startsWith('/calculadoras/');
@@ -79,54 +83,60 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         <summary><span aria-hidden="true">☰</span> Menú</summary>
       </details>
       <nav aria-label="Principal">
+        <a href="/servicios-electricos/">Servicios eléctricos</a>
         <!-- Auditoría completa 22 dic 2026: tres desplegables por tarea
              (Guías / Calculadoras / Tu boleta) para que diagnóstico,
              precio kWh y lector de boleta no vivan solo en la home.
              <details> nativo, sin JS: teclado y lector de pantalla
              lo anuncian como desplegable. -->
-        <details class="nav-grupo">
+        <details class="nav-grupo" name="menu-principal">
           <summary class={enGuias ? 'activo' : undefined}>Guías <Fragment set:html={chevron} /></summary>
           <div class="menu">
-            <a href="/guias/" {...actual('/guias/')}>Todas las guías</a>
-            <a href="/guias/fallas/" {...actual('/guias/fallas/')}>Fallas</a>
-            <a href="/guias/energia-solar/" {...actual('/guias/energia-solar/')}>Energía solar</a>
-            <a href="/diagnostico/" {...actual('/diagnostico/')}>Diagnóstico: ¿qué te pasa?</a>
+              <a href="/diagnostico/" {...actual('/diagnostico/')}><Dibujo tema="diagnostico" /><span><strong>Diagnóstico: ¿qué te pasa?</strong><small>Dos o tres preguntas y la causa probable</small></span></a>
+              <a href="/guias/fallas/" {...actual('/guias/fallas/')}><Dibujo tema="automatico" /><span><strong>Fallas</strong><small>Cortes, enchufes, bombas, voltaje</small></span></a>
+              <a href="/guias/energia-solar/" {...actual('/guias/energia-solar/')}><Dibujo tema="paneles" /><span><strong>Energía solar</strong><small>Paneles, costos, subsidios</small></span></a>
+              <a href="/guias/instalaciones/" {...actual('/guias/instalaciones/')}><Dibujo tema="instalaciones" /><span><strong>Instalaciones</strong><small>Empalme y consumo</small></span></a>
+              <a href="/guias/" {...actual('/guias/')}><Dibujo tema="guias" /><span><strong>Todas las guías</strong><small>Las 17, ordenadas por síntoma</small></span></a>
           </div>
         </details>
-        <details class="nav-grupo">
+        <details class="nav-grupo" name="menu-principal">
           <summary class={enCalculadoras ? 'activo' : undefined}>Calculadoras <Fragment set:html={chevron} /></summary>
           <div class="menu">
-            <a href="/calculadoras/" {...actual('/calculadoras/')}>Todas las calculadoras</a>
-            <a href="/calculadoras/caida-de-tension/" {...actual('/calculadoras/caida-de-tension/')}>Caída de tensión</a>
-            <a href="/calculadoras/seccion-de-cable/" {...actual('/calculadoras/seccion-de-cable/')}>Sección de cable</a>
-            <a href="/calculadoras/cuantos-paneles-solares/" {...actual('/calculadoras/cuantos-paneles-solares/')}>Paneles solares</a>
+              <a href="/calculadoras/seccion-de-cable/" {...actual('/calculadoras/seccion-de-cable/')}><Dibujo tema="seccion" /><span><strong>Sección de cable</strong><small>Qué cable necesitas</small></span></a>
+              <a href="/calculadoras/caida-de-tension/" {...actual('/calculadoras/caida-de-tension/')}><Dibujo tema="caida" /><span><strong>Caída de tensión</strong><small>Cuánto se pierde en un cable largo</small></span></a>
+              <a href="/calculadoras/cuantos-paneles-solares/" {...actual('/calculadoras/cuantos-paneles-solares/')}><Dibujo tema="paneles" /><span><strong>Paneles solares</strong><small>Cuántos necesita tu casa</small></span></a>
+              <a href="/calculadoras/" {...actual('/calculadoras/')}><Dibujo tema="calculadora" /><span><strong>Todas las calculadoras</strong><small>Gratis y sin registro</small></span></a>
           </div>
         </details>
-        <details class="nav-grupo">
+        <details class="nav-grupo" name="menu-principal">
           <summary class={enBoleta ? 'activo' : undefined}>Tu boleta <Fragment set:html={chevron} /></summary>
           <div class="menu">
-            <a href="/lector-boleta/" {...actual('/lector-boleta/')}>Lector de boleta por foto</a>
-            <a href="/precio-kwh-por-comuna/" {...actual('/precio-kwh-por-comuna/')}>Precio del kWh por comuna</a>
-            <a href="/guias/energia-solar/precio-kwh-chile-leer-boleta-luz/" {...actual('/guias/energia-solar/precio-kwh-chile-leer-boleta-luz/')}>Cómo leer tu boleta</a>
+              <a href="/lector-boleta/" {...actual('/lector-boleta/')}><Dibujo tema="boleta" /><span><strong>Lector de boleta por foto</strong><small>La foto no sale de tu teléfono</small></span></a>
+              <a href="/precio-kwh-por-comuna/" {...actual('/precio-kwh-por-comuna/')}><Dibujo tema="comuna" /><span><strong>Precio del kWh por comuna</strong><small>Con pliego oficial y fecha</small></span></a>
+              <a href="/guias/energia-solar/precio-kwh-chile-leer-boleta-luz/" {...actual('/guias/energia-solar/precio-kwh-chile-leer-boleta-luz/')}><Dibujo tema="guias" /><span><strong>Cómo leer tu boleta</strong><small>Cada cobro, explicado</small></span></a>
           </div>
         </details>
         <a href="/sobre/" {...actual('/sobre/')}>Sobre</a>
-        <a href="/herramientas-que-recomiendo/" {...actual('/herramientas-que-recomiendo/')}>Herramientas que recomiendo</a>
+        <a href="/herramientas-que-recomiendo/" {...actual('/herramientas-que-recomiendo/')} class="nav-solo-movil">Herramientas que recomiendo</a>
       </nav>
       <Buscador />
+      <a class="cabecera-tel" href="tel:+56944069154">+56 9 4406 9154</a>
+      <a class="cabecera-cta" href="/servicios-electricos/#cot">Cotiza tu visita</a>
     </header>
-    <main id="contenido">
+    <main id="contenido" class={ancha ? 'main-ancha' : undefined}>
       <slot />
     </main>
     <footer class="site-footer">
       <div class="footer-marca">
         <a href="/"><img src="/favicon.svg" alt="" width="28" height="28" />CABLE VIVO</a>
+        <p>Electricidad para condominios, empresas y hogares. <a href="tel:+56944069154">+56 9 4406 9154</a> <a href="mailto:contacto@cablevivo.cl">contacto@cablevivo.cl</a></p>
       </div>
       <div class="footer-grid">
         <nav aria-label="Pie de página">
           <p><strong>Navegación</strong></p>
           <ul>
             <li><a href="/">Inicio</a></li>
+            <li><a href="/servicios-electricos/">Servicios eléctricos</a></li>
             <li><a href="/guias/">Todas las guías</a></li>
             <li><a href="/guias/fallas/">Fallas eléctricas</a></li>
             <li><a href="/guias/energia-solar/">Energía solar</a></li>
@@ -147,7 +157,6 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
             <li><a href="/sobre/">Sobre</a></li>
           </ul>
         </div>
-        </nav>
         <div>
           <p><strong>Canal y recursos</strong></p>
           <ul>
@@ -215,6 +224,31 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         mostrar();
         btn.addEventListener('click', () => {
           window.scrollTo({ top: 0, behavior: reducida ? 'auto' : 'smooth' });
+        });
+      })();
+    </script>
+    <script>
+      // Menús (29 dic 2026): clic para abrir, uno a la vez, y se cierran
+      // con Escape (el foco vuelve al botón) o al tocar afuera. Sin JS
+      // siguen funcionando: son <details> nativos.
+      (() => {
+        const cabecera = document.querySelector('.site-header');
+        if (!cabecera) return;
+        const grupos = [...cabecera.querySelectorAll('.nav-grupo')];
+        const movil = cabecera.querySelector('.nav-menu');
+        const cerrar = (menos) => grupos.forEach((g) => { if (g !== menos) g.open = false; });
+        grupos.forEach((g) => g.addEventListener('toggle', () => { if (g.open) cerrar(g); }));
+        document.addEventListener('click', (e) => {
+          if (cabecera.contains(e.target)) return;
+          cerrar();
+          if (movil) movil.open = false;
+        });
+        cabecera.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          const abierto = grupos.find((g) => g.open) || (movil && movil.open ? movil : null);
+          if (!abierto) return;
+          abierto.open = false;
+          abierto.querySelector('summary').focus();
         });
       })();
     </script>

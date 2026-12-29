@@ -18,6 +18,8 @@ export default defineConfig({
     // SIN cambiar ni una palabra del §2 (verificado por script).
     mdx(),
     sitemap({
+      // La sirve un endpoint (index.html.ts): el mapa no la descubre solo.
+      customPages: ['https://cablevivo.cl/servicios-electricos/'],
       // Astro genera sitemap-index.xml + sitemap-0.xml; se envía el índice.
       // lastmod = fecha real de cambio del contenido (updatedDate/pubDate),
       // no la fecha del build. Los borradores no entran: la solar vive en
@@ -39,6 +41,7 @@ export default defineConfig({
       // updatedDate del frontmatter.
       serialize: (item) => {
         const lastmod = {
+          'https://cablevivo.cl/servicios-electricos/': '2026-12-29',
           'https://cablevivo.cl/guias/fallas/caida-de-tension-cable-largo/': '2026-12-20',
           'https://cablevivo.cl/guias/energia-solar/cuantos-paneles-solares-necesito-para-una-casa/': '2026-12-20',
           'https://cablevivo.cl/guias/fallas/por-que-zumba-un-contactor/': '2026-12-20',
@@ -49,7 +52,7 @@ export default defineConfig({
           'https://cablevivo.cl/guias/energia-solar/subsidios-paneles-solares-chile/': '2026-12-20',
           'https://cablevivo.cl/guias/energia-solar/net-billing-chile/': '2026-12-19',
           'https://cablevivo.cl/guias/energia-solar/': '2026-12-20',
-          'https://cablevivo.cl/': '2026-12-22',
+          'https://cablevivo.cl/': '2026-12-29',
           'https://cablevivo.cl/guias/': '2026-12-22',
           'https://cablevivo.cl/guias/fallas/': '2026-12-22',
           'https://cablevivo.cl/guias/fallas/enchufe-se-calienta/': '2026-12-21',

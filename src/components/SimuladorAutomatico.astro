@@ -5,13 +5,13 @@
    alumbrado 10 A / 1,5 mm2, RIC N 10 5.1.3.4. Corrientes de ejemplo
    rotuladas. Simulacion educativa segura: nunca intervenir instalaciones. */
 const escenarios = [
-  { id: 'cocina', boton: '🍳 Hervidor + microondas + estufa', carga: 'Cocina cargada', amps: '24 A', pct: 100, estado: 'SALTA AL RATO', clase: 'salta', mecanismo: 'Térmico: se calienta y dispara con demora',
+  { id: 'cocina', boton: 'Hervidor + microondas + estufa', carga: 'Cocina cargada', amps: '24 A', pct: 100, estado: 'SALTA AL RATO', clase: 'salta', mecanismo: 'Térmico: se calienta y dispara con demora',
     texto: 'Hervidor, microondas y estufa a la vez en el mismo circuito suman unos 24 A de ejemplo sobre un automático de 16 A. No salta al tiro: el térmico se calienta unos minutos y recién dispara. Esa demora es la firma de la sobrecarga, la causa n.º 1.' },
-  { id: 'corto', boton: '⚡ Fase toca el neutro', carga: 'Cortocircuito', amps: 'muy alta', pct: 100, estado: 'SALTA AL INSTANTE', clase: 'salta', mecanismo: 'Magnético: dispara sin esperar',
+  { id: 'corto', boton: 'Fase toca el neutro', carga: 'Cortocircuito', amps: 'muy alta', pct: 100, estado: 'SALTA AL INSTANTE', clase: 'salta', mecanismo: 'Magnético: dispara sin esperar',
     texto: 'Si la fase toca el neutro, la corriente se dispara a un valor enorme y el mecanismo magnético corta en el acto, sin demora. Por eso salta apenas lo subes o al enchufar: esa inmediatez es la firma del cortocircuito.' },
-  { id: 'artefacto', boton: '🔌 Siempre con el mismo artefacto', carga: 'Artefacto en mal estado', amps: 'sobre 16 A', pct: 88, estado: 'SALTA CON ESE', clase: 'salta', mecanismo: 'Falla interna del equipo',
+  { id: 'artefacto', boton: 'Siempre con el mismo artefacto', carga: 'Artefacto en mal estado', amps: 'sobre 16 A', pct: 88, estado: 'SALTA CON ESE', clase: 'salta', mecanismo: 'Falla interna del equipo',
     texto: 'Si salta siempre al enchufar o encender el mismo artefacto y nunca con los demás, el sospechoso es ese equipo: resistencia dañada, cable pelado o falla interna. Déjalo desenchufado y hazlo revisar; no lo sigas probando.' },
-  { id: 'normal', boton: '☀️ Uso normal repartido', carga: 'Circuito sano', amps: '11 A', pct: 46, estado: 'NO SALTA', clase: 'ok', mecanismo: 'Bajo el límite de 16 A',
+  { id: 'normal', boton: 'Uso normal repartido', carga: 'Circuito sano', amps: '11 A', pct: 46, estado: 'NO SALTA', clase: 'ok', mecanismo: 'Bajo el límite de 16 A',
     texto: 'Con los equipos repartidos, el circuito lleva unos 11 A de ejemplo, bajo los 16 A del automático y de su cable de 2,5 mm². Nada se calienta de más y la casa sigue con luz.' },
 ];
 ---
@@ -34,29 +34,29 @@ const escenarios = [
     <defs>
       <marker id="sa-flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
     </defs>
-    <rect x="18" y="52" width="150" height="196" rx="12" fill="#17343C"/>
-    <text x="93" y="80" text-anchor="middle" fill="#FFD34D" font-size="15" font-weight="800">TABLERO</text>
-    <rect x="48" y="94" width="90" height="96" rx="8" fill="#FFF8E6" stroke="#F5B301" stroke-width="3"/>
-    <text x="93" y="116" text-anchor="middle" fill="#17343C" font-size="12.5" font-weight="800">AUTOMÁTICO</text>
-    <text x="93" y="134" text-anchor="middle" fill="#44565E" font-size="12">16 A · angosto</text>
-    <g class="sa-palanca"><rect x="85" y="146" width="16" height="34" rx="5" fill="#17343C"/></g>
+    <rect x="18" y="52" width="150" height="196" rx="12" fill="#0B1F3A"/>
+    <text x="93" y="80" text-anchor="middle" fill="#D4A017" font-size="15" font-weight="800">TABLERO</text>
+    <rect x="48" y="94" width="90" height="96" rx="8" fill="#F5F1E8" stroke="#D4A017" stroke-width="3"/>
+    <text x="93" y="116" text-anchor="middle" fill="#0B1F3A" font-size="12.5" font-weight="800">AUTOMÁTICO</text>
+    <text x="93" y="134" text-anchor="middle" fill="#20385A" font-size="12">16 A · angosto</text>
+    <g class="sa-palanca"><rect x="85" y="146" width="16" height="34" rx="5" fill="#0B1F3A"/></g>
     <text class="sa-estado" data-sa-estado x="93" y="222" text-anchor="middle" font-size="14.5" font-weight="900">SALTA AL RATO</text>
     <path class="sa-linea" d="M168 110 H470" stroke="#C0392B" stroke-width="6" fill="none" marker-end="url(#sa-flecha)"/>
-    <rect x="226" y="78" width="220" height="26" rx="13" fill="#FDECEA" stroke="#C0392B"/>
+    <rect x="226" y="78" width="220" height="26" rx="13" fill="#E6DFD0" stroke="#C0392B"/>
     <text data-sa-fase-txt x="336" y="96" text-anchor="middle" fill="#8E2418" font-size="13" font-weight="700">Fase: van 24 A →</text>
-    <path class="sa-linea" d="M470 196 H168" stroke="#7A8B93" stroke-width="6" fill="none" marker-end="url(#sa-flecha)"/>
-    <rect x="226" y="206" width="220" height="26" rx="13" fill="#EEF2F0" stroke="#7A8B93"/>
-    <text x="336" y="224" text-anchor="middle" fill="#33424A" font-size="13" font-weight="700">Neutro: vuelven los mismos ←</text>
-    <rect x="470" y="92" width="152" height="122" rx="12" fill="#FFFFFF" stroke="#17343C" stroke-width="3"/>
-    <text data-sa-carga x="546" y="130" text-anchor="middle" fill="#17343C" font-size="14.5" font-weight="800">Cocina cargada</text>
-    <circle cx="522" cy="164" r="9" fill="none" stroke="#17343C" stroke-width="3"/>
-    <circle cx="570" cy="164" r="9" fill="none" stroke="#17343C" stroke-width="3"/>
-    <text data-sa-punto x="546" y="198" text-anchor="middle" fill="#44565E" font-size="12">varios equipos a la vez</text>
-    <text x="18" y="278" fill="#17343C" font-size="13" font-weight="800">Corriente del circuito vs límite 16 A (ejemplo)</text>
-    <rect x="18" y="288" width="470" height="22" rx="11" fill="#EEF2F0" stroke="#7A8B93"/>
+    <path class="sa-linea" d="M470 196 H168" stroke="#4D5D75" stroke-width="6" fill="none" marker-end="url(#sa-flecha)"/>
+    <rect x="226" y="206" width="220" height="26" rx="13" fill="#E6DFD0" stroke="#4D5D75"/>
+    <text x="336" y="224" text-anchor="middle" fill="#20385A" font-size="13" font-weight="700">Neutro: vuelven los mismos ←</text>
+    <rect x="470" y="92" width="152" height="122" rx="12" fill="#FFFFFF" stroke="#0B1F3A" stroke-width="3"/>
+    <text data-sa-carga x="546" y="130" text-anchor="middle" fill="#0B1F3A" font-size="14.5" font-weight="800">Cocina cargada</text>
+    <circle cx="522" cy="164" r="9" fill="none" stroke="#0B1F3A" stroke-width="3"/>
+    <circle cx="570" cy="164" r="9" fill="none" stroke="#0B1F3A" stroke-width="3"/>
+    <text data-sa-punto x="546" y="198" text-anchor="middle" fill="#20385A" font-size="12">varios equipos a la vez</text>
+    <text x="18" y="278" fill="#0B1F3A" font-size="13" font-weight="800">Corriente del circuito vs límite 16 A (ejemplo)</text>
+    <rect x="18" y="288" width="470" height="22" rx="11" fill="#E6DFD0" stroke="#4D5D75"/>
     <rect data-sa-barra x="18" y="288" width="470" height="22" rx="11" fill="#C0392B"/>
-    <line x1="331" y1="282" x2="331" y2="316" stroke="#17343C" stroke-width="3"/>
-    <text x="331" y="328" text-anchor="middle" fill="#17343C" font-size="11.5" font-weight="800">16 A</text>
+    <line x1="331" y1="282" x2="331" y2="316" stroke="#0B1F3A" stroke-width="3"/>
+    <text x="331" y="328" text-anchor="middle" fill="#0B1F3A" font-size="11.5" font-weight="800">16 A</text>
     <text data-sa-amps x="500" y="305" fill="#8E2418" font-size="15" font-weight="900">24 A</text>
   </svg>
 
@@ -99,23 +99,23 @@ const escenarios = [
     raiz.querySelectorAll('[data-sa-predice]').forEach((b) => b.addEventListener('click', () => {
       raiz.querySelectorAll('[data-sa-predice]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       veredicto.textContent = b.dataset.saPredice === 'rato'
-        ? '✅ Eso es: sobrecarga. La corriente pasa el límite, el térmico se calienta y dispara con demora. Al instante sería cortocircuito.'
+        ? 'Eso es: sobrecarga. La corriente pasa el límite, el térmico se calienta y dispara con demora. Al instante sería cortocircuito.'
         : 'Casi: al instante salta por cortocircuito. Con varios equipos a la vez es sobrecarga: el térmico se calienta y dispara después de un rato.';
     }));
   })();
 </script>
 <style>
-  .sa { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
-  .sa-paso { font-weight: 700; color: #17343C; margin: .9rem 0 .6rem; }
+  .sa { border: 2px solid #0B1F3A; border-radius: 8px; padding: 1rem; margin: 1.25rem 0; background: #F5F1E8; }
+  .sa-paso { font-weight: 700; color: #0B1F3A; margin: .9rem 0 .6rem; }
   .sa-paso:first-child { margin-top: 0; }
-  .sa-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .sa-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #D4A017; color: #0B1F3A; margin-right: .4rem; }
   .sa-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
-  .sa-opciones button { flex: 1 1 10rem; padding: .7rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
-  .sa-opciones button.activa, .sa-opciones button[aria-pressed='true'] { background: #17343C; color: #FFD34D; }
-  .sa-opciones button:focus-visible { outline: 3px solid #075568; outline-offset: 2px; }
-  .sa-veredicto { min-height: 1.4em; color: #17343C; font-weight: 600; }
+  .sa-opciones button { flex: 1 1 10rem; padding: .7rem; border: 2px solid #0B1F3A; border-radius: 8px; background: #f5f1e8; font-weight: 700; cursor: pointer; }
+  .sa-opciones button.activa, .sa-opciones button[aria-pressed='true'] { background: #0B1F3A; color: #D4A017; }
+  .sa-opciones button:focus-visible { outline: 3px solid #20385a; outline-offset: 2px; }
+  .sa-veredicto { min-height: 1.4em; color: #0B1F3A; font-weight: 600; }
   .sa-svg { width: 100%; height: auto; margin-top: .6rem; }
-  .sa-estado { fill: #FFD34D; }
+  .sa-estado { fill: #D4A017; }
   .sa-svg.ok .sa-estado { fill: #7FE3A8; }
   .sa-palanca { transform-origin: 93px 180px; transition: transform .35s ease; }
   .sa-svg.salta .sa-palanca { transform: rotate(38deg); }
@@ -123,12 +123,12 @@ const escenarios = [
   .sa-fase, .sa-neutro { stroke-dasharray: none; animation: none; }
   [data-sa-barra] { transition: width .45s ease, fill .3s ease; }
   @keyframes sa-flujo { to { stroke-dashoffset: -22; } }
-  .sa-resumen { background: #17343C; color: #FFF8E6; border-radius: 12px; padding: .8rem 1rem; margin-top: .4rem; }
+  .sa-resumen { background: #0B1F3A; color: #F5F1E8; border-radius: 8px; padding: .8rem 1rem; margin-top: .4rem; }
   .sa-resumen span { display: block; font-size: .85rem; opacity: .85; }
-  .sa-resumen strong { font-size: 1.12rem; color: #FFD34D; }
-  .sa-texto { color: #22333A; }
-  .sa-micro { color: #44565E; font-size: .92rem; }
-  .sa-porque { border: 1px solid #d6dedc; border-radius: 12px; padding: .6rem .9rem; background: #fff; }
-  .sa-porque summary { font-weight: 700; color: #17343C; cursor: pointer; }
+  .sa-resumen strong { font-size: 1.12rem; color: #D4A017; }
+  .sa-texto { color: #0B1F3A; }
+  .sa-micro { color: #20385A; font-size: .92rem; }
+  .sa-porque { border: 1px solid #d5cdbb; border-radius: 8px; padding: .6rem .9rem; background: #f5f1e8; }
+  .sa-porque summary { font-weight: 700; color: #0B1F3A; cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { .sa * { animation: none !important; transition: none !important; } }
 </style>

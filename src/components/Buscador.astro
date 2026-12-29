@@ -19,7 +19,7 @@
     aria-controls="buscador-lista"
     aria-autocomplete="list"
     autocomplete="off"
-    placeholder="Busca: salta el diferencial, paneles, boleta…"
+    placeholder="Buscar"
   />
   <ul id="buscador-lista" role="listbox" aria-label="Resultados de búsqueda" hidden></ul>
   <p class="sr-only" role="status" data-buscador-estado></p>
@@ -27,37 +27,40 @@
 </div>
 
 <style>
-  .buscador { position: relative; flex: 1 1 100%; order: 3; display: flex; align-items: center; }
-  @media (min-width: 720px) { .buscador { flex: 0 1 340px; order: 2; margin-left: 1rem; } }
-  .buscador-lupa { position: absolute; left: 0.7rem; color: #3d3a36; display: inline-flex; pointer-events: none; }
+  /* En el celular vive dentro del menú, para que la cabecera fija no se
+     coma la pantalla; desde 720 px está siempre a la vista. */
+  .buscador { position: relative; flex: 1 1 100%; order: 3; display: none; align-items: center; }
+  :global(.nav-menu[open]) ~ .buscador { display: flex; }
+  @media (min-width: 720px) { .buscador { display: flex; flex: 0 1 230px; order: 2; margin-left: auto; } }
+  .buscador-lupa { position: absolute; left: 0.7rem; color: #f5f1e8; display: inline-flex; pointer-events: none; }
   .buscador input {
-    width: 100%; min-height: 48px; padding: 0.6rem 0.9rem 0.6rem 2.4rem;
-    border: 2px solid transparent; border-radius: 999px;
-    font: inherit; font-size: 1rem; color: #17181a; background: #fff;
+    width: 100%; min-height: 44px; margin: 0; padding: 0.5rem 0.75rem 0.5rem 2.4rem;
+    border: 1px solid rgba(245, 241, 232, 0.5); border-radius: 4px;
+    font: inherit; font-size: 1rem; color: #f5f1e8; background: transparent;
   }
   .buscador input:focus-visible { outline: 3px solid var(--marca-amarillo); outline-offset: 2px; }
-  .buscador input::placeholder { color: #57534e; }
+  .buscador input::placeholder { color: #f5f1e8; opacity: 0.85; }
   .buscador ul {
     position: absolute; top: calc(100% + 0.5rem); left: 0; right: 0; z-index: 50;
     margin: 0; padding: 0.4rem; list-style: none;
-    background: #fff; color: #17181a; border: 2px solid var(--marca-grafito);
-    border-radius: 12px; box-shadow: 0 12px 32px rgba(23, 24, 26, 0.35);
+    background: #f5f1e8; color: #0b1f3a; border: 2px solid var(--marca-grafito);
+    border-radius: 8px; box-shadow: none;
     max-height: min(70vh, 30rem); overflow: auto;
   }
   @media (min-width: 720px) { .buscador ul { left: auto; width: min(26rem, 90vw); } }
   :global(.buscador li) { border-radius: 8px; }
   :global(.buscador li a) {
     display: block; padding: 0.65rem 0.8rem; min-height: 48px;
-    color: #17181a; text-decoration: none; border-radius: 8px;
+    color: #0b1f3a; text-decoration: none; border-radius: 8px;
   }
-  :global(.buscador li.activo a, .buscador li a:hover) { background: rgba(255, 212, 0, 0.28); }
+  :global(.buscador li.activo a, .buscador li a:hover) { background: rgba(212, 160, 23, 0.28); }
   :global(.buscador .r-tipo) {
-    display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em;
-    text-transform: uppercase; color: #8a4d12; margin-bottom: 0.15rem;
+    display: inline-block; font-size: 0.8rem; font-weight: 600;
+    color: #33445e; margin-bottom: 0.15rem;
   }
   :global(.buscador .r-titulo) { display: block; font-weight: 700; line-height: 1.3; }
-  :global(.buscador .r-desc) { display: block; font-size: 0.88rem; color: #3d3a36; line-height: 1.35; margin-top: 0.15rem; }
-  :global(.buscador .sin-resultados) { padding: 0.8rem; color: #3d3a36; }
+  :global(.buscador .r-desc) { display: block; font-size: 0.88rem; color: #33445e; line-height: 1.35; margin-top: 0.15rem; }
+  :global(.buscador .sin-resultados) { padding: 0.8rem; color: #33445e; }
   .buscador-mapa { color: var(--marca-amarillo); font-weight: 700; }
 </style>
 

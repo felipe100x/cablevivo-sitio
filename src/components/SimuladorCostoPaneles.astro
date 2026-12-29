@@ -64,25 +64,25 @@ const tamanos = [
   })();
 </script>
 <style>
-  .sc { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
-  .sc-paso { font-weight: 700; color: #17343C; margin: 0 0 .75rem; }
-  .sc-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .sc { border: 2px solid #0B1F3A; border-radius: 8px; padding: 1rem; margin: 1.25rem 0; background: #F5F1E8; }
+  .sc-paso { font-weight: 700; color: #0B1F3A; margin: 0 0 .75rem; }
+  .sc-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #D4A017; color: #0B1F3A; margin-right: .4rem; }
   .sc-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
-  .sc-opciones button { flex: 1 1 6rem; padding: .7rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; }
-  .sc-opciones button.activa { background: #17343C; color: #FFD34D; }
+  .sc-opciones button { flex: 1 1 6rem; padding: .7rem; border: 2px solid #0B1F3A; border-radius: 8px; background: #f5f1e8; font-weight: 700; cursor: pointer; }
+  .sc-opciones button.activa { background: #0B1F3A; color: #D4A017; }
   .sc-etiqueta { display: flex; justify-content: space-between; margin-top: 1rem; font-weight: 600; }
-  .sc input[type='range'] { width: 100%; accent-color: #C46A1B; height: 2rem; }
-  .sc-micro { color: #44565E; font-size: .92rem; }
+  .sc input[type='range'] { width: 100%; accent-color: #D4A017; height: 2rem; }
+  .sc-micro { color: #20385A; font-size: .92rem; }
   .sc-techo { margin-top: .5rem; }
   .sc-paneles { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; transform: skewX(-12deg); padding: 0 .8rem; }
-  .sc-panel { aspect-ratio: 16/10; border: 2px solid #9FB3BA; border-radius: 4px; background: repeating-linear-gradient(90deg, #DCE8EC 0 8px, #B9CDD4 8px 10px), repeating-linear-gradient(0deg, #DCE8EC 0 8px, #B9CDD4 8px 10px); opacity: .35; transition: opacity .25s ease; }
-  .sc-panel.encendido { opacity: 1; border-color: #17343C; background: repeating-linear-gradient(90deg, #1D5C73 0 8px, #0F3A4A 8px 10px), repeating-linear-gradient(0deg, #1D5C73 0 8px, #0F3A4A 8px 10px); box-shadow: inset 0 0 0 2px #7FB3C4; }
-  .sc-casa { position: relative; height: 3.2rem; margin: .35rem .4rem 0; background: #FFF3D6; border: 2px solid #17343C; border-top: 6px solid #17343C; border-radius: 0 0 8px 8px; }
-  .sc-puerta { position: absolute; right: 18%; bottom: 0; width: 1.4rem; height: 2.2rem; background: #C46A1B; border: 2px solid #17343C; border-bottom: 0; }
-  .sc-ventana { position: absolute; left: 14%; top: .7rem; width: 1.8rem; height: 1.2rem; background: #FFE9A8; border: 2px solid #17343C; }
-  .sc-resumen { display: grid; gap: .15rem; margin-top: 1rem; padding: .9rem; border-radius: 12px; background: #17343C; color: #fff; text-align: center; }
-  .sc-resumen strong { font-size: clamp(1.25rem, 5vw, 1.8rem); color: #FFD34D; white-space: nowrap; }
+  .sc-panel { aspect-ratio: 16/10; border: 2px solid #B9C0C9; border-radius: 4px; background: #E6DFD0; opacity: .35; transition: opacity .25s ease; }
+  .sc-panel.encendido { opacity: 1; border-color: #0B1F3A; background: #20385A; box-shadow: inset 0 0 0 2px #B9C0C9; }
+  .sc-casa { position: relative; height: 3.2rem; margin: .35rem .4rem 0; background: #F5F1E8; border: 2px solid #0B1F3A; border-top: 6px solid #0B1F3A; border-radius: 0 0 8px 8px; }
+  .sc-puerta { position: absolute; right: 18%; bottom: 0; width: 1.4rem; height: 2.2rem; background: #D4A017; border: 2px solid #0B1F3A; border-bottom: 0; }
+  .sc-ventana { position: absolute; left: 14%; top: .7rem; width: 1.8rem; height: 1.2rem; background: #ECE2C4; border: 2px solid #0B1F3A; }
+  .sc-resumen { display: grid; gap: .15rem; margin-top: 1rem; padding: .9rem; border-radius: 8px; background: #0B1F3A; color: #f5f1e8; text-align: center; }
+  .sc-resumen strong { font-size: clamp(1.25rem, 5vw, 1.8rem); color: #D4A017; white-space: nowrap; }
   .sc-porque { margin-top: .75rem; }
-  .sc-porque summary { cursor: pointer; font-weight: 700; color: #17343C; }
+  .sc-porque summary { cursor: pointer; font-weight: 700; color: #0B1F3A; }
   @media (prefers-reduced-motion: reduce) { .sc-panel { transition: none; } }
 </style>

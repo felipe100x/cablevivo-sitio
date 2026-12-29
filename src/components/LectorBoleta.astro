@@ -11,7 +11,7 @@
 ---
 <section class="lb" data-lector-boleta aria-label="Lector de boleta de luz por foto">
   <p class="lb-privacidad">
-    <strong>🔒 Tu foto no sale de tu teléfono.</strong> La lectura se hace
+    <strong>Tu foto no sale de tu teléfono.</strong> La lectura se hace
     en tu propio navegador: la imagen no se sube a ningún servidor, no se
     guarda y no la ve nadie. Si prefieres no usar la foto, escribe los
     números a mano o pega el texto de tu boleta: la explicación es la misma.
@@ -24,7 +24,7 @@
       <strong>total a pagar</strong>, con buena luz y sin doblar el papel.
       También sirve una captura de la boleta digital.
     </p>
-    <label class="lb-boton" for="lb-foto">📷 Sacar o elegir la foto</label>
+    <label class="lb-boton" for="lb-foto">Sacar o elegir la foto</label>
     <button type="button" class="lb-boton lb-boton-suave" data-lb-ejemplo>Ver un ejemplo sin foto (300 kWh)</button>
     <input id="lb-foto" data-lb-foto type="file" accept="image/*" capture="environment" hidden />
     <p class="lb-estado" data-lb-estado role="status" aria-live="polite"></p>
@@ -93,18 +93,18 @@
   </div>
 </section>
 <style>
-  .lb-privacidad { padding: 1rem 1.1rem; border: 2px solid #17343c; border-radius: 14px; background: #eef6f4; }
-  .lb-caja { margin-top: 1rem; padding: 1rem 1.1rem; border: 2px solid #17343c; border-radius: 14px; }
+  .lb-privacidad { padding: 1rem 1.1rem; border: 2px solid #0b1f3a; border-radius: 8px; background: #e6dfd0; }
+  .lb-caja { margin-top: 1rem; padding: 1rem 1.1rem; border: 2px solid #0b1f3a; border-radius: 8px; }
   .lb-caja h2 { margin-top: 0; }
-  .lb-boton { display: inline-block; min-height: 48px; padding: .8rem 1.2rem; border: 0; border-radius: 12px; background: #17343c; color: #ffd000; font: inherit; font-weight: 800; cursor: pointer; }
-  .lb-boton-suave { background: #fff; color: #17343c; border: 2px solid #17343c; margin-left: .5rem; }
+  .lb-boton { display: inline-block; min-height: 48px; padding: .8rem 1.2rem; border: 0; border-radius: 8px; background: #0b1f3a; color: #d4a017; font: inherit; font-weight: 800; cursor: pointer; }
+  .lb-boton-suave { background: #f5f1e8; color: #0b1f3a; border: 2px solid #0b1f3a; margin-left: .5rem; }
   .lb-estado { min-height: 1.4em; font-weight: 700; }
   .lb-manual { display: flex; flex-wrap: wrap; gap: 1rem; }
   .lb-manual label, .lb-pegar { display: block; font-weight: 700; margin: .6rem 0; }
-  .lb-manual input { display: block; margin-top: .3rem; padding: .6rem; font: inherit; width: min(14rem, 100%); border: 2px solid #17343c; border-radius: 10px; }
-  .lb-pegar textarea { display: block; margin-top: .3rem; padding: .6rem; font: inherit; width: 100%; border: 2px solid #17343c; border-radius: 10px; }
+  .lb-manual input { display: block; margin-top: .3rem; padding: .6rem; font: inherit; width: min(14rem, 100%); border: 2px solid #0b1f3a; border-radius: 8px; }
+  .lb-pegar textarea { display: block; margin-top: .3rem; padding: .6rem; font: inherit; width: 100%; border: 2px solid #0b1f3a; border-radius: 8px; }
   .lb-lineas { list-style: none; padding: 0; margin: 1rem 0 .5rem; }
-  .lb-lineas li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid #d8e0e2; }
+  .lb-lineas li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid #e6dfd0; }
   .lb-lineas .lb-total { font-size: 1.1rem; }
   .lb-lineas strong { white-space: nowrap; }
   .lb-resultado pre, .lb pre { white-space: pre-wrap; word-break: break-word; }

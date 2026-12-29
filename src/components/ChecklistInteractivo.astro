@@ -3,7 +3,7 @@
    Ítems por props; sin librerías; teclado y reduced-motion cuidados. */
 interface Item { titulo: string; detalle: string; }
 interface Props { titulo?: string; items: Item[]; id: string; listo?: string; cierre?: string; }
-const { titulo = 'Marca cada punto antes de firmar', items, id, listo = 'Listo: ya puedes firmar con la cuenta clara. ✅', cierre = 'y no firmes antes de cerrarlo' } = Astro.props;
+const { titulo = 'Marca cada punto antes de firmar', items, id, listo = 'Listo: ya puedes firmar con la cuenta clara. ', cierre = 'y no firmes antes de cerrarlo' } = Astro.props;
 ---
 <section class="chk" data-checklist={id} data-cierre={cierre} aria-label={titulo}>
   <div class="chk-cab">
@@ -25,17 +25,17 @@ const { titulo = 'Marca cada punto antes de firmar', items, id, listo = 'Listo: 
   <p class="chk-listo" data-chk-listo hidden>{listo}</p>
 </section>
 <style>
-  .chk { background:#fff; border:1px solid var(--border,#d6dedc); border-radius:16px; padding:1.1rem; margin:1.2rem 0; box-shadow:var(--sombra-suave,0 14px 34px rgba(20,45,50,.09)); }
-  .chk-cab { display:flex; justify-content:space-between; gap:1rem; color:var(--petroleo,#17343c); }
-  .chk-barra { height:.6rem; background:#eef2f0; border-radius:99px; overflow:hidden; margin:.6rem 0 .9rem; }
-  .chk-barra i { display:block; height:100%; background:linear-gradient(90deg,#1d6a7a,#ffd000); transition:width .25s ease; }
+  .chk { background:#f5f1e8; border:1px solid var(--border,#d5cdbb); border-radius: 8px; padding:1.1rem; margin:1.2rem 0; box-shadow: none; }
+  .chk-cab { display:flex; justify-content:space-between; gap:1rem; color:var(--petroleo,#0b1f3a); }
+  .chk-barra { height:.6rem; background:#e6dfd0; border-radius:99px; overflow:hidden; margin:.6rem 0 .9rem; }
+  .chk-barra i { display:block; height:100%; background: #20385a; transition:width .25s ease; }
   .chk ul { list-style:none; margin:0; padding:0; display:grid; gap:.45rem; }
-  .chk label { display:flex; gap:.7rem; align-items:flex-start; padding:.65rem .7rem; border:1px solid #e6ecea; border-radius:12px; cursor:pointer; }
-  .chk label:has(input:checked) { background:#f2f8f4; border-color:#bcd8c6; }
+  .chk label { display:flex; gap:.7rem; align-items:flex-start; padding:.65rem .7rem; border:1px solid #e6dfd0; border-radius: 8px; cursor:pointer; }
+  .chk label:has(input:checked) { background:#fbf9f4; border-color:#b9c0c9; }
   .chk label:has(input:checked) span { text-decoration:line-through; text-decoration-thickness:1px; }
-  .chk input { width:1.35rem; height:1.35rem; flex:none; accent-color:#1d6a7a; margin-top:.1rem; }
-  .chk input:focus-visible { outline:3px solid var(--focus,#075568); outline-offset:2px; }
-  .chk-diagnostico { margin:.9rem 0 0; color:var(--text-muted,#46545a); }
+  .chk input { width:1.35rem; height:1.35rem; flex:none; accent-color:#20385a; margin-top:.1rem; }
+  .chk input:focus-visible { outline:3px solid var(--focus,#20385a); outline-offset:2px; }
+  .chk-diagnostico { margin:.9rem 0 0; color:var(--text-muted,#33445e); }
   .chk-listo { font-weight:800; color:#14663f; margin:.9rem 0 0; }
   @media (prefers-reduced-motion:reduce){ .chk *{transition:none!important;} }
 </style>

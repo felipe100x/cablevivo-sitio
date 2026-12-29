@@ -1,0 +1,98 @@
+---
+// Casa eléctrica en 3D: toca un punto y mira qué puede fallar ahí.
+// La lista y los textos están en el HTML: sin JS o sin WebGL la sección
+// funciona igual, solo cambia el dibujo por la imagen fija.
+const puntos = [
+  { id: 'tablero', nombre: 'Tablero', titulo: 'El tablero protege toda la casa',
+    texto: 'Si un automático salta apenas lo subes, puede ser un cortocircuito. Si salta después de un rato, puede ser una sobrecarga. No lo cambies por uno más grande: el cable quedaría sin protección.',
+    guia: '/guias/fallas/por-que-salta-el-automatico/', leer: 'Por qué salta el automático', pide: 'tablero' },
+  { id: 'enchufe', nombre: 'Enchufe', titulo: 'Un enchufe que quema no es normal',
+    texto: 'El calor aparece donde el contacto está flojo o la carga es demasiada. Deja de usarlo. Si huele a quemado, corta ese circuito en el tablero y no abras la placa.',
+    guia: '/guias/fallas/enchufe-se-calienta/', leer: 'Qué hacer si el enchufe se calienta', pide: 'luces' },
+  { id: 'luces', nombre: 'Luces', titulo: 'Unas brillan de más, otras quedan tenues',
+    texto: 'Si la intensidad cambia sola cuando alguien prende un artefacto, sospecha del neutro. Desenchufa lo sensible, corta el general y llama a la distribuidora o a un instalador autorizado.',
+    guia: '/guias/fallas/neutro-cortado-voltaje-sube-baja/', leer: 'Neutro cortado: cómo reconocerlo', pide: 'falla' },
+  { id: 'bomba', nombre: 'Bomba de agua', titulo: 'La bomba zumba, pero no gira',
+    texto: 'El motor recibe corriente y algo le impide partir. La causa más frecuente es el condensador agotado. Puede guardar carga aunque esté desconectada, así que no la desarmes.',
+    guia: '/guias/fallas/bomba-no-arranca-condensador/', leer: 'La bomba no arranca', pide: 'falla' },
+  { id: 'cargador', nombre: 'Cargador de auto', titulo: 'Antes del cargador, la capacidad',
+    texto: 'Un cargador usa mucha energía durante varias horas. Primero se revisa si el empalme, el tablero y el cable lo resisten; después se instala y se declara en la SEC.',
+    guia: '/calculadoras/seccion-de-cable/', leer: 'Calcula qué cable necesitas', pide: 'cargador' },
+  { id: 'paneles', nombre: 'Paneles solares', titulo: 'Cuántos paneles necesita tu casa',
+    texto: 'Depende de lo que consumes al mes, de la potencia de cada panel y del sol de tu comuna. Con tu boleta a mano, la cuenta sale en menos de un minuto.',
+    guia: '/calculadoras/cuantos-paneles-solares/', leer: 'Calcula tus paneles', pide: '' },
+  { id: 'empalme', nombre: 'Empalme y medidor', titulo: 'Se corta la luz al prender todo junto',
+    texto: 'El empalme fija cuánta potencia puedes usar a la vez. Aumentarlo no es cambiar un automático: lo hace un instalador autorizado, con declaración TE1 en la SEC.',
+    guia: '/guias/instalaciones/empalme-electrico-chile/', leer: 'Empalme eléctrico: potencia y trámite', pide: 'te1' },
+];
+---
+<section class="casa3d" data-casa3d data-oculta-arriba aria-labelledby="casa3d-titulo">
+  <div class="ancho">
+    <div class="c3-intro">
+      <h2 id="casa3d-titulo">Toca tu casa y mira qué puede fallar</h2>
+      <p>Elige un punto. Te decimos qué señal mirar, qué no hacer y cuándo pedir una revisión.</p>
+    </div>
+    <div class="c3-cuerpo">
+      <div class="c3-visor" data-c3-visor>
+        <img src="/img/casa-3d.webp" alt="" width="1200" height="760" loading="lazy" decoding="async" />
+        <canvas aria-hidden="true"></canvas>
+        {puntos.map((p) => <button type="button" class="c3-marca" data-c3-marca={p.id} tabindex="-1" aria-hidden="true"><span>{p.nombre}</span></button>)}
+        <div class="c3-controles">
+          <button type="button" data-c3-girar="-0.35" aria-label="Girar la casa a la derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+          <button type="button" data-c3-girar="0.35" aria-label="Girar la casa a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+          <button type="button" data-c3-luz aria-pressed="false">Cortar la luz</button>
+        </div>
+      </div>
+      <div class="c3-lado">
+        <div class="c3-lista" role="group" aria-label="Puntos de la casa">
+          {puntos.map((p, i) => <button type="button" data-c3-punto={p.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`c3-${p.id}`}>{p.nombre}</button>)}
+        </div>
+        <div aria-live="polite">
+          {puntos.map((p, i) => (
+            <article class="c3-ficha" id={`c3-${p.id}`} hidden={i !== 0}>
+              <h3>{p.titulo}</h3>
+              <p>{p.texto}</p>
+              <p class="c3-acciones">
+                {p.pide && <a class="btn-primario" href={`/servicios-electricos/?s=${p.pide}#cot`}>Cotiza tu visita</a>}
+                <a class={p.pide ? 'c3-leer' : 'btn-secundario'} href={p.guia}>{p.leer}</a>
+              </p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  (() => {
+    const raiz = document.querySelector('[data-casa3d]');
+    if (!raiz) return;
+    const visor = raiz.querySelector('[data-c3-visor]');
+    const botones = [...raiz.querySelectorAll('[data-c3-punto]')];
+    let casa = null;
+    const elegir = (id) => {
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c3Punto === id)));
+      raiz.querySelectorAll('.c3-ficha').forEach((f) => { f.hidden = f.id !== `c3-${id}`; });
+      casa?.elegir(id);
+    };
+    botones.forEach((b) => b.addEventListener('click', () => elegir(b.dataset.c3Punto)));
+    raiz.querySelectorAll('[data-c3-girar]').forEach((b) => b.addEventListener('click', () => casa?.girar(Number(b.dataset.c3Girar))));
+    const luz = raiz.querySelector('[data-c3-luz]');
+    luz.addEventListener('click', () => {
+      const cortada = luz.getAttribute('aria-pressed') !== 'true';
+      luz.setAttribute('aria-pressed', String(cortada));
+      luz.textContent = cortada ? 'Dar la luz' : 'Cortar la luz';
+      casa?.energia(!cortada);
+    });
+    const cargar = async () => {
+      try {
+        const { montar } = await import('../scripts/casa3d.js');
+        casa = montar(visor, elegir);
+        visor.classList.add('lista');
+      } catch { /* sin WebGL queda la imagen fija y la lista */ }
+    };
+    if (navigator.connection?.saveData || !('IntersectionObserver' in window)) return;
+    const ob = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ob.disconnect(); cargar(); } }, { rootMargin: '300px' });
+    ob.observe(visor);
+  })();
+</script>

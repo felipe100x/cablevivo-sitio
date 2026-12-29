@@ -281,7 +281,7 @@ test('T91 — Teclado del diagrama: Tab + Enter/Espacio en cada parte; foco visi
   // frontales/laterales, no isométricos) ni badge «Clic para editar»:
   // el halo es el único realce, y la ayuda vive bajo el dibujo.
   assert.match(css, /\.diagrama-parte:focus \{ outline: none; \}/);
-  assert.match(css, /\.diagrama-parte:hover, \.diagrama-parte:focus, \.diagrama-parte:focus-visible, \.diagrama-parte\.seleccionada \{ filter: drop-shadow\(0 0 6px rgba\(200, 117, 45, 0\.55\)\); \}/);
+  assert.match(css, /\.diagrama-parte:hover, \.diagrama-parte:focus, \.diagrama-parte:focus-visible, \.diagrama-parte\.seleccionada \{ filter: drop-shadow\(0 0 6px rgba\(212, 160, 23, 0\.55\)\); \}/);
   assert.doesNotMatch(css, /diagrama-cara-frente/);
   assert.doesNotMatch(comp, /diagrama-cara-frente/);
   assert.doesNotMatch(comp, /etiqueta-accion/);

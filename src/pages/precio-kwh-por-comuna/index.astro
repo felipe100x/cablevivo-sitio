@@ -4,6 +4,7 @@
 // leídas hoy en pliegos oficiales vigentes desde el 1 dic 2026
 // (Enel, Saesa, Frontel). CGE y Chilquinta van sin cifra: su pliego
 // de diciembre no se pudo leer directo hoy y no se inventa el número.
+import CtaServicio from '../../components/CtaServicio.astro';
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import PrecioKwhComuna from '../../components/PrecioKwhComuna.astro';
@@ -158,4 +159,6 @@ const jsonLd = JSON.stringify({
     comuna, tu sector, tu red y tu tarifa del mes. Última revisión:
     22 de diciembre de 2026.
   </div>
+
+  <CtaServicio />
 </Layout>

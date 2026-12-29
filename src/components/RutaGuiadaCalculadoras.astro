@@ -85,20 +85,20 @@ const rutas = [
   })();
 </script>
 <style>
-  .rg { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
-  .rg-paso { font-weight: 700; color: #17343C; margin: 0 0 .75rem; }
-  .rg-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
+  .rg { border: 2px solid #0B1F3A; border-radius: 8px; padding: 1rem; margin: 1.25rem 0; background: #F5F1E8; }
+  .rg-paso { font-weight: 700; color: #0B1F3A; margin: 0 0 .75rem; }
+  .rg-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #D4A017; color: #0B1F3A; margin-right: .4rem; }
   .rg-opciones { display: grid; gap: .5rem; }
   @media (min-width: 720px) { .rg-opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .rg-opciones button { padding: .8rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; text-align: left; }
-  .rg-opciones button:hover, .rg-opciones button:focus-visible { outline: 3px solid #F5B301; outline-offset: 2px; }
-  .rg-opciones button.activa { background: #17343C; color: #FFD34D; }
-  .rg-panel { margin-top: 1rem; padding: 1rem; border-radius: 12px; background: #17343C; color: #fff; }
+  .rg-opciones button { padding: .8rem; border: 2px solid #0B1F3A; border-radius: 8px; background: #f5f1e8; font-weight: 700; cursor: pointer; text-align: left; }
+  .rg-opciones button:hover, .rg-opciones button:focus-visible { outline: 3px solid #D4A017; outline-offset: 2px; }
+  .rg-opciones button.activa { background: #0B1F3A; color: #D4A017; }
+  .rg-panel { margin-top: 1rem; padding: 1rem; border-radius: 8px; background: #0B1F3A; color: #f5f1e8; }
   .rg-panel[hidden] { display: none; }
-  .rg-titulo { display: block; font-size: 1.15rem; color: #FFD34D; margin-bottom: .4rem; }
+  .rg-titulo { display: block; font-size: 1.15rem; color: #D4A017; margin-bottom: .4rem; }
   .rg-panel p { margin: .4rem 0; }
   .rg-acciones { display: grid; gap: .5rem; margin-top: .8rem; }
-  .rg-principal { display: block; padding: .8rem; border-radius: 10px; background: #F5B301; color: #17343C; font-weight: 800; text-decoration: none; text-align: center; }
-  .rg-secundaria { display: block; padding: .6rem; border: 2px solid #7FB3C4; border-radius: 10px; color: #fff; font-weight: 600; text-decoration: none; text-align: center; }
+  .rg-principal { display: block; padding: .8rem; border-radius: 8px; background: #D4A017; color: #0B1F3A; font-weight: 800; text-decoration: none; text-align: center; }
+  .rg-secundaria { display: block; padding: .6rem; border: 2px solid #B9C0C9; border-radius: 8px; color: #f5f1e8; font-weight: 600; text-decoration: none; text-align: center; }
   .rg-principal:hover, .rg-principal:focus-visible, .rg-secundaria:hover, .rg-secundaria:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 </style>

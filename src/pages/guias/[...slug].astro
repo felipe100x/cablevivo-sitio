@@ -16,6 +16,7 @@
 // calculadora, el TOC, el diagrama y la tarjeta al canal van incrustados
 // en el .mdx.
 import { getCollection } from 'astro:content';
+import CtaServicio from '../../components/CtaServicio.astro';
 import Layout from '../../layouts/Layout.astro';
 import TarjetaContenido from '../../components/TarjetaContenido.astro';
 import { ordenarArticulos } from '../../lib/orden-articulos';
@@ -158,10 +159,13 @@ const jsonLd = JSON.stringify({
     <a href="/">Inicio</a> › <a href="/guias/">Guías</a> ›
     <a href={categoriaHref}>{categoriaNombre}</a> › {entry.data.title.replace(' | CABLE VIVO', '')}
   </nav>
+  <CtaServicio riel />
   <p class="meta">
     Por {entry.data.author} · Última revisión: {fecha} · {minutos} min de lectura
   </p>
   <Content />
+
+  <CtaServicio />
 
   <!-- Bloque de autor (frente 2, 8 dic 2026, P3-6): sin foto — no hay
        material —. Nombre, credencial, canal, fecha, normas citadas y

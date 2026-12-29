@@ -63,28 +63,28 @@ const comunas = [
 </section>
 
 <style>
-  .sp { background: var(--surface, #faf8f3); border: 1px solid var(--marca-gris-200, #e7e2d9); border-radius: 16px; padding: 1rem; margin: 1.25rem 0; }
+  .sp { background: var(--surface, #fbf9f4); border: 1px solid var(--marca-gris-200, #e6dfd0); border-radius: 8px; padding: 1rem; margin: 1.25rem 0; }
   .sp-paso { display: flex; align-items: center; gap: .5rem; font-weight: 800; margin: .25rem 0 .75rem; }
-  .sp-paso span { background: #17343c; color: #ffe16a; border-radius: 50%; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; flex: none; }
+  .sp-paso span { background: #0b1f3a; color: #d4a017; border-radius: 50%; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; flex: none; }
   .sp-opciones, .sp-comunas { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
-  .sp button { font: inherit; font-weight: 700; border: 2px solid #17343c; background: #fff; color: #17343c; border-radius: 999px; padding: .45rem .9rem; cursor: pointer; }
-  .sp button.activa, .sp button[aria-pressed="true"] { background: #17343c; color: #ffe16a; }
-  .sp button:focus-visible, .sp input:focus-visible { outline: 3px solid var(--acento-cobre, #c8752d); outline-offset: 2px; }
-  .sp-micro { color: var(--text-muted, #3d3a36); margin: .5rem 0 1rem; }
+  .sp button { font: inherit; font-weight: 700; border: 2px solid #0b1f3a; background: #f5f1e8; color: #0b1f3a; border-radius: 4px; padding: .45rem .9rem; cursor: pointer; }
+  .sp button.activa, .sp button[aria-pressed="true"] { background: #0b1f3a; color: #d4a017; }
+  .sp button:focus-visible, .sp input:focus-visible { outline: 3px solid var(--acento-cobre, #d4a017); outline-offset: 2px; }
+  .sp-micro { color: var(--text-muted, #33445e); margin: .5rem 0 1rem; }
   .sp-etiqueta { display: flex; justify-content: space-between; gap: 1rem; font-weight: 700; }
   .sp-etiqueta output { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .sp input[type="range"] { width: 100%; accent-color: #b45309; min-height: 2.75rem; }
+  .sp input[type="range"] { width: 100%; accent-color: #6b4f00; min-height: 2.75rem; }
   .sp-techo { margin: 1rem 0 .5rem; }
   .sp-paneles { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; transform: skewX(-8deg); padding: 0 .6rem; }
-  .sp-panel { aspect-ratio: 2 / 1.15; border: 2px solid #9db8c0; border-radius: 4px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 1px, transparent 1px 16.6%), repeating-linear-gradient(0deg, rgba(255,255,255,.55) 0 1px, transparent 1px 33.3%), linear-gradient(160deg, #2a6b7d, #17343c); opacity: .14; transition: opacity .3s ease, transform .3s ease; }
-  .sp-panel.puesto { opacity: 1; box-shadow: 0 3px 8px rgba(23,52,60,.35); }
-  .sp-casa { height: 3.2rem; margin: .35rem .2rem 0; background: linear-gradient(180deg, #fff7e8, #f3e7cf); border: 2px solid #17343c; border-top: 6px solid #17343c; border-radius: 0 0 8px 8px; position: relative; }
-  .sp-puerta { position: absolute; right: 14%; bottom: 0; width: 1.7rem; height: 2.4rem; background: #c8752d; border: 2px solid #17343c; border-bottom: none; border-radius: 4px 4px 0 0; }
-  .sp-ventana { position: absolute; left: 12%; top: .7rem; width: 2.6rem; height: 1.5rem; background: #ffe9a8; border: 2px solid #17343c; border-radius: 4px; }
-  .sp-resumen { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; background: #17343c; color: #fff; border-radius: 12px; padding: .65rem .9rem; margin: .7rem 0 0; font-weight: 700; }
-  .sp-resumen strong { font-size: 1.35rem; color: #ffe16a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sp-panel { aspect-ratio: 2 / 1.15; border: 2px solid #b9c0c9; border-radius: 4px; background: #20385a; opacity: .14; transition: opacity .3s ease, transform .3s ease; }
+  .sp-panel.puesto { opacity: 1; box-shadow: none; }
+  .sp-casa { height: 3.2rem; margin: .35rem .2rem 0; background: #f5f1e8; border: 2px solid #0b1f3a; border-top: 6px solid #0b1f3a; border-radius: 0 0 8px 8px; position: relative; }
+  .sp-puerta { position: absolute; right: 14%; bottom: 0; width: 1.7rem; height: 2.4rem; background: #d4a017; border: 2px solid #0b1f3a; border-bottom: none; border-radius: 4px 4px 0 0; }
+  .sp-ventana { position: absolute; left: 12%; top: .7rem; width: 2.6rem; height: 1.5rem; background: #ece2c4; border: 2px solid #0b1f3a; border-radius: 4px; }
+  .sp-resumen { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; background: #0b1f3a; color: #f5f1e8; border-radius: 8px; padding: .65rem .9rem; margin: .7rem 0 0; font-weight: 700; }
+  .sp-resumen strong { font-size: 1.35rem; color: #d4a017; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .sp-datos { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; padding: 0; margin: .7rem 0 0; }
-  .sp-datos li { background: #fff; border: 1px solid var(--marca-gris-200, #e7e2d9); border-radius: 10px; padding: .5rem .7rem; display: flex; justify-content: space-between; gap: .6rem; }
+  .sp-datos li { background: #f5f1e8; border: 1px solid var(--marca-gris-200, #e6dfd0); border-radius: 8px; padding: .5rem .7rem; display: flex; justify-content: space-between; gap: .6rem; }
   .sp-datos strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .sp-porque { margin-top: .75rem; }
   .sp-porque summary { font-weight: 700; cursor: pointer; }
@@ -120,7 +120,7 @@ const comunas = [
       techo.textContent = fmt(Math.ceil(n * 2.58)) + ' m²';
       genera.textContent = fmt(Math.round(n * porPanel)) + ' kWh';
       paneles.forEach((p, i) => p.classList.toggle('puesto', i < n));
-      leccion.textContent = '☀️ Cada panel genera ' + fmt(porPanelMargen, 1) + ' kWh al mes con margen en ' + comuna +
+      leccion.textContent = 'Cada panel genera ' + fmt(porPanelMargen, 1) + ' kWh al mes con margen en ' + comuna +
         '. Con ' + n + ' paneles cubres tu promedio anual; en invierno generas menos y compras la diferencia, en verano inyectas el excedente a menor precio.';
     }
     consumo.addEventListener('input', pintar);
@@ -132,7 +132,7 @@ const comunas = [
     raiz.querySelectorAll('[data-sp-predice]').forEach((b) => b.addEventListener('click', () => {
       raiz.querySelectorAll('[data-sp-predice]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
       raiz.querySelector('[data-sp-veredicto]').textContent = b.dataset.spPredice === '5'
-        ? '🎯 Exacto: 5 con margen. Sin margen la cuenta da 4, pero queda justa ante cualquier año con menos sol.'
+        ? 'Exacto: 5 con margen. Sin margen la cuenta da 4, pero queda justa ante cualquier año con menos sol.'
         : b.dataset.spPredice === '4'
           ? 'Casi: 4 es la cuenta sin margen (300 ÷ 75,6). Con el margen del artículo son 5: compruébalo abajo.'
           : 'No: 8 sería sobredimensionar. La cuenta con margen da 5 para 300 kWh en Santiago; muévelo y míralo.';

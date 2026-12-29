@@ -21,9 +21,9 @@ test('sección: mínima estimada, no certifica, supuestos junto al resultado', (
 
 test('home: 3 rutas problema/calcular/boleta', () => {
   const s = leer('src/pages/index.astro');
-  assert.match(s, /1 · Tengo un problema/);
-  assert.match(s, /2 · Quiero calcular/);
-  assert.match(s, /3 · Mi boleta/);
+  assert.match(s, /href="\/diagnostico\/"/);
+  assert.match(s, /href="\/calculadoras\/caida-de-tension\/"/);
+  assert.match(s, /href="\/lector-boleta\/"/);
 });
 
 test('vigencia tarifas y fecha datos sin conexión', () => {

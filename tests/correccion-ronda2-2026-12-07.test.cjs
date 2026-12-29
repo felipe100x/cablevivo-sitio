@@ -251,7 +251,7 @@ test('R2-12: el resumen del presupuesto vive fuera del resultado y sin total; pr
   assert.match(uiSolar, /\$0 en ' \+ ceros\.map/);
   // Indicadores visuales (CSS): cabida insuficiente y techo insuficiente.
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /\.cabida-insuficiente \{ border-color: #fca5a5; background: #fef2f2; color: #991b1b; font-weight: 700; \}/);
+  assert.match(css, /\.cabida-insuficiente \{ border-color: #fca5a5; background: #fbf9f4; color: #991b1b; font-weight: 700; \}/);
   assert.match(css, /#solar-advertencias li\.advertencia-alerta \{ color: #991b1b; font-weight: 700; \}/);
   assert.match(uiSolar, /cabida-insuficiente/);
   assert.match(uiSolar, /advertencia-alerta/);

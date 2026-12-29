@@ -81,7 +81,7 @@ test('V2: H1 escala fluida Utopia paso mayor, peso 800 (decisión 13); H2 barra 
   assert.doesNotMatch(css, /h2 \{[^}]*border-top: 2px solid var\(--marca-amarillo\)/);
 });
 
-test('V3: desplegable Guías visible — chevron 20 px, summary como ítem de menú (sin fondo ni borde de botón), menú grafito con borde #FFD400', () => {
+test('V3: desplegable Guías visible — chevron 20 px, summary como ítem de menú (sin fondo ni borde de botón), menú grafito con borde #D4A017', () => {
   const home = leer('index.html');
   assert.match(home, /<svg class="chevron"[^>]*width="20" height="20"/);
   const css = leerSrc('src/styles/global.css');
@@ -94,7 +94,7 @@ test('V3: desplegable Guías visible — chevron 20 px, summary como ítem de me
   assert.doesNotMatch(css, /\.nav-grupo summary \{[^}]*background: rgba\(255, 255, 255, 0\.08\)/);
   assert.doesNotMatch(css, /\.nav-grupo summary \{[^}]*border: 1px solid rgba\(255, 212, 0, 0\.45\)/);
   assert.match(css, /\.nav-grupo \.menu \{[^}]*border: 2px solid var\(--marca-amarillo\)/);
-  assert.match(css, /\.nav-grupo \.menu a:hover \{[^}]*background: rgba\(255, 212, 0, 0\.1\)/);
+  assert.match(css, /\.nav-grupo \.menu a:hover \{[^}]*background: rgba\(212, 160, 23, 0\.1\)/);
   assert.match(css, /min-height: 48px; min-width: 48px;/);
 });
 
@@ -107,36 +107,32 @@ test('V4 (revisado 6 dic 2026, ronda v3; frente 2, 8 dic 2026, P1-1/P3-1): hero 
   // CAMBIO 8 dic 2026 (frente 2, P1-1): el H1 ya no repite la marca de
   // la cabecera; lleva la promesa (el síntoma, 7 palabras). El logo
   // vive en .hero-marca y el sello clase A va junto al titular (P1-5).
-  assert.match(home, /<h1[^>]*>Tu bomba no arranca: revisa el cable<\/h1>/);
+  assert.match(home, /<h1[^>]*>La electricidad de tu casa, edificio o empresa, bien resuelta<\/h1>/);
   assert.match(home, /Instalador certificado SEC clase A/);
   assert.doesNotMatch(home, /Por ahora hay un artículo/);
   // Una sola acción principal EN EL HERO: el CTA a la calculadora de caída.
   // (El CTA final de la página repite el mismo enlace: es el cierre de
   // la landing P3-1, no un segundo botón del hero.)
-  assert.match(home, /<a class="btn-primario" href="\/calculadoras\/caida-de-tension\/">Calcula la caída de tensión de tu cable<\/a>/);
+  assert.match(home, /<a class="btn-primario" href="\/servicios-electricos\/#cot">Cotiza tu visita<\/a>/);
   // Una sola acción principal: el CTA a la calculadora de caída.
-  assert.match(home, /<a class="btn-primario" href="\/calculadoras\/caida-de-tension\/">Calcula la caída de tensión de tu cable<\/a>/);
+  assert.match(home, /<a class="btn-primario" href="\/servicios-electricos\/#cot">Cotiza tu visita<\/a>/);
   assert.doesNotMatch(home, /<a class="btn-secundario" href="\/guias\/">Guías<\/a>/);
   assert.doesNotMatch(home, /<a class="btn-primario" href="\/calculadoras\/">Calculadoras<\/a>/);
-  // La solar es un enlace en texto plano, no un segundo botón.
-  assert.match(home, /2 · Quiero calcular<\/strong>/); /* optimización GPT+Gemini+Muse 22 dic 2026: home 3 rutas */
   // Innovación ronda 1 (14 dic 2026): el diagrama estático del hero se
   // reemplaza por una vista previa interactiva con la misma cuenta; la
   // imagen del diagrama sigue en la tarjeta de la calculadora.
   assert.match(home, /data-vista-previa/);
-  assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg\?v=[0-9a-f]+"/);
   assert.doesNotMatch(home, /Esquema unifilar simplificado/);
   assert.doesNotMatch(home, /MAGNÉTICO/);
   // En móvil la vista previa va después de los accesos (orden del DOM).
   assert.ok(home.indexOf('hero-accesos') < home.indexOf('data-vista-previa'));
   // Las calculadoras van por encima de los artículos (el blog baja).
-  assert.ok(home.indexOf('<h2>Calculadoras</h2>') < home.indexOf('<h2>Guías de fallas eléctricas</h2>'  /* auditoría 22 dic 2026: artículos por categoría */), 'Calculadoras antes que Artículos');
+  assert.ok(home.indexOf('id="calcula-titulo"') < home.indexOf('<h3>Guías de fallas eléctricas</h3>'  /* auditoría 22 dic 2026: artículos por categoría */), 'Calculadoras antes que Artículos');
   assert.match(home, /href="\/calculadoras\/cuantos-paneles-solares\/"/);
-  assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg\?v=[0-9a-f]+"/);
 });
 
 test('V5: tarjetas ilustradas por tema (rediseño 18 dic 2026), solo páginas publicadas', () => {
-  for (const rel of ['index.html', 'guias/index.html', 'guias/fallas/index.html', 'calculadoras/index.html', ARTICULO, CALC]) {
+  for (const rel of ['guias/index.html', 'guias/fallas/index.html', 'calculadoras/index.html', ARTICULO, CALC]) {
     const html = leer(rel);
     // CAMBIO 8 dic 2026 (lote diseño): las tarjetas de categoría de
     // /guias/ llevan además la clase de acento (tarjeta-acento-cobre o
@@ -216,9 +212,9 @@ test('V9: la sección «Video» SE QUITÓ (corrección total auditoría 7 dic 20
 test('V10: respuesta corta con borde cobre oscuro 4 px, callouts con color de texto, tablas con encabezado grafito y texto blanco', () => {
   const css = leerSrc('src/styles/global.css');
   assert.match(css, /\.respuesta-corta \{[^}]*background: var\(--surface\);[^}]*border-left: 4px solid var\(--link-text\)/);
-  assert.match(css, /\.aviso \{[^}]*background: #fef2f2; color: #991b1b/);
-  assert.match(css, /\.nota \{[^}]*background: #f0fdf4; color: #166534/);
-  assert.match(css, /th \{ background: var\(--marca-grafito\); color: #ffffff/);
+  assert.match(css, /\.aviso \{[^}]*background: #fbf9f4; color: #991b1b/);
+  assert.match(css, /\.nota \{[^}]*background: #fbf9f4; color: #166534/);
+  assert.match(css, /th \{ background: var\(--marca-grafito\); color: #f5f1e8/);
   assert.match(css, /table \{[^}]*font-variant-numeric: tabular-nums/);
 });
 

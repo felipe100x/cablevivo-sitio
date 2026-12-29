@@ -36,15 +36,16 @@ const PAGINAS = [
 
 test('F1-1: tokens propios en CSS (método Primer, sin instalar nada)', () => {
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /--marca-grafito: #17181a;/);
-  assert.match(css, /--marca-amarillo: #ffd400;/);
-  assert.match(css, /--marca-cobre: #c8752d;/);
-  assert.match(css, /--marca-cobre-texto: #8a4d12;/);
+  assert.match(css, /--marca-grafito: #0b1f3a;/);
+  assert.match(css, /--marca-amarillo: #d4a017;/);
+  assert.match(css, /--marca-cobre: #d4a017;/);
+  assert.match(css, /--marca-cobre-texto: #6b4f00;/);
   assert.match(css, /--space-4: 1rem;/);
   assert.ok(existeSrc('src/styles/tokens.md'), 'falta src/styles/tokens.md');
   const tokens = leerSrc('src/styles/tokens.md');
-  assert.match(tokens, /C8752D.*decorativo|decorativo.*C8752D/i);
-  assert.match(tokens, /3,48:1/);
+  assert.match(tokens, /#0B1F3A/i);
+  assert.match(tokens, /#F5F1E8/i);
+  assert.match(tokens, /#D4A017/i);
 });
 
 test('F1-2: escala fluida Utopia con clamp() para Inter; cuerpo 16→18 px, H1 paso mayor, H2 menor', () => {
@@ -66,20 +67,24 @@ test('F1-3: mono de sistema para fórmulas y resultados; sin woff2 nuevo', () =>
   // ya estaba): una mono autoalojada queda pendiente de subida por el
   // Chrome del usuario.
   const fuentes = fs.readdirSync(path.join(RAIZ, 'public/fonts'));
-  assert.deepEqual(fuentes, ['inter-latin-wght-normal.woff2']);
+  assert.deepEqual(fuentes, ['manrope-latin-wght-normal.woff2']);
 });
 
 test('F1-4: CTA con colores de marca; el azul deja de ser el color de acción', () => {
   const css = leerSrc('src/styles/global.css');
-  assert.match(css, /--cta: #17181a;/);
-  assert.match(css, /--cta-text: #ffd400;/);
+  assert.match(css, /--cta: #0b1f3a;/);
+  assert.match(css, /--cta-text: #d4a017;/);
   assert.doesNotMatch(css, /--cta: #1d4ed8;/);
-  assert.match(css, /\.btn-primario:hover, button\[type="submit"\]:hover, \.btn:hover \{ background: #2a2c2f;/);
-  // El cobre #C8752D no se usa como color de TEXTO en el CSS global.
+  assert.match(css, /\.btn-primario:hover, button\[type="submit"\]:hover, \.btn:hover \{ background: #0b1f3a;/);
+  // El cobre #D4A017 no se usa como color de TEXTO en el CSS global.
   // (El regex exige `color:` al inicio de la propiedad: los bordes
   // `border-right-color` / `border-left-color` de la flecha del popover
   // son cobre decorativo, no texto — 9 dic 2026, paleta final.)
-  assert.doesNotMatch(css, /(^|[\s{;])color: (var\(--marca-cobre\)|#c8752d);/m);
+  // 29 dic 2026: el dorado va solo sobre azul marino, nunca como texto sobre crema.
+  const marca = leerSrc('src/styles/marca.css');
+  assert.match(marca, /--cta: var\(--dorado\);/);
+  assert.match(marca, /--cta-text: var\(--marino\);/);
+  assert.doesNotMatch(marca, /[\s{;]color: var\(--dorado\)/);
 });
 
 test('F1-5: menú «Guías» como ítem, no como botón; targets de 48 px en móvil', () => {
@@ -114,7 +119,7 @@ test('F1-7: skip-link «Saltar al contenido» + foco visible en todas las págin
   for (const rel of PAGINAS) {
     const html = leer(rel);
     assert.match(html, /<a class="skip-link" href="#contenido">Saltar al contenido<\/a>/, rel);
-    assert.match(html, /<main id="contenido">/, rel);
+    assert.match(html, /<main id="contenido"/, rel);
   }
 });
 
@@ -134,11 +139,10 @@ test('F1-9: tarjetas ilustradas por tema (rediseño 18 dic 2026, orden de Felipe
   assert.match(css, /\.tarjeta--contactor \.tarjeta-visual/);
   assert.match(css, /\.tarjeta--paneles \.tarjeta-visual/);
   const home = leer('index.html');
-  assert.match(home, /<img[^>]*src="\/img\/diagrama-caida\.svg\?v=[0-9a-f]+"[^>]*class="tarjeta-recorte-tablero"/);
-  assert.match(home, /<img[^>]*src="\/img\/casa-solar\.svg\?v=[0-9a-f]+"[^>]*class="tarjeta-recorte-paneles"/);
   // Cada guía lleva su ilustración por tema, no el icono repetido.
-  assert.match(home, /<article class="tarjeta tarjeta--contactor">/);
-  assert.match(home, /<article class="tarjeta tarjeta--diferencial">/);
+  const fallas = leer('guias/fallas/index.html');
+  assert.match(fallas, /<article class="tarjeta tarjeta--contactor">/);
+  assert.match(fallas, /<article class="tarjeta tarjeta--diferencial">/);
   assert.doesNotMatch(home, /tarjeta-visual--chevron/);
   const componente = leerSrc('src/components/TarjetaContenido.astro');
   assert.match(componente, /recorte\?: 'tablero' \| 'paneles'/);
@@ -148,9 +152,9 @@ test('F1-9: tarjetas ilustradas por tema (rediseño 18 dic 2026, orden de Felipe
 test('F1-10: botón de Sol — píldora con texto visible en escritorio, círculo 56 px en móvil, con colores de marca, sin duplicado en escritorio (corrección coordinador 10 dic 2026)', () => {
   const comp = leerSrc('src/components/ChatSol.astro');
   assert.match(comp, /<span class="sol-boton-texto-corto sol-sr" aria-hidden="true">Sol<\/span>/);
-  assert.match(comp, /\.sol-boton \{[^}]*background: #17181a;[^}]*color: #ffd400;/);
-  assert.match(comp, /\.sol-enviar-circulo \{[^}]*background: #17181a;[^}]*color: #ffd400;/);
-  assert.match(comp, /\.sol-user-msg \{[^}]*background: #17181a;/);
+  assert.match(comp, /\.sol-boton \{[^}]*background: #0b1f3a;[^}]*color: #d4a017;/);
+  assert.match(comp, /\.sol-enviar-circulo \{[^}]*background: #0b1f3a;[^}]*color: #d4a017;/);
+  assert.match(comp, /\.sol-user-msg \{[^}]*background: #0b1f3a;/);
   assert.doesNotMatch(comp, /\.sol-boton \{[^}]*background: #1d4ed8;/);
   // CORRECCIÓN DEL COORDINADOR (10 dic 2026): el encargo fija el botón
   // visible «☀ Pregúntale a Sol» en escritorio (píldora con el texto

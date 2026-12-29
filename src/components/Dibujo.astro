@@ -1,0 +1,33 @@
+---
+// Familia de dibujos de CABLE VIVO (29 dic 2026): un trazo marino y un
+// solo punto dorado, que marca dónde está el problema o la respuesta.
+// Lienzo 104×72. Decorativos: el texto de al lado dice lo mismo.
+interface Props { tema: string }
+const { tema } = Astro.props;
+const D: Record<string, string> = {
+  diferencial: '<path class="l" d="M28 8h48v56H28zM38 18h12v24H38z"/><path class="s" d="M36 32h16v14H36z"/><circle class="g" cx="64" cy="30" r="6"/><path class="l" d="M36 55h32"/>',
+  automatico: '<path class="l" d="M34 8h28v56H34zM42 18h12v28H42z"/><path class="s" d="M39 34h18v14H39z"/><path class="k" d="M70 22q14 10 6 28M83 43l-8 9-6-10"/>',
+  enchufe: '<rect class="l" x="22" y="10" width="38" height="52" rx="6"/><circle class="s" cx="41" cy="24" r="3.5"/><circle class="s" cx="41" cy="36" r="3.5"/><circle class="s" cx="41" cy="48" r="3.5"/><path class="k" d="M70 52q-6-8 0-16t0-16M82 52q-6-8 0-16t0-16"/>',
+  neutro: '<path class="g" d="M44 10a18 18 0 0 1 10 33v7H34v-7A18 18 0 0 1 44 10z"/><path class="l" d="M44 10a18 18 0 0 1 10 33v7H34v-7A18 18 0 0 1 44 10zM36 57h16M39 64h10M80 14v44M73 22l7-8 7 8M73 50l7 8 7-8"/>',
+  bomba: '<path class="l" d="M14 28h32v24H14zM22 28v24M30 28v24M38 28v24M10 62h84M20 52v10M64 24V10h16v22"/><circle class="l" cx="64" cy="42" r="18"/><circle class="g" cx="64" cy="42" r="7"/>',
+  boleta: '<path class="l" d="M24 8h36v56l-6-5-6 5-6-5-6 5-6-5-6 5zM32 20h20M32 30h20M32 40h12"/><path class="k" d="M80 58V18M71 28l9-10 9 10"/>',
+  contactor: '<path class="l" d="M32 14h40v44H32zM40 14V5M52 14V5M64 14V5M40 67v-9M52 67v-9M64 67v-9M40 24h24"/><path class="k" d="M38 41q5-9 9 0t9 0 9 0"/><path class="l" d="M22 26q-6 10 0 20M82 26q6 10 0 20"/>',
+  caida: '<path class="l" d="M8 18h20v36H8zM76 22h20v28H76zM14 27h8M14 35h8"/><path class="k" d="M28 26C44 26 52 46 76 46"/><path class="l" d="M52 12v12M47 19l5 6 5-6"/>',
+  seccion: '<circle class="l" cx="36" cy="36" r="24"/><circle class="g" cx="36" cy="36" r="12"/><circle class="l" cx="82" cy="36" r="13"/><circle class="g" cx="82" cy="36" r="5"/>',
+  paneles: '<path class="l" d="M22 58l12-34h50L72 58zM38.500 24L26.500 58M55 24L43 58M69 24L57 58M28 41h50"/><circle class="g" cx="22" cy="16" r="7"/>',
+  'net-billing': '<path class="l" d="M10 36l22-18 22 18M16 32v28h32V32M84 10v52M72 20h24M75 30h18"/><path class="k" d="M54 40h18M66 34l7 6-7 6M72 54H55M61 48l-7 6 7 6"/>',
+  subsidios: '<path class="l" d="M14 36l26-22 26 22M22 30v32h36V30"/><circle class="g" cx="76" cy="50" r="14"/><path class="l" d="M69 50l5 5 9-10"/>',
+  costo: '<path class="l" d="M12 56l10-30h42L54 56zM26 26l-10 30M40 26L30 56M54 26L44 56M17 41h42"/><circle class="g" cx="80" cy="40" r="15"/><path class="l" d="M80 31v18M85 35c-9-5-13 4-5 5s6 10-5 5"/>',
+  colores: '<path class="l" d="M8 20h30M8 36h30M8 52h30"/><path d="M38 20h56" stroke="#1D5FBF" stroke-width="8"/><path d="M38 36h56" stroke="#C0392B" stroke-width="8"/><path d="M38 52h56" stroke="#1E8A49" stroke-width="8"/>',
+  tierra: '<path class="l" d="M52 6v30M26 36h52M34 46h36M42 56h20"/><circle class="g" cx="52" cy="64" r="5"/>',
+  consumo: '<path class="l" d="M26 28h40l5 34H21zM36 28v-7h20v7M71 34h10q6 0 6 7v5q0 7-7 7h-7"/><path class="k" d="M40 14q-5-5 0-10M52 14q-5-5 0-10"/>',
+  refrigerador: '<path class="l" d="M32 6h40v60H32zM32 26h40M40 13v7M40 33v12"/><path class="g" d="M58 34l-8 13h6l-2 11 9-14h-6z"/>',
+  empalme: '<path class="l" d="M24 66V8M12 16h24M36 16q20 12 34 14M56 30h32v32H56z"/><circle class="g" cx="72" cy="42" r="7"/><path class="l" d="M64 55h16"/>',
+  comuna: '<path class="l" d="M52 66S30 44 30 28a22 22 0 0 1 44 0c0 16-22 38-22 38z"/><path class="g" d="M55 14L43 30h8l-3 12 13-17h-8z"/>',
+  diagnostico: '<path class="l" d="M52 6v14M52 20L26 36v10M52 20l26 16v10M16 46h20v16H16zM68 46h20v16H68z"/><circle class="g" cx="52" cy="20" r="7"/>',
+  guias: '<path class="l" d="M52 16C42 9 28 9 18 12v46c10-3 24-3 34 4 10-7 24-7 34-4V12c-10-3-24-3-34 4zM52 16v46"/><path class="k" d="M62 28h14M62 38h14"/>',
+  calculadora: '<path class="l" d="M32 6h40v60H32zM40 14h24v12H40z"/><g class="s"><circle cx="42" cy="38" r="3"/><circle cx="52" cy="38" r="3"/><circle cx="62" cy="38" r="3"/><circle cx="42" cy="48" r="3"/><circle cx="52" cy="48" r="3"/><circle cx="42" cy="58" r="3"/><circle cx="52" cy="58" r="3"/></g><path class="g" d="M58 45h8v16h-8z"/>',
+  instalaciones: '<path class="l" d="M20 8h64v56H20zM30 18h44v14H30z"/><path class="s" d="M36 21h5v8h-5zM46 21h5v8h-5zM56 21h5v8h-5z"/><path class="k" d="M40 32v18h26v14"/>',
+};
+---
+<svg class="dibujo" viewBox="0 0 104 72" aria-hidden="true" focusable="false" set:html={D[tema] ?? D.guias} />

@@ -33,7 +33,7 @@ export const EVENTOS = [
 export const HERRAMIENTAS = [
   'home', 'guia', 'diagnostico', 'lector-boleta', 'precio-kwh',
   'calculadora-caida', 'calculadora-solar', 'calculadora-seccion',
-  'calculadoras', 'plantilla', 'otra',
+  'calculadoras', 'plantilla', 'servicios', 'otra',
 ];
 const FECHA_RE = /^\d{4}-\d{2}-\d{2}$/;
 const BOT_RE = /bot|crawler|spider|preview|facebookexternalhit|whatsapp|telegram|slackbot|discordbot|headless/i;

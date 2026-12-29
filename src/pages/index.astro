@@ -16,10 +16,16 @@
 // reales → CTA final. Sin testimonios: no hay reales verificados.
 // Sort explícito por fecha de publicación (auditoría 7 dic 2026: en vivo
 // el orden salía invertido porque getCollection va sin sort).
+// Rediseño de marca (29 dic 2026, orden de Felipe: «cambiarla por
+// completo»): la portada capta trabajo (cotiza tu visita) y mantiene
+// la ayuda gratis. El tablero del hero son enlaces a las guías por
+// síntoma: sin JS y con el automático como control.
 import { getCollection } from 'astro:content';
 import { ordenarArticulos } from '../lib/orden-articulos';
+import Dibujo from '../components/Dibujo.astro';
+import Casa3D from '../components/Casa3D.astro';
+import { temaDibujo } from '../lib/tema-dibujo';
 import Layout from '../layouts/Layout.astro';
-import TarjetaContenido from '../components/TarjetaContenido.astro';
 import VistaPreviaCaida from '../components/VistaPreviaCaida.astro';
 import VistaPreviaSolar from '../components/VistaPreviaSolar.astro';
 
@@ -74,6 +80,28 @@ const jsonLd = JSON.stringify({
     },
   ],
 });
+// Cada síntoma lleva a su guía.
+const sintomas = [
+  { texto: 'Salta el diferencial', dibujo: 'diferencial', href: '/guias/fallas/diferencial-salta-cuando-llueve/' },
+  { texto: 'Salta el automático', dibujo: 'automatico', href: '/guias/fallas/por-que-salta-el-automatico/' },
+  { texto: 'Un enchufe se calienta', dibujo: 'enchufe', href: '/guias/fallas/enchufe-se-calienta/' },
+  { texto: 'La luz sube y baja', dibujo: 'neutro', href: '/guias/fallas/neutro-cortado-voltaje-sube-baja/' },
+  { texto: 'La bomba no arranca', dibujo: 'bomba', href: '/guias/fallas/bomba-no-arranca-condensador/' },
+  { texto: 'Subió la cuenta de luz', dibujo: 'boleta', href: '/lector-boleta/' },
+];
+const servicios = [
+  ['Fallas y cortes de luz', 'Buscamos la causa, la reparamos y te explicamos qué pasó.'],
+  ['Tableros eléctricos', 'Orden, protecciones al día y cada circuito rotulado.'],
+  ['Recableado', 'Cambio de cables antiguos, por etapas si hace falta.'],
+  ['Luminarias y enchufes', 'Cambio de equipos y puntos nuevos donde los necesites.'],
+  ['Mantención eléctrica', 'Para condominios y empresas, con informe y fotos.'],
+  ['Cargadores de autos y TE1', 'Instalación, revisión y declaración ante la SEC.'],
+];
+const enlace = (a) => `/guias/${a.data.category}/${a.slug.split('/').pop()}/`;
+const grupos = [
+  ['Guías de fallas eléctricas', articulosOrdenados.filter((a) => a.data.category === 'fallas')],
+  ['Guías de energía solar y boleta', articulosOrdenados.filter((a) => a.data.category !== 'fallas')],
+];
 ---
 <Layout
   title="CABLE VIVO: diagnóstico, calculadoras y boleta de luz en Chile"
@@ -81,28 +109,68 @@ const jsonLd = JSON.stringify({
   canonical={url}
   image={new URL('/og/og-home.webp', Astro.site).href}
   jsonLd={jsonLd}
+  ancha
 >
   <section class="hero" aria-labelledby="titulo-home">
     <div class="hero-texto">
-      <p class="hero-marca"><img src="/favicon.svg" alt="" width="32" height="32" />CABLE VIVO</p>
-      <h1 id="titulo-home">Tu bomba no arranca: revisa el cable</h1>
-      <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
-      <p class="hero-promesa">Haz la cuenta antes de gastar.</p>
-      <p>
-        Hay tres calculadoras gratis, sin registro, y diecisiete guías con la cuenta
-        completa: fallas eléctricas y energía solar, con mediciones, tablas
-        y la norma chilena a la vista.
-      </p>
+      <h1 id="titulo-home">La electricidad de tu casa, edificio o empresa, bien resuelta</h1>
+      <p class="hero-bajada">Vamos a revisar y te dejamos una cotización por escrito. Si prefieres entender el problema primero, aquí tienes diagnóstico, guías y calculadoras gratis.</p>
       <p class="hero-accesos">
-        <a class="btn-primario" href="/calculadoras/caida-de-tension/">Calcula la caída de tensión de tu cable</a>
+        <a class="btn-primario" href="/servicios-electricos/#cot">Cotiza tu visita</a>
+        <a class="btn-contorno" href="/servicios-electricos/">Ver servicios</a>
       </p>
-      <nav class="hero-problemas" aria-label="Elige tu ruta">
-        <a href="/diagnostico/"><strong>1 · Tengo un problema</strong><span>Salta algo, se calienta, zumba o no arranca: diagnóstico guiado en dos o tres preguntas, sin abrir el tablero.</span></a>
-        <a href="/calculadoras/"><strong>2 · Quiero calcular</strong><span>Caída de tensión, sección de cable y paneles solares, con la fórmula y la norma chilena a la vista.</span></a>
-        <a href="/lector-boleta/"><strong>3 · Mi boleta</strong><span>Foto de tu boleta explicada sin que salga de tu teléfono, y el precio del kWh por comuna.</span></a>
-      </nav>
-      <p class="hero-leyenda">Gratis, sin registro y norma chilena (RIC).</p>
+      <p class="hero-sello">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#f5f1e8" /><path d="M8 16.5l5.500 5.500L24 10.500" fill="none" stroke="#0b1f3a" stroke-width="4" /></svg>
+        <span><strong>Instalador certificado SEC clase A.</strong> Región Metropolitana, Rancagua y Los Andes.</span>
+      </p>
     </div>
+    <nav class="tablero-inicio" aria-label="Elige tu problema">
+      <h2>¿Qué te está pasando?</h2>
+      <p>Elige lo que más se parezca y te explicamos qué revisar.</p>
+      <ul>
+        {sintomas.map((s) => (
+          <li><a href={s.href}>
+            <Dibujo tema={s.dibujo} />
+            <span>{s.texto}</span>
+          </a></li>
+        ))}
+      </ul>
+      <p class="ti-otro"><a href="/diagnostico/">Es otra cosa: haz el diagnóstico guiado</a></p>
+    </nav>
+  </section>
+
+  <Casa3D />
+
+  <section class="franja-servicios" aria-labelledby="servicios-titulo">
+    <div class="ancho dos">
+      <div>
+        <h2 id="servicios-titulo">Si prefieres que lo hagamos nosotros</h2>
+        <p>Trabajamos en condominios, empresas y hogares. El valor de la visita depende de la distancia y te lo decimos antes de agendar.</p>
+        <p><a class="btn-primario" href="/servicios-electricos/#cot">Cotiza tu visita</a></p>
+      </div>
+      <ul class="lista-servicios">
+        {servicios.map(([a, b]) => (<li><strong>{a}</strong><span>{b}</span></li>))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="franja-oscura" id="calcula" aria-labelledby="calcula-titulo">
+    <div class="ancho dos dos-pareja">
+      <div>
+        <h2 id="calcula-titulo">Haz la cuenta antes de gastar</h2>
+        <p>
+          Hay tres calculadoras gratis, sin registro, y diecisiete guías con la cuenta
+          completa: fallas eléctricas y energía solar, con mediciones, tablas
+          y la norma chilena a la vista.
+        </p>
+        <ul class="rutas">
+          <li><a href="/calculadoras/caida-de-tension/">Calcula la caída de tensión de tu cable</a></li>
+          <li><a href="/calculadoras/seccion-de-cable/">Calcula qué cable necesitas</a></li>
+          <li><a href="/calculadoras/cuantos-paneles-solares/">Calcula cuántos paneles solares necesitas</a></li>
+          <li><a href="/lector-boleta/">Entiende tu boleta con una foto</a></li>
+          <li><a href="/precio-kwh-por-comuna/">Revisa el precio del kWh en tu comuna</a></li>
+        </ul>
+      </div>
     <div class="hero-previas">
       <div class="hero-previas-selector" role="group" aria-label="Elige qué calculadora probar">
         <button type="button" data-previa-btn="caida" aria-pressed="true">Caída de tensión</button>
@@ -127,25 +195,55 @@ const jsonLd = JSON.stringify({
         });
       })();
     </script>
+    </div>
   </section>
 
   <p class="aviso-subsidio" data-aviso-subsidio>
-    <strong>⏰ Subsidio Eléctrico: la 6.ª convocatoria cerró el 23 de diciembre.</strong>
+    <strong>Subsidio Eléctrico: la 6.ª convocatoria cerró el 23 de diciembre.</strong>
     Si postulaste, deja tu cuenta al día o con convenio de pago al 11 de enero de 2027; resultados el 1 de marzo de 2027.
-    <a href="/guias/energia-solar/subsidios-paneles-solares-chile/#puedo-postular">Revisa qué sigue →</a>
+    <a href="/guias/energia-solar/subsidios-paneles-solares-chile/#puedo-postular">Revisa qué sigue</a>
   </p>
   <script>
     if (Date.now() > new Date('2027-04-01T00:00:00-03:00').getTime()) {
       document.querySelector('[data-aviso-subsidio]')?.remove();
     }
   </script>
-  <style is:global>
-    .aviso-subsidio { max-width:72rem; margin:1rem auto 0; padding:.8rem 1.1rem; background:#17343c; color:#fff; border-radius:14px; }
-    .aviso-subsidio strong { color:#ffd000; }
-    .aviso-subsidio a { color:#fff; font-weight:800; }
-  </style>
 
-  <section class="prueba-ancha" aria-labelledby="prueba-titulo">
+  <section class="ancho seccion" aria-labelledby="guias-titulo">
+    <h2 id="guias-titulo">Todas las guías</h2>
+    <div class="dos-listas">
+      {grupos.map(([nombre, lista]) => (
+        <div>
+          <h3>{nombre}</h3>
+          <ul class="lista-guias">
+            {lista.map((a) => (
+              <li><Dibujo tema={temaDibujo(enlace(a))} /><div><a href={enlace(a)}>{a.data.title.replace(' | CABLE VIVO', '')}</a><span>{minutos(a)} min de lectura</span></div></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="ancho seccion dos" aria-labelledby="problema-titulo">
+    <h2 id="problema-titulo">Tu bomba no arranca: revisa el cable</h2>
+    <div>
+    <p>
+      Una bomba nueva, a 80 metros del tablero, que a veces no arranca. El
+      cable es largo y delgado, y al arrancar la tensión que llega no alcanza.
+      Cambiar el cable sin hacer la cuenta es gastar a ciegas: con 4 mm² la
+      caída es 6,9 V y con 6 mm² es 4,6 V, y solo una de las dos cumple el
+      criterio.
+    </p>
+    <p>
+      Y una casa que quiere paneles solares no sabe cuántos necesita: la
+      boleta dice kWh, el panel dice W, y el sol de Santiago no es el de
+      Puerto Montt. La cuenta se hace con tres datos, y está en la guía.
+    </p>
+    </div>
+  </section>
+
+  <section class="ancho seccion" aria-labelledby="prueba-titulo">
     <h2 id="prueba-titulo">Los datos, con su fuente</h2>
     <div class="prueba">
       <figure>
@@ -174,46 +272,9 @@ const jsonLd = JSON.stringify({
     </div>
   </section>
 
-  <section class="banda banda-problema" aria-labelledby="problema-titulo">
-    <h2 id="problema-titulo">El problema</h2>
-    <p>
-      Una bomba nueva, a 80 metros del tablero, que a veces no arranca. El
-      cable es largo y delgado, y al arrancar la tensión que llega no alcanza.
-      Cambiar el cable sin hacer la cuenta es gastar a ciegas: con 4 mm² la
-      caída es 6,9 V y con 6 mm² es 4,6 V, y solo una de las dos cumple el
-      criterio.
-    </p>
-    <p>
-      Y una casa que quiere paneles solares no sabe cuántos necesita: la
-      boleta dice kWh, el panel dice W, y el sol de Santiago no es el de
-      Puerto Montt. La cuenta se hace con tres datos, y está en la guía.
-    </p>
-  </section>
-
-  <section class="banda banda-pasos banda-ancha" aria-labelledby="solucion-titulo">
-    <h2 id="solucion-titulo">Cómo se resuelve, en 3 pasos</h2>
-    <ol class="pasos">
-      <li>
-        <strong>1. Calcula</strong>
-        Usa la calculadora gratis, sin registro: pon tus datos y ve el
-        resultado al instante.
-      </li>
-      <li>
-        <strong>2. Revisa el resultado</strong>
-        La fórmula, los supuestos y la norma están a la vista. Si algo no
-        cuadra con tu caso, la cuenta te lo dice.
-      </li>
-      <li>
-        <strong>3. Habla con el instalador</strong>
-        Lleva la cuenta copiada o impresa. La decisión y el trabajo los hace
-        un instalador autorizado SEC; esta página no promete visitas
-        técnicas ni instalaciones.
-      </li>
-    </ol>
-  </section>
-
-  <section class="banda banda-faq faq-home" id="faq-home" aria-labelledby="faq-titulo">
+  <section class="ancho seccion dos faq-home" id="faq-home" aria-labelledby="faq-titulo">
     <h2 id="faq-titulo">Preguntas frecuentes</h2>
+    <div>
     <details>
       <summary>¿Esto reemplaza el cálculo de un profesional?</summary>
       <p>
@@ -240,71 +301,17 @@ const jsonLd = JSON.stringify({
         en la misma página. No hay backend que reciba tus datos.
       </p>
     </details>
+    </div>
   </section>
 
   <section class="cta-final" aria-labelledby="cta-final-titulo">
-    <h2 id="cta-final-titulo">Haz la cuenta antes de gastar</h2>
-    <p>
-      Gratis, sin registro. El resultado se ve en la misma página.
-    </p>
-    <p>
-      <a class="btn-primario" href="/calculadoras/caida-de-tension/">Calcula la caída de tensión de tu cable</a>
-    </p>
-  </section>
-
-  <h2>Calculadoras</h2>
-  <div class="tarjetas">
-    <div>
-      <TarjetaContenido
-        href="/calculadoras/caida-de-tension/"
-        titulo="Calculadora de caída de tensión"
-        descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
-        icono="calculadora"
-        imagen="/img/diagrama-caida.svg?v=a3c228"
-        recorte="tablero"
-        alt="Diagrama del cálculo: el tablero alimenta con 220 V, el cable de 80 metros y 2,5 mm² pierde 11,0 V y la bomba recibe 209,0 V."
-        meta="Ejemplo: bomba a 80 m"
-      />
+    <div class="ancho">
+      <h2 id="cta-final-titulo">¿Vamos a verlo?</h2>
+      <p>Cuéntanos qué pasa y en qué comuna estás. Te respondemos con el valor de la visita.</p>
+      <p class="hero-accesos">
+        <a class="btn-primario" href="/servicios-electricos/#cot">Cotiza tu visita</a>
+        <a class="btn-contorno" href="tel:+56944069154">Llamar al +56 9 4406 9154</a>
+      </p>
     </div>
-    <TarjetaContenido
-      href="/calculadoras/cuantos-paneles-solares/"
-      titulo="Calculadora solar: cuántos paneles necesitas"
-      descripcion="Según tu consumo mensual, si caben en el techo y qué baterías convienen."
-      icono="sol"
-      imagen="/img/casa-solar.svg?v=43ecd4"
-      recorte="paneles"
-      alt="Casa con 5 paneles solares en el techo."
-      meta="Ejemplo: casa de 300 kWh/mes"
-    />
-  </div>
-
-  <h2>Guías de fallas eléctricas</h2>
-  <div class="tarjetas">
-    {
-      articulosOrdenados.filter((a) => a.data.category === 'fallas').map((a) => (
-        <TarjetaContenido
-          href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}
-          titulo={a.data.title.replace(' | CABLE VIVO', '')}
-          descripcion={a.data.description}
-          icono="rayo"
-          meta={`${minutos(a)} min de lectura`}
-        />
-      ))
-    }
-  </div>
-
-  <h2>Guías de energía solar y boleta</h2>
-  <div class="tarjetas">
-    {
-      articulosOrdenados.filter((a) => a.data.category === 'energia-solar').map((a) => (
-        <TarjetaContenido
-          href={`/guias/${a.data.category}/${a.slug.split('/').pop()}/`}
-          titulo={a.data.title.replace(' | CABLE VIVO', '')}
-          descripcion={a.data.description}
-          icono="chevron"
-          meta={`${minutos(a)} min de lectura`}
-        />
-      ))
-    }
-  </div>
+  </section>
 </Layout>

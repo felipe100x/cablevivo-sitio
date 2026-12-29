@@ -34,9 +34,10 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <!-- PWA instalable offline (22 dic 2026): manifest + theme-color petróleo
-  del sistema de componentes (#17343C) + apple-touch-icon (ya en el repo
+  del sistema de componentes (#0B1F3A) + apple-touch-icon (ya en el repo
   desde la subida de binarios OG). El service worker se registra diferido
   en Layout.astro; sin librerías. -->
+<link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="manifest" href="/manifest.webmanifest" />
 {cfAnalyticsToken && (
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}></script>
@@ -49,7 +50,7 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
   compartida → contacto/plantilla, agregado por día en /api/embudo,
   sin cookies. Cloudflare solo cuenta visitas por página. -->
 <script defer src="/js/embudo.js"></script>
-<meta name="theme-color" content="#17343C" />
+<meta name="theme-color" content="#0B1F3A" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />

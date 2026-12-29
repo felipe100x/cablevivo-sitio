@@ -13,7 +13,7 @@
 const sintomas = [
   {
     id: 'diferencial',
-    boton: '⚡ Salta el diferencial',
+    boton: 'Salta el diferencial',
     resumen: 'El aparato ancho con botón T o TEST',
     preguntas: [
       { texto: '¿Cuándo salta?', opciones: [
@@ -72,7 +72,7 @@ const sintomas = [
   },
   {
     id: 'automatico',
-    boton: '🔌 Salta el automático',
+    boton: 'Salta el automático',
     resumen: 'El aparato angosto, sin botón',
     preguntas: [
       { texto: '¿Cuándo salta?', opciones: [
@@ -131,7 +131,7 @@ const sintomas = [
   },
   {
     id: 'enchufe',
-    boton: '🔥 El enchufe se calienta o huele',
+    boton: 'El enchufe se calienta o huele',
     resumen: 'Caliente al tacto, olor a plástico o marcas',
     preguntas: [
       { texto: '¿Qué ves o hueles?', opciones: [
@@ -196,7 +196,7 @@ const sintomas = [
   },
   {
     id: 'luces',
-    boton: '💡 Las luces suben y bajan',
+    boton: 'Las luces suben y bajan',
     resumen: 'Brillan de más, quedan tenues o parpadean',
     preguntas: [
       { texto: '¿Cómo se ve?', opciones: [
@@ -270,7 +270,7 @@ const sintomas = [
   },
   {
     id: 'motor',
-    boton: '🌀 El motor zumba y no arranca',
+    boton: 'El motor zumba y no arranca',
     resumen: 'Bomba u otro motor que no parte',
     preguntas: [
       { texto: '¿Qué hace exactamente?', opciones: [
@@ -336,7 +336,7 @@ const sintomas = [
   },
   {
     id: 'sin-luz',
-    boton: '🏠 Sin luz en parte de la casa',
+    boton: 'Sin luz en parte de la casa',
     resumen: 'Un sector, los enchufes o las luces',
     preguntas: [
       { texto: '¿Qué quedó sin luz?', opciones: [
@@ -479,7 +479,7 @@ const sintomas = [
   },
   {
     id: 'corte-total',
-    boton: '🌑 Sin luz en toda la casa',
+    boton: 'Sin luz en toda la casa',
     resumen: 'Corte total: ¿es tu casa o la distribuidora?',
     preguntas: [
       { texto: '¿A los vecinos también se les cortó?', opciones: [
@@ -718,38 +718,38 @@ const sintomas = [
   })();
 </script>
 <style>
-  .dg { border: 2px solid #17343C; border-radius: 16px; padding: 1rem; margin: 1.25rem 0; background: linear-gradient(180deg, #FFF8E6, #FFFFFF); }
-  .dg-paso { font-weight: 700; color: #17343C; margin: .9rem 0 .6rem; }
+  .dg { border: 2px solid #0B1F3A; border-radius: 8px; padding: 1rem; margin: 1.25rem 0; background: #F5F1E8; }
+  .dg-paso { font-weight: 700; color: #0B1F3A; margin: .9rem 0 .6rem; }
   .dg-paso:first-child { margin-top: 0; }
-  .dg-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5B301; color: #17343C; margin-right: .4rem; }
-  .dg-contador { color: #44565E; font-weight: 600; }
+  .dg-paso span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #D4A017; color: #0B1F3A; margin-right: .4rem; }
+  .dg-contador { color: #20385A; font-weight: 600; }
   .dg-sintomas { display: grid; grid-template-columns: 1fr; gap: .5rem; }
   @media (min-width: 720px) { .dg-sintomas { grid-template-columns: 1fr 1fr; } }
-  .dg-sintomas button { text-align: left; padding: .8rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; cursor: pointer; min-height: 56px; font: inherit; }
-  .dg-sintomas button strong { display: block; color: #17343C; font-size: 1.02rem; }
-  .dg-sintomas button small { display: block; color: #44565E; margin-top: .15rem; }
-  .dg-sintomas button.activa, .dg-sintomas button[aria-pressed='true'] { background: #17343C; }
-  .dg-sintomas button.activa strong, .dg-sintomas button[aria-pressed='true'] strong { color: #FFD34D; }
-  .dg-sintomas button.activa small, .dg-sintomas button[aria-pressed='true'] small { color: #FFF8E6; }
+  .dg-sintomas button { text-align: left; padding: .8rem; border: 2px solid #0B1F3A; border-radius: 8px; background: #f5f1e8; cursor: pointer; min-height: 56px; font: inherit; }
+  .dg-sintomas button strong { display: block; color: #0B1F3A; font-size: 1.02rem; }
+  .dg-sintomas button small { display: block; color: #20385A; margin-top: .15rem; }
+  .dg-sintomas button.activa, .dg-sintomas button[aria-pressed='true'] { background: #0B1F3A; }
+  .dg-sintomas button.activa strong, .dg-sintomas button[aria-pressed='true'] strong { color: #D4A017; }
+  .dg-sintomas button.activa small, .dg-sintomas button[aria-pressed='true'] small { color: #F5F1E8; }
   .dg-compartir { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .9rem 0 0; }
-  .dg-compartir-btn { display: inline-grid; place-items: center; min-height: 48px; padding: .6rem .9rem; border: 2px solid #17343C; border-radius: 12px; background: #17343C; color: #FFD34D; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+  .dg-compartir-btn { display: inline-grid; place-items: center; min-height: 48px; padding: .6rem .9rem; border: 2px solid #0B1F3A; border-radius: 8px; background: #0B1F3A; color: #D4A017; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
   .dg-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
-  :global(.dg-opciones button) { flex: 1 1 12rem; padding: .8rem; border: 2px solid #17343C; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; min-height: 52px; font: inherit; color: #17343C; }
-  :global(.dg-opciones button:hover) { background: rgba(255, 212, 0, .25); }
-  :global(.dg button:focus-visible) { outline: 3px solid #075568; outline-offset: 2px; }
-  :global(.dg-volver) { margin-top: .6rem; background: none; border: none; color: #8A4D12; font-weight: 700; cursor: pointer; padding: .5rem 0; font: inherit; }
-  :global(.dg-resultado) { scroll-margin-top: 130px; border: 2px solid #17343C; border-radius: 14px; padding: 1rem; margin-top: 1rem; background: #fff; }
-  :global(.dg-nivel-alto) { border-color: #991B1B; background: #FEF2F2; }
-  :global(.dg-nivel-medio) { border-color: #B45309; background: #FFFBEB; }
-  :global(.dg-nivel-bajo) { border-color: #166534; background: #F0FDF4; }
-  :global(.dg-resultado-titulo) { margin: 0; font-size: .85rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #44565E; }
-  :global(.dg-causa) { font-size: 1.05rem; color: #17343C; margin: .4rem 0; }
-  :global(.dg-peligro) { display: inline-block; padding: .35rem .8rem; border-radius: 999px; background: #17343C; color: #FFD34D; margin: .3rem 0 .6rem; }
-  :global(.dg-resultado h3) { margin: .9rem 0 .35rem; color: #17343C; }
+  :global(.dg-opciones button) { flex: 1 1 12rem; padding: .8rem; border: 2px solid #0B1F3A; border-radius: 8px; background: #f5f1e8; font-weight: 700; cursor: pointer; min-height: 52px; font: inherit; color: #0B1F3A; }
+  :global(.dg-opciones button:hover) { background: rgba(212, 160, 23, .25); }
+  :global(.dg button:focus-visible) { outline: 3px solid #20385a; outline-offset: 2px; }
+  :global(.dg-volver) { margin-top: .6rem; background: none; border: none; color: #6B4F00; font-weight: 700; cursor: pointer; padding: .5rem 0; font: inherit; }
+  :global(.dg-resultado) { scroll-margin-top: 130px; border: 2px solid #0B1F3A; border-radius: 8px; padding: 1rem; margin-top: 1rem; background: #f5f1e8; }
+  :global(.dg-nivel-alto) { border-color: #991B1B; background: #FBF9F4; }
+  :global(.dg-nivel-medio) { border-color: #6B4F00; background: #FBF9F4; }
+  :global(.dg-nivel-bajo) { border-color: #166534; background: #FBF9F4; }
+  :global(.dg-resultado-titulo) { margin: 0; font-size: .85rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #20385A; }
+  :global(.dg-causa) { font-size: 1.05rem; color: #0B1F3A; margin: .4rem 0; }
+  :global(.dg-peligro) { display: inline-block; padding: .35rem .8rem; border-radius: 4px; background: #0B1F3A; color: #D4A017; margin: .3rem 0 .6rem; }
+  :global(.dg-resultado h3) { margin: .9rem 0 .35rem; color: #0B1F3A; }
   :global(.dg-lista) { margin: 0; padding-left: 1.3rem; }
   :global(.dg-lista li) { margin: .3rem 0; }
   :global(.dg-deriva) { margin-top: 1rem; font-weight: 600; }
-  :global(.dg-micro) { color: #44565E; font-size: .92rem; }
-  .dg-reiniciar button { padding: .7rem 1rem; border: 2px solid #17343C; border-radius: 999px; background: #fff; font-weight: 700; cursor: pointer; font: inherit; color: #17343C; }
+  :global(.dg-micro) { color: #20385A; font-size: .92rem; }
+  .dg-reiniciar button { padding: .7rem 1rem; border: 2px solid #0B1F3A; border-radius: 4px; background: #f5f1e8; font-weight: 700; cursor: pointer; font: inherit; color: #0B1F3A; }
   @media (prefers-reduced-motion: reduce) { .dg * { animation: none !important; transition: none !important; } }
 </style>

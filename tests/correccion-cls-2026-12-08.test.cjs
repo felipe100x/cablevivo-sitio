@@ -100,9 +100,9 @@ test('C3: sello «Instalador certificado SEC clase A» en las dos calculadoras, 
   assert.match(solar, /<p class="hero-sello">✓ Instalador certificado SEC clase A<\/p>/);
   assert.ok(solar.indexOf('Calcula cuántos paneles solares necesita tu casa') < solar.indexOf('Instalador certificado SEC clase A'));
   assert.ok(solar.indexOf('Instalador certificado SEC clase A') < solar.indexOf('id="calculadora-solar"'));
-  // El sello es el mismo de la home (misma clase, mismo texto).
+  // La home dice lo mismo, con el sello dibujado.
   const home = leer(HOME);
-  assert.match(home, /<p class="hero-sello">✓ Instalador certificado SEC clase A<\/p>/);
+  assert.match(home, /<strong>Instalador certificado SEC clase A\.<\/strong>/);
 });
 
 // ===== 3) Botón de Sol: compacto y encogido al bajar, cierre sin JS intacto =====

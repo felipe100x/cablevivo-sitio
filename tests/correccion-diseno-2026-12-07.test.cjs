@@ -33,7 +33,7 @@ test('Diseno-1: tiempo de lectura en las tarjetas de artículo (home, índices d
 });
 
 test('Diseno-2: frase de ejemplo en cada tarjeta de calculadora y enlace «Mi bomba no arranca» en la home', () => {
-  for (const rel of ['index.html', 'calculadoras/index.html']) {
+  for (const rel of ['calculadoras/index.html']) {
     const html = leer(rel);
     assert.match(html, /Ejemplo: bomba a 80 m/, rel);
     assert.match(html, /Ejemplo: casa de 300 kWh\/mes/, rel);
@@ -112,7 +112,7 @@ test('Diseno-7: gráfico junio vs. enero en el artículo solar (solo 45,5 / 101,
   // La línea de consumo es discontinua (cobre de acento) y las barras
   // grafito de la paleta final (9 dic 2026, sin azul); sin animación ni
   // cifras nuevas.
-  assert.match(html, /stroke="#c8752d" stroke-width="2\.5" stroke-dasharray="8 6"/);
+  assert.match(html, /stroke="#d4a017" stroke-width="2\.5" stroke-dasharray="8 6"/);
   // Astro emite el <rect> sin `/>` en el HTML construido.
   // Relieve 18 dic 2026 (orden de Felipe): barras con gradiente
   // petróleo, cara superior y sombra; mismas cifras y geometría.

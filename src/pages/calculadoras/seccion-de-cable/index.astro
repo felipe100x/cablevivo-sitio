@@ -2,6 +2,7 @@
 // Calculadora 3 — Sección de cable (21 dic 2026, vigía: hueco de la cola).
 // Tabla RIC N°04 verificada en el pliego el 21 dic 2026: tabla 4.4
 // (70 °C, A1/B1/E), factores 4.6/4.7, mínimos 5.4. Nivel A reversible.
+import CtaServicio from '../../../components/CtaServicio.astro';
 import Layout from '../../../layouts/Layout.astro';
 import CalculadoraSeccionCable from '../../../components/CalculadoraSeccionCable.astro';
 import CtaPlantilla from '../../../components/CtaPlantilla.astro';
@@ -137,4 +138,6 @@ const jsonLd = JSON.stringify({
       />
     </div>
   </section>
+
+  <CtaServicio />
 </Layout>

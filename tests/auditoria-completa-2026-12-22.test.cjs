@@ -14,11 +14,11 @@ test('header: tres desplegables por tarea con las 3 ideas nuevas', () => {
 });
 
 test('home: tarjetas por problema y artículos por categoría', () => {
-  assert.match(home, /aria-label="Elige tu ruta"/);
-  assert.match(home, /<h2>Guías de fallas eléctricas<\/h2>/);
-  assert.match(home, /<h2>Guías de energía solar y boleta<\/h2>/);
+  assert.match(home, /aria-label="Elige tu problema"/);
+  assert.match(home, /<h3>Guías de fallas eléctricas<\/h3>/);
+  assert.match(home, /<h3>Guías de energía solar y boleta<\/h3>/);
   assert.match(home, /Calculadora de sección de cable/);
-  assert.match(home, /<h1 id="titulo-home">Tu bomba no arranca: revisa el cable<\/h1>/);
+  assert.match(home, /<h1 id="titulo-home">La electricidad de tu casa, edificio o empresa, bien resuelta<\/h1>/);
 });
 
 test('plantilla enlazada desde footer, mapa y buscador (antes huérfana)', () => {

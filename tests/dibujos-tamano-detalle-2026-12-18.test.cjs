@@ -27,15 +27,21 @@ test('tarjeta: la imagen llena el recuadro con margen mínimo, sin filtro satura
   assert.match(css, /\.tarjeta--net-billing \.tarjeta-visual/);
 });
 
-test('escenas de guías: tema net-billing propio y relieve en cada escena', () => {
-  const tarjeta = leer('src/components/TarjetaContenido.astro');
-  assert.match(tarjeta, /href\.includes\('net-billing'\) \? 'net-billing'/);
-  assert.ok(tarjeta.indexOf("'net-billing'") < tarjeta.indexOf("'contactor'"), 'net-billing se detecta primero');
-  const sombras = tarjeta.match(/<ellipse[^>]+opacity="\.1[0-9]"/g) || [];
-  assert.ok(sombras.length >= 9, `solo ${sombras.length} sombras de apoyo`);
-  for (const tema of ['contactor', 'diferencial', 'automatico', 'bomba', 'caida', 'paneles', 'net-billing', 'subsidios', 'costo', 'generica']) {
-    assert.match(tarjeta, new RegExp(`tema === '${tema}'`), `falta escena ${tema}`);
+test('dibujos: cada guía publicada tiene el suyo y no cae en el genérico', () => {
+  const reglas = [...leer('src/lib/tema-dibujo.ts').matchAll(/\['([^']+)', '([^']+)'\]/g)].map((m) => [m[1], m[2]]);
+  const dibujos = leer('src/components/Dibujo.astro');
+  const vistos = new Set();
+  for (const cat of ['fallas', 'energia-solar', 'instalaciones']) {
+    for (const f of fs.readdirSync(path.join(RAIZ, 'src/content/articulos', cat))) {
+      const href = `/guias/${cat}/${f.replace('.mdx', '')}/`;
+      const tema = (reglas.find(([clave]) => href.includes(clave)) || [])[1];
+      assert.ok(tema, `sin dibujo: ${href}`);
+      assert.match(dibujos, new RegExp(`^  '?${tema}'?: '<`, 'm'), `falta el dibujo ${tema}`);
+      assert.ok(!vistos.has(tema), `dibujo repetido: ${tema} (${href})`);
+      vistos.add(tema);
+    }
   }
+  assert.equal(vistos.size, 17);
 });
 
 test('diagramas interactivos: relieve decorativo sin eventos, geometría intacta', () => {

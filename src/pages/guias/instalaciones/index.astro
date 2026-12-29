@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { ordenarArticulos } from '../../../lib/orden-articulos';
+import CtaServicio from '../../../components/CtaServicio.astro';
 import Layout from '../../../layouts/Layout.astro';
 import Migas from '../../../components/Migas.astro';
 import TarjetaContenido from '../../../components/TarjetaContenido.astro';
@@ -54,4 +55,6 @@ const jsonLd = JSON.stringify({
       ))
     }
   </div>
+
+  <CtaServicio />
 </Layout>

@@ -1,4 +1,5 @@
 ---
+import CtaServicio from '../../components/CtaServicio.astro';
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import TarjetaContenido from '../../components/TarjetaContenido.astro';
@@ -54,9 +55,6 @@ const jsonLd = JSON.stringify({
         titulo="Calculadora de caída de tensión"
         descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
         icono="calculadora"
-        imagen="/img/diagrama-caida.svg?v=a3c228"
-        recorte="tablero"
-        alt="Diagrama del cálculo: el tablero alimenta con 220 V, el cable de 80 metros y 2,5 mm² pierde 11,0 V y la bomba recibe 209,0 V."
         meta="Ejemplo: bomba a 80 m"
       />
       <p>
@@ -85,9 +83,6 @@ const jsonLd = JSON.stringify({
         titulo="Calculadora solar: ¿cuántos paneles necesito?"
         descripcion="Cuántos paneles solares necesita una casa según su consumo mensual, la potencia del panel y las horas sol pico de su comuna."
         icono="calculadora"
-        imagen="/img/casa-solar.svg?v=43ecd4"
-        recorte="paneles"
-        alt="Casa con 5 paneles solares en el techo."
         meta="Ejemplo: casa de 300 kWh/mes"
       />
       <p>
@@ -98,4 +93,6 @@ const jsonLd = JSON.stringify({
     </div>
   </div>
   <OhmAwg />
+
+  <CtaServicio />
 </Layout>

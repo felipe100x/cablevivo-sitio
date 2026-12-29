@@ -39,13 +39,11 @@ const respuestaCorta = (mdxRel) => {
 // ===== 1) Home =====
 test('F2-1: H1 con la promesa (el síntoma, 7 palabras), sello clase A junto al titular y logo en el hero', () => {
   const home = leer(HOME);
-  assert.match(home, /<h1[^>]*>Tu bomba no arranca: revisa el cable<\/h1>/);
+  assert.match(home, /<h1[^>]*>La electricidad de tu casa, edificio o empresa, bien resuelta<\/h1>/);
   assert.doesNotMatch(home, /<h1[^>]*>CABLE VIVO:/);
   // Sello cerca del titular: después del H1 y antes de la intro.
-  assert.ok(home.indexOf('Tu bomba no arranca') < home.indexOf('Instalador certificado SEC clase A'));
+  assert.ok(home.indexOf('id="titulo-home"') < home.indexOf('Instalador certificado SEC clase A'));
   assert.ok(home.indexOf('Instalador certificado SEC clase A') < home.indexOf('Hay tres calculadoras gratis'));
-  // Logo en el hero (chevron de marca, P2-4).
-  assert.match(home, /<p class="hero-marca"><img src="\/favicon\.svg" alt="" width="32" height="32" ?\/?>CABLE VIVO<\/p>/);
   // Apertura con lo que SÍ hay; nada de vender escasez.
   // CAMBIO 10 dic 2026 (diseño F1): ocho guías, no cinco (8 .mdx medidos;
   // 5 piezas nuevas del 10 dic). La lista nombra las 8, con los 3 temas nuevos.
@@ -54,17 +52,18 @@ test('F2-1: H1 con la promesa (el síntoma, 7 palabras), sello clase A junto al 
   assert.doesNotMatch(home, /están en preparación/);
 });
 
-test('F2-2: orden de landing — hero → prueba → problema → solución → FAQ → CTA final → Calculadoras → Artículos', () => {
+test('F2-2: orden de landing — hero → casa 3D → servicios → calculadoras → guías → problema → datos → FAQ → CTA final (29 dic 2026)', () => {
   const home = leer(HOME);
   const orden = [
     'id="titulo-home"',
-    'id="prueba-titulo"',
+    'id="casa3d-titulo"',
+    'id="servicios-titulo"',
+    'id="calcula-titulo"',
+    '<h3>Guías de fallas eléctricas</h3>',
     'id="problema-titulo"',
-    'id="solucion-titulo"',
+    'id="prueba-titulo"',
     'id="faq-titulo"',
     'id="cta-final-titulo"',
-    '<h2>Calculadoras</h2>',
-    '<h2>Guías de fallas eléctricas</h2>'  /* auditoría 22 dic 2026: artículos por categoría */,
   ];
   let anterior = -1;
   for (const marca of orden) {
@@ -76,12 +75,10 @@ test('F2-2: orden de landing — hero → prueba → problema → solución → 
   assert.match(home, /¿Esto reemplaza el cálculo de un profesional\?/);
   assert.match(home, /¿Para qué norma está calculado\?/);
   assert.match(home, /¿Tengo que registrarme o dejar mi WhatsApp para ver el resultado\?/);
-  assert.match(home, /<section class="banda banda-faq faq-home" id="faq-home"/);
+  assert.match(home, /<section class="ancho seccion dos faq-home" id="faq-home"/);
   assert.match(home, /"@type":"FAQPage"/);
-  // Solución en 3 pasos honestos: sin prometer visita ni instalación.
-  assert.match(home, /<ol class="pasos">/);
-  assert.match(home, /esta página no promete visitas\s+técnicas ni instalaciones/);
-  // CTA final a la calculadora.
+  // La visita se cotiza según la distancia; nunca se anuncia un precio.
+  assert.match(home, /El valor de la visita depende de la distancia/);
   assert.match(home, /<section class="cta-final"/);
 });
 
@@ -291,7 +288,7 @@ test('F2-15: beneficios en pesos solo con cifras verificadas; sin promesas de ah
     assert.doesNotMatch(leer(rel), /visita técnica gratuita/i, rel);
   }
   // La calculadora sigue gratis y sin registro, y el resultado no se bloquea.
-  assert.match(home, /Gratis, sin registro/);
+  assert.match(home, /gratis, sin registro/i);
   assert.doesNotMatch(home, /deja tu WhatsApp para ver el resultado/i);
 });
 

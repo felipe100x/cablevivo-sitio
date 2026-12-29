@@ -17,6 +17,7 @@
       ruta.indexOf('/calculadoras/seccion-de-cable') === 0 ? 'calculadora-seccion' :
       ruta.indexOf('/calculadoras') === 0 ? 'calculadoras' :
       ruta.indexOf('/plantilla-presupuesto-electrico') === 0 ? 'plantilla' :
+      ruta.indexOf('/servicios-electricos') === 0 ? 'servicios' :
       ruta.indexOf('/guias') === 0 ? 'guia' : 'otra';
     var esHerramienta = ['diagnostico', 'lector-boleta', 'precio-kwh',
       'calculadora-caida', 'calculadora-solar', 'calculadora-seccion',
@@ -111,6 +112,8 @@
         var href = enlace.getAttribute('href') || '';
         if (href.indexOf('https://wa.me/?') === 0) enviar('compartida');
         else if (href.indexOf('https://wa.me/56940338277') === 0) enviar('contacto');
+        else if (href.indexOf('https://wa.me/56944069154') === 0) enviar('contacto');
+        else if (href.indexOf('tel:') === 0) enviar('contacto');
         else if (href.indexOf('mailto:contacto@cablevivo.cl') === 0) enviar('contacto');
         else if (href.indexOf('/plantilla-presupuesto-electrico') === 0 && herramienta !== 'plantilla') {
           enviar('plantilla', 'plantilla');

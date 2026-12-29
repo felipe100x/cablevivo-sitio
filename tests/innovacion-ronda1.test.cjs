@@ -8,12 +8,11 @@ const path = require('node:path');
 
 const leer = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
 
-test('home integra la promesa sin cambiar H1 ni título', () => {
+test('home integra la promesa sin cambiar el título (el H1 cambió el 29 dic 2026)', () => {
   const home = leer('dist/index.html');
   assert.match(home, /<title>CABLE VIVO: diagnóstico, calculadoras y boleta de luz en Chile<\/title>/);
-  assert.match(home, /<h1[^>]*>Tu bomba no arranca: revisa el cable<\/h1>/);
-  assert.match(home, /<p class="hero-promesa">Haz la cuenta antes de gastar\.<\/p>/);
-  assert.match(home, /<h2 id="cta-final-titulo">Haz la cuenta antes de gastar<\/h2>/);
+  assert.match(home, /<h2 id="problema-titulo">Tu bomba no arranca: revisa el cable<\/h2>/);
+  assert.match(home, /<h2 id="calcula-titulo">Haz la cuenta antes de gastar<\/h2>/);
 });
 
 test('vista previa parte correcta sin JS y declara fórmula y supuestos', () => {

@@ -3,60 +3,60 @@
   <desc>El tablero alimenta con 220 V; el cable de 80 metros y 2,5 mm² pierde 11,0 V; a la bomba llegan 209,0 V. Esquema no a escala.</desc>
   <defs>
     <linearGradient id="tablero" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#355663"/><stop offset=".55" stop-color="#223f4a"/><stop offset="1" stop-color="#17343c"/>
+      <stop offset="0" stop-color="#20385a"/><stop offset=".55" stop-color="#20385a"/><stop offset="1" stop-color="#0b1f3a"/>
     </linearGradient>
     <linearGradient id="motor" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#829296"/><stop offset=".52" stop-color="#607276"/><stop offset="1" stop-color="#41565b"/>
+      <stop offset="0" stop-color="#6b7688"/><stop offset=".52" stop-color="#4d5d75"/><stop offset="1" stop-color="#20385a"/>
     </linearGradient>
     <radialGradient id="voluta" cx=".35" cy=".3" r=".85">
-      <stop offset="0" stop-color="#e59b50"/><stop offset=".55" stop-color="#bd6c2b"/><stop offset="1" stop-color="#854319"/>
+      <stop offset="0" stop-color="#d4a017"/><stop offset=".55" stop-color="#d4a017"/><stop offset="1" stop-color="#6b4f00"/>
     </radialGradient>
   </defs>
-  <ellipse cx="52" cy="126" rx="42" ry="5" fill="#17343c" opacity=".14"/>
-  <ellipse cx="258" cy="126" rx="52" ry="5" fill="#17343c" opacity=".14"/>
-  <path d="M10 126 H310" stroke="#8fa3ab" stroke-width="2" stroke-linecap="round"/>
-  <path d="M78 88 C126 104 174 104 220 92" fill="none" stroke="#17343c" stroke-width="11" stroke-linecap="round" opacity=".18" transform="translate(0 3)"/>
-  <path d="M78 86 C126 102 174 102 220 90" fill="none" stroke="#33424a" stroke-width="10" stroke-linecap="round"/>
-  <path d="M82 82 C128 97 172 97 216 87" fill="none" stroke="#a9bcc2" stroke-width="2" stroke-linecap="round" opacity=".85"/>
-  <path d="M88 88 C130 101 172 101 212 91" fill="none" stroke="#ffd400" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 9"/>
+  <ellipse cx="52" cy="126" rx="42" ry="5" fill="#0b1f3a" opacity=".14"/>
+  <ellipse cx="258" cy="126" rx="52" ry="5" fill="#0b1f3a" opacity=".14"/>
+  <path d="M10 126 H310" stroke="#b9c0c9" stroke-width="2" stroke-linecap="round"/>
+  <path d="M78 88 C126 104 174 104 220 92" fill="none" stroke="#0b1f3a" stroke-width="11" stroke-linecap="round" opacity=".18" transform="translate(0 3)"/>
+  <path d="M78 86 C126 102 174 102 220 90" fill="none" stroke="#20385a" stroke-width="10" stroke-linecap="round"/>
+  <path d="M82 82 C128 97 172 97 216 87" fill="none" stroke="#b9c0c9" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+  <path d="M88 88 C130 101 172 101 212 91" fill="none" stroke="#d4a017" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 9"/>
   <g>
-    <polygon points="76,28 86,20 86,112 76,120" fill="#12262e"/>
-    <polygon points="22,28 32,20 86,20 76,28" fill="#4b6a75"/>
-    <rect x="20" y="26" width="58" height="96" rx="6" fill="url(#tablero)" stroke="#12262e" stroke-width="2"/>
-    <rect x="27" y="34" width="44" height="80" rx="3" fill="#eef0e8" stroke="#a9bcc2"/>
-    <path d="M31 52 H67 M31 84 H67" stroke="#8fa3ab" stroke-width="4"/>
-    <g fill="#fffdf4" stroke="#607276">
+    <polygon points="76,28 86,20 86,112 76,120" fill="#0b1f3a"/>
+    <polygon points="22,28 32,20 86,20 76,28" fill="#4d5d75"/>
+    <rect x="20" y="26" width="58" height="96" rx="6" fill="url(#tablero)" stroke="#0b1f3a" stroke-width="2"/>
+    <rect x="27" y="34" width="44" height="80" rx="3" fill="#e6dfd0" stroke="#b9c0c9"/>
+    <path d="M31 52 H67 M31 84 H67" stroke="#b9c0c9" stroke-width="4"/>
+    <g fill="#fbf9f4" stroke="#4d5d75">
       <rect x="32" y="39" width="15" height="22" rx="2"/><rect x="51" y="39" width="15" height="22" rx="2"/>
       <rect x="32" y="71" width="9" height="22" rx="2"/><rect x="44" y="71" width="9" height="22" rx="2"/><rect x="56" y="71" width="9" height="22" rx="2"/>
     </g>
-    <path d="M39 45 v9 M58 45 v9 M36 77 v9 M48 77 v9 M60 77 v9" stroke="#33424a" stroke-width="2.4" stroke-linecap="round"/>
-    <circle cx="63" cy="43" r="3" fill="#ffd400" stroke="#854319"/>
-    <path d="M36 93 v12 M49 93 v12 M62 93 v12" stroke="#bd6c2b" stroke-width="2"/>
-    <path d="M32 108 H66" stroke="#d99a20" stroke-width="3"/>
-    <rect x="72" y="76" width="12" height="20" rx="3" fill="#223f4a" stroke="#12262e"/>
-    <circle cx="78" cy="86" r="3" fill="#e59b50"/>
+    <path d="M39 45 v9 M58 45 v9 M36 77 v9 M48 77 v9 M60 77 v9" stroke="#20385a" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="63" cy="43" r="3" fill="#d4a017" stroke="#6b4f00"/>
+    <path d="M36 93 v12 M49 93 v12 M62 93 v12" stroke="#d4a017" stroke-width="2"/>
+    <path d="M32 108 H66" stroke="#d4a017" stroke-width="3"/>
+    <rect x="72" y="76" width="12" height="20" rx="3" fill="#20385a" stroke="#0b1f3a"/>
+    <circle cx="78" cy="86" r="3" fill="#d4a017"/>
   </g>
   <g>
-    <rect x="214" y="116" width="88" height="7" rx="2" fill="#33424a"/>
-    <path d="M224 108 v9 M286 108 v9" stroke="#607276" stroke-width="6"/>
-    <rect x="216" y="68" width="42" height="42" rx="8" fill="url(#motor)" stroke="#33424a" stroke-width="2"/>
-    <path d="M226 72 v34 M236 72 v34 M246 72 v34" stroke="#33424a" stroke-width="2" opacity=".55"/>
-    <rect x="228" y="58" width="20" height="12" rx="3" fill="#33424a"/>
-    <rect x="258" y="82" width="12" height="14" fill="#607276"/>
-    <path d="M282 48 v22" stroke="#829296" stroke-width="13"/>
-    <path d="M270 48 h24" stroke="#607276" stroke-width="7" stroke-linecap="round"/>
-    <circle cx="282" cy="89" r="27" fill="url(#voluta)" stroke="#854319" stroke-width="2.5"/>
-    <circle cx="282" cy="89" r="17" fill="none" stroke="#854319" stroke-width="2" opacity=".55"/>
-    <path d="M266 72 a21 21 0 0 1 18-8" fill="none" stroke="#ffe1b8" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-    <circle cx="282" cy="89" r="7" fill="#854319"/><circle cx="282" cy="89" r="2.6" fill="#fff3d6"/>
-    <rect x="210" y="80" width="12" height="20" rx="3" fill="#33424a" stroke="#12262e"/>
-    <circle cx="216" cy="90" r="3" fill="#e59b50"/>
+    <rect x="214" y="116" width="88" height="7" rx="2" fill="#20385a"/>
+    <path d="M224 108 v9 M286 108 v9" stroke="#4d5d75" stroke-width="6"/>
+    <rect x="216" y="68" width="42" height="42" rx="8" fill="url(#motor)" stroke="#20385a" stroke-width="2"/>
+    <path d="M226 72 v34 M236 72 v34 M246 72 v34" stroke="#20385a" stroke-width="2" opacity=".55"/>
+    <rect x="228" y="58" width="20" height="12" rx="3" fill="#20385a"/>
+    <rect x="258" y="82" width="12" height="14" fill="#4d5d75"/>
+    <path d="M282 48 v22" stroke="#6b7688" stroke-width="13"/>
+    <path d="M270 48 h24" stroke="#4d5d75" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="282" cy="89" r="27" fill="url(#voluta)" stroke="#6b4f00" stroke-width="2.5"/>
+    <circle cx="282" cy="89" r="17" fill="none" stroke="#6b4f00" stroke-width="2" opacity=".55"/>
+    <path d="M266 72 a21 21 0 0 1 18-8" fill="none" stroke="#e6dcc4" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <circle cx="282" cy="89" r="7" fill="#6b4f00"/><circle cx="282" cy="89" r="2.6" fill="#f5f1e8"/>
+    <rect x="210" y="80" width="12" height="20" rx="3" fill="#20385a" stroke="#0b1f3a"/>
+    <circle cx="216" cy="90" r="3" fill="#d4a017"/>
   </g>
-  <g font-family="Inter, system-ui, sans-serif" text-anchor="middle" style="paint-order:stroke" stroke="#e8eff0" stroke-width="4" stroke-linejoin="round">
-    <text x="49" y="15" font-size="14" font-weight="800" fill="#17343c" stroke="none">220 V</text>
-    <text x="149" y="58" font-size="14" font-weight="700" fill="#17343c">Cable · 80 m</text>
-    <rect x="100" y="107" width="98" height="19" rx="9.5" fill="#ffffff" opacity="0.88" stroke="#d9c6a5" />
-    <text x="149" y="121" font-size="13" font-weight="700" fill="#854319" stroke="none">ΔU 11,0 V (5,0 %)</text>
-    <text x="278" y="34" font-size="14" font-weight="800" fill="#854319">209,0 V</text>
+  <g font-family="Inter, system-ui, sans-serif" text-anchor="middle" style="paint-order:stroke" stroke="#e6dfd0" stroke-width="4" stroke-linejoin="round">
+    <text x="49" y="15" font-size="14" font-weight="800" fill="#0b1f3a" stroke="none">220 V</text>
+    <text x="149" y="58" font-size="14" font-weight="700" fill="#0b1f3a">Cable · 80 m</text>
+    <rect x="100" y="107" width="98" height="19" rx="9.5" fill="#ffffff" opacity="0.88" stroke="#d4a017" />
+    <text x="149" y="121" font-size="13" font-weight="700" fill="#6b4f00" stroke="none">ΔU 11,0 V (5,0 %)</text>
+    <text x="278" y="34" font-size="14" font-weight="800" fill="#6b4f00">209,0 V</text>
   </g>
 </svg>
