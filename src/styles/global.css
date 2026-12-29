@@ -2007,3 +2007,11 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+/* Piloto 3 capas guía diferencial (29 dic 2026, aprobado por Felipe):
+   detalle y respaldo plegados con <details> nativo; respuesta,
+   seguridad y checklist visibles. */
+details.guia-detalle { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin: 0.75rem 0; background: var(--surface); }
+details.guia-detalle > summary { font-weight: 700; cursor: pointer; min-height: 48px; display: flex; align-items: center; }
+details.guia-detalle > summary::after { content: "▾"; margin-left: auto; padding-left: 0.5rem; }
+details.guia-detalle[open] > summary::after { content: "▴"; }

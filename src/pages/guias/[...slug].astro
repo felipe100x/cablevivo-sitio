@@ -167,6 +167,8 @@ const jsonLd = JSON.stringify({
        material —. Nombre, credencial, canal, fecha, normas citadas y
        reporte de error. La fecha ya está en la meta de arriba; aquí se
        repite junto a la autoría, como en las fichas de autor. -->
+  {entry.slug === 'fallas/diferencial-salta-cuando-llueve' ? (
+    <details class="guia-detalle"><summary>Autor, normas citadas y reporte de error</summary>
   <aside class="bloque-autor" aria-label="Sobre el autor">
     <p>
       Publica estas mediciones en el canal
@@ -189,6 +191,31 @@ const jsonLd = JSON.stringify({
       la página y la frase.
     </p>
   </aside>
+    </details>
+  ) : (
+  <aside class="bloque-autor" aria-label="Sobre el autor">
+    <p>
+      Publica estas mediciones en el canal
+      <a href="https://www.youtube.com/@cablevivo" target="_blank" rel="noopener noreferrer">CABLE VIVO en YouTube <span class="sr-only">(abre en pestaña nueva)</span></a>.
+    </p>
+    <p>
+      Última revisión: {fecha}. Normas citadas: {esSolar
+        ? 'Ley 20.571 y Ley 21.118 (Net Billing); DS N° 8 y sus pliegos RIC; declaración TE4 ante la SEC.'
+        : esContactor
+          ? 'IEC 60947-4-1 §8.2.1.2; Schneider Electric FAQ FA93442 y FA174800.'
+          : entry.slug === 'instalaciones/empalme-electrico-chile'
+            ? 'DS N° 8 y Pliego Técnico Normativo RIC N° 01 (empalmes), puntos 4.5, 5.2, 5.3 y anexo 1.3; declaración TE1 según RIC N° 19.'
+            : entry.slug === 'instalaciones/cuanto-consume-refrigerador-watts'
+              ? 'Etiqueta de eficiencia energética E2.0 (clase A a G y kWh al mes, obligatoria en la venta desde el 31 de octubre de 2026); precio kWh Enel BT1 Santiago dic 2026.'
+          : 'DS N° 8 y sus pliegos RIC (RIC N° 03 y N° 10); NEC 2023, 210.19 y 215.2(A)(2), como referencia.'}
+    </p>
+    <p>
+      ¿Viste un error en este cálculo?
+      <a href="/sobre/">Repórtalo por correo o por WhatsApp</a>, indicando
+      la página y la frase.
+    </p>
+  </aside>
+  )}
 
   <!-- Ideas clave solo si el artículo tiene las suyas (por slug exacto):
        las 5 piezas nuevas no las traen y la sección no se muestra. -->
