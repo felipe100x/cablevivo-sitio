@@ -22,7 +22,8 @@ const jsonLd = JSON.stringify({
       name: 'Felipe Almarcegui',
       jobTitle: 'Ingeniero en Electricidad y Automatización Industrial, instalador autorizado SEC clase A',
       url: new URL('/sobre/', Astro.site).href,
-      sameAs: ['https://www.youtube.com/@cablevivo'],
+      sameAs: ['https://www.youtube.com/@cablevivo', 'https://www.linkedin.com/in/felipe-almarcegui/'],
+      worksFor: { '@id': 'https://cablevivo.cl/servicios-electricos/#empresa' },
     },
   ],
 });
@@ -36,9 +37,9 @@ const jsonLd = JSON.stringify({
   <Migas items={[{ name: 'Sobre' }]} />
   <h1>Sobre CABLE VIVO</h1>
   <p>
-    Cable Vivo es el sitio educativo de Felipe Almarcegui, Ingeniero en Electricidad y Automatización Industrial e instalador eléctrico autorizado SEC Clase A. Los servicios eléctricos los presta Globalservices SpA, empresa de la que es socio.
+    Cable Vivo es el sitio educativo de Globalservices SpA, la empresa que presta los servicios eléctricos. Lo escribe Felipe Almarcegui, socio de la empresa, Ingeniero en Electricidad y Automatización Industrial e instalador eléctrico autorizado SEC Clase A.
   </p>
-  <p><a href="/servicios-electricos/">Ver los servicios eléctricos</a></p>
+  <p><a href="/servicios-electricos/">Ver los servicios eléctricos</a> o <a href="https://www.linkedin.com/in/felipe-almarcegui/" target="_blank" rel="noopener noreferrer">el perfil de Felipe en LinkedIn<span class="sr-only"> (abre en pestaña nueva)</span></a>.</p>
   <Foto nombre="felipe" alt="Felipe Almarcegui en terreno" reserva="Foto de Felipe en terreno, pronto" ancho={240} proporcion="4 / 5" />
   <p>
     El canal está en YouTube:

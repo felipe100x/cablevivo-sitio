@@ -91,12 +91,12 @@ const sintomas = [
   { texto: 'Subió la cuenta de luz', dibujo: 'boleta', href: '/lector-boleta/' },
 ];
 const servicios = [
-  ['Fallas y cortes de luz', 'Buscamos la causa, la reparamos y te explicamos qué pasó.'],
-  ['Tableros eléctricos', 'Orden, protecciones al día y cada circuito rotulado.'],
-  ['Recableado', 'Cambio de cables antiguos, por etapas si hace falta.'],
-  ['Luminarias y enchufes', 'Cambio de equipos y puntos nuevos donde los necesites.'],
-  ['Mantención eléctrica', 'Para condominios y empresas, con informe y fotos.'],
-  ['Cargadores de autos y TE1', 'Instalación, revisión y declaración ante la SEC.'],
+  ['Fallas y cortes de luz', 'Buscamos la causa, la reparamos y te explicamos qué pasó.', '/servicios-electricos/electricista-a-domicilio/'],
+  ['Tableros eléctricos', 'Orden, protecciones al día y cada circuito rotulado.', '/servicios-electricos/tableros-electricos/'],
+  ['Recableado', 'Cambio de cables antiguos, por etapas si hace falta.', '/servicios-electricos/'],
+  ['Luminarias y enchufes', 'Cambio de equipos y puntos nuevos donde los necesites.', '/servicios-electricos/'],
+  ['Mantención eléctrica', 'Para condominios y empresas, con informe y fotos.', '/servicios-electricos/condominios/'],
+  ['Cargadores de autos y TE1', 'Instalación, revisión y declaración ante la SEC.', '/servicios-electricos/certificado-te1/'],
 ];
 const enlace = (a) => `/guias/${a.data.category}/${a.slug.split('/').pop()}/`;
 const grupos = [
@@ -150,7 +150,7 @@ const grupos = [
         <p><a class="btn-primario" href="/servicios-electricos/#cot">Cotiza tu visita</a></p>
       </div>
       <ul class="lista-servicios">
-        {servicios.map(([a, b]) => (<li><strong>{a}</strong><span>{b}</span></li>))}
+        {servicios.map(([a, b, h]) => (<li><strong><a href={h}>{a}</a></strong><span>{b}</span></li>))}
       </ul>
     </div>
   </section>

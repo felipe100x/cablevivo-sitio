@@ -1,0 +1,92 @@
+---
+// Una página por servicio (29 dic 2026). El contenido vive en
+// src/data/servicios.ts; aquí solo la forma.
+import Layout from '../../layouts/Layout.astro';
+import Migas from '../../components/Migas.astro';
+import Revision from '../../components/Revision.astro';
+import Foto from '../../components/Foto.astro';
+import Escena from '../../components/Escena.astro';
+import fs from 'node:fs';
+import { SERVICIOS, type Servicio } from '../../data/servicios';
+export function getStaticPaths() { return SERVICIOS.map((s) => ({ params: { servicio: s.slug }, props: { s } })); }
+const { s } = Astro.props as { s: Servicio };
+const url = new URL(`/servicios-electricos/${s.slug}/`, Astro.site).href;
+const otros = SERVICIOS.filter((x) => x.slug !== s.slug);
+const hayFoto = ['webp', 'jpg', 'png'].some((e) => fs.existsSync(`public/fotos/felipe.${e}`));
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service', '@id': `${url}#servicio`, name: s.h1, serviceType: s.corto, description: s.desc, url, inLanguage: 'es-CL',
+      provider: { '@type': 'Electrician', '@id': 'https://cablevivo.cl/servicios-electricos/#empresa', name: 'Cable Vivo, Globalservices SpA', url: 'https://cablevivo.cl/servicios-electricos/' },
+      areaServed: [{ '@type': 'AdministrativeArea', name: 'Región Metropolitana de Santiago' }, { '@type': 'City', name: 'Rancagua' }, { '@type': 'City', name: 'Los Andes' }],
+    },
+    { '@type': 'FAQPage', mainEntity: s.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ],
+});
+---
+<Layout title={s.titulo} description={s.desc} canonical={url} image={new URL(`/og/og-servicio-${s.slug}.png`, Astro.site).href} jsonLd={jsonLd}>
+  <div class="cf">
+    <div class="cf-cabeza servicio-cabeza"><div>
+      <Migas items={[{ name: 'Servicios eléctricos', href: '/servicios-electricos/' }, { name: s.corto }]} />
+      <h1>{s.h1}</h1>
+      <p class="cf-bajada">{s.bajada}</p>
+      <p class="hero-sello">✓ Instalador autorizado SEC clase A</p>
+    </div><div class="servicio-dibujo viva"><Escena tema={s.escena} /></div></div>
+    <Revision s={s} />
+  </div>
+  <div class="servicio-cuerpo">
+    {s.secciones.map((x) => (
+      <section>
+        <h2>{x.h}</h2>
+        {x.p?.map((p) => <p>{p}</p>)}
+        {x.l && <ul>{x.l.map((l) => <li>{l}</li>)}</ul>}
+        {x.pasos && <ol>{x.pasos.map((l) => <li>{l}</li>)}</ol>}
+      </section>
+    ))}
+    <section>
+      <h2>Quién responde por el trabajo</h2>
+      {hayFoto && <Foto nombre="felipe" alt="Felipe Almarcegui en terreno" reserva="" ancho={240} proporcion="4 / 5" />}
+      <p>Felipe Almarcegui, instalador eléctrico autorizado SEC clase A, de Globalservices SpA. Puedes comprobarlo en el <a href="https://www.chileatiende.gob.cl/fichas/67276-buscador-de-instaladores-electricos-y-de-gas-autorizados-por-la-sec" target="_blank" rel="noopener noreferrer">registro oficial<span class="sr-only"> (abre en pestaña nueva)</span></a>. Recibes cotización por escrito, factura y garantía por escrito.</p>
+      <p><a href="/servicios-electricos/#informe">Mira un ejemplo del informe que entregamos</a></p>
+    </section>
+    <section>
+      <h2>Preguntas frecuentes</h2>
+      {s.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    </section>
+    <aside class="cta-servicio" aria-labelledby="cta-servicio-titulo">
+      <div>
+        <h2 id="cta-servicio-titulo">Cuéntanos tu caso</h2>
+        <p>Con tu comuna y una foto te decimos el valor de la visita antes de agendar.</p>
+      </div>
+      <p class="cta-servicio-acciones">
+        <a class="btn-primario" href={`https://wa.me/56944069154?text=${encodeURIComponent(s.saludo)}`}>Escribir por WhatsApp</a>
+        <a class="btn-contorno" href="mailto:contacto@cablevivo.cl">Mandar un correo</a>
+      </p>
+    </aside>
+    <section>
+      <h2>Para seguir</h2>
+      <ul>{s.guias.map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul>
+      <h3>Otros servicios</h3>
+      <ul>{otros.map((o) => <li><a href={`/servicios-electricos/${o.slug}/`}>{o.corto}</a></li>)}</ul>
+    </section>
+    {s.fuentes.length > 0 && (
+      <section>
+        <h2>Fuentes</h2>
+        <ul>{s.fuentes.map((x) => <li><a href={x.href} target="_blank" rel="noopener noreferrer">{x.t}<span class="sr-only"> (abre en pestaña nueva)</span></a></li>)}</ul>
+        <p>Revisado el 29 de diciembre de 2026.</p>
+      </section>
+    )}
+  </div>
+</Layout>
+<style>
+  .servicio-dibujo { display: none; }
+  @media (min-width: 900px) {
+    .servicio-cabeza { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 2.5rem; align-items: end; margin-bottom: 1.75rem; }
+    .servicio-cabeza .hero-sello { margin-bottom: 0 !important; }
+    .servicio-dibujo { display: block; border: 3px solid var(--crema); border-radius: 8px; overflow: hidden; line-height: 0; }
+    .servicio-dibujo :global(svg) { width: 100%; display: block; }
+  }
+  .servicio-cuerpo > section { margin-top: 2.5rem; }
+  .servicio-cuerpo > section > h2 { margin-top: 0; }
+</style>

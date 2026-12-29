@@ -3,8 +3,11 @@
 // guías, no a la portada. Va al final de cada guía y herramienta, y como
 // riel al costado en pantallas anchas. No anuncia precios: la visita se
 // cotiza según la distancia (decisión de Felipe).
+import { servicioPara } from '../data/servicios';
 interface Props { riel?: boolean }
 const { riel = false } = Astro.props;
+// Cada guía ofrece el servicio que resuelve justo eso (29 dic 2026).
+const s = servicioPara(Astro.url.pathname);
 ---
 {riel ? (
   <aside class="riel" aria-label="Servicio eléctrico">
@@ -17,6 +20,7 @@ const { riel = false } = Astro.props;
     <div>
       <h2 id="cta-servicio-titulo">¿Necesitas un electricista?</h2>
       <p>Revisamos la instalación, te explicamos qué pasa y te dejamos una cotización por escrito. El valor de la visita depende de la distancia y te lo decimos antes de agendar.</p>
+      {s && <p><a href={`/servicios-electricos/${s.slug}/`}>Ver servicio: {s.corto.toLowerCase().replace('te1', 'TE1')}</a></p>}
     </div>
     <p class="cta-servicio-acciones">
       <a class="btn-primario" href="/servicios-electricos/#cot">Cotiza tu visita</a>

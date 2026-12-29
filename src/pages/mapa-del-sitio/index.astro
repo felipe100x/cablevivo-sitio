@@ -6,6 +6,7 @@
 // al pie de esta página.
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
+import { SERVICIOS } from '../../data/servicios';
 import { getCollection } from 'astro:content';
 import { ordenarArticulos } from '../../lib/orden-articulos';
 const url = new URL('/mapa-del-sitio/', Astro.site).href;
@@ -33,6 +34,12 @@ const categoriaNombre = (c) => (c === 'energia-solar' ? 'Energía solar' : 'Fall
     <li><a href="/sobre/">Sobre CABLE VIVO</a> — quién escribe y cómo se verifica.</li>
     <li><a href="/privacidad/">Privacidad</a> — qué pasa con tus datos.</li>
     <li><a href="/herramientas-que-recomiendo/">Herramientas que recomiendo</a> — cursos y herramientas de electricidad, con aviso de afiliado.</li>
+  </ul>
+
+  <h2>Servicios eléctricos</h2>
+  <ul>
+    <li><a href="/servicios-electricos/">Servicios eléctricos</a> — todo lo que hacemos y cómo cotizar.</li>
+    {SERVICIOS.map((s) => <li><a href={`/servicios-electricos/${s.slug}/`}>{s.corto}</a> — {s.menu.toLowerCase()}.</li>)}
   </ul>
 
   <h2>Guías</h2>

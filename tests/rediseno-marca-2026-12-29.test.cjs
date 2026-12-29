@@ -23,7 +23,7 @@ test('marca: tres colores, Manrope y superficies planas', () => {
 
 test('menús: un clic, uno a la vez, Escape y clic afuera', () => {
   const l = leer('src/layouts/Layout.astro');
-  assert.equal((l.match(/<details class="nav-grupo" name="menu-principal">/g) || []).length, 3);
+  assert.equal((l.match(/<details class="nav-grupo" name="menu-principal">/g) || []).length, 4);
   assert.match(l, /e\.key !== 'Escape'/);
   assert.match(l, /querySelector\('summary'\)\.focus\(\)/);
 });

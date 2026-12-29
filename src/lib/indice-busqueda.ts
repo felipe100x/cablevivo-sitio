@@ -3,6 +3,14 @@
 // y el buscador lo pide recién al enfocar/escribir.
 // Sinónimos en lenguaje de casa por slug: lo que la gente escribe, no
 // solo el título. Términos reales de cada guía, sin inventar contenido.
+import { SERVICIOS } from '../data/servicios';
+const CLAVES_SERVICIO: Record<string, string> = {
+  condominios: 'mantencion electrica edificio comunidad comite administrador luces emergencia sala bombas informe',
+  'certificado-te1': 'te1 certificado sec declarar regularizar ampliacion recepcion municipal instalador autorizado te4 te6',
+  'cargador-auto-electrico': 'cargador auto vehiculo electrico te6 wallbox estacionamiento instalar',
+  'tableros-electricos': 'tablero cambiar automaticos diferencial rotular caliente fusibles tapones',
+  'electricista-a-domicilio': 'electricista domicilio contratar visita cotizar urgencia corte luz falla enchufe santiago',
+};
 const sinonimos: Record<string, string> = {
   'cuanto-consume-hervidor-estufa-artefactos': 'cuanto consume gasta hervidor estufa calefactor plancha microondas watts artefacto electrodomestico pesos mes',
   'precio-kwh-chile-leer-boleta-luz': 'precio kwh boleta luz cargo fijo cuanto cuesta electricidad cuenta',
@@ -32,6 +40,8 @@ export function construirIndice(articulos) {
     tipo: a.data.category === 'energia-solar' ? 'Guía solar' : a.data.category === 'instalaciones' ? 'Guía de instalaciones' : 'Guía de fallas',
     claves: sinonimos[a.slug.split('/').pop() ?? ''] ?? '',
   })),
+  { titulo: 'Servicios eléctricos: cotiza tu visita', descripcion: 'Fallas, tableros, recableado, luces, cargadores, TE1 y mantención.', url: '/servicios-electricos/', tipo: 'Servicio', claves: 'electricista contratar cotizar visita recableado luminarias enchufes precio' },
+  ...SERVICIOS.map((s) => ({ titulo: s.h1, descripcion: s.desc, url: `/servicios-electricos/${s.slug}/`, tipo: 'Servicio', claves: CLAVES_SERVICIO[s.slug] ?? '' })),
   { titulo: '¿Qué te pasa? Diagnóstico guiado de fallas', descripcion: 'Toca tu síntoma, responde dos o tres preguntas y recibe la causa probable, el peligro y qué hacer sin abrir el tablero.', url: '/diagnostico/', tipo: 'Diagnóstico', claves: 'diagnostico que te pasa falla problema salta diferencial automatico enchufe calienta huele luces suben bajan motor zumba no arranca sin luz parte casa corte total toda casa distribuidora cosquilleo tocar ayuda emergencia' },
   { titulo: 'Precio del kWh por comuna y distribuidora', descripcion: 'Cuánto cuesta el kWh BT1 en tu comuna (Enel, Saesa, Frontel verificados; CGE y Chilquinta sin cifra) y calculadora de boleta según tus kWh.', url: '/precio-kwh-por-comuna/', tipo: 'Precio kWh', claves: 'precio kwh comuna distribuidora enel saesa frontel cge chilquinta cuanto cuesta luz boleta cuenta calcular consumo pesos santiago puerto montt temuco' },
   { titulo: 'Lector de boleta de luz por foto', descripcion: 'Sube una foto de tu boleta: se lee en tu teléfono, detecta tus kWh y tu total, y explica cada cargo y si te conviene solar.', url: '/lector-boleta/', tipo: 'Lector boleta', claves: 'lector boleta foto subir escanear leer cuenta luz kwh total pagar cargos entender explicame mi boleta ocr' },

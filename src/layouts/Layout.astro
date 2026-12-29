@@ -25,6 +25,8 @@
 // con 10 guías interactivas el lector llega por síntoma, no por sección. aria-current="page" solo en
 // la página exacta; la sección activa se marca solo visualmente.
 // Footer en 3 bloques: navegación, canal y recursos, disclaimer.
+import Escena from '../components/Escena.astro';
+import { SERVICIOS } from '../data/servicios';
 import '../styles/global.css';
 import '../styles/marca.css';
 import '../styles/escenas.css';
@@ -85,7 +87,13 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         <summary><span aria-hidden="true">☰</span> Menú</summary>
       </details>
       <nav aria-label="Principal">
-        <a href="/servicios-electricos/">Servicios eléctricos</a>
+        <details class="nav-grupo" name="menu-principal">
+          <summary class={ruta.startsWith('/servicios-electricos') ? 'activo' : undefined}>Servicios <Fragment set:html={chevron} /></summary>
+          <div class="menu">
+              {SERVICIOS.map((s) => <a href={`/servicios-electricos/${s.slug}/`} {...actual(`/servicios-electricos/${s.slug}/`)}><Escena tema={s.escena} /><span><strong>{s.corto}</strong><small>{s.menu}</small></span></a>)}
+              <a href="/servicios-electricos/"><Escena tema="recableado" /><span><strong>Todos los servicios</strong><small>También recableado, luces y enchufes</small></span></a>
+          </div>
+        </details>
         <!-- Auditoría completa 22 dic 2026: tres desplegables por tarea
              (Guías / Calculadoras / Tu boleta) para que diagnóstico,
              precio kWh y lector de boleta no vivan solo en la home.
@@ -139,6 +147,7 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
           <ul>
             <li><a href="/">Inicio</a></li>
             <li><a href="/servicios-electricos/">Servicios eléctricos</a></li>
+            {SERVICIOS.map((s) => <li><a href={`/servicios-electricos/${s.slug}/`}>{s.corto}</a></li>)}
             <li><a href="/guias/">Todas las guías</a></li>
             <li><a href="/guias/fallas/">Fallas eléctricas</a></li>
             <li><a href="/guias/energia-solar/">Energía solar</a></li>
@@ -209,7 +218,7 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
     <!-- Barra del celular (29 dic 2026): los botones flotantes tapaban el
          contenido. En las calculadoras muestra el resultado en vivo. -->
     <div class="barra-movil">
-      <a class="bm-cotiza" href="/servicios-electricos/#cot">Cotiza tu visita</a>
+      <a class="bm-cotiza" href={/^\/servicios-electricos\/./.test(ruta) ? '#rv-res' : '/servicios-electricos/#cot'}>Cotiza tu visita</a>
       <a class="bm-resultado" href="#resultado-facil" data-barra-resultado hidden><strong></strong><small></small></a>
       <a class="bm-wa" href={`https://wa.me/56944069154?text=${encodeURIComponent(`Hola Felipe, vengo de la página «${title.replace(' | CABLE VIVO', '')}» y quiero hacerte una consulta.`)}`}>
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" /></svg>
