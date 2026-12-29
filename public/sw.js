@@ -7,12 +7,13 @@
 //   nunca se hayan visitado.
 // - Navegación: network-first; sin red sirve la copia en caché y, si la
 //   página no está cacheada, /sin-conexion/.
-// - Estáticos propios (CSS/JS/fuente/imagen): stale-while-revalidate.
+// - Estáticos con huella (_astro, fuentes): copia primero. El resto
+//   (/js/, imágenes): red primero y copia si no hay conexión.
 // - NUNCA se cachea /api/ (Sol, leads) ni peticiones que no sean GET,
 //   ni orígenes externos (CDN del lector de boleta, analytics).
 // Cachés versionadas: al activar se borran las versiones viejas.
 // Al cambiar este archivo o el contenido precacheado, subir VERSION.
-const VERSION = 'cv-pwa-v13-2026-12-29';
+const VERSION = 'cv-pwa-v14-2026-12-29';
 const CACHE_PAGINAS = VERSION + '-paginas';
 const CACHE_ESTATICOS = VERSION + '-estaticos';
 const VIGENTES = [CACHE_PAGINAS, CACHE_ESTATICOS];
@@ -120,7 +121,9 @@ self.addEventListener('fetch', (evento) => {
     evento.respondWith(
       (async () => {
         try {
-          const respuesta = await fetch(peticion);
+          // no-cache: pregunta siempre si hay versión nueva; nadie ve
+          // una página vieja teniendo conexión (29 dic 2026).
+          const respuesta = await fetch(peticion, { cache: 'no-cache' });
           if (respuesta.ok) {
             const cache = await caches.open(CACHE_PAGINAS);
             cache.put(url.pathname, respuesta.clone());
@@ -144,13 +147,18 @@ self.addEventListener('fetch', (evento) => {
       (async () => {
         const cache = await caches.open(CACHE_ESTATICOS);
         const guardado = (await cache.match(peticion)) || (await (await caches.open(CACHE_PAGINAS)).match(url.pathname));
-        const red = fetch(peticion)
-          .then((respuesta) => {
-            if (respuesta.ok) cache.put(peticion, respuesta.clone());
-            return respuesta;
-          })
-          .catch(() => guardado);
-        return guardado || red;
+        // Con huella en el nombre (_astro, fuentes) el archivo no cambia:
+        // sale de la copia. Los demás (/js/, imágenes) van a la red
+        // primero, para no mezclar una página nueva con un script viejo.
+        const conHuella = /^\/(?:_astro|fonts)\//.test(url.pathname);
+        if (guardado && conHuella) return guardado;
+        try {
+          const respuesta = await fetch(peticion);
+          if (respuesta.ok) cache.put(peticion, respuesta.clone());
+          return respuesta;
+        } catch {
+          return guardado || Response.error();
+        }
       })()
     );
   }
