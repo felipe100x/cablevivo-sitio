@@ -15,7 +15,7 @@ test('página publicada con precios verificados y calculadora', () => {
   assert.match(html, /\$256,68/); // Saesa Puerto Montt
   assert.match(html, /\$304,71/); // Frontel Temuco
   assert.match(html, /\$110,46/); // inyección Santiago exenta
-  assert.match(html, /og-precio-kwh-por-comuna\.webp/);
+  assert.match(html, /og-precio-kwh-por-comuna\.png/);
   assert.match(html, /Calcula tu boleta estimada/);
   assert.match(html, /Cargo fijo mensual \(verificado en el pliego\)/);
   assert.match(html, /\$74\.010/); // 300 kWh Santiago: 72.999 + 738 + 273

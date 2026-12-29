@@ -12,7 +12,7 @@ test('guía colores publicada con simulador y código RIC intacto', () => {
   assert.match(html, /data-simulador-colores/);
   assert.match(html, /FASE 1 · AZUL/);
   assert.match(html, /NEUTRO · BLANCO/);
-  assert.match(html, /og-colores-cables-electricos-chile\.webp/);
+  assert.match(html, /og-colores-cables-electricos-chile\.png/);
   assert.match(html, /data-checklist="colores-verificar"/);
   assert.match(html, /21 mm²/);
 });

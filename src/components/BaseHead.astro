@@ -23,7 +23,7 @@ interface Props {
   modifiedTime?: string;
 }
 const { title, description, canonical, image, noindex = false, jsonLd, keywords, ogType = 'website', publishedTime, modifiedTime } = Astro.props;
-const ogImage = image ?? new URL('/og/og-cablevivo.webp', Astro.site).href;
+const ogImage = image ?? new URL('/og/og-cablevivo.png', Astro.site).href;
 // Medición respetuosa (22 dic 2026, consenso GPT+Gemini+Muse): Cloudflare
 // Web Analytics sin cookies, ACTIVA desde el 22 dic 2026 con token
 // de la cuenta (PUBLIC_CF_ANALYTICS_TOKEN en Cloudflare Pages), declarada
@@ -76,7 +76,10 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 <meta property="og:url" content={canonical} />
 {ogType === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
 {ogType === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+<!-- PNG y no WebP (29 dic 2026): LinkedIn pide JPG, PNG o GIF. -->
 <meta property="og:image" content={ogImage} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:alt" content={title} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:site_name" content="CABLE VIVO" />

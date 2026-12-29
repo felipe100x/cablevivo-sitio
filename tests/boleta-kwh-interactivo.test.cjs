@@ -13,7 +13,7 @@ test('guía boleta publicada con simulador y matemática intacta', () => {
   assert.match(html, /\$72\.999/);
   assert.match(html, /\$243,33/);
   assert.match(html, /\$204,48/);
-  assert.match(html, /og-precio-kwh-chile-leer-boleta-luz\.webp/);
+  assert.match(html, /og-precio-kwh-chile-leer-boleta-luz\.png/);
   assert.match(html, /data-checklist="boleta-lectura"/);
 });
 

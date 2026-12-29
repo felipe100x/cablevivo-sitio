@@ -13,7 +13,7 @@ test('guía enchufe publicada con simulador y cuentas intactas', () => {
   assert.match(html, /18,2 A/);
   assert.match(html, /9,1 A/);
   assert.match(html, /41 W/);
-  assert.match(html, /og-enchufe-se-calienta\.webp/);
+  assert.match(html, /og-enchufe-se-calienta\.png/);
   assert.match(html, /data-checklist="enchufe-seguro"/);
   assert.match(html, /132/);
 });

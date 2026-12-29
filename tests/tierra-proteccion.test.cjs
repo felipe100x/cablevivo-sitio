@@ -11,7 +11,7 @@ test('guía tierra publicada con simulador y valores RIC intactos', () => {
   assert.match(html, /data-simulador-tierra/);
   assert.match(html, /20 Ω/);
   assert.match(html, /R = VS \/ I0/);
-  assert.match(html, /og-tierra-de-proteccion-puesta-a-tierra\.webp/);
+  assert.match(html, /og-tierra-de-proteccion-puesta-a-tierra\.png/);
   assert.match(html, /data-checklist="tierra-casa"/);
 });
 

@@ -36,3 +36,15 @@ test('X6: hay espacio para la foto de Felipe y para tres trabajos', () => {
   const s = leer('dist/servicios-electricos/index.html');
   for (const n of ['felipe', 'trabajo-1', 'trabajo-2', 'trabajo-3']) assert.ok(s.includes(`data-foto="${n}"`) || s.includes(`/fotos/${n}.`), n);
 });
+test('X7: vista previa al compartir — las cuatro etiquetas y una imagen PNG que existe, en cada página del sitemap', () => {
+  const urls = [...leer('dist/sitemap-0.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+  assert.ok(urls.length >= 35);
+  for (const u of urls) {
+    const h = leer('dist' + new URL(u).pathname + 'index.html');
+    const og = Object.fromEntries([...h.matchAll(/<meta property="(og:\w+)" content="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+    for (const k of ['og:title', 'og:description', 'og:image', 'og:url']) assert.ok(og[k], `${u} sin ${k}`);
+    assert.equal(og['og:url'], u);
+    assert.match(og['og:image'], /^https:\/\/cablevivo\.cl\/.+\.(png|jpg)$/, u);
+    assert.ok(fs.existsSync(path.join(raiz, 'dist', new URL(og['og:image']).pathname)), og['og:image']);
+  }
+});

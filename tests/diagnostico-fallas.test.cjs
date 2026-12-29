@@ -16,7 +16,7 @@ test('diagnóstico publicado con los 7 síntomas y seguridad primero', () => {
   assert.match(html, /Bomberos al 132/);
   assert.match(html, /Nunca abras el tablero/);
   assert.match(html, /olor a quemado: corta ese circuito/);
-  assert.match(html, /og-diagnostico\.webp/);
+  assert.match(html, /og-diagnostico\.png/);
   assert.match(html, /Causa probable/);
   assert.match(html, /Nivel de peligro/);
   assert.match(html, /Qué NO hacer/);

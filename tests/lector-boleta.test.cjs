@@ -16,7 +16,7 @@ test('página publicada con privacidad visible y referencia verificada', () => {
   assert.match(html, /\$243,33/); // Enel BT1 Santiago dic 2026 con IVA
   assert.match(html, /\$738/); // cargo fijo Enel
   assert.match(html, /\$110,46/); // inyección Santiago exenta
-  assert.match(html, /og-lector-boleta\.webp/);
+  assert.match(html, /og-lector-boleta\.png/);
   assert.match(html, /accept="image\/\*"/);
 });
 

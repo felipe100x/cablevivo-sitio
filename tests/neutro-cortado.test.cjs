@@ -12,7 +12,7 @@ test('guía neutro cortado publicada con simulador y cuentas intactas', () => {
   assert.match(html, /data-simulador-neutro/);
   assert.match(html, /345 V/);
   assert.match(html, /190 V/);
-  assert.match(html, /og-neutro-cortado-voltaje-sube-baja\.webp/);
+  assert.match(html, /og-neutro-cortado-voltaje-sube-baja\.png/);
   assert.match(html, /data-checklist="neutro-seguro"/);
   assert.match(html, /132/);
 });

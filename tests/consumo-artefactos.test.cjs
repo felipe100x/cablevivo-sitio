@@ -11,7 +11,7 @@ test('guía consumo publicada con simulador y cuenta intacta', () => {
   assert.match(html, /data-simulador-consumo/);
   assert.match(html, /\$58\.399/);
   assert.match(html, /\$2\.920/);
-  assert.match(html, /og-cuanto-consume-hervidor-estufa-artefactos\.webp/);
+  assert.match(html, /og-cuanto-consume-hervidor-estufa-artefactos\.png/);
   assert.match(html, /data-checklist="consumo-casa"/);
 });
 
