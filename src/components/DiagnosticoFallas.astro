@@ -10,6 +10,8 @@
    quemado = cortar el circuito; nunca abrir el tablero, solo mover
    palancas. Sin JS, la página lista los síntomas con enlace a cada
    guía (respaldo en src/pages/diagnostico/index.astro). */
+import Escena from './Escena.astro';
+const DIBUJO: Record<string, string> = { diferencial: 'diferencial', automatico: 'automatico', enchufe: 'enchufe', luces: 'neutro', motor: 'bomba', 'sin-luz': 'falla', cosquilleo: 'cosquilleo', 'corte-total': 'todo' };
 const sintomas = [
   {
     id: 'diferencial',
@@ -550,6 +552,7 @@ const sintomas = [
   <div class="dg-sintomas" role="group" aria-label="Síntoma">
     {sintomas.map((s) => (
       <button type="button" data-dg-sintoma={s.id} aria-pressed="false">
+        <Escena tema={DIBUJO[s.id]} />
         <strong>{s.boton}</strong>
         <small>{s.resumen}</small>
       </button>
@@ -732,7 +735,7 @@ const sintomas = [
   .dg-sintomas button.activa strong, .dg-sintomas button[aria-pressed='true'] strong { color: #D4A017; }
   .dg-sintomas button.activa small, .dg-sintomas button[aria-pressed='true'] small { color: #F5F1E8; }
   .dg-compartir { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .9rem 0 0; }
-  .dg-compartir-btn { display: inline-grid; place-items: center; min-height: 48px; padding: .6rem .9rem; border: 2px solid #0B1F3A; border-radius: 8px; background: #0B1F3A; color: #D4A017; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+  .dg-compartir-btn { display: inline-grid; place-items: center; min-height: 48px; padding: .6rem .9rem; border: 2px solid #0B1F3A; border-radius: 8px; background: #0B1F3A; color: #F5F1E8; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
   .dg-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
   :global(.dg-opciones button) { flex: 1 1 12rem; padding: .8rem; border: 2px solid #0B1F3A; border-radius: 8px; background: #f5f1e8; font-weight: 700; cursor: pointer; min-height: 52px; font: inherit; color: #0B1F3A; }
   :global(.dg-opciones button:hover) { background: rgba(212, 160, 23, .25); }
@@ -744,7 +747,7 @@ const sintomas = [
   :global(.dg-nivel-bajo) { border-color: #166534; background: #FBF9F4; }
   :global(.dg-resultado-titulo) { margin: 0; font-size: .85rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #20385A; }
   :global(.dg-causa) { font-size: 1.05rem; color: #0B1F3A; margin: .4rem 0; }
-  :global(.dg-peligro) { display: inline-block; padding: .35rem .8rem; border-radius: 4px; background: #0B1F3A; color: #D4A017; margin: .3rem 0 .6rem; }
+  :global(.dg-peligro) { display: inline-block; padding: .35rem .8rem; border-radius: 4px; background: #0B1F3A; color: #F5F1E8; margin: .3rem 0 .6rem; }
   :global(.dg-resultado h3) { margin: .9rem 0 .35rem; color: #0B1F3A; }
   :global(.dg-lista) { margin: 0; padding-left: 1.3rem; }
   :global(.dg-lista li) { margin: .3rem 0; }

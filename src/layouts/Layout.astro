@@ -28,6 +28,7 @@
 import '../styles/global.css';
 import '../styles/marca.css';
 import '../styles/escenas.css';
+import '../styles/facil.css';
 import BaseHead from '../components/BaseHead.astro';
 import ChatSol from '../components/ChatSol.astro';
 import Dibujo from '../components/Dibujo.astro';
@@ -119,6 +120,7 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
         </details>
         <a href="/sobre/" {...actual('/sobre/')}>Sobre</a>
         <a href="/herramientas-que-recomiendo/" {...actual('/herramientas-que-recomiendo/')} class="nav-solo-movil">Herramientas que recomiendo</a>
+        {!sinSol && <button type="button" class="nav-sol" data-abrir-sol>Pregúntale a Sol, el asistente</button>}
       </nav>
       <Buscador />
       <a class="cabecera-cta" href="/servicios-electricos/#cot">Cotiza tu visita</a>
@@ -203,6 +205,45 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" /><path d="M8.500 11h7M8.500 14h4.500" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" /></svg>
       <span>WhatsApp</span>
     </a>
+    <!-- Barra del celular (29 dic 2026): los botones flotantes tapaban el
+         contenido. En las calculadoras muestra el resultado en vivo. -->
+    <div class="barra-movil">
+      <a class="bm-cotiza" href="/servicios-electricos/#cot">Cotiza tu visita</a>
+      <a class="bm-resultado" href="#resultado-facil" data-barra-resultado hidden><strong></strong><small></small></a>
+      <a class="bm-wa" href={`https://wa.me/56944069154?text=${encodeURIComponent(`Hola Felipe, vengo de la página «${title.replace(' | CABLE VIVO', '')}» y quiero hacerte una consulta.`)}`}>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" /></svg>
+        <span>WhatsApp</span>
+      </a>
+    </div>
+    <script>
+      document.querySelector('[data-abrir-sol]')?.addEventListener('click', () => {
+        const sol = document.getElementById('sol-chat'); const menu = document.querySelector('.nav-menu');
+        if (menu) menu.removeAttribute('open');
+        if (sol) sol.setAttribute('open', '');
+      });
+      // Relleno de los deslizadores (Chrome y Safari no lo dibujan solos).
+      const rangos = [...document.querySelectorAll('input[type="range"]')];
+      if (rangos.length) {
+        let pedido = 0;
+        const llenar = () => { pedido = 0; rangos.forEach((r) => r.style.setProperty('--p', `${((r.valueAsNumber - (Number(r.min) || 0)) / ((Number(r.max) || 100) - (Number(r.min) || 0))) * 100}%`)); };
+        ['input', 'change', 'click'].forEach((ev) => document.addEventListener(ev, () => { if (!pedido) pedido = requestAnimationFrame(llenar); }, { passive: true }));
+        llenar();
+      }
+      // En pantallas táctiles no hay mouse que pase por encima: los
+      // dibujos muestran su falla de a uno, solo mientras se ven.
+      if (window.matchMedia('(hover: none)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        document.querySelectorAll('.tablero-inicio ul, .dg-sintomas, .rg-opciones').forEach((lista) => {
+          const fichas = [...lista.querySelectorAll('a, button')].filter((f) => f.querySelector('.escena'));
+          let i = -1; let reloj = 0;
+          const sigue = () => { fichas[i]?.classList.remove('viva'); i = (i + 1) % fichas.length; fichas[i].classList.add('viva'); };
+          new IntersectionObserver((es) => {
+            clearInterval(reloj);
+            if (es[es.length - 1].isIntersecting && fichas.length) reloj = window.setInterval(sigue, 2600);
+            else { fichas[i]?.classList.remove('viva'); }
+          }, { threshold: 0.3 }).observe(lista);
+        });
+      }
+    </script>
     <button type="button" class="volver-arriba" id="volver-arriba" aria-label="Volver arriba">↑ Arriba</button>
     <script>
       // Volver arriba (frente 1, P3-4, 8 dic 2026): aparece al bajar

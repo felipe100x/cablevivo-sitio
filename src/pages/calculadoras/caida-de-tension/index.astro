@@ -12,6 +12,7 @@
 // el método (solo «Lee primero» → «La explicación completa», porque la
 // intro ya no va primera).
 import CtaServicio from '../../../components/CtaServicio.astro';
+import CalcFacil from '../../../components/CalcFacil.astro';
 import Layout from '../../../layouts/Layout.astro';
 import CalculadoraCaidaTension from '../../../components/CalculadoraCaidaTension.astro';
 import CtaPlantilla from '../../../components/CtaPlantilla.astro';
@@ -78,18 +79,22 @@ const jsonLd = JSON.stringify({
   image={new URL('/og/og-calculadora-caida-de-tension.webp', Astro.site).href}
   jsonLd={jsonLd}
 >
+  <CalcFacil tipo="caida">
   <nav class="breadcrumbs" aria-label="Migas de pan">
     <a href="/">Inicio</a> › <a href="/calculadoras/">Calculadoras</a> › Calculadora de caída de tensión
   </nav>
-
   <h1>Calcula la caída de tensión en 30 segundos</h1>
-
-  <!-- Sello clase A (corrección 8 dic 2026): la propuesta P1-5 pedía el
-       sello en home Y calculadoras; estaba solo en la home. Misma
-       pastilla que el hero (clase .hero-sello). -->
+  <p class="cf-bajada">Mientras más largo y delgado es el cable, menos fuerza le llega a tu equipo. Responde tres preguntas y mira cuánto le llega.</p>
   <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
+  </CalcFacil>
 
+  <!-- Cálculo completo (29 dic 2026): el de siempre, plegado. calc-facil.js
+       lo abre con los mismos datos, y también si el enlace trae valores. -->
+  <details class="modo-tecnico" id="calculo-completo">
+    <summary><span><strong>Cálculo completo, con todos los datos</strong><small>Para técnicos: 380 volts, aluminio, partida del motor, norma e impresión en PDF.</small></span></summary>
   <CalculadoraCaidaTension comoHref="#metodo" panelLateral />
+  </details>
+
 
   <CtaPlantilla origen="caida" />
 

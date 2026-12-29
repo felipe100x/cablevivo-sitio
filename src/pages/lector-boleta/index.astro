@@ -60,9 +60,12 @@ const jsonLd = JSON.stringify({
   keywords={['lector de boleta de luz', 'subir foto boleta luz', 'entender mi boleta de luz', 'cuánto pago por kWh en mi boleta', 'explicar cargos boleta electricidad Chile']}
   jsonLd={jsonLd}
 >
+  <div class="banda">
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Energía solar', href: '/guias/energia-solar/' }, { name: 'Lector de boleta por foto' }]} />
   <h1>Lector de boleta de luz por foto</h1>
   <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
+  </div>
+
   <p class="respuesta-corta"><strong>Respuesta corta:</strong> sube la foto de tu boleta y te decimos tus kWh, tu precio efectivo por kWh y de qué está hecho tu total, con la referencia verificada de Enel Santiago diciembre de 2026: <strong>$243,33 por kWh con IVA</strong> y <strong>cargo fijo de $738</strong>. La foto se lee en tu teléfono y <strong>nunca sale de ahí</strong>.</p>
 
   <LectorBoleta />

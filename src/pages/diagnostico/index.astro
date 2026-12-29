@@ -65,14 +65,14 @@ const jsonLd = JSON.stringify({
   keywords={['diagnóstico fallas eléctricas', 'salta el diferencial', 'salta el automático', 'enchufe se calienta', 'sin luz en parte de la casa', 'corte de luz en toda la casa', 'sin luz distribuidora', 'cosquilleo lavadora', 'luces suben y bajan']}
   jsonLd={jsonLd}
 >
+  <div class="banda banda--con-herramienta">
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Fallas', href: '/guias/fallas/' }, { name: 'Diagnóstico guiado' }]} />
   <h1>¿Qué te pasa? Diagnóstico guiado de fallas eléctricas</h1>
   <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
   <p>
-    Toca tu síntoma, responde dos o tres preguntas y recibe la causa
-    probable, el nivel de peligro, qué hacer ahora, qué no hacer y la
-    guía completa para tu caso. Todo sin abrir el tablero y sin registro:
-    en el tablero solo se miran y se mueven las palancas.
+    Toca lo que te pasa, responde dos o tres preguntas y te decimos la
+    causa probable, si es peligroso y qué hacer ahora. Sin abrir el
+    tablero y sin registro.
   </p>
 
   <div class="aviso aviso-fuerte" role="alert">
@@ -84,6 +84,8 @@ const jsonLd = JSON.stringify({
   </div>
 
   <DiagnosticoFallas />
+  </div>
+
 
   <ConfianzaHeroe pagina="diagnostico" ruta="/diagnostico/" textoCompartir="Diagnóstico guiado de fallas eléctricas: toca tu síntoma y recibe la causa probable y qué hacer sin abrir el tablero." revisado="25 de diciembre de 2026" fuentes="guías de fallas de este sitio verificadas contra la normativa RIC y la práctica de terreno; sin cifras nuevas en esta página." limites="entrega una causa probable según tus respuestas, no un diagnóstico confirmado: eso se hace midiendo en terreno. No reemplaza a un instalador autorizado SEC." />
 

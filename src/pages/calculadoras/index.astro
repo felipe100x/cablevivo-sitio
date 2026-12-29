@@ -45,54 +45,47 @@ const jsonLd = JSON.stringify({
 });
 ---
 <Layout title="Calculadoras gratis de electricidad y solar | CABLE VIVO" description="Calculadoras gratis y sin registro: caída de tensión, sección de cable según norma RIC y paneles solares para tu casa, con la fórmula, los supuestos y el veredicto." canonical={url} jsonLd={jsonLd}>
+  <div class="banda banda--con-herramienta">
   <Migas items={[{ name: 'Calculadoras' }]} />
   <h1>Calculadoras gratis de electricidad y solar</h1>
+  <p class="cf-bajada">Tres preguntas con dibujos y una respuesta clara. No necesitas saber de electricidad.</p>
   <RutaGuiadaCalculadoras />
+  </div>
+
+  <h2>Entra directo a una calculadora</h2>
   <div class="tarjetas">
     <div>
       <TarjetaContenido
         href="/calculadoras/caida-de-tension/"
         titulo="Calculadora de caída de tensión"
-        descripcion="Cuánta tensión se pierde en un cable según su largo y sección, y si esa pérdida es aceptable."
+        descripcion="Si tu cable es muy largo o muy delgado, a tu equipo le llega poca fuerza. Mira cuánto le llega y qué cable ponerle."
         icono="calculadora"
         meta="Ejemplo: bomba a 80 m"
       />
-      <p>
-        <strong>Te conviene tener a mano:</strong> la placa de la bomba
-        (la corriente de marcha y, si aparece, la de arranque), el largo del
-        cable y su sección, si la conoces.
-      </p>
     </div>
     <div>
       <TarjetaContenido
         href="/calculadoras/seccion-de-cable/"
         titulo="Calculadora de sección de cable"
-        descripcion="Qué cable comprar según corriente, largo e instalación, con la tabla RIC N°04 de la SEC."
+        descripcion="Qué cable comprar según lo que vas a conectar y a cuántos metros, con la tabla RIC N°04 de la SEC."
         icono="calculadora"
         meta="Ejemplo: enchufes de 16 A → 2,5 mm²"
       />
-      <p>
-        <strong>Te conviene tener a mano:</strong> la corriente que consume
-        (placa del equipo o automático del circuito), el largo aproximado y
-        si el cable va embutido o a la vista.
-      </p>
     </div>
     <div>
       <TarjetaContenido
         href="/calculadoras/cuantos-paneles-solares/"
         titulo="Calculadora solar: ¿cuántos paneles necesito?"
-        descripcion="Cuántos paneles solares necesita una casa según su consumo mensual, la potencia del panel y las horas sol pico de su comuna."
+        descripcion="Con lo que gastas al mes y tu ciudad, cuántos paneles necesitas y cuánto techo ocupan."
         icono="calculadora"
         meta="Ejemplo: casa de 300 kWh/mes"
       />
-      <p>
-        <strong>Te conviene tener a mano:</strong> tus boletas de luz (el
-        consumo en kWh de varios meses), tu comuna y las medidas aproximadas
-        del techo.
-      </p>
     </div>
   </div>
-  <OhmAwg />
+  <details class="modo-tecnico" id="para-tecnicos">
+    <summary><span><strong>Para técnicos: ley de Ohm y calibre AWG</strong><small>Dos cuentas rápidas con volts, amperes, ohms y cables en medida americana.</small></span></summary>
+    <OhmAwg />
+  </details>
 
   <CtaServicio />
 </Layout>

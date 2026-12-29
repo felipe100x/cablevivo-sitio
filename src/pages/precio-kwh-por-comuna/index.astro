@@ -60,10 +60,21 @@ const jsonLd = JSON.stringify({
   keywords={['precio kWh por comuna', 'cuánto cuesta el kWh en mi comuna', 'tarifa BT1 Enel Saesa Frontel', 'precio luz Chile diciembre 2026', 'calcular boleta de luz kWh']}
   jsonLd={jsonLd}
 >
+  <div class="banda">
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Energía solar', href: '/guias/energia-solar/' }, { name: 'Precio del kWh por comuna' }]} />
   <h1>Precio del kWh por comuna y distribuidora</h1>
   <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
+  </div>
+
   <p class="respuesta-corta"><strong>Respuesta corta:</strong> no hay un precio único. Con los pliegos de diciembre de 2026 verificados hoy, el kWh BT1 con IVA vale <strong>$243,33 en Santiago (Enel)</strong>, <strong>$256,68 en Puerto Montt (Saesa)</strong> y <strong>$304,71 en Temuco sector Frontel</strong>. Toca tu comuna y calcula tu boleta con tus kWh.</p>
+  <p>
+    Ojo: una misma comuna puede tener más de una distribuidora según el
+    sector. La que manda es la que sale en tu boleta.
+  </p>
+
+  <PrecioKwhComuna />
+  <details class="de-donde">
+  <summary>¿De dónde salen estos precios?</summary>
   <p>
     Cada cifra de esta página salió hoy de un pliego tarifario oficial
     vigente desde el 1 de diciembre de 2026, con el mismo método en
@@ -74,12 +85,8 @@ const jsonLd = JSON.stringify({
     <strong>sin cifra</strong> y te enseñamos a sacar tu precio de tu
     boleta: aquí no se inventan números.
   </p>
-  <p>
-    Ojo: una misma comuna puede tener más de una distribuidora según el
-    sector. La que manda es la que sale en tu boleta.
-  </p>
 
-  <PrecioKwhComuna />
+  </details>
 
   <ConfianzaHeroe pagina="precio-kwh" ruta="/precio-kwh-por-comuna/" textoCompartir="Precio del kWh por comuna en Chile, con pliegos verificados y calculadora de boleta." revisado="25 de diciembre de 2026" fuentes="pliegos tarifarios oficiales Enel, Saesa y Frontel vigentes desde el 1 de diciembre de 2026, verificados el 22 de diciembre de 2026. CGE y Chilquinta van sin cifra hasta leer su pliego directo: aquí no se inventan números." limites="tarifa BT1 red aérea; tu sector puede tener otra distribuidora y la boleta puede sumar otros cargos. La que manda es la distribuidora de tu boleta." />
 

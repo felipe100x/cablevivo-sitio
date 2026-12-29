@@ -1,0 +1,162 @@
+---
+/* Modo fácil de las calculadoras (29 dic 2026, Felipe: «está algo difícil
+   de entender para una persona común y corriente»). Tres preguntas con
+   dibujos y una respuesta en español normal. El cálculo es el mismo de
+   siempre: public/js/seccion-cable.js (RIC N°04) y calculadora-solar.js.
+   El cálculo completo queda debajo, plegado, para quien lo necesite.
+   Sin JS se ve el ejemplo ya resuelto. */
+import { EQUIPOS } from '../lib/equipos';
+interface Props { tipo: 'caida' | 'seccion' | 'solar' }
+const { tipo } = Astro.props;
+// Watts de ejemplo, ajustables: el dato exacto está en la placa.
+const equipos = [
+  ['luces', 'Luces', 440], ['enchufes', 'Enchufes', 3520], ['cocina', 'Cocina u horno', 6600],
+  ['termo', 'Termo eléctrico', 2200], ['lavadora', 'Lavadora o secadora', 2420], ['aire', 'Aire acondicionado', 1540],
+  ['bomba', 'Bomba de agua', 2200], ['cargador', 'Cargador de auto', 7040], ['otro', 'Otra cosa', 1100],
+] as const;
+const cables = [1.5, 2.5, 4, 6, 10, 16];
+const casas = [
+  ['150', 'Departamento', 'Una o dos personas'], ['200', 'Casa chica', 'Dos o tres personas'],
+  ['300', 'Casa familiar', 'Cuatro personas'], ['500', 'Casa grande', 'Con aire o piscina'],
+] as const;
+const parte = tipo === 'caida' ? 'bomba' : 'enchufes';
+const watts = tipo === 'caida' ? 2200 : 3520;
+const metros = tipo === 'caida' ? 80 : 20;
+const num = (n: number) => String(n).replace('.', ',');
+---
+<section class="cf" data-calc-facil={tipo}>
+  <div class="cf-cabeza"><slot /></div>
+  <svg width="0" height="0" class="cf-simbolos" aria-hidden="true" focusable="false">
+    {Object.entries(EQUIPOS).map(([id, d]) => <symbol id={`eq-${id}`} viewBox="0 0 120 84" set:html={d} />)}
+  </svg>
+  <div class="cf-caja">
+    <form class="cf-preguntas" data-cf-form>
+      {tipo !== 'solar' && (
+        <>
+          <fieldset>
+            <legend><span>1</span> ¿Qué quieres conectar?</legend>
+            <div class="cf-fichas cf-fichas--tres">
+              {equipos.map(([id, nombre, w]) => (
+                <label class="ficha"><input type="radio" name="equipo" value={id} data-watts={w} data-nombre={nombre} checked={id === parte} /><svg viewBox="0 0 120 84" aria-hidden="true"><use href={`#eq-${id}`} /></svg><b>{nombre}</b></label>
+              ))}
+            </div>
+            <div class="cf-dial">
+              <label for="cf-watts">Consumo <output data-cf-watts>{watts.toLocaleString('es-CL')} watts</output></label>
+              <div class="cf-fila"><button type="button" data-cf-paso="cf-watts:-110" aria-label="Menos watts">−</button><input id="cf-watts" name="watts" type="range" min="110" max="8800" step="110" value={watts} /><button type="button" data-cf-paso="cf-watts:110" aria-label="Más watts">+</button></div>
+              <p>Es un valor típico. El exacto sale en la etiqueta del equipo, con una W.</p>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend><span>2</span> ¿A cuántos metros está del tablero?</legend>
+            <div class="cf-dial">
+              <label for="cf-metros">Recorrido del cable <output data-cf-metros>{metros} metros</output></label>
+              <div class="cf-fila"><button type="button" data-cf-paso="cf-metros:-1" aria-label="Un metro menos">−</button><input id="cf-metros" name="metros" type="range" min="2" max="150" step="1" value={metros} /><button type="button" data-cf-paso="cf-metros:1" aria-label="Un metro más">+</button></div>
+              <p>Cuenta las vueltas y subidas del cable, no la línea recta.</p>
+            </div>
+          </fieldset>
+        </>
+      )}
+      {tipo === 'caida' && (
+        <fieldset>
+          <legend><span>3</span> ¿Qué cable tienes puesto?</legend>
+          <div class="cf-fichas cf-fichas--cable">
+            {cables.map((s) => (
+              <label class="ficha"><input type="radio" name="cable" value={s} checked={s === 2.5} /><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M0 0h120v84H0z" fill="#e6f0e0" /><circle cx="60" cy="42" r={9 + Math.sqrt(s) * 6.2} fill="#d8362a" /><circle cx="60" cy="42" r={2 + Math.sqrt(s) * 5.6} fill="#e59a4e" /></svg><b>{num(s)} mm²</b></label>
+            ))}
+            <label class="ficha ficha--ancha"><input type="radio" name="cable" value="0" /><b>No sé cuál tengo</b></label>
+          </div>
+          <p class="cf-nota">El número viene impreso a lo largo del cable, por fuera.</p>
+        </fieldset>
+      )}
+      {tipo === 'seccion' && (
+        <fieldset>
+          <legend><span>3</span> ¿Por dónde va a pasar el cable?</legend>
+          <div class="cf-fichas cf-fichas--tres">
+            {([['a1', 'muro', 'Dentro del muro'], ['b1', 'tubo', 'En un tubo a la vista'], ['e', 'libre', 'Suelto al aire']] as const).map(([v, d, n], i) => (
+              <label class="ficha"><input type="radio" name="metodo" value={v} checked={i === 0} /><svg viewBox="0 0 120 84" aria-hidden="true"><use href={`#eq-${d}`} /></svg><b>{n}</b></label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      {tipo === 'solar' && (
+        <>
+          <fieldset>
+            <legend><span>1</span> ¿Cuánta luz gastas al mes?</legend>
+            <div class="cf-fichas cf-fichas--dos">
+              {casas.map(([kwh, n, d], i) => (
+                <label class="ficha"><input type="radio" name="casa" value={kwh} checked={i === 2} /><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M0 0h120v84H0z" fill="#cfeafa" /><path d="M0 72h120v12H0z" fill="#7dba55" />
+                  {i === 0 && <g><path d="M38 10h44v64H38z" fill="#fff1d6" /><path d="M46 18h10v9H46zM64 18h10v9H64zM46 34h10v9H46zM64 50h10v9H64zM46 50h10v9H46z" fill="#8fb4c9" /><path d="M64 34h10v9H64z" fill="#ffd34d" /><path d="M36 7h48v5H36z" fill="#cf6b3c" /></g>}
+                  {i === 1 && <g><path d="M42 46h36v28H42z" fill="#fff1d6" /><path d="M36 48l24-20 24 20z" fill="#cf6b3c" /><path d="M55 56h10v18H55z" fill="#a8602f" /></g>}
+                  {i === 2 && <g><path d="M30 40h60v34H30z" fill="#fff1d6" /><path d="M22 42l38-28 38 28z" fill="#cf6b3c" /><path d="M54 52h13v22H54z" fill="#a8602f" /><path d="M36 48h12v11H36zM73 48h12v11H73z" fill="#ffd34d" /></g>}
+                  {i === 3 && <g><path d="M12 44h52v30H12z" fill="#fff1d6" /><path d="M56 26h50v48H56z" fill="#fff" /><path d="M6 46l32-22 26 18v4zM50 28l31-18 31 18z" fill="#cf6b3c" /><path d="M20 52h12v10H20zM64 34h12v10H64zM86 34h12v10H86zM64 54h12v10H64z" fill="#ffd34d" /><path d="M40 52h12v22H40z" fill="#a8602f" /><path d="M84 70h34v8H84z" fill="#2f8fd8" /></g>}
+                </svg><b>{n}<small>{d}</small></b></label>
+              ))}
+            </div>
+            <div class="cf-dial">
+              <label for="cf-kwh">Consumo del mes <output data-cf-kwh>300 kWh</output></label>
+              <div class="cf-fila"><button type="button" data-cf-paso="cf-kwh:-10" aria-label="Menos consumo">−</button><input id="cf-kwh" name="kwh" type="range" min="50" max="1000" step="10" value="300" /><button type="button" data-cf-paso="cf-kwh:10" aria-label="Más consumo">+</button></div>
+              <p>Serían <strong data-cf-pesos>unos $73.700</strong> al mes con la tarifa de Enel en Santiago, diciembre de 2026. En tu boleta busca el número con <strong>kWh</strong>, o <a href="/lector-boleta/">léela con una foto</a>.</p>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend><span>2</span> ¿Qué ciudad te queda más cerca?</legend>
+            <div class="cf-pildoras">
+              {([['arica', 'Arica', 6.52], ['calama', 'Calama', 7.91], ['antofagasta', 'Antofagasta', 6.2], ['santiago', 'Santiago', 5.73], ['concepcion', 'Concepción', 4], ['puertomontt', 'Puerto Montt', 3.2]] as const).map(([v, n, h]) => (
+                <label class="ficha ficha--texto"><input type="radio" name="ciudad" value={v} data-hsp={h} data-nombre={n} checked={v === 'santiago'} /><b>{n}</b></label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend><span>3</span> ¿Cuánto quieres cubrir con sol?</legend>
+            <div class="cf-pildoras cf-pildoras--tres">
+              {([['0.5', 'La mitad'], ['0.75', 'Casi todo'], ['1', 'Todo']] as const).map(([v, n]) => (
+                <label class="ficha ficha--texto"><input type="radio" name="cubrir" value={v} data-nombre={n} checked={v === '1'} /><b>{n}</b></label>
+              ))}
+            </div>
+          </fieldset>
+        </>
+      )}
+    </form>
+
+    <div class="cf-respuesta" id="resultado-facil" data-cf-respuesta>
+      {tipo === 'solar' ? (
+        <svg class="cf-escena" viewBox="0 0 640 400" role="img" aria-label="Casa con los paneles que necesitas en el techo">
+          <path d="M0 0h640v400H0z" fill="#cdeafa" /><circle cx="556" cy="70" r="36" fill="#ffd34d" /><g class="cf-rayos" stroke="#ffd34d" stroke-width="7" stroke-linecap="round"><path d="M556 14v-8M556 126v8M500 70h-8M612 70h8M516 30l-6-6M596 110l6 6M596 30l6-6M516 110l-6 6" /></g>
+          <path d="M0 330h640v70H0z" fill="#7dba55" /><path d="M96 214h430v136H96z" fill="#fff1d6" /><path d="M130 66h380l66 156H64z" fill="#cf6b3c" /><path d="M60 218h520v12H60z" fill="#a8502a" />
+          <path d="M288 262h62v88h-62z" fill="#a8602f" /><path d="M134 262h96v52h-96zM400 262h96v52h-96z" fill="#ffd34d" stroke="#fff" stroke-width="7" /><path d="M182 262v52M448 262v52" stroke="#fff" stroke-width="5" />
+          <g data-cf-paneles></g>
+        </svg>
+      ) : (
+        <svg class="cf-escena" data-cf-escena viewBox="0 0 640 330" role="img" aria-label="El cable va desde el tablero hasta el equipo">
+          <path d="M0 0h640v330H0z" fill="#cdeafa" /><path d="M0 262h640v68H0z" fill="#7dba55" />
+          <path d="M0 40h176v232H0z" fill="#fff1d6" /><path d="M0 0h140l66 52H0z" fill="#cf6b3c" />
+          <rect x="52" y="104" width="86" height="112" rx="7" fill="#5d6976" /><rect x="60" y="112" width="70" height="96" rx="4" fill="#fff" /><g fill="#0b1f3a"><path d="M68 124h15v34H68zM88 124h15v34H88zM108 124h15v34h-15zM68 166h15v34H68zM88 166h15v34H88zM108 166h15v34h-15z" /></g><g fill="#5fd38a"><path d="M71 128h9v12h-9zM91 128h9v12h-9zM111 128h9v12h-9zM71 170h9v12h-9zM91 170h9v12h-9zM111 170h9v12h-9z" /></g>
+          <g fill="none" stroke-linecap="round"><path class="cf-forro" data-cf-forro d="M138 190C200 190 176 292 250 292S356 292 402 292 420 190 440 190" stroke-width="12" /><path class="cf-pulso" data-cf-pulso d="M138 190C200 190 176 292 250 292S356 292 402 292 420 190 440 190" stroke-width="5" /></g>
+          <g class="cf-humo" fill="#5d5650"><circle cx="300" cy="272" r="10" /><circle cx="316" cy="268" r="8" /><circle cx="286" cy="266" r="7" /></g>
+          <use data-cf-equipo href={`#eq-${parte}`} x="432" y="86" width="196" height="137" /><rect x="432" y="86" width="196" height="137" rx="8" fill="none" stroke="#0b1f3a" stroke-width="6" />
+          <g class="cf-rotulos"><rect x="38" y="60" width="114" height="36" rx="6" /><text x="95" y="85">220 V</text><rect x="462" y="40" width="136" height="38" rx="6" data-cf-fin-caja /><text x="530" y="66" data-cf-fin>{tipo === 'caida' ? '209 V' : '215,6 V'}</text><rect x="246" y="208" width="130" height="38" rx="6" /><text x="311" y="234" data-cf-largo>{metros} m</text></g>
+        </svg>
+      )}
+      <div class="cf-veredicto" data-cf-veredicto data-nivel={tipo === 'caida' ? 'mal' : 'bien'}>
+        {tipo === 'caida' && <><p class="cf-sello" data-cf-sello>Le falta fuerza</p><p class="cf-numero"><span data-cf-antes>Llegan</span> <strong data-cf-numero>209</strong> <span data-cf-despues>de 220 volts</span></p><p data-cf-texto>El cable es muy delgado para 80 metros. La bomba puede partir lento, calentarse y durar menos.</p><p class="cf-hacer" data-cf-hacer>Cámbialo por uno de 6 mm². Así llegarían 215 volts.</p></>}
+        {tipo === 'seccion' && <><p class="cf-sello" data-cf-sello>Tu cable</p><p class="cf-numero"><span data-cf-antes>Compra de</span> <strong data-cf-numero>2,5</strong> <span data-cf-despues>mm² o más grueso</span></p><p data-cf-texto>Para enchufes la norma chilena no permite menos que esto.</p><p class="cf-hacer" data-cf-hacer>Pídelo así en la ferretería: «cable de cobre de 2,5 milímetros».</p></>}
+        {tipo === 'solar' && <><p class="cf-sello" data-cf-sello>Tu techo</p><p class="cf-numero"><span data-cf-antes>Necesitas</span> <strong data-cf-numero>5</strong> <span data-cf-despues>paneles</span></p><p data-cf-texto>Ocupan unos 13 m² de techo y producen cerca de 348 kWh al mes.</p><p class="cf-hacer" data-cf-hacer>Calculado con paneles de 550 watts, sin sombras y mirando al norte.</p></>}
+      </div>
+      {tipo === 'seccion' && (
+        <ul class="cf-escala" data-cf-escala aria-label="Qué pasa con cada cable">
+          {cables.map((s) => <li data-s={s} class={s === 2.5 ? 'este' : s < 2.5 ? 'no' : ''}><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r={5 + Math.sqrt(s) * 5.2} fill="#d8362a" /><circle cx="30" cy="30" r={1.5 + Math.sqrt(s) * 4.6} fill="#e59a4e" /></svg><b>{num(s)}</b><small>{s === 2.5 ? 'Este' : s < 2.5 ? 'Delgado' : 'Sobra'}</small></li>)}
+        </ul>
+      )}
+      <div class="cf-acciones">
+        <a class="btn-primario" data-cf-whatsapp href="https://wa.me/56944069154?text=Hola%20Felipe%2C%20us%C3%A9%20la%20calculadora%20y%20quiero%20cotizar%20una%20visita.">Cotizar por WhatsApp</a>
+        <a class="cf-tecnico" data-cf-completo href="#calculo-completo">Ver el cálculo completo</a>
+      </div>
+      <p class="cf-nota">{tipo === 'solar'
+        ? 'Es una estimación: el instalador confirma techo, sombras y conexión. Cuánto ahorras depende de la hora en que usas la luz.'
+        : 'Es una estimación para cable de cobre en 220 volts. El cable final y el automático los define un instalador autorizado. No trabajes con la luz conectada.'}</p>
+      <p class="sr-only" role="status" data-cf-aviso></p>
+    </div>
+  </div>
+</section>
+{tipo !== 'caida' ? null : <script is:inline src="/js/seccion-cable.js" defer></script>}
+<script is:inline src="/js/calc-facil.js" defer></script>

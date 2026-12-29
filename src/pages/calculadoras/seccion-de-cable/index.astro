@@ -3,6 +3,7 @@
 // Tabla RIC N°04 verificada en el pliego el 21 dic 2026: tabla 4.4
 // (70 °C, A1/B1/E), factores 4.6/4.7, mínimos 5.4. Nivel A reversible.
 import CtaServicio from '../../../components/CtaServicio.astro';
+import CalcFacil from '../../../components/CalcFacil.astro';
 import Layout from '../../../layouts/Layout.astro';
 import CalculadoraSeccionCable from '../../../components/CalculadoraSeccionCable.astro';
 import CtaPlantilla from '../../../components/CtaPlantilla.astro';
@@ -59,20 +60,28 @@ const jsonLd = JSON.stringify({
   image={new URL('/og/og-calculadora-seccion-de-cable.webp', Astro.site).href}
   jsonLd={jsonLd}
 >
+  <CalcFacil tipo="seccion">
   <nav class="breadcrumbs" aria-label="Migas de pan">
     <a href="/">Inicio</a> › <a href="/calculadoras/">Calculadoras</a> › Calculadora de sección de cable
   </nav>
-
   <h1>¿Qué sección de cable necesitas? Calcúlalo con la norma</h1>
+  <p class="cf-bajada">Un cable muy delgado se calienta. Uno muy grueso es plata de más. Responde tres preguntas y te decimos cuál comprar.</p>
   <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
+  </CalcFacil>
+
+  <!-- Cálculo completo (29 dic 2026): el de siempre, plegado. calc-facil.js
+       lo abre con los mismos datos, y también si el enlace trae valores. -->
+  <details class="modo-tecnico" id="calculo-completo">
+    <summary><span><strong>Cálculo completo, con todos los datos</strong><small>Para técnicos: amperes, tipo de circuito, temperatura y tabla de la norma.</small></span></summary>
   <p>
     Tres cosas mandan: cuánta corriente aguanta el cable sin calentarse, cuánta
     tensión se pierde en el largo, y el mínimo que exige la norma para tu
     circuito. Esta calculadora verifica las tres con la tabla del pliego
     RIC N°04 de la SEC y te dice cuál manda en tu caso.
   </p>
-
   <CalculadoraSeccionCable />
+  </details>
+
 
   <CtaPlantilla origen="seccion" />
 

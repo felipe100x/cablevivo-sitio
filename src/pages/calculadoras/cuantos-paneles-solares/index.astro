@@ -10,6 +10,7 @@
 // bajo la calculadora para que la casa entre en la primera pantalla sin
 // bajar (justo tras el H1, con solo la cabecera y el título encima).
 import CtaServicio from '../../../components/CtaServicio.astro';
+import CalcFacil from '../../../components/CalcFacil.astro';
 import Layout from '../../../layouts/Layout.astro';
 import CalculadoraSolar from '../../../components/CalculadoraSolar.astro';
 import CtaVanilla from '../../../components/CtaVanilla.astro';
@@ -68,18 +69,22 @@ const jsonLd = JSON.stringify({
   image={new URL('/og/og-calculadora-cuantos-paneles-solares.webp', Astro.site).href}
   jsonLd={jsonLd}
 >
+  <CalcFacil tipo="solar">
   <nav class="breadcrumbs" aria-label="Migas de pan">
     <a href="/">Inicio</a> › <a href="/calculadoras/">Calculadoras</a> › Calculadora solar
   </nav>
-
   <h1>Calcula cuántos paneles solares necesita tu casa</h1>
-
-  <!-- Sello clase A (corrección 8 dic 2026): la propuesta P1-5 pedía el
-       sello en home Y calculadoras; estaba solo en la home. Misma
-       pastilla que el hero (clase .hero-sello). -->
+  <p class="cf-bajada">Responde tres preguntas y mira tu techo con los paneles puestos.</p>
   <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
+  </CalcFacil>
 
+  <!-- Cálculo completo (29 dic 2026): el de siempre, plegado. calc-facil.js
+       lo abre con los mismos datos, y también si el enlace trae valores. -->
+  <details class="modo-tecnico" id="calculo-completo">
+    <summary><span><strong>Cálculo completo, con todos los datos</strong><small>Para técnicos: modelo de panel, baterías, inversor, medidas del techo y presupuesto.</small></span></summary>
   <CalculadoraSolar panelLateral />
+  </details>
+
 
   <p>
     Cuántos paneles solares necesita una casa según su consumo mensual, la

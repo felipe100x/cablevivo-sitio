@@ -119,3 +119,10 @@ sistema de contadores y el estudio de YouTube descarta el
 scroll-jacking y el movimiento decorativo. Revisit: cuando haya Search
 Console conectado + 1.000 visitas reales, se puede probar el bento en
 la home con test A/B de un elemento.
+
+- 29 dic 2026 (tarde): modo fácil en las tres calculadoras (`CalcFacil.astro`,
+  `public/js/calc-facil.js`, `facil.css`): tres preguntas con dibujos y una
+  respuesta sin jerga; el cálculo completo queda plegado (`#calculo-completo`).
+  Regla de fichas: lo que se marca lleva cuadro (varias) o círculo (una);
+  lo que lleva a otra página, flecha dorada. En celular, barra inferior en
+  vez de botones flotantes; Sol se abre desde el menú.

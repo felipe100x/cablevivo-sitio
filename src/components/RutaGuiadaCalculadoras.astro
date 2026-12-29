@@ -3,6 +3,8 @@
    deriva a la calculadora correcta según el problema, con ejemplo ya
    publicado. Sin cifras nuevas: cada ejemplo está en la calculadora o
    guía destino. Patrón reutilizado de RutaGuiadaSolar. */
+import Escena from './Escena.astro';
+const DIBUJO: Record<string, string> = { cable: 'neutro', seccion: 'recableado', paneles: 'paneles', motor: 'bomba', nose: 'boleta' };
 const rutas = [
   {
     id: 'cable',
@@ -50,7 +52,7 @@ const rutas = [
   <p class="rg-paso"><span>1</span> ¿Qué quieres calcular? Toca tu problema y sigue la ruta</p>
   <div class="rg-opciones" role="group" aria-label="Qué quieres calcular">
     {rutas.map((r, i) => (
-      <button type="button" data-rg-opcion={r.id} aria-pressed={i === 0 ? 'true' : 'false'} class={i === 0 ? 'activa' : ''}>{r.pregunta}</button>
+      <button type="button" data-rg-opcion={r.id} aria-pressed={i === 0 ? 'true' : 'false'} class={i === 0 ? 'activa' : ''}><Escena tema={DIBUJO[r.id]} /><span>{r.pregunta}</span></button>
     ))}
   </div>
   <div aria-live="polite">
@@ -92,7 +94,7 @@ const rutas = [
   @media (min-width: 720px) { .rg-opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .rg-opciones button { padding: .8rem; border: 2px solid #0B1F3A; border-radius: 8px; background: #f5f1e8; font-weight: 700; cursor: pointer; text-align: left; }
   .rg-opciones button:hover, .rg-opciones button:focus-visible { outline: 3px solid #D4A017; outline-offset: 2px; }
-  .rg-opciones button.activa { background: #0B1F3A; color: #D4A017; }
+  .rg-opciones button.activa { background: #0B1F3A; color: #F5F1E8; }
   .rg-panel { margin-top: 1rem; padding: 1rem; border-radius: 8px; background: #0B1F3A; color: #f5f1e8; }
   .rg-panel[hidden] { display: none; }
   .rg-titulo { display: block; font-size: 1.15rem; color: #D4A017; margin-bottom: .4rem; }
