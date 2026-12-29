@@ -22,5 +22,5 @@ test('caida enlace: embudo cuenta compartida', () => {
   assert.match(embudo, /#calc-copiar-enlace/);
 });
 test('caida enlace: SW v9 reemplaza cache PWA', () => {
-  assert.match(sw, /cv-pwa-v15-2026-12-29/);
+  assert.match(sw, /cv-pwa-v16-2026-12-29/);
 });

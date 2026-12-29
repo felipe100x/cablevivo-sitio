@@ -74,7 +74,7 @@
     <p data-lb-diferencia></p>
     <h3>¿De qué está hecho ese total?</h3>
     <ul>
-      <li><strong>Energía variable:</strong> tus kWh por el precio del kWh. En Santiago con Enel BT1, diciembre de 2026, son <strong>$243,33 con IVA</strong> por kWh (neto $204,48 + IVA 19&nbsp;%). Adentro van la energía, las compras de potencia, la distribución de tu barrio y el transporte.</li>
+      <li><strong>Energía variable:</strong> tus kWh por el precio del kWh. En Santiago con Enel BT1, diciembre de 2026, son <strong>$237,27 con IVA</strong> por kWh si tu consumo promedio del año anterior es de hasta 200 kWh, y <strong>$243,33</strong> si pasa de 240. Adentro van la energía, las compras de potencia, la distribución de tu barrio y el transporte.</li>
       <li><strong>Cargo fijo:</strong> se paga igual gastes mucho o poco, porque sigues conectado a la red. En Enel Santiago es <strong>$738 al mes con IVA</strong> en diciembre de 2026. Con paneles solares este cargo <em>no</em> desaparece.</li>
       <li><strong>Otros cargos según tu caso:</strong> cargo por servicio público, recargo del fondo de estabilización si pasas de 350 kWh, arriendo de medidor, prorrateos o subsidio aplicado. Por eso tu total puede no calzar exacto con la multiplicación.</li>
     </ul>
@@ -133,7 +133,7 @@
         `${origen} Consumo detectado: ${r.kwh} kWh en el mes` +
         (r.total ? ` y total a pagar de ${pesos(r.total)}.` : '. Sin total detectado: escríbelo arriba y la explicación se completa.') +
         ' Revisa que calcen con tu boleta: si el lector se equivocó en un dígito, corrígelo arriba.';
-      $('[data-lb-linea-variable]').textContent = `Energía variable de referencia: ${r.kwh} kWh × $243,33 (Enel Santiago, dic 2026)`;
+      $('[data-lb-linea-variable]').textContent = `Energía variable de referencia: ${r.kwh} kWh × ${precio2(r.precioTramo)} (Enel Santiago, dic 2026, tramo ${r.tramo}: promedio ${r.tramoTexto})`;
       $('[data-lb-variable]').textContent = pesos(r.variableEnel);
       $('[data-lb-linea-esperado]').textContent = 'Total de referencia con esa tarifa (variable + cargo fijo)';
       $('[data-lb-esperado]').textContent = pesos(r.esperadoEnel);
@@ -151,7 +151,7 @@
       const nivelTxt = r.nivel === 'bajo'
         ? 'Es un consumo bajo: el cargo fijo y los costos de instalación pesan más que el ahorro, así que solar suele convenir poco salvo que tu consumo vaya a subir (auto eléctrico, aire acondicionado, ampliación).'
         : r.nivel === 'medio'
-          ? 'Es un consumo medio: solar puede convenir si tienes techo sin sombra y gastas energía en el día, porque autoconsumir vale $243,33 y inyectar solo $110,46.'
+          ? 'Es un consumo medio: solar puede convenir si tienes techo sin sombra y gastas energía en el día, porque autoconsumir vale entre $237 y $243, e inyectar solo $110,46.'
           : 'Es un consumo alto: eres de los casos donde solar más puede convenir, sobre todo si gastas en el día. Revisa también el recargo sobre 350 kWh: bajar de ese tramo ahorra dos veces.';
       $('[data-lb-solar]').textContent =
         `${nivelTxt} Como referencia de Santiago, un panel de 550 W genera unos 69,6 kWh al mes con margen, así que cubrir ${r.kwh} kWh pediría del orden de ${r.paneles} paneles. El techo de tu ahorro es la parte variable (${pesos(r.techoAhorro)} al mes): el cargo fijo de $738 se sigue pagando. El número fino sale de la calculadora de paneles con tu comuna.`;

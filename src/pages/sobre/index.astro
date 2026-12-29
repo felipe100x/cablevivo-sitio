@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Foto from '../../components/Foto.astro';
 import Migas from '../../components/Migas.astro';
 const url = new URL('/sobre/', Astro.site).href;
 // Auditoría SEO 10 dic 2026: /sobre/ solo traía BreadcrumbList (de
@@ -19,7 +20,7 @@ const jsonLd = JSON.stringify({
       '@type': 'Person',
       '@id': 'https://cablevivo.cl/sobre/#felipe-almarcegui',
       name: 'Felipe Almarcegui',
-      jobTitle: 'Ingeniero eléctrico, instalador certificado SEC clase A',
+      jobTitle: 'Ingeniero en Electricidad y Automatización Industrial, instalador autorizado SEC clase A',
       url: new URL('/sobre/', Astro.site).href,
       sameAs: ['https://www.youtube.com/@cablevivo'],
     },
@@ -28,17 +29,17 @@ const jsonLd = JSON.stringify({
 ---
 <Layout
   title="Sobre CABLE VIVO | CABLE VIVO"
-  description="CABLE VIVO, por Felipe Almarcegui: instalador certificado SEC clase A que explica la electricidad de tu casa en simple y con fuentes, y mediciones reales."
+  description="CABLE VIVO, por Felipe Almarcegui: instalador autorizado SEC clase A que explica la electricidad de tu casa en simple y con fuentes, y mediciones reales."
   canonical={url}
   jsonLd={jsonLd}
 >
   <Migas items={[{ name: 'Sobre' }]} />
   <h1>Sobre CABLE VIVO</h1>
   <p>
-    CABLE VIVO es el canal de Felipe Almarcegui, ingeniero eléctrico:
-    electricidad y automatización explicadas en simple, con el tablero real
-    y mediciones.
+    Cable Vivo es el sitio educativo de Felipe Almarcegui, Ingeniero en Electricidad y Automatización Industrial e instalador eléctrico autorizado SEC Clase A. Los servicios eléctricos los presta Globalservices SpA, empresa de la que es socio.
   </p>
+  <p><a href="/servicios-electricos/">Ver los servicios eléctricos</a></p>
+  <Foto nombre="felipe" alt="Felipe Almarcegui en terreno" reserva="Foto de Felipe en terreno, pronto" ancho={240} proporcion="4 / 5" />
   <p>
     El canal está en YouTube:
     <a href="https://www.youtube.com/@cablevivo" target="_blank" rel="noopener noreferrer">CABLE VIVO en YouTube <svg class="icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg><span class="sr-only">(abre en pestaña nueva)</span></a>.
@@ -57,7 +58,7 @@ const jsonLd = JSON.stringify({
   </p>
   <h2>Contacto</h2>
   <p>
-    Los correos los recibe Felipe, instalador certificado clase A y autor de
+    Los correos los recibe Felipe, instalador autorizado clase A y autor de
     CABLE VIVO. Escríbele a
     <a href="mailto:contacto@cablevivo.cl">contacto@cablevivo.cl</a> o por
     WhatsApp al <a href="https://wa.me/56944069154">+56 9 4406 9154</a>.

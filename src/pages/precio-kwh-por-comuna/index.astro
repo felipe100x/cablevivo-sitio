@@ -26,7 +26,7 @@ const faq = [
   },
   {
     pregunta: '¿Cuánto vale inyectar energía con paneles?',
-    respuesta: 'Menos que comprarla. En Santiago, Enel paga la inyección a $110,46 por kWh exento de IVA en diciembre de 2026, frente a $243,33 con IVA por el kWh que consumes. La cuenta completa está en la guía de net billing.',
+    respuesta: 'Menos que comprarla. En Santiago, Enel paga la inyección a $110,46 por kWh exento de IVA en diciembre de 2026, frente a entre $237,27 y $243,33 con IVA por el kWh que consumes. La cuenta completa está en la guía de net billing.',
   },
 ];
 const jsonLd = JSON.stringify({
@@ -39,7 +39,7 @@ const jsonLd = JSON.stringify({
       url,
       inLanguage: 'es-CL',
       author: { '@id': 'https://cablevivo.cl/sobre/#felipe-almarcegui' },
-      dateModified: '2026-12-25',
+      dateModified: '2026-12-29',
     },
     {
       '@type': 'FAQPage',
@@ -63,10 +63,10 @@ const jsonLd = JSON.stringify({
   <div class="banda">
   <Migas items={[{ name: 'Guías', href: '/guias/' }, { name: 'Energía solar', href: '/guias/energia-solar/' }, { name: 'Precio del kWh por comuna' }]} />
   <h1>Precio del kWh por comuna y distribuidora</h1>
-  <p class="hero-sello">✓ Instalador certificado SEC clase A</p>
+  <p class="hero-sello">✓ Instalador autorizado SEC clase A</p>
   </div>
 
-  <p class="respuesta-corta"><strong>Respuesta corta:</strong> no hay un precio único. Con los pliegos de diciembre de 2026 verificados hoy, el kWh BT1 con IVA vale <strong>$243,33 en Santiago (Enel)</strong>, <strong>$256,68 en Puerto Montt (Saesa)</strong> y <strong>$304,71 en Temuco sector Frontel</strong>. Toca tu comuna y calcula tu boleta con tus kWh.</p>
+  <p class="respuesta-corta"><strong>Respuesta corta:</strong> no hay un precio único. Con los pliegos de diciembre de 2026 verificados hoy, el kWh BT1 con IVA vale <strong>entre $237,27 y $243,33 en Santiago (Enel)</strong>, según tu consumo, <strong>$256,68 en Puerto Montt (Saesa)</strong> y <strong>$304,71 en Temuco sector Frontel</strong>. Toca tu comuna y calcula tu boleta con tus kWh.</p>
   <p>
     Ojo: una misma comuna puede tener más de una distribuidora según el
     sector. La que manda es la que sale en tu boleta.
@@ -95,8 +95,8 @@ const jsonLd = JSON.stringify({
   <table>
     <thead><tr><th>Comuna</th><th>Distribuidora</th><th>Precio por kWh con IVA</th><th>Cargo fijo mensual con IVA</th></tr></thead>
     <tbody>
-      <tr><td>Santiago</td><td>Enel</td><td>$243,33</td><td>$738</td></tr>
-      <tr><td>Maipú</td><td>Enel</td><td>$243,33</td><td>$738</td></tr>
+      <tr><td>Santiago</td><td>Enel</td><td>$237,27 (promedio hasta 200 kWh) a $243,33 (sobre 240 kWh)</td><td>$738</td></tr>
+      <tr><td>Maipú</td><td>Enel</td><td>$237,27 (promedio hasta 200 kWh) a $243,33 (sobre 240 kWh)</td><td>$738</td></tr>
       <tr><td>Ancud</td><td>Saesa</td><td>$252,29</td><td>$1.252</td></tr>
       <tr><td>Chonchi</td><td>Saesa</td><td>$252,29</td><td>$1.252</td></tr>
       <tr><td>Alto Bío Bío</td><td>Frontel</td><td>$254,14</td><td>$1.325</td></tr>
@@ -136,10 +136,10 @@ const jsonLd = JSON.stringify({
     separada en la calculadora), ni el cargo por servicio público de
     $0,911 por kWh exento de IVA (la calculadora lo suma aparte), ni
     el recargo del fondo de estabilización que parte sobre 350 kWh al
-    mes, ni arriendo de medidor, prorrateos o intereses. En Enel se
-    usa el tramo de equidad tarifaria alto (T6): con consumo bajo, la
-    componente de distribución es menor y tu precio por kWh puede ser
-    algo menor. Con red subterránea el precio también cambia.
+    mes, ni arriendo de medidor, prorrateos o intereses. En Enel el
+    precio cambia por tramo de equidad tarifaria: $237,27 con IVA si tu
+    consumo promedio del año anterior es de hasta 200 kWh (T1) y sube de
+    a poco hasta $243,33 sobre 240 kWh (T6). Con red subterránea el precio también cambia.
   </p>
 
   <h2>Preguntas frecuentes</h2>
@@ -153,7 +153,7 @@ const jsonLd = JSON.stringify({
   <h2>Fuentes y fecha de verificación</h2>
   <p>Verificado el 22 de diciembre de 2026, con pliegos vigentes desde el 1 de diciembre de 2026:</p>
   <ul>
-    <li>Enel Distribución Chile, pliego tarifario de diciembre de 2026 (Santiago y Maipú, BT1 red aérea, tramo T6): energía $136,169 + compras de potencia $25,078 + distribución $26,012 + transmisión $17,218 = $204,48 neto por kWh; $243,33 con IVA. Cargo fijo $620,252 neto, $738,10 con IVA. Inyección Santiago $110,46 exento.</li>
+    <li>Enel Distribución Chile, pliego tarifario de diciembre de 2026 (Santiago y Maipú, BT1 red aérea, tramo T6): energía $136,169 + compras de potencia $25,078 + distribución $26,012 + transmisión $17,218 = $204,48 neto por kWh; $243,33 con IVA. Tramo T1 (promedio del año anterior hasta 200 kWh), distribución $20,925: $237,27 con IVA; leído de nuevo el 29 de diciembre de 2026. Cargo fijo $620,252 neto, $738,10 con IVA. Inyección Santiago $110,46 exento.</li>
     <li>Saesa, tarifas de suministro eléctrico regulado desde el 1 de diciembre de 2026, aviso legal del pliego: por ejemplo Puerto Montt, energía $109,639 + compras de potencia $25,952 + distribución $53,771 + transmisión $26,332 = $215,69 neto; $256,68 con IVA. Cargo fijo $1.052,399 neto, $1.252,36 con IVA.</li>
     <li>Frontel, tarifas de suministro eléctrico regulado desde el 1 de diciembre de 2026, aviso legal del pliego: por ejemplo Temuco, energía $124,153 + compras de potencia $20,125 + distribución $85,297 + transmisión $26,481 = $256,06 neto; $304,71 con IVA. Cargo fijo $1.113,737 neto, $1.325,35 con IVA.</li>
     <li>Cargo por servicio público de $0,911 por kWh exento de IVA: viene en los tres pliegos de diciembre de 2026 citados.</li>

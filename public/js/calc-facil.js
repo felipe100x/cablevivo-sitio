@@ -95,6 +95,8 @@
     $('[data-cf-whatsapp]').href = 'https://wa.me/56944069154?text=' + encodeURIComponent('Hola Felipe, usé la calculadora: ' + nombre.toLowerCase() + ' (' + n(op.watts, 0) + ' watts) a ' + op.metros + ' metros del tablero' + (op.cable ? ', con cable de ' + n(op.cable) + ' mm²' : '') + '. Me recomienda cable de ' + de + '. Quiero cotizar una visita.');
   }
 
+  // Enel Santiago por tramo de consumo (src/lib/tarifa-enel.js)
+  function precioEnel(k) { return k <= 200 ? 237.27 : k <= 210 ? 238.48 : k <= 220 ? 239.7 : k <= 230 ? 240.91 : k <= 240 ? 242.12 : 243.33; }
   function pintarSolar() {
     if (!raiz.CalculadoraSolar) return;
     var ciudad = elegido('ciudad'), cubrir = elegido('cubrir'), kwh = Number(form.kwh.value);
@@ -102,7 +104,7 @@
     var r = solar(op, raiz.CalculadoraSolar);
     ultimo = { op: op, r: r, ciudad: ciudad.value };
     poner('[data-cf-kwh]', n(kwh, 0) + ' kWh');
-    poner('[data-cf-pesos]', 'unos $' + n(Math.round((kwh * 243.33 + 738) / 100) * 100, 0));
+    poner('[data-cf-pesos]', 'unos $' + n(Math.round((kwh * precioEnel(kwh) + 738) / 100) * 100, 0));
     var p = r.paneles;
     veredicto('bien', 'Tu techo', 'Necesitas', String(p), p === 1 ? 'panel' : 'paneles', 'Ocupan unos ' + n(r.techoNecesario, 0) + ' m² de techo y producen cerca de ' + n(r.generacionMensual, 0) + ' kWh al mes.', 'Calculado con paneles de 550 watts, sin sombras y mirando al norte.');
     var g = $('[data-cf-paneles]'), cols = p <= 5 ? 5 : p <= 14 ? 7 : p <= 24 ? 8 : 10, filas = Math.ceil(Math.min(p, 40) / cols);

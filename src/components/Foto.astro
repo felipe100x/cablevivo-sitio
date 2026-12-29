@@ -1,0 +1,16 @@
+---
+/* Espacio para fotos reales (29 dic 2026). Busca public/fotos/<nombre>
+   (.webp, .jpg o .png) al construir: si está, la muestra; si no, deja el
+   espacio reservado. Solo fotos propias: nada de banco ni de IA. */
+import fs from 'node:fs';
+interface Props { nombre: string; alt: string; reserva: string; ancho?: number; proporcion?: string }
+const { nombre, alt, reserva, ancho = 320, proporcion = '4 / 3' } = Astro.props;
+const archivo = ['webp', 'jpg', 'png'].map((e) => `${nombre}.${e}`).find((a) => fs.existsSync(`public/fotos/${a}`));
+---
+{archivo
+  ? <img class="foto-real" src={`/fotos/${archivo}`} alt={alt} loading="lazy" style={`max-width:${ancho}px;aspect-ratio:${proporcion}`} />
+  : <div class="foto-real foto-reserva" style={`max-width:${ancho}px;aspect-ratio:${proporcion}`}>{reserva}</div>}
+<style>
+  .foto-real { display: block; width: 100%; object-fit: cover; border-radius: 8px; margin: 1.5rem 0; }
+  .foto-reserva { display: grid; place-items: center; text-align: center; padding: 1rem; border: 2px dashed #0b1f3a; font-weight: 600; }
+</style>

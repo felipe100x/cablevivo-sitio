@@ -10,6 +10,7 @@
 // la calculadora) y sin recargo del fondo de estabilización (>350).
 // CGE y Chilquinta: pliego de diciembre no accesible directo hoy,
 // por eso van SIN cifra y con la forma de sacar el precio de la boleta.
+import { TRAMOS } from '../lib/tarifa-enel.js';
 const COMUNAS = [
   { comuna: 'Santiago', distribuidora: 'Enel', precio: 243.33, neto: 204.48, fijo: 738.10 },
   { comuna: 'Maipú', distribuidora: 'Enel', precio: 243.33, neto: 204.48, fijo: 738.10 },
@@ -55,7 +56,7 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
             data-pk-fijo={c.fijo ?? ''}
             aria-pressed={c.comuna === 'Santiago' ? 'true' : 'false'}
           >
-            {c.comuna}{c.precio ? <span>{fmt(c.precio)}/kWh</span> : <span>sin cifra verificada</span>}
+            {c.comuna}{c.distribuidora === 'Enel' ? <span>{fmt(TRAMOS[0].conIva)} a {fmt(c.precio!)}</span> : c.precio ? <span>{fmt(c.precio)}/kWh</span> : <span>sin cifra verificada</span>}
           </button>
         ))}
       </div>
@@ -66,7 +67,7 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
     <p class="pk-titulo" data-pk-titulo>Santiago · Enel · BT1 red aérea</p>
     <p class="pk-precio" data-pk-precio-grande>$243,33 <span>por kWh con IVA</span></p>
     <p class="pk-vigencia"><strong>Datos vigentes:</strong> pliegos desde el 1 de diciembre de 2026, verificados el 22 de diciembre de 2026. Si tu boleta dice otro precio, manda tu boleta.</p>
-    <p data-pk-nota>Neto $204,48/kWh. Cargo fijo verificado: $738 al mes con IVA, aparte del precio por kWh. Pliego vigente desde el 1 de diciembre de 2026, verificado el 22 de diciembre de 2026.</p>
+    <p data-pk-nota>Tramo T6 de Enel: consumo promedio del año anterior sobre 240 kWh. Neto $204,48/kWh. Cargo fijo verificado: $738 al mes con IVA, aparte del precio por kWh. Pliego vigente desde el 1 de diciembre de 2026, verificado el 22 de diciembre de 2026.</p>
   </div>
 
   <div class="pk-calc">
@@ -109,7 +110,7 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
       <h3>Referencia rápida en tu comuna</h3>
       <ul class="pk-lineas" data-pk-ref></ul>
     </div>
-    <p class="pk-ayuda" data-pk-ayuda>Estimación con el pliego de diciembre de 2026. No incluye arriendo de medidor, prorrateos, intereses, subsidio ni el recargo del fondo de estabilización que parte sobre 350 kWh al mes. En Enel el precio usa el tramo ETR alto: con consumo bajo la distribución es menor y tu precio por kWh puede ser algo menor.</p>
+    <p class="pk-ayuda" data-pk-ayuda>Estimación con el pliego de diciembre de 2026. No incluye arriendo de medidor, prorrateos, intereses, subsidio ni el recargo del fondo de estabilización que parte sobre 350 kWh al mes. En Enel el precio cambia con el tramo: aquí usamos el consumo que escribes, pero el tramo oficial sale de tu consumo promedio del año anterior.</p>
   </div>
 </section>
 <style>
@@ -140,6 +141,7 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
   @media (max-width: 560px) { .pk-dos { grid-template-columns: 1fr; } }
 </style>
 <script>
+  import { TRAMOS, tramoEnel } from '../lib/tarifa-enel.js';
   (() => {
     const raiz = document.querySelector('[data-precio-kwh]');
     if (!raiz) return;
@@ -156,25 +158,34 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
     const horas = raiz.querySelector('[data-pk-horas]');
     let actual = { comuna: 'Santiago', dist: 'Enel', precio: 243.33, neto: 204.48, fijo: 738.10 };
 
+    // Enel cobra según tramo: el precio depende del consumo.
+    const precioDe = (kwh) => actual.dist === 'Enel' ? tramoEnel(kwh).conIva : actual.precio;
     function pintar(origen) {
       const precioActual = actual.precio ?? (Number(precioManual.value) || null);
       const fijoActual = actual.fijo ?? (Number(fijoManual.value) || 0);
       let kwh = Number(rango.value);
       if (origen === 'kwhNum') kwh = Math.max(0, Number(kwhNum.value) || 0);
       if (origen === 'totalNum' && precioActual) {
-        kwh = Math.max(0, Math.round(((Number(totalNum.value) || 0) - fijoActual) / (precioActual + 0.911)));
+        const variableTotal = (Number(totalNum.value) || 0) - fijoActual;
+        const kwhCon = (pr) => Math.max(0, Math.round(variableTotal / (pr + 0.911)));
+        kwh = kwhCon(precioActual);
+        if (actual.dist === 'Enel') {
+          const t = TRAMOS.find((x) => kwhCon(x.conIva) <= x.hasta);
+          if (t) kwh = kwhCon(t.conIva);
+        }
       }
       if (origen !== 'kwhNum') kwhNum.value = kwh;
-      if (origen !== 'totalNum' && precioActual) totalNum.value = Math.round(kwh * (precioActual + 0.911) + fijoActual);
+      if (origen !== 'totalNum' && precioActual) totalNum.value = Math.round(kwh * ((precioDe(kwh) ?? precioActual) + 0.911) + fijoActual);
       rango.value = Math.min(800, Math.max(30, kwh));
       raiz.querySelector('[data-pk-kwh-txt]').textContent = `${kwh} kWh`;
-      const precio = actual.precio ?? (Number(precioManual.value) || null);
+      const precio = precioDe(kwh) ?? (Number(precioManual.value) || null);
+      const tramo = actual.dist === 'Enel' ? tramoEnel(kwh) : null;
       const fijo = actual.fijo ?? (Number(fijoManual.value) || 0);
       raiz.querySelector('[data-pk-titulo]').textContent = `${actual.comuna} · ${actual.dist} · BT1 red aérea`;
       if (precio) {
         raiz.querySelector('[data-pk-precio-grande]').innerHTML = `${precio2(precio)} <span>por kWh con IVA</span>`;
         raiz.querySelector('[data-pk-nota]').textContent = actual.precio
-          ? `Neto ${precio2(actual.neto)}/kWh. Cargo fijo verificado: ${pesos(actual.fijo)} al mes con IVA, aparte del precio por kWh. Pliego vigente desde el 1 de diciembre de 2026, verificado el 22 de diciembre de 2026.`
+          ? `${tramo ? `Tramo ${tramo.id} de Enel: consumo promedio del año anterior ${tramo.texto}. ` : ''}Neto ${precio2(tramo ? tramo.neto : actual.neto)}/kWh. Cargo fijo verificado: ${pesos(actual.fijo)} al mes con IVA, aparte del precio por kWh. Pliego vigente desde el 1 de diciembre de 2026, verificado el 22 de diciembre de 2026.`
           : 'Precio escrito por ti desde tu boleta. Sin cifra verificada por CABLE VIVO para esta comuna hoy: no inventamos el número.';
       } else {
         raiz.querySelector('[data-pk-precio-grande]').innerHTML = 'Sin cifra verificada <span>hoy</span>';
@@ -197,7 +208,7 @@ const fmt = (n) => '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 2, m
         ? `${w.toLocaleString('es-CL')} W × ${h} h al día = ${kwhMes.toLocaleString('es-CL', { maximumFractionDigits: 1 })} kWh al mes: unos ${pesos(kwhMes * (precio + 0.911))} al mes en ${actual.comuna} (${pesos(w / 1000 * (precio + 0.911))} por hora de uso).`
         : 'Escribe tu precio por kWh y el costo del aparato se calcula igual.';
       raiz.querySelector('[data-pk-ref]').innerHTML = precio
-        ? [100, 180, 200, 300].map((n) => `<li><span>${n} kWh al mes</span><strong>${pesos(n * (precio + 0.911) + fijo)}</strong></li>`).join('')
+        ? [100, 180, 200, 300].map((n) => `<li><span>${n} kWh al mes</span><strong>${pesos(n * ((precioDe(n) ?? precio) + 0.911) + fijo)}</strong></li>`).join('')
         : '<li><span>Sin cifra verificada para esta comuna hoy</span><strong>—</strong></li>';
     }
 

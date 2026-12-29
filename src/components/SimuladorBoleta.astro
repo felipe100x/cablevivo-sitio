@@ -34,9 +34,9 @@ const componentes = [
   <div class="sb-resumen" aria-live="polite">
     <span>Cargo variable del mes, con IVA</span>
     <strong data-sb-total>$72.999</strong>
-    <span data-sb-detalle>300 kWh × $243,33 con IVA · neto $61.343 + IVA $11.656</span>
+    <span data-sb-detalle>300 kWh × $243,33 con IVA (tramo T6) · neto $61.343 + IVA $11.656</span>
   </div>
-  <p class="sb-micro">Sin cargo fijo ni otros cargos: esos van aparte en tu boleta y cambian por comuna y distribuidora. Tarifa Enel BT1 Santiago, pliego diciembre 2026, verificada el 19 de diciembre de 2026.</p>
+  <p class="sb-micro">Sin cargo fijo ni otros cargos: esos van aparte en tu boleta y cambian por comuna y distribuidora. Tarifa Enel BT1 Santiago, pliego diciembre 2026, revisada el 29 de diciembre de 2026. El precio baja un poco si tu consumo promedio del año anterior no pasa de 240 kWh; aquí usamos el consumo que eliges.</p>
   <details class="sb-porque">
     <summary>¿Por qué el kWh no cuesta lo mismo en todas las comunas?</summary>
     <p>Porque la distribución y el transporte dependen de la red que te alimenta: no cuesta lo mismo repartir energía en una comuna densa que en una rural. Por eso el pliego se publica por comuna y sector, y el precio de otra ciudad no sirve para tu boleta. Busca tu comuna en el pliego de tu distribuidora.</p>
@@ -50,17 +50,20 @@ const componentes = [
   (() => {
     const raiz = document.querySelector('[data-simulador-boleta]');
     if (!raiz) return;
-    const neto = 204.477, conIva = 243.33;
-    const valores = [136.169, 25.078, 26.012, 17.218];
+    // Distribución según tramo de Enel (src/lib/tarifa-enel.js)
+    const DIST = [[200, 20.925, 'T1'], [210, 21.942, 'T2'], [220, 22.960, 'T3'], [230, 23.977, 'T4'], [240, 24.994, 'T5'], [1e9, 26.012, 'T6']];
     const fmt = (n) => '$' + Math.round(n).toLocaleString('es-CL');
     const rango = raiz.querySelector('[data-sb-rango]');
     const montos = [...raiz.querySelectorAll('[data-sb-monto]')];
     const pintar = () => {
       const kwh = Number(rango.value);
+      const [, dist, tramo] = DIST.find((d) => kwh <= d[0]);
+      const valores = [136.169, 25.078, dist, 17.218];
+      const neto = valores.reduce((a, b) => a + b, 0), conIva = Math.round(neto * 119) / 100;
       raiz.querySelector('[data-sb-salida]').textContent = kwh + ' kWh';
       montos.forEach((m, i) => { m.textContent = fmt(valores[i] * kwh); });
       raiz.querySelector('[data-sb-total]').textContent = fmt(kwh * conIva);
-      raiz.querySelector('[data-sb-detalle]').textContent = kwh + ' kWh × $243,33 con IVA · neto ' + fmt(kwh * neto) + ' + IVA ' + fmt(kwh * neto * 0.19);
+      raiz.querySelector('[data-sb-detalle]').textContent = kwh + ' kWh × $' + conIva.toLocaleString('es-CL', { minimumFractionDigits: 2 }) + ' con IVA (tramo ' + tramo + ') · neto ' + fmt(kwh * neto) + ' + IVA ' + fmt(kwh * neto * 0.19);
     };
     rango.addEventListener('input', pintar);
     const veredicto = raiz.querySelector('[data-sb-veredicto]');

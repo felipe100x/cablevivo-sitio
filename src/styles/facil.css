@@ -236,3 +236,5 @@ main:not(.main-ancha) .banda > .hero-sello { color: var(--crema); border-color: 
   .nav-sol { width: auto; border: 0; font-size: 1rem; min-height: 44px; overflow: hidden; max-width: 9.500rem; text-overflow: clip; }
 }
 @media (max-width: 1023px) { .cabecera-cta { display: none !important; } }
+/* Tablas de hasta tres columnas: nunca partir un precio por la mitad */
+main table:not(:has(th:nth-child(4))) :is(th, td) { overflow-wrap: break-word; word-break: normal; }

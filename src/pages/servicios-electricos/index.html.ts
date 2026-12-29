@@ -3,13 +3,19 @@
 // hacer: cotizar. El HTML vive en src/data y aquí se le suma la misma
 // medición que usa el resto del sitio.
 import type { APIRoute } from 'astro';
+import fs from 'node:fs';
 import pagina from '../../data/servicios-electricos.html?raw';
 
 export const GET: APIRoute = () => {
   const token = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
   const cf = token
-    ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token })}'></script>`
+    ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token, send: { to: '/cdn-cgi/rum' } })}'></script>`
     : '';
   const medicion = `${cf}<script defer src="/js/utm.js"></script><script defer src="/js/embudo.js"></script></body>`;
-  return new Response(pagina.replace('</body>', medicion), { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  // Fotos propias: si está public/fotos/<nombre>, reemplaza su espacio.
+  const conFotos = pagina.replace(/<div data-foto="([\w-]+)" data-alt="([^"]*)"([^>]*)>[^<]*<\/div>/g, (hueco, nombre, alt, resto) => {
+    const archivo = ['webp', 'jpg', 'png'].map((e) => `${nombre}.${e}`).find((a) => fs.existsSync(`public/fotos/${a}`));
+    return archivo ? `<img src="/fotos/${archivo}" alt="${alt}" loading="lazy"${resto.replace(/border: 2px dashed [^;]+;/, 'object-fit: cover;')}>` : hueco;
+  });
+  return new Response(conFotos.replace('</body>', medicion), { headers: { 'content-type': 'text/html; charset=utf-8' } });
 };

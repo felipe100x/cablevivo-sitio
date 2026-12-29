@@ -125,7 +125,7 @@ const jsonLd = JSON.stringify({
       '@type': 'Article',
       headline: entry.data.title.replace(' | CABLE VIVO', ''),
       description: entry.data.description,
-      author: { '@type': 'Person', '@id': 'https://cablevivo.cl/sobre/#felipe-almarcegui', name: 'Felipe Almarcegui', jobTitle: 'Ingeniero eléctrico, instalador certificado SEC clase A', url: new URL('/sobre/', Astro.site).href, sameAs: ['https://www.youtube.com/@cablevivo'] },
+      author: { '@type': 'Person', '@id': 'https://cablevivo.cl/sobre/#felipe-almarcegui', name: 'Felipe Almarcegui', jobTitle: 'Ingeniero en Electricidad y Automatización Industrial, instalador autorizado SEC clase A', url: new URL('/sobre/', Astro.site).href, sameAs: ['https://www.youtube.com/@cablevivo'] },
       datePublished: entry.data.pubDate.toISOString().slice(0, 10),
       dateModified: fecha,
       mainEntityOfPage: url,

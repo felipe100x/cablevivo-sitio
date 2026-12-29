@@ -4,7 +4,8 @@
 // Referencia verificada: Enel BT1 Santiago dic 2026, $243,33/kWh con
 // IVA y cargo fijo $738 con IVA (pliego vigente desde el 1 dic 2026,
 // verificado el 22 dic 2026 en /precio-kwh-por-comuna/).
-export const PRECIO_ENEL = 243.33;
+import { tramoEnel } from './tarifa-enel.js';
+export const PRECIO_ENEL = 243.33; // tramo T6; el resto, por tramo
 export const FIJO_ENEL = 738;
 export const INYECCION_ENEL = 110.46; // $/kWh exento, Santiago dic 2026
 // Generación orientativa de un panel de 550 W en Santiago con margen:
@@ -71,13 +72,15 @@ export function extraerBoleta(textoCrudo) {
 // Explicación con los números del visitante. Sin kWh no hay cuenta.
 export function explicarBoleta(kwh, total) {
   if (!kwh || !(kwh > 0)) return null;
-  const variableEnel = kwh * PRECIO_ENEL;
+  const tramo = tramoEnel(kwh);
+  const variableEnel = kwh * tramo.conIva;
   const esperadoEnel = variableEnel + FIJO_ENEL;
   const precioEfectivo = total ? (total - FIJO_ENEL) / kwh : null;
   const paneles = Math.max(1, Math.ceil(kwh / KWH_PANEL_SANTIAGO));
   const nivel = kwh < 150 ? 'bajo' : kwh <= 300 ? 'medio' : 'alto';
   return {
     kwh, total: total || null,
+    tramo: tramo.id, tramoTexto: tramo.texto, precioTramo: tramo.conIva,
     variableEnel, fijo: FIJO_ENEL, esperadoEnel,
     diferencia: total ? total - esperadoEnel : null,
     precioEfectivo, paneles, nivel,

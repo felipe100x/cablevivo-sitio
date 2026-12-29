@@ -42,8 +42,8 @@ test('F2-1: H1 con la promesa (el síntoma, 7 palabras), sello clase A junto al 
   assert.match(home, /<h1[^>]*>La electricidad de tu casa, edificio o empresa, bien resuelta<\/h1>/);
   assert.doesNotMatch(home, /<h1[^>]*>CABLE VIVO:/);
   // Sello cerca del titular: después del H1 y antes de la intro.
-  assert.ok(home.indexOf('id="titulo-home"') < home.indexOf('Instalador certificado SEC clase A'));
-  assert.ok(home.indexOf('Instalador certificado SEC clase A') < home.indexOf('Hay tres calculadoras gratis'));
+  assert.ok(home.indexOf('id="titulo-home"') < home.indexOf('Instalador autorizado SEC clase A'));
+  assert.ok(home.indexOf('Instalador autorizado SEC clase A') < home.indexOf('Hay tres calculadoras gratis'));
   // Apertura con lo que SÍ hay; nada de vender escasez.
   // CAMBIO 10 dic 2026 (diseño F1): ocho guías, no cinco (8 .mdx medidos;
   // 5 piezas nuevas del 10 dic). La lista nombra las 8, con los 3 temas nuevos.

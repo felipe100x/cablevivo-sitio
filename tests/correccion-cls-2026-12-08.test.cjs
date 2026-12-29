@@ -89,20 +89,20 @@ test('C2: CSS crítico inline en <head> (grid de escritorio + diagrama arriba en
 });
 
 // ===== 2) Sello clase A en las calculadoras =====
-test('C3: sello «Instalador certificado SEC clase A» en las dos calculadoras, tras el H1', () => {
+test('C3: sello «Instalador autorizado SEC clase A» en las dos calculadoras, tras el H1', () => {
   const caida = leer(CALC_CAIDA);
   assert.match(caida, /<h1>Calcula la caída de tensión en 30 segundos<\/h1>/);
-  assert.match(caida, /<p class="hero-sello">✓ Instalador certificado SEC clase A<\/p>/);
-  assert.ok(caida.indexOf('Calcula la caída de tensión en 30 segundos') < caida.indexOf('Instalador certificado SEC clase A'));
-  assert.ok(caida.indexOf('Instalador certificado SEC clase A') < caida.indexOf('id="calculadora"'));
+  assert.match(caida, /<p class="hero-sello">✓ Instalador autorizado SEC clase A<\/p>/);
+  assert.ok(caida.indexOf('Calcula la caída de tensión en 30 segundos') < caida.indexOf('Instalador autorizado SEC clase A'));
+  assert.ok(caida.indexOf('Instalador autorizado SEC clase A') < caida.indexOf('id="calculadora"'));
   const solar = leer(CALC_SOLAR);
   assert.match(solar, /<h1>Calcula cuántos paneles solares necesita tu casa<\/h1>/);
-  assert.match(solar, /<p class="hero-sello">✓ Instalador certificado SEC clase A<\/p>/);
-  assert.ok(solar.indexOf('Calcula cuántos paneles solares necesita tu casa') < solar.indexOf('Instalador certificado SEC clase A'));
-  assert.ok(solar.indexOf('Instalador certificado SEC clase A') < solar.indexOf('id="calculadora-solar"'));
+  assert.match(solar, /<p class="hero-sello">✓ Instalador autorizado SEC clase A<\/p>/);
+  assert.ok(solar.indexOf('Calcula cuántos paneles solares necesita tu casa') < solar.indexOf('Instalador autorizado SEC clase A'));
+  assert.ok(solar.indexOf('Instalador autorizado SEC clase A') < solar.indexOf('id="calculadora-solar"'));
   // La home dice lo mismo, con el sello dibujado.
   const home = leer(HOME);
-  assert.match(home, /<strong>Instalador certificado SEC clase A\.<\/strong>/);
+  assert.match(home, /<strong>Instalador autorizado SEC clase A\.<\/strong>/);
 });
 
 // ===== 3) Botón de Sol: compacto y encogido al bajar, cierre sin JS intacto =====

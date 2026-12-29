@@ -89,17 +89,17 @@ test('W5: apertura sin JS (details/summary) y aviso genérico de no dimensionar'
   // 7 dic 2026, corrección 23:22: la licencia SEC clase A está OTORGADA
   // desde el 25/04/2025 (certificado e-RNII vigente hasta el 07/03/2027),
   // así que el botón SÍ afirma la certificación con el texto exacto
-  // «Hablar con un instalador certificado clase A». Se verifica sobre el
+  // «Hablar con un instalador autorizado clase A». Se verifica sobre el
   // markup del widget en el HTML construido, no sobre toda la página (los
   // artículos sí hablan de la SEC/RIC). La certificación solo se menciona
-  // en ese botón: una sola aparición de «certificado» en el widget, sin
+  // en ese botón: ninguna aparición de «certificado» en el widget, sin
   // la sigla SEC y sin «certificada».
   const inicio = html.indexOf('<details class="sol-chat"');
   const fin = html.indexOf('</details>', inicio);
   const widget = html.slice(inicio, fin);
   assert.ok(widget.length > 0, 'no se pudo aislar el widget en el HTML');
-  assert.ok(widget.includes('Hablar con un instalador certificado clase A'), 'el botón no dice el texto certificado exacto');
-  assert.strictEqual((widget.match(/certificado/g) || []).length, 1, '«certificado» aparece fuera del botón');
+  assert.ok(widget.includes('Hablar con un instalador autorizado clase A'), 'el botón no dice el texto certificado exacto');
+  assert.strictEqual((widget.match(/certificado/g) || []).length, 0, '«certificado» volvió al widget (29 dic 2026: autorizado)');
   assert.ok(!widget.includes('SEC'), 'el widget menciona la sigla SEC');
   assert.ok(!widget.includes('certificada'), 'el widget menciona certificación en femenino');
 });
@@ -159,7 +159,7 @@ test('W12: botón de contacto al pie del panel (7 dic 2026)', () => {
   // El componente trae los dos enlaces exactos y el texto del botón.
   assert.ok(comp.includes(WA), 'falta el enlace de WhatsApp con mensaje prellenado');
   assert.ok(comp.includes(MAIL), 'falta el mailto de contacto');
-  assert.ok(comp.includes('Hablar con un instalador certificado clase A'), 'falta el texto del botón');
+  assert.ok(comp.includes('Hablar con un instalador autorizado clase A'), 'falta el texto del botón');
   assert.ok(comp.includes('target="_blank"'), 'WhatsApp no abre en pestaña nueva');
   assert.ok(comp.includes('rel="noopener"'), 'falta rel=noopener en el enlace externo');
   // El bloque de contacto va en el pie fijo del panel (.sol-pie: aviso
@@ -199,16 +199,16 @@ test('W12: botón de contacto al pie del panel (7 dic 2026)', () => {
   };
   for (const rel of CON_WIDGET) {
     const html = leer(rel);
-    assert.ok(html.includes('Hablar con un instalador certificado clase A'), `falta el botón de contacto en ${rel}`);
+    assert.ok(html.includes('Hablar con un instalador autorizado clase A'), `falta el botón de contacto en ${rel}`);
     assert.ok(html.includes(WA_POR_PAGINA[rel] ?? WA), `falta el enlace de WhatsApp con su mensaje prellenado en ${rel}`);
     assert.ok(html.includes(MAIL), `falta el mailto en ${rel}`);
     const inicio = html.indexOf('<details class="sol-chat"');
     const widget = html.slice(inicio, html.indexOf('</details>', inicio));
     assert.ok(!widget.includes('Hablar con Felipe'), `el botón dice Felipe en ${rel}`);
-    assert.ok(widget.includes('Hablar con un instalador certificado clase A'), `el botón no dice el texto certificado en ${rel}`);
+    assert.ok(widget.includes('Hablar con un instalador autorizado clase A'), `el botón no dice el texto certificado en ${rel}`);
   }
   // La 404 no lleva widget y por tanto tampoco contacto.
-  assert.ok(!leer('404.html').includes('Hablar con un instalador certificado clase A'), 'el contacto se coló en la 404');
+  assert.ok(!leer('404.html').includes('Hablar con un instalador autorizado clase A'), 'el contacto se coló en la 404');
 });
 
 test('W11: el botón es píldora con «Pregúntale a Sol» visible en escritorio y círculo de 56 px en móvil, con pulso único que respeta reduced-motion (corrección coordinador 10 dic 2026)', () => {

@@ -27,7 +27,9 @@ const ogImage = image ?? new URL('/og/og-cablevivo.webp', Astro.site).href;
 // Medición respetuosa (22 dic 2026, consenso GPT+Gemini+Muse): Cloudflare
 // Web Analytics sin cookies, ACTIVA desde el 22 dic 2026 con token
 // de la cuenta (PUBLIC_CF_ANALYTICS_TOKEN en Cloudflare Pages), declarada
-// con fecha en /privacidad/. Sin token no se carga nada.
+// con fecha en /privacidad/. Sin token no se carga nada. Envía a la ruta
+// propia /cdn-cgi/rum (29 dic 2026): cloudflareinsights.com respondía 404
+// sin permiso CORS, daba error en consola y la visita no se contaba.
 const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 ---
 <meta charset="utf-8" />
@@ -40,7 +42,7 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 <link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="manifest" href="/manifest.webmanifest" />
 {cfAnalyticsToken && (
-  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken, send: { to: '/cdn-cgi/rum' } })}></script>
 )}
 <!-- Conteo UTM propio (23 dic 2026): Cloudflare Web Analytics no
   registra query strings; /js/utm.js cuenta el aterrizaje con

@@ -28,13 +28,13 @@ test('heroe: JSON-LD con autor Person y dateModified', () => {
   for (const [ruta] of paginas) {
     const s = leer(ruta);
     assert.ok(s.includes("author: { '@id': 'https://cablevivo.cl/sobre/#felipe-almarcegui' }"), ruta);
-    assert.ok(s.includes("dateModified: '2026-12-25'"), ruta);
+    assert.ok(/dateModified: '2026-12-(25|29)'/.test(s), ruta);
   }
 });
 
 test('heroe: componente comparte por WhatsApp con UTM medible y sin datos', () => {
   const c = leer('src/components/ConfianzaHeroe.astro');
-  assert.match(c, /instalador certificado SEC clase A/);
+  assert.match(c, /instalador autorizado SEC clase A/);
   assert.match(c, /utm_source=whatsapp&utm_medium=compartido&utm_campaign=heroe-/);
   assert.match(c, /https:\/\/wa\.me\/\?text=/);
   assert.match(c, /Sin registro y sin datos personales/);

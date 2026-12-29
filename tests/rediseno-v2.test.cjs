@@ -108,7 +108,7 @@ test('V4 (revisado 6 dic 2026, ronda v3; frente 2, 8 dic 2026, P1-1/P3-1): hero 
   // la cabecera; lleva la promesa (el síntoma, 7 palabras). El logo
   // vive en .hero-marca y el sello clase A va junto al titular (P1-5).
   assert.match(home, /<h1[^>]*>La electricidad de tu casa, edificio o empresa, bien resuelta<\/h1>/);
-  assert.match(home, /Instalador certificado SEC clase A/);
+  assert.match(home, /Instalador autorizado SEC clase A/);
   assert.doesNotMatch(home, /Por ahora hay un artículo/);
   // Una sola acción principal EN EL HERO: el CTA a la calculadora de caída.
   // (El CTA final de la página repite el mismo enlace: es el cierre de
