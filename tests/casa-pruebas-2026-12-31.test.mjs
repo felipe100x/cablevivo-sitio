@@ -48,3 +48,7 @@ test('página: cada punto trae su prueba, su salida y la nota de simulación', (
   assert.match(h, /Es una simulación para orientarte/);
   for (const p of PUNTOS) assert.ok(h.includes(`id="c3-${p.id}"`) && h.includes(p.guia), p.id);
 });
+test('dibujo: un cuadro con hora anterior al toque no lo detiene', () => {
+  const js = fs.readFileSync(new URL('../src/scripts/casa3d.js', import.meta.url), 'utf8');
+  assert.match(js, /dt = Math\.max\(0, /); assert.match(js, /Math\.max\(0, \(t - desde\) \/ 1000\)/);
+});

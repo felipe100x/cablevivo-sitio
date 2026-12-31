@@ -249,7 +249,7 @@ export function montar(caja, alElegir) {
   };
   // Escena de cada prueba, en función del tiempo desde que se eligió
   function actuar(t, dt) {
-    const s = quieto ? 1e6 : (t - desde) / 1000, id = sel, sin = prueba.sintoma; const k = quieto ? 1 : 1 - Math.exp(-dt * 5);
+    /* el cuadro puede traer una hora anterior al toque */ const s = quieto ? 1e6 : Math.max(0, (t - desde) / 1000), id = sel, sin = prueba.sintoma; const k = quieto ? 1 : 1 - Math.exp(-dt * 5);
     let cae = false;
     if (id === 'tablero' && sin) cae = s > { instante: 0.5, rato: 3.2, aparato: 1.5, lluvia: 1.8 }[sin];
     if ((id === 'empalme' || id === 'cargador') && prueba.nivel === 'mal') cae = s > 1.1;
@@ -277,7 +277,7 @@ export function montar(caja, alElegir) {
     pulsoMat.color.set(prueba.nivel === 'mal' && prueba.parte > 1 ? 0xff3b1f : 0xffc400); ledMat.color.set(!conLuz() ? 0x4a4f56 : id === 'cargador' && prueba.nivel === 'ojo' ? 0xffb300 : 0x37d67a);
   }
   const pintar = (t) => {
-    cuadro = 0; const dt = Math.min(0.05, (t - antes) / 1000 || 0.016); const crudo = t - antes; antes = t;
+    cuadro = 0; const dt = Math.max(0, Math.min(0.05, (t - antes) / 1000 || 0.016)); const crudo = t - antes; antes = t;
     // Si el equipo no da, se baja la nitidez antes que la fluidez
     if (crudo > 4 && crudo < 400 && medidos < 90) { medidos++; if (crudo > 30) lentos++; if (medidos === 40 && lentos > 18 && dpr > 1) { dpr = 1; medidos = 0; lentos = 0; medir(); } }
     actuar(t, dt);
