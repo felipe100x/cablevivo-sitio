@@ -1,0 +1,219 @@
+---
+// Programa de mantención eléctrica del edificio (31 dic 2026).
+// El reglamento de copropiedad (D.S. 7, art. 26) le pide al administrador
+// un programa de 12 meses y una rendición al terminar.
+// Una fila por equipo: se contesta y sus 12 meses se encienden ahí mismo.
+// Sin medición nueva, sin guardar nada: el estado vive en la página.
+import Layout from '../../../layouts/Layout.astro';
+import Migas from '../../../components/Migas.astro';
+import { PARTIDAS, FRECUENCIAS } from '../../../lib/programa-edificio.mjs';
+const url = new URL('/servicios-electricos/condominios/programa/', Astro.site).href;
+const ESTADOS = [['bien', 'Funciona'], ['falla', 'Tiene falla'], ['nose', 'No sé'], ['no', 'No hay']];
+const nombreFrec = (n: number) => String(FRECUENCIAS.find(([x]) => x === n)![1]).toLowerCase();
+const fuentes = [
+  ['Reglamento de la Ley de Copropiedad, D.S. 7 del MINVU, artículo 26 (Diario Oficial, 9 de enero de 2025)', 'https://www.diariooficial.interior.gob.cl/publicaciones/2025/01/09/44044/01/2592269.pdf'],
+  ['Ley 21.442 de Copropiedad Inmobiliaria, artículo 20 (Biblioteca del Congreso)', 'https://www.bcn.cl/leychile/navegar?idNorma=1174663'],
+  ['Pliego RIC N° 08, sistemas de emergencia, puntos 6.9 a 6.11 (SEC)', 'https://www.sec.cl/sitio-web/wp-content/uploads/2021/01/RIC-N08-Sistemas-de-Emergencia.pdf'],
+  ['Pliego RIC N° 19, puesta en servicio, punto 8.2 (SEC)', 'https://www.sec.cl/sitio-web/wp-content/uploads/2021/01/RIC-N19-Puesta-en-Servicio.pdf'],
+];
+---
+<Layout title="Programa de mantención eléctrica para edificios, 12 meses" description="Arma el programa eléctrico de 12 meses de tu edificio: qué reparar, qué mantener, en qué mes y cuánto cuesta. Hoja para el comité y avisos para tu calendario." canonical={url} image={new URL('/og/og-servicio-condominios.png', Astro.site).href}>
+  <div class="cf pe-banda">
+    <Migas items={[{ name: 'Servicios eléctricos', href: '/servicios-electricos/' }, { name: 'Condominios y edificios', href: '/servicios-electricos/condominios/' }, { name: 'Programa de 12 meses' }]} />
+    <h1>Arma el programa eléctrico de tu edificio para los próximos 12 meses</h1>
+    <p class="cf-bajada">Dinos qué hay y cómo está. Sales con una hoja para el comité y los avisos en tu calendario.</p>
+    <form class="cf-caja pe-caja" data-pe aria-label="Programa eléctrico del edificio">
+      <div class="pe-inicio"><label for="pe-inicio">¿Desde qué mes?</label><select id="pe-inicio" data-inicio></select><p>Contesta mirando desde afuera. No abras tableros ni toques nada.</p></div>
+      {PARTIDAS.map((p) => (
+        <fieldset class="pe-fila" data-fila={p.id}>
+          <legend>{p.nombre}</legend>
+          <p class="pe-mira">{p.mira}</p>
+          <div class="pe-op">{ESTADOS.map(([v, t]) => <label class="ficha ficha--texto"><input type="radio" name={`pe-${p.id}`} value={v} /><b>{t}</b></label>)}</div>
+          <div class="pe-plan">
+            <ol class="pe-luces" aria-hidden="true">{Array.from({ length: 12 }, () => <li></li>)}</ol>
+            <p class="pe-frase" data-frase></p>
+            <div class="pe-ajuste" data-ajuste hidden>
+              <label>Cada cuánto<select data-cada>{FRECUENCIAS.map(([n, t]) => <option value={n} selected={n === p.cada}>{t}</option>)}</select></label>
+              <label>Costo del año, si lo tienes<input type="text" inputmode="numeric" data-costo placeholder="$" autocomplete="off" maxlength="14" /></label>
+            </div>
+          </div>
+        </fieldset>
+      ))}
+      <div class="pe-aviso" data-aviso hidden><p><strong>Si hay olor a quemado, calor o humo, no esperes la reunión del comité.</strong> Que nadie lo toque y pide una revisión ahora. Si hay fuego, llama a Bomberos al 132.</p></div>
+      <section class="pe-res" id="programa" aria-labelledby="pe-res-t">
+        <h2 id="pe-res-t">Tu programa</h2>
+        <div role="status" aria-live="polite" data-resumen><p>Contesta la primera fila y aquí se arma.</p></div>
+        <div data-salidas hidden>
+          <div class="pe-datos">
+            <label>Nombre del edificio<small>Sale solo en la hoja impresa.</small><input type="text" data-nombre maxlength="80" autocomplete="off" /></label>
+            <label>Comuna<small>Va en el mensaje para cotizar.</small><input type="text" data-comuna maxlength="60" autocomplete="address-level2" /></label>
+          </div>
+          <div class="pe-botones">
+            <button type="button" class="pe-b pe-b--1" data-imprimir>Imprimir o guardar en PDF</button>
+            <button type="button" class="pe-b" data-ics>Bajar los avisos del calendario</button>
+            <a class="pe-b" data-wa href="https://wa.me/56944069154">Cotizar por WhatsApp</a>
+          </div>
+          <p class="pe-nota">Lo que escribes se queda en esta página: no lo guardamos. Si la cierras, se borra, así que imprime la hoja antes. A WhatsApp solo pasa el mensaje, sin costos ni nombre del edificio, y lo mandas tú.</p>
+        </div>
+        <noscript><p>Para armar el calendario hace falta JavaScript. La tabla de más abajo sirve igual para partir.</p></noscript>
+      </section>
+    </form>
+  </div>
+
+  <div class="pe-cuerpo">
+    <section>
+      <h2>Qué pide el reglamento</h2>
+      <p>El artículo 26 del reglamento de copropiedad le encarga al administrador un programa de mantención de 12 meses para las redes de servicios básicos, los sistemas de emergencia y los de extinción de incendios. Tiene que traer:</p>
+      <ul>
+        <li>Un diagnóstico hecho con una inspección.</li>
+        <li>Qué partidas necesitan mantención y cuáles reparación.</li>
+        <li>Las fechas o cada cuánto se hará cada una.</li>
+        <li>La prioridad y una evaluación de costos.</li>
+      </ul>
+      <p>Cuando se cumplen los 12 meses, el administrador le rinde cuenta detallada al comité. Por eso la hoja trae espacio para anotar cuándo se hizo cada cosa y quién la hizo.</p>
+    </section>
+    <section>
+      <h2>Lo que esta hoja no cubre</h2>
+      <p>Es solo la parte eléctrica. Agua, gas, ascensores, extinción de incendios y redes de telecomunicaciones van aparte, con sus propios especialistas. Tampoco reemplaza la inspección: ordena lo que ya sabes para pedirla y cotizarla.</p>
+    </section>
+    <section>
+      <h2>Cada cuánto conviene revisar</h2>
+      <p>Estas frecuencias son nuestra propuesta para partir, no una exigencia. La norma dice que dependen del tipo de instalación, su uso y su mantención, así que ajústalas con quien haga la inspección. Hay un tope claro: los sistemas de emergencia y sus baterías se prueban según el fabricante y nunca a más de un año.</p>
+      <div class="pe-tabla"><table>
+        <thead><tr><th scope="col">Qué</th><th scope="col">Trabajo</th><th scope="col">Propuesta</th></tr></thead>
+        <tbody>{PARTIDAS.map((p) => <tr><th scope="row">{p.nombre}</th><td>{p.trabajo}.</td><td>{nombreFrec(p.cada)}</td></tr>)}</tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2>Para seguir</h2>
+      <ul>
+        <li><a href="/servicios-electricos/condominios/">Cómo trabajamos con condominios</a></li>
+        <li><a href="/servicios-electricos/#informe">Un ejemplo del informe que recibe el comité</a></li>
+        <li><a href="/guias/fallas/bomba-no-arranca-condensador/">La bomba no arranca</a></li>
+      </ul>
+    </section>
+    <section>
+      <h2>Fuentes</h2>
+      <ul>{fuentes.map(([t, h]) => <li><a href={h} target="_blank" rel="noopener noreferrer">{t}<span class="sr-only"> (abre en pestaña nueva)</span></a></li>)}</ul>
+      <p>Textos consultados el 31 de diciembre de 2026.</p>
+    </section>
+  </div>
+
+  <div class="pe-hoja" data-hoja aria-hidden="true"></div>
+</Layout>
+<script>
+  import { MESES, PARTIDAS, armar, periodo, mensaje, calendario, leerPesos, pesos, nombreMes, lista } from '../../../lib/programa-edificio.mjs';
+  const f = document.querySelector<HTMLFormElement>('[data-pe]')!;
+  const q = <T extends HTMLElement>(s: string, d: ParentNode = f) => d.querySelector<T>(s)!;
+  const nuevo = (e: string, t: string, a?: Element, c?: string) => { const x = document.createElement(e); x.textContent = t; if (c) x.className = c; a?.append(x); return x; };
+  const sel = q<HTMLSelectElement>('[data-inicio]'); const hoja = document.querySelector<HTMLElement>('[data-hoja]')!;
+  const nombre = q<HTMLInputElement>('[data-nombre]'); const comuna = q<HTMLInputElement>('[data-comuna]'); const resumen = q('[data-resumen]');
+  // Parte el mes que viene: el actual casi nunca alcanza para cotizar.
+  const hoy = new Date();
+  for (let i = 0; i < 12; i++) { const d = new Date(hoy.getFullYear(), hoy.getMonth() + i, 1); const o = nuevo('option', `${MESES[d.getMonth()]} de ${d.getFullYear()}`, sel) as HTMLOptionElement; o.value = `${d.getFullYear()}-${d.getMonth()}`; o.selected = i === 1; }
+  const actual = () => {
+    const [anio, mes] = sel.value.split('-').map(Number); const r: Record<string, { estado?: string; cada: number; costo: number }> = {};
+    PARTIDAS.forEach((p) => { const d = q(`[data-fila="${p.id}"]`); r[p.id] = { estado: q<HTMLInputElement>('input:checked', d)?.value, cada: Number(q<HTMLSelectElement>('[data-cada]', d).value), costo: leerPesos(q<HTMLInputElement>('[data-costo]', d).value) }; });
+    return { r, p: armar(r, { anio, mes }) };
+  };
+  const VERBO: Record<string, string> = { reparar: 'Reparar', inspeccionar: 'Inspeccionar', mantener: 'Mantención' };
+  const costoTexto = (p: any) => (p.total ? `${pesos(p.total)} al año, unos ${pesos(p.total / 12)} al mes.${p.sinCosto ? ` Falta el costo de ${p.sinCosto} de ${p.filas.length}.` : ''}` : 'Aún sin costos: se completan con las cotizaciones.');
+  const pinta = () => {
+    const { r, p } = actual();
+    PARTIDAS.forEach((x) => {
+      const d = q(`[data-fila="${x.id}"]`); const fila = p.filas.find((y: any) => y.id === x.id);
+      d.dataset.estado = r[x.id].estado ?? '';
+      d.querySelectorAll<HTMLElement>('.pe-luces li').forEach((li, m) => { li.textContent = nombreMes(p.inicio, m)[0].toUpperCase(); li.dataset.t = fila?.tareas.find((t: any) => t.m === m)?.tipo ?? ''; });
+      q('[data-frase]', d).textContent = fila ? fila.frase : r[x.id].estado === 'no' ? 'Queda fuera del programa.' : '';
+      q('[data-ajuste]', d).hidden = !fila;
+    });
+    q('[data-aviso]').hidden = !p.filas.some((x: any) => x.estado === 'falla');
+    q('[data-salidas]').hidden = !p.filas.length;
+    resumen.textContent = '';
+    if (!p.filas.length) nuevo('p', 'Contesta la primera fila y aquí se arma.', resumen);
+    else {
+      nuevo('p', `De ${periodo(p.inicio)}, con ${p.filas.length} ${p.filas.length === 1 ? 'partida' : 'partidas'}.`, resumen, 'pe-periodo');
+      const uno = p.meses.find((x: any) => x.tareas.length); const dl = nuevo('dl', '', resumen);
+      ['reparar', 'inspeccionar', 'mantener'].forEach((t) => { const n = uno.tareas.filter((x: any) => x.tipo === t).map((x: any) => x.corto); if (n.length) { nuevo('dt', `${VERBO[t]} en ${MESES[uno.mes]}`, dl); nuevo('dd', lista(n), dl); } });
+      nuevo('dt', 'Costo', dl); nuevo('dd', costoTexto(p), dl);
+    }
+    q<HTMLAnchorElement>('[data-wa]').href = `https://wa.me/56944069154?text=${encodeURIComponent(mensaje(p, comuna.value))}`;
+    // La hoja se rearma siempre: así también sale bien con Ctrl+P.
+    hoja.textContent = '';
+    if (!p.filas.length) return;
+    nuevo('h2', 'Programa de mantención eléctrica', hoja);
+    nuevo('p', `${nombre.value.trim() || 'Edificio: ______________________________'}. ${periodo(p.inicio)[0].toUpperCase()}${periodo(p.inicio).slice(1)}.`, hoja);
+    const tabla = nuevo('table', '', hoja, 'pe-plan-hoja'); const tr = nuevo('tr', '', nuevo('thead', '', tabla));
+    ['Partida y trabajo', 'Prioridad', 'Cuándo', 'Quién', 'Costo del año'].forEach((t) => nuevo('th', t, tr));
+    const tb = nuevo('tbody', '', tabla);
+    p.porPrioridad.forEach((x: any) => { const l = nuevo('tr', '', tb); const c = nuevo('td', '', l); nuevo('strong', x.nombre, c); c.append(`. ${x.trabajo}.`); [x.prioridad, x.frase, x.quien, x.costo ? pesos(x.costo) : 'Por cotizar'].forEach((t) => nuevo('td', t, l)); });
+    nuevo('p', `Total: ${costoTexto(p)}`, hoja, 'pe-total');
+    nuevo('p', 'Solo cubre la parte eléctrica. Las frecuencias son una propuesta y las confirma quien haga la inspección. Agua, gas, ascensores, extinción de incendios y telecomunicaciones van en sus propias hojas. Hecho en cablevivo.cl.', hoja, 'pe-pie');
+    nuevo('h3', 'Registro para rendir al comité', hoja);
+    const t2 = nuevo('table', '', hoja, 'pe-registro'); const h2 = nuevo('tr', '', nuevo('thead', '', t2));
+    ['Mes', 'Qué toca', 'Fecha en que se hizo', 'Quién lo hizo', 'Resultado'].forEach((t) => nuevo('th', t, h2));
+    const b2 = nuevo('tbody', '', t2);
+    p.meses.forEach((m: any) => m.tareas.forEach((t: any) => { const l = nuevo('tr', '', b2); [`${MESES[m.mes]} ${m.anio}`, `${VERBO[t.tipo]}: ${t.corto}`, '', '', ''].forEach((s) => nuevo('td', s, l)); }));
+  };
+  f.addEventListener('input', pinta); f.addEventListener('submit', (e) => e.preventDefault());
+  f.querySelectorAll<HTMLInputElement>('[data-costo]').forEach((x) => x.addEventListener('blur', () => { const n = leerPesos(x.value); x.value = n ? pesos(n) : ''; }));
+  q('[data-imprimir]').addEventListener('click', () => window.print());
+  q('[data-ics]').addEventListener('click', () => {
+    const u = URL.createObjectURL(new Blob([calendario(actual().p)], { type: 'text/calendar;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = u; a.download = 'programa-electrico-edificio.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+  });
+  // Al volver atrás el navegador repone lo marcado sin avisar.
+  window.addEventListener('pageshow', pinta);
+  pinta();
+</script>
+<style is:global>
+  .cf .pe-caja { grid-template-columns: minmax(0, 1fr); }
+  .pe-inicio { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; padding: clamp(1rem, 2.4vw, 1.75rem); background: #fff; }
+  .pe-inicio label { font-weight: 700; font-size: 1.2rem; margin: 0; } .pe-inicio p { margin: 0; }
+  .cf-caja select, .cf-caja .pe-ajuste input, .cf-caja .pe-datos input { min-height: 48px; padding: 0 0.7rem; border: 2px solid var(--marino); border-radius: 6px; background: #fff; color: var(--marino); font: inherit; font-weight: 600; max-width: 100%; }
+  .cf .pe-fila { display: grid; gap: 0.75rem 2rem; padding: 1.4rem clamp(1rem, 2.4vw, 1.75rem); border-top: 2px solid var(--marino); border-radius: 0; }
+  .cf .pe-fila legend { float: left; margin: 0; font-size: 1.2rem; }
+  .pe-mira { margin: 0; }
+  .pe-op { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .pe-op .ficha b { min-height: 48px; }
+  /* Las 12 luces: apagadas hasta que se contesta la fila. */
+  .pe-luces { list-style: none; margin: 0; padding: 8px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; background: var(--marino); border-radius: 6px; }
+  .pe-luces li { margin: 0; display: grid; place-items: center; aspect-ratio: 1; max-height: 40px; width: 100%; border-radius: 4px; background: #1c3355; color: #b9c6d8; font-size: 0.8125rem; font-weight: 700; line-height: 1; transition: background 0.25s, color 0.25s; }
+  .pe-luces li[data-t="mantener"] { background: #ffd34d; color: var(--marino); }
+  .pe-luces li[data-t="reparar"] { background: #c2331f; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+  .pe-luces li[data-t="inspeccionar"] { background: var(--crema); color: var(--marino); }
+  .pe-plan { display: grid; gap: 0.6rem; align-content: start; min-width: 0; }
+  .pe-frase { margin: 0; font-weight: 700; min-height: 1.5em; }
+  .pe-ajuste { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0.6rem; } .pe-ajuste[hidden] { display: none; }
+  .pe-ajuste label, .pe-datos label { display: grid; gap: 0.3rem; margin: 0; font-weight: 600; align-content: end; } .pe-ajuste input, .pe-datos input { width: 100%; }
+  .pe-datos small { font-size: 0.9375rem; font-weight: 500; }
+  .pe-aviso { padding: 1rem clamp(1rem, 2.4vw, 1.75rem); background: #a3261a; color: #fff; } .pe-aviso[hidden] { display: none; } .pe-aviso p { margin: 0; }
+  .pe-res { scroll-margin-top: 5.5rem; padding: clamp(1.25rem, 2.4vw, 1.75rem) clamp(1rem, 2.4vw, 1.75rem); border-top: 2px solid var(--marino); background: #fff; display: grid; gap: 1rem; }
+  .pe-res h2, .pe-res p { margin: 0; } .pe-periodo { font-size: 1.125rem; }
+  .pe-res dl { margin: 1rem 0 0; display: grid; gap: 0.2rem 1.5rem; } .pe-res dt { font-weight: 800; } .pe-res dd { margin: 0 0 0.6rem; }
+  .pe-res [data-salidas] { display: grid; gap: 1rem; } .pe-res [data-salidas][hidden] { display: none; }
+  .pe-datos { display: grid; gap: 0.8rem; }
+  .pe-botones { display: grid; gap: 0.6rem; }
+  .cf .pe-b { display: grid; place-items: center; min-height: 52px; padding: 0.5rem 1rem; border: 2px solid var(--marino); border-radius: 6px; background: transparent; color: var(--marino); font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+  .cf .pe-b--1 { background: var(--dorado); } .cf .pe-b:hover { background: var(--marino); color: var(--crema); }
+  .pe-cuerpo > section { margin-top: 2.5rem; } .pe-cuerpo > section > h2 { margin-top: 0; }
+  .pe-tabla table { display: table; table-layout: fixed; } .pe-tabla th[scope="row"] { text-align: left; } .pe-tabla :is(th, td) { overflow-wrap: anywhere; hyphens: auto; vertical-align: top; }
+  .pe-hoja { display: none; }
+  @media (min-width: 720px) {
+    .pe-datos { grid-template-columns: 1fr 1fr; } .pe-botones { grid-template-columns: repeat(3, 1fr); }
+    .pe-res dl { grid-template-columns: max-content 1fr; } .pe-res dd { margin: 0; }
+  }
+  @media (min-width: 900px) {
+    .cf .pe-fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: auto auto 1fr; }
+    .cf .pe-fila legend, .pe-mira, .pe-op { grid-column: 1; } .pe-plan { grid-column: 2; grid-row: 1 / span 3; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pe-luces li { transition: none; } }
+  @media print {
+    body:has(.pe-hoja:not(:empty)) *:not(:has(.pe-hoja)):not(.pe-hoja):not(.pe-hoja *) { display: none !important; }
+    .pe-hoja { display: block; color: #000; font-size: 10pt; line-height: 1.35; } .pe-hoja * { line-height: 1.35; } .pe-hoja h2 { margin: 0 0 4pt; font-size: 17pt; } .pe-hoja h3 { margin: 14pt 0 4pt; font-size: 13pt; break-after: avoid; }
+    .pe-hoja p { margin: 0 0 8pt; } .pe-hoja table { display: table; table-layout: fixed; width: 100%; margin: 0 0 6pt; border-collapse: collapse; } .pe-hoja th, .pe-hoja td { border: 1px solid #555; padding: 4pt 5pt; text-align: left; vertical-align: top; font-size: 9pt; background: none; color: #000; word-break: normal !important; overflow-wrap: normal !important; }
+    .pe-plan-hoja th:nth-child(1) { width: 35%; } .pe-plan-hoja th:nth-child(2) { width: 11%; } .pe-plan-hoja th:nth-child(4) { width: 15%; } .pe-plan-hoja th:nth-child(5) { width: 13%; }
+    .pe-registro th:nth-child(1) { width: 17%; } .pe-registro th:nth-child(2) { width: 30%; }
+    .pe-hoja tr { break-inside: avoid; } .pe-hoja thead { display: table-header-group; } .pe-total { margin-top: 6pt !important; font-weight: 700; } .pe-registro td { height: 17pt; } .pe-pie { font-size: 8.5pt; }
+  }
+</style>

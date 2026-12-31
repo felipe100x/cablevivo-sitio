@@ -35,6 +35,15 @@ const jsonLd = JSON.stringify({
     </div><div class="servicio-dibujo viva"><Escena tema={s.escena} /></div></div>
     <Revision s={s} />
   </div>
+  {s.slug === 'condominios' && (
+    <aside class="cta-servicio" aria-labelledby="programa-titulo">
+      <div>
+        <h2 id="programa-titulo">¿Tienes que presentar el programa de 12 meses?</h2>
+        <p>El reglamento de copropiedad se lo pide al administrador. Arma aquí la parte eléctrica, con fechas y prioridades, y llévala impresa al comité.</p>
+      </div>
+      <p class="cta-servicio-acciones"><a class="btn-primario" href="/servicios-electricos/condominios/programa/">Armar el programa</a></p>
+    </aside>
+  )}
   <div class="servicio-cuerpo">
     {s.secciones.map((x) => (
       <section>

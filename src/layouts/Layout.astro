@@ -218,7 +218,7 @@ const actual = (href: string) => (ruta === href ? { 'aria-current': 'page' as co
     <!-- Barra del celular (29 dic 2026): los botones flotantes tapaban el
          contenido. En las calculadoras muestra el resultado en vivo. -->
     <div class="barra-movil">
-      <a class="bm-cotiza" href={/^\/servicios-electricos\/./.test(ruta) ? '#rv-res' : '/servicios-electricos/#cot'}>Cotiza tu visita</a>
+      <a class="bm-cotiza" href={ruta.includes('/condominios/programa') ? '#programa' : /^\/servicios-electricos\/./.test(ruta) ? '#rv-res' : '/servicios-electricos/#cot'}>{ruta.includes('/condominios/programa') ? 'Ver tu programa' : 'Cotiza tu visita'}</a>
       <a class="bm-resultado" href="#resultado-facil" data-barra-resultado hidden><strong></strong><small></small></a>
       <a class="bm-wa" href={`https://wa.me/56944069154?text=${encodeURIComponent(`Hola Felipe, vengo de la página «${title.replace(' | CABLE VIVO', '')}» y quiero hacerte una consulta.`)}`}>
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" /></svg>

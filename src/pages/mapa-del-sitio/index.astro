@@ -40,6 +40,7 @@ const categoriaNombre = (c) => (c === 'energia-solar' ? 'Energía solar' : 'Fall
   <ul>
     <li><a href="/servicios-electricos/">Servicios eléctricos</a> — todo lo que hacemos y cómo cotizar.</li>
     {SERVICIOS.map((s) => <li><a href={`/servicios-electricos/${s.slug}/`}>{s.corto}</a> — {s.menu.toLowerCase()}.</li>)}
+    <li><a href="/servicios-electricos/condominios/programa/">Programa eléctrico del edificio</a> — 12 meses con fechas, prioridades y hoja para el comité.</li>
   </ul>
 
   <h2>Guías</h2>
