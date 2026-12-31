@@ -3,10 +3,12 @@
 // la sección se acerca a la pantalla. Las piezas quietas se funden en
 // pocas mallas y las sombras se calculan una vez: así gira fluido
 // también en computadores sin tarjeta de video.
+// 31 dic 2026: la casa responde. `estado(punto, s)` muestra lo que la persona
+// probó en el panel (qué enchufó, qué síntoma tiene) y tocar un objeto lo elige.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, InstancedMesh, Object3D,
   BoxGeometry, CylinderGeometry, SphereGeometry, IcosahedronGeometry, TorusGeometry, ConeGeometry, PlaneGeometry, ExtrudeGeometry, TubeGeometry, Shape,
-  DirectionalLight, HemisphereLight, PointLight, Vector3, Color, CatmullRomCurve3, CanvasTexture, RepeatWrapping, PCFShadowMap, SRGBColorSpace, NeutralToneMapping,
+  DirectionalLight, HemisphereLight, PointLight, Vector2, Vector3, Raycaster, Color, CatmullRomCurve3, CanvasTexture, RepeatWrapping, PCFShadowMap, SRGBColorSpace, NeutralToneMapping,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -84,8 +86,17 @@ export function montar(caja, alElegir) {
   bloque(0.14, 2.6, 2.3, C.muroDurazno, -0.6, 0, -1.4, casa); bloque(0.18, 0.07, 2.34, C.blanco, -0.6, 2.6, -1.4, casa);
   // Estufa (enchufe)
   const estufa = grupo(0.02, 0, -1.6, Math.PI / 2, casa); bloque(0.86, 0.66, 0.24, C.crema, 0, 0.06, 0, estufa, 0.05); bloque(0.72, 0.48, 0.02, C.negro, 0, 0.14, 0.12, estufa);
-  const enc = grupo(-0.5, 0.42, -0.72, Math.PI / 2, casa); bloque(0.36, 0.26, 0.05, C.blanco, 0, 0, 0.02, enc, 0.02); [-0.09, 0, 0.09].forEach((x) => pieza(new SphereGeometry(0.024, 8, 6), C.negro, x, 0.13, 0.055, enc));
+  const enc = grupo(-0.5, 0.42, -0.72, Math.PI / 2, casa); [-0.09, 0, 0.09].forEach((x) => pieza(new SphereGeometry(0.026, 8, 6), C.negro, x, 0.13, 0.055, enc));
+  // Banquillo con lo que se enchufa en la misma regleta
+  bloque(0.5, 0.06, 1.95, C.maderaClara, -0.3, 0.3, 0.78, casa, 0.02); [[-0.5, -0.1], [-0.1, -0.1], [-0.5, 1.66], [-0.1, 1.66]].forEach(([x, z]) => bloque(0.06, 0.3, 0.06, C.madera, x, 0, z, casa));
+  tubo(0.17, 0.3, C.azul, -0.3, 0.39, 0.1, casa, 0.12); tubo(0.035, 0.05, C.negro, -0.3, 0.69, 0.1, casa); pieza(new TorusGeometry(0.11, 0.022, 8, 16), C.negro, -0.3, 0.55, 0.28, casa).rotation.y = Math.PI / 2;
+  bloque(0.2, 0.09, 0.4, C.turquesa, -0.3, 0.4, 0.66, casa, 0.04); pieza(new TorusGeometry(0.11, 0.024, 8, 16, Math.PI), C.crema, -0.3, 0.48, 0.66, casa).rotation.y = Math.PI / 2;
+  bloque(0.42, 0.42, 0.66, C.gris, -0.3, 0.36, 1.32, casa, 0.03); bloque(0.02, 0.32, 0.1, C.negro, -0.085, 0.41, 1.57, casa); [0.5, 0.6, 0.7].forEach((y) => pieza(new SphereGeometry(0.022, 8, 6), C.crema, -0.07, y, 1.57, casa));
   fundir(casa);
+  const frio = new Color(C.blanco), tibio = new Color(0xff9a2e), quemado = new Color(0xd92a14);
+  const placaMat = new MeshStandardMaterial({ color: C.blanco, roughness: 0.6 });
+  bloque(0.38, 0.28, 0.05, placaMat, 0, -0.01, 0.015, grupo(-0.5, 0.42, -0.72, Math.PI / 2), 0.02);
+  bloque(0.16, 0.07, 0.8, placaMat, -0.36, -0.01, -0.62, e, 0.02);
 
   // ——— Muros: el que queda entre tú y la casa se baja solo ———
   const muros = [];
@@ -101,16 +112,19 @@ export function montar(caja, alElegir) {
   const tab = grupo(0.55, 1.02, -2.46);
   bloque(0.86, 1.08, 0.12, C.grisOsc, 0, 0, 0, tab, 0.04); bloque(0.72, 0.92, 0.03, C.blanco, 0, 0.08, 0.06, tab);
   for (let f = 0; f < 2; f++) for (let i = 0; i < 4; i++) bloque(0.14, 0.3, 0.05, f || i ? C.marino : C.rojo, -0.24 + i * 0.16, 0.58 - f * 0.4, 0.08, tab);
-  fundir(tab); const palanca = bloque(0.08, 0.12, 0.07, C.dorado, -0.24, 0.72, 0.12, tab);
+  fundir(tab); const palanca = bloque(0.1, 0.13, 0.12, C.dorado, -0.24, 0.72, 0.12, tab);
   for (let f = 0; f < 2; f++) for (let i = 0; i < 4; i++) if (f || i) bloque(0.07, 0.1, 0.06, C.blanco, -0.24 + i * 0.16, 0.73 - f * 0.4, 0.11, tab);
 
   // ——— Estacionamiento, paneles, auto y cargador ———
   const est = grupo();
   [[3.55, -2.2], [7.3, -2.2], [3.55, 2.7], [7.3, 2.7]].forEach(([x, z]) => bloque(0.14, z < 0 ? 2.75 : 2.15, 0.14, C.madera, x, -0.12, z, est));
   const techo = grupo(5.42, 2.42, 0.25, 0, est); techo.rotation.x = 0.13; bloque(4.3, 0.1, 5.5, C.maderaClara, 0, 0, 0, techo);
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
-    const x = -1.34 + i * 1.34, z = -1.2 + j * 2.4; bloque(1.24, 0.05, 2.2, C.blanco, x, 0.11, z, techo); bloque(1.16, 0.02, 2.12, C.panel, x, 0.155, z, techo);
-    for (let k = 1; k < 5; k++) bloque(1.16, 0.004, 0.02, 0x7fb0ea, x, 0.175, z - 1.06 + k * 0.424, techo); [-0.29, 0, 0.29].forEach((d) => bloque(0.016, 0.004, 2.12, 0x7fb0ea, x + d, 0.175, z, techo));
+  // Cada panel es una pieza aparte: se muestran los que la casa necesita
+  const paneles = [], techoPaneles = grupo(5.42, 2.42, 0.25); techoPaneles.rotation.x = 0.13;
+  for (let j = 1; j >= 0; j--) for (let i = 0; i < 3; i++) {
+    const g = grupo(-1.34 + i * 1.34, 0, -1.2 + j * 2.4, 0, techoPaneles); bloque(1.24, 0.05, 2.2, C.blanco, 0, 0.11, 0, g); bloque(1.16, 0.02, 2.12, C.panel, 0, 0.155, 0, g);
+    for (let k = 1; k < 5; k++) bloque(1.16, 0.004, 0.02, 0x7fb0ea, 0, 0.175, -1.06 + k * 0.424, g); [-0.29, 0, 0.29].forEach((d) => bloque(0.016, 0.004, 2.12, 0x7fb0ea, d, 0.175, 0, g));
+    paneles.push(fundir(g));
   }
   const auto = grupo(5.55, -0.12, 0.6, 0, est);
   const perfil = new Shape(); perfil.moveTo(-1.75, 0.3); perfil.lineTo(-1.78, 0.72); perfil.quadraticCurveTo(-1.5, 0.86, -0.95, 0.9); perfil.lineTo(-0.45, 1.32); perfil.quadraticCurveTo(0.3, 1.42, 0.95, 1.3); perfil.lineTo(1.5, 0.92); perfil.quadraticCurveTo(1.78, 0.88, 1.76, 0.5); perfil.lineTo(1.74, 0.3);
@@ -144,11 +158,12 @@ export function montar(caja, alElegir) {
   const cola = grupo(2.1, -0.2, 4.35, -0.7); const colita = bloque(0.28, 0.06, 0.06, C.maderaClara, -0.14, 0, 0, grupo(-0.3, 0.48, 0, 0, cola), 0.02); const giroCola = colita.parent; giroCola.rotation.z = -0.6;
 
   // ——— Lo que se enciende ———
-  const luzMat = new MeshBasicMaterial({ color: 0xfff0b8 }), teleMat = new MeshBasicMaterial({ color: 0x58b4ea }), ledMat = new MeshBasicMaterial({ color: 0x37d67a }), calor = new MeshBasicMaterial({ color: 0xff7a1f });
-  const luces = [];
+  const teleMat = new MeshBasicMaterial({ color: 0x58b4ea }), ledMat = new MeshBasicMaterial({ color: 0x37d67a }), calor = new MeshBasicMaterial({ color: 0xff7a1f });
+  const luces = [], luzMats = [], focos = [], pantallas = [];
   const lampara = (x, z, c) => {
-    tubo(0.014, 0.7, C.negro, x, 2.05, z, e, 0.014, 6); pieza(new ConeGeometry(0.36, 0.28, 28, 1, true), new MeshStandardMaterial({ color: c, side: 2, roughness: 0.6 }), x, 1.96, z, e);
-    pieza(new SphereGeometry(0.12, 16, 12), luzMat, x, 1.86, z, e).castShadow = false; const l = new PointLight(0xffcf7a, 3, 6.5, 1.5); l.position.set(x, 1.65, z); e.add(l); luces.push(l);
+    const luzMat = new MeshBasicMaterial({ color: 0xfff0b8 }); luzMats.push(luzMat);
+    pantallas.push(tubo(0.014, 0.7, C.negro, x, 2.05, z, e, 0.014, 6), pieza(new ConeGeometry(0.36, 0.28, 28, 1, true), new MeshStandardMaterial({ color: c, side: 2, roughness: 0.6 }), x, 1.96, z, e));
+    const foco = pieza(new SphereGeometry(0.12, 16, 12), luzMat, x, 1.86, z, e); foco.castShadow = false; focos.push(foco); pantallas.push(foco); const l = new PointLight(0xffcf7a, 3, 6.5, 1.5); l.position.set(x, 1.65, z); e.add(l); luces.push(l);
   };
   lampara(-3.2, 0.8, C.rojo); lampara(1.6, 0.4, C.dorado);
   const brilla = (w, h, m, x, y, z, ry = 0) => { const q = new Mesh(new PlaneGeometry(w, h), m); q.position.set(x, y, z); q.rotation.y = ry; e.add(q); return q; };
@@ -156,6 +171,34 @@ export function montar(caja, alElegir) {
   [0.24, 0.38, 0.52].forEach((y) => { const b = new Mesh(new CylinderGeometry(0.026, 0.026, 0.62, 10), calor); b.position.set(0.165, y, -1.6); b.rotation.x = Math.PI / 2; e.add(b); });
   const rotor = grupo(-6.5, 0.2, 0.7); [0, 1, 2].forEach((i) => { const a = bloque(0.44, 0.06, 0.03, C.crema, 0, -0.03, 0, rotor); a.rotation.z = (i * Math.PI) / 3; }); rotor.children.forEach((c) => { c.castShadow = false; });
   const vapor = [0, 1, 2].map((i) => { const m = new Mesh(new SphereGeometry(0.06, 10, 8), new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 })); m.userData.d = i / 3; e.add(m); return m; });
+
+  // ——— Lo que responde a la prueba ———
+  const extra = grupo(); const brillo = (color, opacity = 1) => new MeshBasicMaterial({ color, transparent: opacity < 1, opacity });
+  const suave = (g, m, x, y, z, p = extra) => { const q = new Mesh(g, m); q.position.set(x, y, z); p.add(q); return q; };
+  const cableMat = new MeshStandardMaterial({ color: 0xf2902b, roughness: 0.6 });
+  const cable = (p) => { const q = new Mesh(new TubeGeometry(new CatmullRomCurve3(p.map((a) => new Vector3(...a))), 24, 0.022, 6), cableMat); extra.add(q); return q; };
+  cable([[-0.46, 0.5, -0.72], [-0.32, 0.45, -0.72], [-0.3, 0.16, -0.7], [-0.36, 0.07, -0.66]]);
+  // aparato -> cable desde la regleta y lo que brilla cuando está prendido
+  const aparatos = {
+    hervidor: [cable([[-0.34, 0.07, -0.5], [-0.2, 0.2, -0.36], [-0.12, 0.3, -0.12], [-0.2, 0.41, 0.02]]), suave(new CylinderGeometry(0.175, 0.175, 0.035, 22), brillo(0x36b8ff), -0.3, 0.405, 0.1)],
+    plancha: [cable([[-0.34, 0.07, -0.4], [0.02, 0.06, -0.2], [0.04, 0.2, 0.3], [-0.16, 0.45, 0.56]]), suave(new BoxGeometry(0.22, 0.03, 0.42), brillo(0xff7a1f), -0.3, 0.395, 0.66)],
+    horno: [cable([[-0.34, 0.07, -0.3], [0.12, 0.04, 0], [0.14, 0.06, 0.8], [-0.08, 0.42, 1.14]]), suave(new BoxGeometry(0.02, 0.28, 0.42), brillo(0xff9a2e), -0.083, 0.58, 1.26)],
+    estufa: [cable([[-0.34, 0.07, -0.9], [-0.1, 0.05, -0.98], [0.02, 0.06, -1.05], [0.04, 0.16, -1.2]])],
+  };
+  const humo = Array.from({ length: 7 }, (_, i) => { const m = suave(new SphereGeometry(0.075, 10, 8), brillo(0x4c5561, 0.6), 0, 0, 0); m.userData.d = i / 7; return m; });
+  const chispa = suave(new IcosahedronGeometry(0.17, 0), brillo(0xffe066), 0.31, 1.78, -2.28);
+  const fiebre = suave(new CylinderGeometry(0.236, 0.236, 0.68, 20), brillo(0xe2331a, 0.5), -6.5, 0.2, 1.25); fiebre.rotation.x = Math.PI / 2;
+  const tuberia = new CatmullRomCurve3([[-6.5, 0.5, 0.82], [-6.5, 1, 0.82], [-6.3, 1.12, 0.8], [-5.7, 1.12, 0.6], [-5.2, 1.12, 0.4]].map((a) => new Vector3(...a)));
+  const gotas = Array.from({ length: 9 }, (_, i) => { const m = suave(new SphereGeometry(0.078, 10, 8), brillo(0x36b8ff), 0, 0, 0); m.userData.d = i / 9; return m; });
+  const LLUVIA = 170, lluvia = new InstancedMesh(new BoxGeometry(0.022, 0.42, 0.022), brillo(0x5aa9e6, 0.8), LLUVIA); lluvia.frustumCulled = false; extra.add(lluvia);
+  const nubes = Array.from({ length: LLUVIA }, () => [-7.5 + azar() * 17, azar(), -4.6 + azar() * 9.6]);
+
+  // Tocar un objeto de la casa lo elige; en el enchufe, tocar un aparato lo conecta
+  const nada = new MeshBasicMaterial({ visible: false }), tocables = [];
+  const toca = (w, h, d, x, y, z, punto, valor) => { const m = new Mesh(new BoxGeometry(w, h, d), nada); m.position.set(x, y, z); m.userData = { punto, valor }; e.add(m); m.updateMatrixWorld(); tocables.push(m); };
+  toca(0.5, 0.5, 0.5, -0.3, 0.55, 0.12, 'enchufe', 'hervidor'); toca(0.5, 0.36, 0.5, -0.3, 0.52, 0.66, 'enchufe', 'plancha'); toca(0.5, 0.5, 0.74, -0.3, 0.6, 1.32, 'enchufe', 'horno'); toca(0.4, 0.8, 1, 0.02, 0.4, -1.6, 'enchufe', 'estufa'); toca(0.4, 0.6, 1, -0.4, 0.3, -0.62, 'enchufe');
+  toca(1, 1.25, 0.4, 0.55, 1.55, -2.4, 'tablero'); toca(0.9, 0.7, 0.9, -3.2, 1.95, 0.8, 'luces'); toca(0.9, 0.7, 0.9, 1.6, 1.95, 0.4, 'luces'); toca(1.2, 1.9, 2.6, -6.5, 0.8, 0.4, 'bomba');
+  toca(0.7, 1.4, 0.6, 3.95, 0.6, 2.4, 'cargador'); toca(1.9, 1.4, 3.9, 5.55, 0.6, 0.6, 'cargador'); toca(4.3, 0.35, 5.4, 5.42, 2.55, 0.25, 'paneles'); toca(0.9, 4.6, 0.7, 9, 2.2, 3, 'empalme');
 
   // ——— Circuitos: la corriente se ve correr del poste al tablero y de ahí a cada equipo ———
   const V = (...a) => new Vector3(...a);
@@ -179,21 +222,65 @@ export function montar(caja, alElegir) {
   Object.assign(sol.shadow.camera, { left: -12, right: 12, top: 11, bottom: -10, near: 1, far: 36 }); sol.shadow.mapSize.set(1536, 1536); sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.035; e.add(sol);
 
   // ——— Cámara ———
-  // punto, distancia, giro e inclinación desde donde mejor se ve
+  // marca, distancia, giro, inclinación y hacia dónde mira la cámara
   const P = {
-    tablero: [V(0.55, 1.6, -2.3), 0.4, 0.12, 0.42], enchufe: [V(-0.4, 0.6, -0.75), 0.36, 0.75, 0.5], luces: [V(-3.2, 1.95, 0.8), 0.46, 0.2, 0.42],
-    bomba: [V(-6.5, 0.65, 1.0), 0.4, -0.5, 0.42], cargador: [V(3.95, 1.05, 2.5), 0.42, 0.3, 0.32], paneles: [V(5.4, 2.7, 0.4), 0.55, 0.45, 0.72], empalme: [V(9, 1.6, 3.2), 0.5, 0.35, 0.32],
+    tablero: [V(0.55, 1.6, -2.3), 0.23, 0.16, 0.3, V(0.45, 1.3, -2.3)], enchufe: [V(-0.4, 0.6, -0.72), 0.2, 0.92, 0.52, V(-0.2, 0.42, 0)], luces: [V(-3.2, 1.95, 0.8), 0.52, 0.1, 0.34, V(-0.8, 1.45, 0.6)],
+    bomba: [V(-6.5, 0.65, 1.0), 0.3, -0.5, 0.42, V(-6.2, 0.55, 0.6)], cargador: [V(3.95, 1.05, 2.5), 0.66, 0.42, 0.42, V(2.6, 0.9, 0.8)], paneles: [V(5.4, 2.7, 0.4), 0.55, 0.45, 0.72, V(5.2, 2.3, 0.4)], empalme: [V(9, 1.6, 3.2), 0.86, 0.5, 0.4, V(3.4, 0.9, 0.8)],
   };
   const centro = V(1.1, 0.35, 0.1), INI = { giro: 0.34, alt: 0.55, dist: 1 };
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const a = { ...INI, mira: centro.clone() }, f = { ...INI, mira: centro.clone() };
   let lejos = 30, ancho = 1, alto = 1, energia = true, noche = false, sel = null, visible = true, rot = 0, antes = 0, cuadro = 0, dpr = Math.min(devicePixelRatio || 1, 1.75), lentos = 0, medidos = 0;
+  // Lo que se está probando: punto, nivel, parte usada, aparatos, síntoma
+  let prueba = {}, desde = 0, caido = false, golpe = -1e9; const conLuz = () => energia && !caido;
   const marcas = [...caja.querySelectorAll('[data-c3-marca]')]; const v = new Vector3();
   const quedaMover = () => Math.abs(f.giro - a.giro) > 0.0008 || Math.abs(f.alt - a.alt) > 0.0008 || Math.abs(f.dist - a.dist) > 0.0008 || a.mira.distanceTo(f.mira) > 0.003 || rot;
+  const usa = (id) => !!prueba.activos?.includes(id);
+  // Circuitos que no llevan corriente según lo que se está probando
+  const mudo = (id) => (sel === 'enchufe' && id === 'enchufe' && !prueba.activos?.length) || (sel === 'bomba' && id === 'bomba' && prueba.sintoma === 'nada') || (sel === 'luces' && id === 'luces' && prueba.sintoma === 'sector');
+  const sombra = () => caido || (sel === 'luces' && !!prueba.sintoma) || (sel === 'tablero' && prueba.sintoma === 'lluvia');
+  // Cuánto brilla cada lámpara: 1 es lo normal
+  const brilloDe = (i, s) => {
+    if (sel !== 'luces' || !prueba.sintoma) return 1; const onda = quieto ? 1 : 0.5 + Math.sin(s * 2.4) * 0.5;
+    if (prueba.sintoma === 'unas') return i ? 0.12 : 2.3 + onda * 0.3;
+    if (prueba.sintoma === 'cambian') { const alta = quieto || s % 3 > 1.5; return i ? (alta ? 0.15 : 1) : (alta ? 2.3 : 1); }
+    if (prueba.sintoma === 'todas') return 0.28;
+    return i ? 1 : 0;
+  };
+  // Escena de cada prueba, en función del tiempo desde que se eligió
+  function actuar(t, dt) {
+    const s = quieto ? 1e6 : (t - desde) / 1000, id = sel, sin = prueba.sintoma; const k = quieto ? 1 : 1 - Math.exp(-dt * 5);
+    let cae = false;
+    if (id === 'tablero' && sin) cae = s > { instante: 0.5, rato: 3.2, aparato: 1.5, lluvia: 1.8 }[sin];
+    if ((id === 'empalme' || id === 'cargador') && prueba.nivel === 'mal') cae = s > 1.1;
+    if (cae !== caido) { caido = cae; if (cae) golpe = t; ambiente(); }
+    const conCalor = conLuz() && (id === 'enchufe' ? usa('estufa') : id === 'tablero' && sin === 'aparato' ? s > 1 : id === 'luces' && sin === 'cambian' ? quieto || s % 3 > 1.5 : true); calor.color.set(conCalor ? 0xff7a1f : 0x4a4f56);
+    // Enchufe: se conectan los cables, y con demasiada carga se pone rojo y humea
+    const enEnchufe = id === 'enchufe'; Object.entries(aparatos).forEach(([n, ps]) => ps.forEach((m) => { m.visible = enEnchufe && usa(n); }));
+    const fuego = enEnchufe ? (prueba.nivel === 'mal' ? 1 : prueba.nivel === 'ojo' ? 0.3 : 0) : 0; pantallas.forEach((m, i) => { m.visible = (!enEnchufe && id !== 'tablero') || i < 3; });
+    const meta = fuego < 0.5 ? frio.clone().lerp(tibio, fuego * 1.4) : quemado; placaMat.color.lerp(meta, k); cableMat.color.lerp(fuego === 1 ? quemado : tibio, k);
+    humo.forEach((m) => { const q = quieto ? m.userData.d : (s * 0.32 + m.userData.d) % 1; m.visible = fuego === 1; m.position.set(-0.38 + Math.sin(q * 9 + m.userData.d * 5) * 0.09, 0.5 + q * 1.3, -0.72 + Math.cos(q * 7) * 0.07); m.scale.setScalar(0.5 + q * 1.8); m.material.opacity = 0.6 * (1 - q); });
+    // Tablero: la palanca cae con un destello
+    const g = quieto ? 1 : Math.min(1, (t - golpe) / 90); palanca.position.y = caido ? 0.78 - 0.14 * g : energia ? 0.78 : 0.64;
+    const luzGolpe = (t - golpe) / 260; chispa.visible = !quieto && id === 'tablero' && luzGolpe >= 0 && luzGolpe < 1; if (chispa.visible) { chispa.scale.setScalar(0.5 + luzGolpe * 1.3); chispa.rotation.z = luzGolpe * 2; }
+    const llueve = id === 'tablero' && sin === 'lluvia'; lluvia.visible = llueve;
+    if (llueve) { nubes.forEach((n, i) => { if (!quieto) n[1] = (n[1] + dt * 1.5) % 1; molde.position.set(n[0], 5.2 - n[1] * 5.4, n[2]); molde.scale.setScalar(1); molde.updateMatrix(); lluvia.setMatrixAt(i, molde.matrix); }); lluvia.instanceMatrix.needsUpdate = true; }
+    // Luces
+    luces.forEach((l, i) => { const b = conLuz() ? brilloDe(i, s) : 0; l.intensity = b * (noche ? 17 : sombra() ? 12 : 3); luzMats[i].color.set(!b ? 0x8d949c : b > 1.2 ? 0xffffff : 0xfff0b8).multiplyScalar(b && b < 1 ? 0.45 + b * 0.55 : 1); focos[i].scale.setScalar(b > 1.2 ? 1.5 : 1); });
+    // Bomba
+    const enBomba = id === 'bomba' && sin; const ciclo = s % 5; const gira = conLuz() && (!enBomba || sin === 'sinagua' || (sin === 'apaga' && !quieto && ciclo < 2.6));
+    if (!quieto) { if (gira) rotor.rotation.z += dt * 7; else if (enBomba && sin === 'zumba' && conLuz()) rotor.rotation.z = 0.5 + Math.sin(s * 70) * 0.07; }
+    const calentura = enBomba && conLuz() ? (sin === 'zumba' ? Math.min(0.6, s * 0.16) : sin === 'apaga' ? (quieto ? 0.5 : ciclo < 2.6 ? ciclo * 0.2 : Math.max(0, 0.52 - (ciclo - 2.6) * 0.2)) : 0) : 0;
+    fiebre.visible = calentura > 0.01; fiebre.material.opacity = calentura; fiebre.position.x = -6.5 + (sin === 'zumba' && !quieto ? Math.sin(s * 90) * 0.012 : 0);
+    gotas.forEach((m) => { m.visible = id === 'bomba' && gira && sin !== 'sinagua'; if (m.visible) tuberia.getPointAt(quieto ? m.userData.d : (s * 0.45 + m.userData.d) % 1, m.position); });
+    // Cargador y empalme: la corriente se ve pasar más rápido y en rojo cuando no alcanza
+    pulsoMat.color.set(prueba.nivel === 'mal' && prueba.parte > 1 ? 0xff3b1f : 0xffc400); ledMat.color.set(!conLuz() ? 0x4a4f56 : id === 'cargador' && prueba.nivel === 'ojo' ? 0xffb300 : 0x37d67a);
+  }
   const pintar = (t) => {
     cuadro = 0; const dt = Math.min(0.05, (t - antes) / 1000 || 0.016); const crudo = t - antes; antes = t;
     // Si el equipo no da, se baja la nitidez antes que la fluidez
     if (crudo > 4 && crudo < 400 && medidos < 90) { medidos++; if (crudo > 30) lentos++; if (medidos === 40 && lentos > 18 && dpr > 1) { dpr = 1; medidos = 0; lentos = 0; medir(); } }
+    actuar(t, dt);
     if (rot) { f.giro += rot * dt * 1.9; }
     const k = quieto ? 1 : 1 - Math.exp(-dt * 11);
     a.giro += (f.giro - a.giro) * k; a.alt += (f.alt - a.alt) * k; a.dist += (f.dist - a.dist) * k; a.mira.lerp(f.mira, k);
@@ -204,10 +291,10 @@ export function montar(caja, alElegir) {
     if (mueve) r.shadowMap.needsUpdate = true;
     if (!quieto) {
       const s = t / 1000; giroCola.rotation.y = Math.sin(s * 9) * 0.5;
-      if (energia) { rotor.rotation.z = s * 7; teleMat.color.setHSL(0.55 + Math.sin(s * 0.7) * 0.12, 0.75, 0.6 + Math.sin(s * 3.1) * 0.06); ledMat.color.setHSL(0.4, 0.75, 0.42 + Math.sin(s * 3) * 0.18); lista.forEach((p) => { p.t = (p.t + (dt * 1.5) / p.c.largo) % 1; }); }
-      vapor.forEach((m) => { const q = (s * 0.45 + m.userData.d) % 1; m.visible = energia; m.position.set(-3.75 + Math.sin((q + m.userData.d) * 6) * 0.05, 1.28 + q * 0.6, -2.1); m.scale.setScalar(0.5 + q); m.material.opacity = 0.5 * (1 - q); });
+      if (conLuz()) { teleMat.color.setHSL(0.55 + Math.sin(s * 0.7) * 0.12, 0.75, 0.6 + Math.sin(s * 3.1) * 0.06); lista.forEach((p) => { p.t = (p.t + (dt * (1.5 + Math.min(1.6, prueba.parte || 0) * 1.6)) / p.c.largo) % 1; }); }
+      vapor.forEach((m) => { const q = (s * 0.45 + m.userData.d) % 1; m.visible = conLuz() && (sel !== 'enchufe' || usa('hervidor')); const enUso = sel === 'enchufe'; m.position.set((enUso ? -0.3 : -3.75) + Math.sin((q + m.userData.d) * 6) * 0.05, (enUso ? 0.78 : 1.28) + q * 0.6, enUso ? 0.1 : -2.1); m.scale.setScalar(0.5 + q); m.material.opacity = 0.5 * (1 - q); });
     }
-    lista.forEach((p, i) => { p.c.c.getPointAt(p.t, punto); molde.position.copy(punto); molde.scale.setScalar(energia ? (sel && sel !== p.c.id ? 0.55 : sel === p.c.id ? 1.5 : 1) : 0.0001); molde.updateMatrix(); pulsos.setMatrixAt(i, molde.matrix); }); pulsos.count = lista.length; pulsos.instanceMatrix.needsUpdate = true;
+    lista.forEach((p, i) => { p.c.c.getPointAt(p.t, punto); molde.position.copy(punto); molde.scale.setScalar(conLuz() && !mudo(p.c.id) ? (sel && sel !== p.c.id ? 0.55 : sel === p.c.id ? 1.5 : 1) : 0.0001); molde.updateMatrix(); pulsos.setMatrixAt(i, molde.matrix); }); pulsos.count = lista.length; pulsos.instanceMatrix.needsUpdate = true;
     r.render(e, cam);
     for (const m of marcas) { v.copy(P[m.dataset.c3Marca][0]).project(cam); m.style.transform = `translate(${((v.x + 1) / 2) * ancho}px, ${((1 - v.y) / 2) * alto}px)`; }
     if (visible && !document.hidden && (!quieto || quedaMover())) pedir();
@@ -225,21 +312,26 @@ export function montar(caja, alElegir) {
     girar(q) { f.giro += q; pedir(); },
     girando(q) { rot = q; pedir(); },
     inclinar(q) { f.alt = Math.min(1.35, Math.max(0.14, f.alt + q)); pedir(); },
-    acercar(q) { const n = Math.min(1.3, Math.max(0.22, f.dist * q)); const cambio = Math.abs(n - f.dist) > 0.0005; f.dist = n; if (f.dist > 0.95) f.mira.lerp(centro, 0.35); pedir(); return cambio; },
+    acercar(q) { const n = Math.min(1.3, Math.max(0.16, f.dist * q)); const cambio = Math.abs(n - f.dist) > 0.0005; f.dist = n; if (f.dist > 0.95) f.mira.lerp(centro, 0.35); pedir(); return cambio; },
     elegir(id) {
+      if (id !== sel) { prueba = {}; desde = performance.now(); if (caido) { caido = false; } }
       sel = id; const p = P[id]; const cerca = (g) => a.giro + Math.atan2(Math.sin(g - a.giro), Math.cos(g - a.giro));
-      if (p) { f.mira.copy(p[0]); f.dist = p[1]; f.giro = cerca(p[2]); f.alt = p[3]; } else { f.mira.copy(centro); f.dist = INI.dist; f.alt = INI.alt; f.giro = cerca(INI.giro); }
+      if (p) { f.mira.copy(p[4]); f.dist = p[1]; f.giro = cerca(p[2]); f.alt = p[3]; } else { f.mira.copy(centro); f.dist = INI.dist; f.alt = INI.alt; f.giro = cerca(INI.giro); }
       curvas.forEach((c) => { c.m.color.set(id && c.id !== id ? 0xc9b99a : c.id === 'paneles' ? 0x37b36a : 0xf2902b); });
-      marcas.forEach((m) => m.classList.toggle('activa', m.dataset.c3Marca === id)); pedir();
+      marcas.forEach((m) => m.classList.toggle('activa', m.dataset.c3Marca === id)); caja.classList.toggle('cerca', !!p); paneles.forEach((q) => { q.visible = true; }); ambiente();
+    },
+    // Lo que respondió el panel: la casa lo muestra desde el principio
+    estado(s) {
+      prueba = s || {}; desde = performance.now(); if (sel === 'paneles') paneles.forEach((q, i) => { q.visible = !prueba.paneles || i < prueba.paneles; }); ambiente();
     },
     luz(si) { energia = si; ambiente(); },
     noche(si) { noche = si; ambiente(); },
   };
   function ambiente() {
-    cielo.intensity = noche ? 0.5 : 1.55; cielo.color.set(noche ? 0x7f9bd6 : 0xffffff); cielo.groundColor.set(noche ? 0x24344f : 0xb7d69a);
-    sol.intensity = noche ? 0.55 : 2.5; sol.color.set(noche ? 0x9db8ff : 0xfff0cf);
-    luces.forEach((l) => { l.intensity = energia ? (noche ? 17 : 3) : 0; }); luzMat.color.set(energia ? 0xfff0b8 : 0x8d949c); calor.color.set(energia ? 0xff7a1f : 0x4a4f56); teleMat.color.set(energia ? 0x58b4ea : 0x1c232d); ledMat.color.set(energia ? 0x37d67a : 0x4a4f56);
-    palanca.position.y = energia ? 0.78 : 0.64; caja.classList.toggle('noche', noche); r.shadowMap.needsUpdate = true; pedir();
+    const penumbra = !noche && sombra();
+    cielo.intensity = noche ? 0.5 : penumbra ? 0.75 : 1.55; cielo.color.set(noche ? 0x7f9bd6 : penumbra ? 0xb9c9ee : 0xffffff); cielo.groundColor.set(noche ? 0x24344f : penumbra ? 0x55657f : 0xb7d69a);
+    sol.intensity = noche ? 0.55 : penumbra ? 0.8 : 2.5; sol.color.set(noche || penumbra ? 0x9db8ff : 0xfff0cf);
+    teleMat.color.set(conLuz() ? 0x58b4ea : 0x1c232d); caja.classList.toggle('noche', noche); caja.classList.toggle('penumbra', penumbra); r.shadowMap.needsUpdate = true; pedir();
   }
   ambiente();
 
@@ -247,12 +339,16 @@ export function montar(caja, alElegir) {
   // en la casa, para no atrapar a quien solo baja por la página.
   // Dedo: de lado gira, arriba y abajo sigue moviendo la página; dos dedos acercan.
   const dedos = new Map(); let sep = 0, activo = false;
-  lienzo.addEventListener('pointerdown', (ev) => { dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); activo = true; caja.classList.add('activa'); try { lienzo.setPointerCapture(ev.pointerId); } catch { /* sin captura */ } });
+  const rayo = new Raycaster(), donde = new Vector2(); let inicio = null;
+  const bajo = (ev) => { const b = lienzo.getBoundingClientRect(); donde.set(((ev.clientX - b.left) / b.width) * 2 - 1, 1 - ((ev.clientY - b.top) / b.height) * 2); rayo.setFromCamera(donde, cam); const sinLampara = sel === 'enchufe' || sel === 'tablero'; return rayo.intersectObjects(tocables, false).map((x) => x.object.userData).find((q) => !(sinLampara && q.punto === 'luces')); };
+  lienzo.addEventListener('pointerdown', (ev) => { dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); inicio = dedos.size === 1 ? [ev.clientX, ev.clientY] : null; activo = true; caja.classList.add('activa'); try { lienzo.setPointerCapture(ev.pointerId); } catch { /* sin captura */ } });
   lienzo.addEventListener('pointermove', (ev) => {
-    const p = dedos.get(ev.pointerId); if (!p) return; const dx = ev.clientX - p[0], dy = ev.clientY - p[1]; dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    const p = dedos.get(ev.pointerId); if (!p) { if (ev.pointerType === 'mouse') lienzo.style.cursor = bajo(ev) ? 'pointer' : ''; return; }
+    if (inicio && Math.hypot(ev.clientX - inicio[0], ev.clientY - inicio[1]) > 8) inicio = null; const dx = ev.clientX - p[0], dy = ev.clientY - p[1]; dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
     if (dedos.size === 2) { const [x, y] = [...dedos.values()]; const s = Math.hypot(x[0] - y[0], x[1] - y[1]); if (sep) api.acercar(sep / s); sep = s; return; }
     api.girar(-dx * 0.0085); if (ev.pointerType === 'mouse') api.inclinar(dy * 0.005);
   });
+  lienzo.addEventListener('pointerup', (ev) => { const q = inicio && bajo(ev); inicio = null; if (q) alElegir(q.punto, q.valor); });
   const suelta = (ev) => { dedos.delete(ev.pointerId); sep = 0; }; ['pointerup', 'pointercancel'].forEach((n) => lienzo.addEventListener(n, suelta));
   caja.addEventListener('pointerleave', () => { if (!dedos.size) { activo = false; caja.classList.remove('activa'); } });
   caja.addEventListener('wheel', (ev) => { if (!activo && !ev.ctrlKey) return; if (api.acercar(Math.exp(Math.max(-60, Math.min(60, ev.deltaY)) * 0.0035))) ev.preventDefault(); }, { passive: false });

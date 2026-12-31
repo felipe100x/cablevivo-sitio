@@ -1,44 +1,25 @@
 ---
-// Casa eléctrica en 3D: toca un punto y mira qué puede fallar ahí.
-// La lista y los textos están en el HTML: sin JS o sin WebGL la sección
-// funciona igual, solo cambia el dibujo por la imagen fija.
-const puntos = [
-  { id: 'tablero', nombre: 'Tablero', titulo: 'El tablero protege toda la casa',
-    texto: 'Si un automático salta apenas lo subes, puede ser un cortocircuito. Si salta después de un rato, puede ser una sobrecarga. No lo cambies por uno más grande: el cable quedaría sin protección.',
-    guia: '/guias/fallas/por-que-salta-el-automatico/', leer: 'Por qué salta el automático', pide: 'tablero' },
-  { id: 'enchufe', nombre: 'Enchufe', titulo: 'Un enchufe que quema no es normal',
-    texto: 'El calor aparece donde el contacto está flojo o la carga es demasiada. Deja de usarlo. Si huele a quemado, corta ese circuito en el tablero y no abras la placa.',
-    guia: '/guias/fallas/enchufe-se-calienta/', leer: 'Qué hacer si el enchufe se calienta', pide: 'luces' },
-  { id: 'luces', nombre: 'Luces', titulo: 'Unas brillan de más, otras quedan tenues',
-    texto: 'Si la intensidad cambia sola cuando alguien prende un artefacto, sospecha del neutro. Desenchufa lo sensible, corta el general y llama a la distribuidora o a un instalador autorizado.',
-    guia: '/guias/fallas/neutro-cortado-voltaje-sube-baja/', leer: 'Neutro cortado: cómo reconocerlo', pide: 'falla' },
-  { id: 'bomba', nombre: 'Bomba de agua', titulo: 'La bomba zumba, pero no gira',
-    texto: 'El motor recibe corriente y algo le impide partir. La causa más frecuente es el condensador agotado. Puede guardar carga aunque esté desconectada, así que no la desarmes.',
-    guia: '/guias/fallas/bomba-no-arranca-condensador/', leer: 'La bomba no arranca', pide: 'falla' },
-  { id: 'cargador', nombre: 'Cargador de auto', titulo: 'Antes del cargador, la capacidad',
-    texto: 'Un cargador usa mucha energía durante varias horas. Primero se revisa si el empalme, el tablero y el cable lo resisten; después se instala y se declara en la SEC.',
-    guia: '/calculadoras/seccion-de-cable/', leer: 'Calcula qué cable necesitas', pide: 'cargador' },
-  { id: 'paneles', nombre: 'Paneles solares', titulo: 'Cuántos paneles necesita tu casa',
-    texto: 'Depende de lo que consumes al mes, de la potencia de cada panel y del sol de tu comuna. Con tu boleta a mano, la cuenta sale en menos de un minuto.',
-    guia: '/calculadoras/cuantos-paneles-solares/', leer: 'Calcula tus paneles', pide: '' },
-  { id: 'empalme', nombre: 'Empalme y medidor', titulo: 'Se corta la luz al prender todo junto',
-    texto: 'El empalme fija cuánta potencia puedes usar a la vez. Aumentarlo no es cambiar un automático: lo hace un instalador autorizado, con declaración TE1 en la SEC.',
-    guia: '/guias/instalaciones/empalme-electrico-chile/', leer: 'Empalme eléctrico: potencia y trámite', pide: 'te1' },
-];
+// Casa eléctrica en 3D que responde (31 dic 2026). Cada punto tiene algo que
+// probar: enchufar aparatos, contar el síntoma o mover la boleta; la casa lo
+// muestra y el panel dice qué hacer. Los textos y las cuentas viven en
+// ../lib/casa-pruebas.mjs. Sin JS queda la explicación; sin WebGL el panel
+// calcula igual y solo cambia el dibujo por la imagen fija.
+import { PUNTOS, miles } from '../lib/casa-pruebas.mjs';
 ---
 <section class="casa3d" data-casa3d data-oculta-arriba aria-labelledby="casa3d-titulo">
   <div class="ancho">
     <div class="c3-intro">
       <h2 id="casa3d-titulo">Toca tu casa y mira qué puede fallar</h2>
-      <p>Elige un punto. Te decimos qué señal mirar, qué no hacer y cuándo pedir una revisión.</p>
+      <p>Enchufa aparatos, cuenta qué te pasa o mueve tu consumo. La casa reacciona y te dice qué hacer.</p>
     </div>
     <div class="c3-cuerpo">
       <div class="c3-marco">
       <div class="c3-visor" data-c3-visor>
         <img src="/img/casa-3d.webp" alt="" width="1200" height="760" loading="lazy" decoding="async" />
         <canvas aria-hidden="true"></canvas>
-        {puntos.map((p) => <button type="button" class="c3-marca" data-c3-marca={p.id} tabindex="-1" aria-hidden="true"><span>{p.nombre}</span></button>)}
-        <p class="c3-ayuda" aria-hidden="true"><span class="c3-mouse">Arrastra para girar. Haz clic y usa la rueda para acercar.</span><span class="c3-dedo">Desliza de lado para girar. Usa dos dedos para acercar.</span></p>
+        {PUNTOS.map((p) => <button type="button" class="c3-marca" data-c3-marca={p.id} tabindex="-1" aria-hidden="true"><span>{p.nombre}</span></button>)}
+        <p class="c3-ayuda" aria-hidden="true"><span class="c3-mouse">Toca un objeto. Arrastra para girar.</span><span class="c3-dedo">Toca un objeto. Desliza de lado para girar.</span></p>
+        <div class="c3-lectura" data-c3-lectura aria-hidden="true" hidden><b></b><i><s></s></i></div>
       </div>
       <div class="c3-controles" role="group" aria-label="Mover la casa">
           <button type="button" data-c3-girar="-1" aria-label="Girar a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4.6 11a8 8 0 1 1-.6 4" /></svg></button>
@@ -52,37 +33,100 @@ const puntos = [
       </div>
       <div class="c3-lado">
         <div class="c3-lista" role="group" aria-label="Puntos de la casa">
-          {puntos.map((p, i) => <button type="button" data-c3-punto={p.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`c3-${p.id}`}>{p.nombre}</button>)}
+          {PUNTOS.map((p, i) => <button type="button" data-c3-punto={p.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`c3-${p.id}`}>{p.nombre}</button>)}
         </div>
-        <div aria-live="polite">
-          {puntos.map((p, i) => (
+        <div class="c3-fichas">
+          {PUNTOS.map((p, i) => (
             <article class="c3-ficha" id={`c3-${p.id}`} hidden={i !== 0}>
               <h3>{p.titulo}</h3>
-              <p>{p.texto}</p>
+              <div class="c3-prueba">
+                <p id={`c3-pide-${p.id}`}>{p.pide}</p>
+                {p.limites && p.limites.length > 1 && (
+                  <div class="c3-limites" role="group" aria-label="Automático general de tu casa">
+                    <span>Tu automático general</span>
+                    {p.limites.map((l) => <button type="button" data-c3-limite={l.id} aria-pressed={l.id === p.limite ? 'true' : 'false'}>{l.a} A</button>)}
+                  </div>
+                )}
+                {p.cargas && (
+                  <div class="c3-opciones c3-opciones--dos" role="group" aria-labelledby={`c3-pide-${p.id}`}>
+                    {p.cargas.map(([id, nombre, w]) => <button type="button" data-c3-carga={id} aria-pressed="false"><b>{nombre}</b><small>{miles(w)} W</small></button>)}
+                  </div>
+                )}
+                {p.aviso && <button type="button" class="c3-aviso" data-c3-quema aria-pressed="false">{p.aviso}</button>}
+                {p.sintomas && (
+                  <div class="c3-opciones" role="group" aria-labelledby={`c3-pide-${p.id}`}>
+                    {p.sintomas.map((x) => <button type="button" data-c3-sintoma={x.id} aria-pressed="false"><b>{x.nombre}</b></button>)}
+                  </div>
+                )}
+                {p.tipo === 'deslizador' && (
+                  <div class="c3-deslizador">
+                    <input type="range" min={p.min} max={p.max} step={p.paso} value={p.valor} aria-labelledby={`c3-pide-${p.id}`} aria-valuetext={`${p.valor} kWh al mes`} data-c3-valor />
+                    <output><b>{p.valor}</b> kWh al mes</output>
+                  </div>
+                )}
+              </div>
+              <div class="c3-veredicto" data-c3-veredicto aria-live="polite"><h4 hidden></h4><p>{p.base}</p></div>
               <p class="c3-acciones">
-                {p.pide && <a class="btn-primario" href={`/servicios-electricos/?s=${p.pide}#cot`}>Cotiza tu visita</a>}
-                <a class={p.pide ? 'c3-leer' : 'btn-secundario'} href={p.guia}>{p.leer}</a>
+                {p.cotiza && <a class="btn-primario" href={`/servicios-electricos/?s=${p.cotiza}#cot`}>Cotiza tu visita</a>}
+                <a class={p.cotiza ? 'c3-leer' : 'btn-secundario'} href={p.guia}>{p.leer}</a>
               </p>
             </article>
           ))}
         </div>
       </div>
     </div>
+    <p class="c3-nota">Es una simulación para orientarte. Los watts son valores típicos: el dato exacto está en la placa de cada aparato, y la falla se confirma midiendo en tu casa.</p>
   </div>
 </section>
 <script>
+  import { PUNTOS, responder } from '../lib/casa-pruebas.mjs';
   (() => {
     const raiz = document.querySelector('[data-casa3d]');
     if (!raiz) return;
+    raiz.classList.add('c3-js');
     const visor = raiz.querySelector('[data-c3-visor]');
+    const lectura = raiz.querySelector('[data-c3-lectura]');
     const botones = [...raiz.querySelectorAll('[data-c3-punto]')];
-    let casa = null;
-    const elegir = (id) => {
-      botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c3Punto === id)));
-      raiz.querySelectorAll('.c3-ficha').forEach((f) => { f.hidden = f.id !== `c3-${id}`; });
-      casa?.elegir(id);
+    const ficha = (id) => raiz.querySelector(`#c3-${id}`);
+    const estados = Object.fromEntries(PUNTOS.map((p) => [p.id, { activos: [], limite: p.limite, valor: p.valor }]));
+    let casa = null, actual = null;
+    const marcar = (b, si) => b.setAttribute('aria-pressed', String(si));
+    // Escribe la respuesta en el panel, en el visor y en la casa
+    const responde = (id) => {
+      const p = PUNTOS.find((x) => x.id === id), e = estados[id], r = responder(id, e), f = ficha(id);
+      f.querySelectorAll('[data-c3-carga]').forEach((b) => marcar(b, e.activos.includes(b.dataset.c3Carga)));
+      f.querySelectorAll('[data-c3-limite]').forEach((b) => marcar(b, e.limite === b.dataset.c3Limite));
+      f.querySelectorAll('[data-c3-sintoma]').forEach((b) => marcar(b, e.sintoma === b.dataset.c3Sintoma));
+      f.querySelectorAll('[data-c3-quema]').forEach((b) => marcar(b, !!e.quema));
+      const v = f.querySelector('[data-c3-veredicto]'), h = v.querySelector('h4');
+      v.dataset.nivel = r.nivel; h.hidden = !r.titulo; h.textContent = r.titulo; v.querySelector('p').textContent = r.texto;
+      const rango = f.querySelector('[data-c3-valor]');
+      if (rango) { rango.setAttribute('aria-valuetext', `${r.kwh} kWh al mes`); f.querySelector('output b').textContent = r.kwh; }
+      lectura.hidden = false; lectura.dataset.nivel = r.nivel; lectura.querySelector('b').textContent = r.lectura;
+      const barra = p.tipo === 'carga' && !e.quema; lectura.querySelector('i').hidden = !barra;
+      if (barra) lectura.querySelector('s').style.transform = `scaleX(${Math.min(1, r.parte)})`;
+      casa?.estado({ ...e, nivel: r.nivel, parte: r.parte, paneles: r.paneles });
     };
+    const elegir = (id) => {
+      actual = id;
+      if (!id) { lectura.hidden = true; casa?.elegir(null); return; }
+      botones.forEach((b) => marcar(b, b.dataset.c3Punto === id));
+      raiz.querySelectorAll('.c3-ficha').forEach((f) => { f.hidden = f.id !== `c3-${id}`; });
+      casa?.elegir(id); responde(id);
+    };
+    const conectar = (id, x) => { const e = estados[id]; e.activos = e.activos.includes(x) ? e.activos.filter((y) => y !== x) : [...e.activos, x]; };
+    // Tocar un objeto en el dibujo: primero acerca; ya cerca, enchufa o repite
+    const tocar = (id, valor) => {
+      const ya = actual === id; if (id === 'enchufe' && valor) conectar(id, valor);
+      if (ya) responde(id); else elegir(id);
+    };
+    const probar = (b, cambia) => { const id = b.closest('.c3-ficha').id.slice(3); cambia(estados[id]); if (actual === id) responde(id); else elegir(id); };
     botones.forEach((b) => b.addEventListener('click', () => elegir(b.dataset.c3Punto)));
+    raiz.querySelectorAll('[data-c3-carga]').forEach((b) => b.addEventListener('click', () => { const id = b.closest('.c3-ficha').id.slice(3); conectar(id, b.dataset.c3Carga); probar(b, () => {}); }));
+    raiz.querySelectorAll('[data-c3-limite]').forEach((b) => b.addEventListener('click', () => probar(b, (e) => { e.limite = b.dataset.c3Limite; })));
+    raiz.querySelectorAll('[data-c3-sintoma]').forEach((b) => b.addEventListener('click', () => probar(b, (e) => { e.sintoma = b.dataset.c3Sintoma; })));
+    raiz.querySelectorAll('[data-c3-quema]').forEach((b) => b.addEventListener('click', () => probar(b, (e) => { e.quema = !e.quema; })));
+    raiz.querySelectorAll('[data-c3-valor]').forEach((b) => b.addEventListener('input', () => probar(b, (e) => { e.valor = Number(b.value); })));
     // Girar: un toque da un cuarto de vuelta corto; mantener apretado sigue girando.
     raiz.querySelectorAll('[data-c3-girar]').forEach((b) => {
       const lado = Number(b.dataset.c3Girar); let espera = 0, sostenido = false;
@@ -93,7 +137,7 @@ const puntos = [
       b.addEventListener('contextmenu', (e) => e.preventDefault());
     });
     raiz.querySelectorAll('[data-c3-zoom]').forEach((b) => b.addEventListener('click', () => casa?.acercar(Number(b.dataset.c3Zoom))));
-    raiz.querySelector('[data-c3-todo]').addEventListener('click', () => casa?.elegir(null));
+    raiz.querySelector('[data-c3-todo]').addEventListener('click', () => elegir(null));
     const alternar = (sel, encendido, apagado, hacer) => {
       const b = raiz.querySelector(sel);
       b.addEventListener('click', () => { const si = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(si)); b.textContent = si ? encendido : apagado; hacer(si); });
@@ -103,7 +147,8 @@ const puntos = [
     const cargar = async () => {
       try {
         const { montar } = await import('../scripts/casa3d.js');
-        casa = montar(visor, elegir);
+        casa = montar(visor, tocar);
+        if (actual) elegir(actual);
         visor.classList.add('lista');
         raiz.classList.add('c3-viva');
       } catch { /* sin WebGL queda la imagen fija y la lista */ }
