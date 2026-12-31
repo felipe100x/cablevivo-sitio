@@ -9,6 +9,7 @@ import { onRequest, fechaChile, EVENTOS, HERRAMIENTAS } from '../functions/api/e
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+const CLAVE = 'clave-de-prueba-solo-local-123';
 function kvFalso() {
   const mapa = new Map();
   return {
@@ -60,7 +61,7 @@ test('embudo: prueba no entra al conteo real; conteo agrega por evento y día', 
   await onRequest(ctx({ evento: 'llegada', herramienta: 'home' }, { SOL_KV: kv }));
   await onRequest(ctx({ evento: 'herramienta-abierta', herramienta: 'lector-boleta' }, { SOL_KV: kv }));
   await onRequest(ctx({ evento: 'ocr-fallo', herramienta: 'lector-boleta' }, { SOL_KV: kv }));
-  const res = await onRequest(ctx({ conteo: true, desde: '2026-12-25', hasta: fechaChile() }, { SOL_KV: kv }));
+  const res = await onRequest(ctx({ conteo: true, desde: '2026-12-25', hasta: fechaChile() }, { SOL_KV: kv, CONTEO_CLAVE: CLAVE }, { 'x-conteo-clave': CLAVE }));
   const cuerpo = await res.json();
   assert.equal(cuerpo.total, 3);
   assert.equal(cuerpo.porEvento['llegada|home'], 1);

@@ -28,6 +28,7 @@
 
 import { SOL_PROMPT_V2 } from './sol-prompt-v2.js';
 import { bloquePagina } from './sol-paginas.js';
+import { leerJson } from './proteccion.js';
 export { SOL_PROMPT_V2 } from './sol-prompt-v2.js';
 export { SOL_PAGINAS, RUTAS_SOL, contextoPagina, bloquePagina } from './sol-paginas.js';
 
@@ -500,7 +501,10 @@ export async function handleSol(request, env, fetchImpl = fetch, almacenInyectad
   try {
     const ct = request.headers.get('Content-Type') || '';
     if (!ct.includes('application/json')) return json({ error: 'Se espera JSON.' }, 400, origen);
-    body = await request.json();
+    const leido = await leerJson(request, 8192);
+    if (leido.status === 413) return json({ error: 'El mensaje es demasiado largo.' }, 413, origen);
+    if (leido.error) return json({ error: 'JSON inválido.' }, 400, origen);
+    body = leido.datos;
   } catch {
     return json({ error: 'JSON inválido.' }, 400, origen);
   }

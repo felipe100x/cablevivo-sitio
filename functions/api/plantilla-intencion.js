@@ -3,6 +3,8 @@
 // consentimiento explícito) en SOL_KV con prefijo propio. Sin cobro.
 // GET ?conteo=1 devuelve solo el número de intenciones reales (sin correos),
 // para la puerta día 14. Registros de prueba (prueba:true) no cuentan.
+import { leerJson, hayCupo, puedeLeerConteo } from './proteccion.js';
+
 export const ORIGENES = ['https://cablevivo.cl', 'https://www.cablevivo.cl', 'https://cablevivo.pages.dev'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PREFIJO = 'plantilla-intencion:';
@@ -21,9 +23,12 @@ export async function onRequest({ request, env }) {
   if (request.method !== 'POST') return json(405, { ok: false, error: 'metodo_no_permitido' });
   const origen = request.headers.get('Origin') || '';
   if (!ORIGENES.includes(origen)) return json(403, { ok: false, error: 'origen_no_permitido' });
-  let datos;
-  try { datos = await request.json(); } catch { return json(400, { ok: false, error: 'json_invalido' }); }
+  if (!hayCupo(request, 'plantilla', 20)) return json(429, { ok: false, error: 'demasiados_envios', mensaje: 'Demasiados envíos seguidos. Inténtalo de nuevo más tarde.' });
+  const cuerpo = await leerJson(request);
+  if (cuerpo.error) return json(cuerpo.status, { ok: false, error: cuerpo.error });
+  const datos = cuerpo.datos;
   if (datos?.conteo === true) {
+    if (!puedeLeerConteo(request, env)) return json(403, { ok: false, error: 'conteo_privado' });
     let total = 0, cursor;
     do {
       const pagina = await env.SOL_KV.list({ prefix: PREFIJO, cursor });
@@ -34,12 +39,13 @@ export async function onRequest({ request, env }) {
   }
   const email = typeof datos?.email === 'string' ? datos.email.trim().toLowerCase() : '';
   if (!EMAIL_RE.test(email) || email.length > 254) return json(400, { ok: false, error: 'email_invalido' });
-  if (datos.consentimiento !== true) return json(400, { ok: false, error: 'consentimiento_faltante' });
+  if (datos?.consentimiento !== true) return json(400, { ok: false, error: 'consentimiento_faltante' });
   const prueba = datos.prueba === true;
   const clave = PREFIJO + email;
   const existente = await env.SOL_KV.get(clave);
   if (!existente) {
     await env.SOL_KV.put(clave, JSON.stringify({ email, consentimiento: true, prueba, creado: new Date().toISOString(), origen: 'plantilla-presupuesto-electrico' }), { metadata: { prueba } });
   }
-  return json(200, { ok: true, yaRegistrado: Boolean(existente) });
+  // Misma respuesta esté o no registrado: así nadie averigua correos ajenos.
+  return json(200, { ok: true });
 }

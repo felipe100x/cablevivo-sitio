@@ -24,6 +24,8 @@
 // POST {evento, herramienta, prueba?} -> {ok:true, contado}
 // POST {conteo:true, desde?, hasta?} -> agregados por evento|herramienta
 //   y por día, sin registros de prueba (prefijo embudo-prueba:).
+import { leerJson, hayCupo, puedeLeerConteo } from './proteccion.js';
+
 export const ORIGENES = ['https://cablevivo.cl', 'https://www.cablevivo.cl', 'https://cablevivo.pages.dev'];
 export const EVENTOS = [
   'llegada', 'herramienta-abierta', 'completada', 'compartida',
@@ -58,10 +60,13 @@ export async function onRequest({ request, env }) {
   if (request.method !== 'POST') return json(405, { ok: false, error: 'metodo_no_permitido' });
   const origen = request.headers.get('Origin') || '';
   if (!ORIGENES.includes(origen)) return json(403, { ok: false, error: 'origen_no_permitido' });
-  let datos;
-  try { datos = await request.json(); } catch { return json(400, { ok: false, error: 'json_invalido' }); }
+  if (!hayCupo(request, 'embudo', 600)) return json(429, { ok: false, error: 'demasiados_envios', mensaje: 'Demasiados envíos seguidos. Inténtalo de nuevo más tarde.' });
+  const cuerpo = await leerJson(request);
+  if (cuerpo.error) return json(cuerpo.status, { ok: false, error: cuerpo.error });
+  const datos = cuerpo.datos;
 
   if (datos?.conteo === true) {
+    if (!puedeLeerConteo(request, env)) return json(403, { ok: false, error: 'conteo_privado' });
     const desde = FECHA_RE.test(datos.desde || '') ? datos.desde : '0000-01-01';
     const hasta = FECHA_RE.test(datos.hasta || '') ? datos.hasta : '9999-12-31';
     const porEvento = {};
@@ -94,10 +99,13 @@ export async function onRequest({ request, env }) {
   const fecha = fechaChile();
   const prefijo = datos?.prueba === true ? 'embudo-prueba:' : 'embudo:';
   const clave = `${prefijo}${fecha}:${evento}:${herramienta}`;
-  const previo = await env.SOL_KV.getWithMetadata(clave);
-  const conteo = (Number(previo?.metadata?.conteo) || 0) + 1;
-  await env.SOL_KV.put(clave, String(conteo), {
-    metadata: { conteo, fecha, evento, herramienta },
-  });
+  // Sin cupo de KV el sitio sigue igual: solo se pierde este conteo.
+  try {
+    const previo = await env.SOL_KV.getWithMetadata(clave);
+    const conteo = (Number(previo?.metadata?.conteo) || 0) + 1;
+    await env.SOL_KV.put(clave, String(conteo), {
+      metadata: { conteo, fecha, evento, herramienta },
+    });
+  } catch { return json(503, { ok: false, error: 'conteo_no_disponible' }); }
   return json(200, { ok: true, contado: true });
 }

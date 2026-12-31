@@ -10,10 +10,10 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  # CSP en modo reporte (auditoria 20 dic M5): no bloquea nada todavia;
-  # sirve para detectar que rompería una CSP estricta (scripts inline de
-  # calculadoras/Sol) antes de endurecerla.
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://cdn.jsdelivr.net; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+  # CSP activa (auditoria 31 dic 2026; antes solo reportaba). Probada en las
+  # 44 paginas y con el lector de boletas real: solo carga codigo propio, la
+  # medicion de Cloudflare y el lector (Tesseract) desde jsdelivr.
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: https://cloudflareinsights.com https://cdn.jsdelivr.net; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
 
 # PWA (22 dic 2026): el service worker nunca se sirve de caché HTTP,
 # así cada despliegue se detecta al tiro; manifest con su tipo correcto.

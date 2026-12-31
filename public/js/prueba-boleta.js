@@ -156,7 +156,8 @@
   function informeHTML() {
     var c = estado.calculado;
     var consumo = estado.consumo;
-    var empresa = estado.empresa ? ' (' + estado.empresa + ')' : '';
+    // Viene de la foto o de un campo libre: se limpia antes de ir al HTML
+    var empresa = estado.empresa ? ' (' + String(estado.empresa).slice(0, 60).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + ')' : '';
     var montoLinea = estado.monto
       ? '<li><strong>Tu boleta' + empresa + ':</strong> consumo ' + fmtCL(consumo) + ' kWh/mes, monto $' + fmtCL(estado.monto) + '.</li>'
       : '<li><strong>Tu boleta' + empresa + ':</strong> consumo ' + fmtCL(consumo) + ' kWh/mes.</li>';

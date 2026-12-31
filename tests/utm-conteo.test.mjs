@@ -10,6 +10,7 @@ import { onRequest, fechaChile } from '../functions/api/utm.js';
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+const CLAVE = 'clave-de-prueba-solo-local-123';
 function kvFalso() {
   const mapa = new Map();
   return {
@@ -59,7 +60,7 @@ test('utm: prueba no entra al conteo real y conteo agrega por campaña', async (
   await onRequest(ctx({ ...pieza, prueba: true }, { SOL_KV: kv }));
   await onRequest(ctx(pieza, { SOL_KV: kv }));
   await onRequest(ctx({ ...pieza, source: 'tiktok' }, { SOL_KV: kv }));
-  const res = await onRequest(ctx({ conteo: true, desde: '2026-12-23', hasta: '2027-01-20' }, { SOL_KV: kv }));
+  const res = await onRequest(ctx({ conteo: true, desde: '2026-12-23', hasta: '2027-01-20' }, { SOL_KV: kv, CONTEO_CLAVE: CLAVE }, { 'x-conteo-clave': CLAVE }));
   const cuerpo = await res.json();
   assert.equal(cuerpo.total, 2);
   assert.equal(cuerpo.porCampana['youtube|comentario-fijado|cv-polo-contactor-20261226'], 1);
