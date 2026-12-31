@@ -60,7 +60,7 @@ test('embudo: prueba no entra al conteo real; conteo agrega por evento y día', 
   await onRequest(ctx({ evento: 'llegada', herramienta: 'home' }, { SOL_KV: kv }));
   await onRequest(ctx({ evento: 'herramienta-abierta', herramienta: 'lector-boleta' }, { SOL_KV: kv }));
   await onRequest(ctx({ evento: 'ocr-fallo', herramienta: 'lector-boleta' }, { SOL_KV: kv }));
-  const res = await onRequest(ctx({ conteo: true, desde: '2026-12-25', hasta: '2026-12-29' }, { SOL_KV: kv }));
+  const res = await onRequest(ctx({ conteo: true, desde: '2026-12-25', hasta: fechaChile() }, { SOL_KV: kv }));
   const cuerpo = await res.json();
   assert.equal(cuerpo.total, 3);
   assert.equal(cuerpo.porEvento['llegada|home'], 1);
