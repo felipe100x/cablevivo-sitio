@@ -1124,7 +1124,8 @@
     /* Solo la ficha: el resto colapsa con display:none (visibility:hidden
        dejaba las páginas en blanco del artículo: 15 páginas en el PDF). */
     .calculadora { width: auto; margin: 0; transform: none; }
-    body * { display: none !important; }
+    /* Solo donde hay ficha: antes dejaba en blanco las guías al imprimir. */
+    :where(body:has(#calc-impresion, #solar-impresion)) * { display: none !important; }
     main, #calculadora, #calc-form, #solar-form, #datos-calculo, #resultado, .calc-layout, #calc-impresion, #solar-impresion { display: block !important; }
     #calc-impresion, #calc-impresion *, #solar-impresion, #solar-impresion * { display: block !important; }
     #calc-impresion, #solar-impresion {

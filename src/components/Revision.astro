@@ -30,6 +30,7 @@ const sino = s.revision.grupos.every((g) => g.o[0].t === 'Sí' && g.o.length ===
     <div role="status" aria-live="polite" data-lista><p>{s.revision.vacio}</p></div>
     <label class="rv-comuna">Tu comuna <input type="text" data-comuna autocomplete="address-level2" /></label>
     <a class="btn-primario" data-wa href={wa(s.saludo)}>Enviar por WhatsApp</a>
+    {s.slug === 'condominios' && <button type="button" class="rv-imprimir" data-imprimir hidden>Imprimir la lista para el comité</button>}
     <p class="rv-nota">Se abre WhatsApp con tu mensaje escrito. Puedes cambiarlo y sumar fotos antes de mandarlo.</p>
   </div></div>
 </form>
@@ -38,6 +39,8 @@ const sino = s.revision.grupos.every((g) => g.o[0].t === 'Sí' && g.o.length ===
   if (f) {
     const lista = f.querySelector<HTMLElement>('[data-lista]')!; const wa = f.querySelector<HTMLAnchorElement>('[data-wa]')!; const com = f.querySelector<HTMLInputElement>('[data-comuna]')!;
     const T: [string, string][] = [['urgente', 'Urgente'], ['pronto', 'Resuélvelo pronto'], ['planificar', 'Para planificar'], ['dato', 'Ten en cuenta']];
+    const imprimir = f.querySelector<HTMLButtonElement>('[data-imprimir]');
+    imprimir?.addEventListener('click', () => window.print());
     const pinta = () => {
       const m = [...f.querySelectorAll<HTMLInputElement>('.ficha input:checked')];
       lista.textContent = '';
@@ -49,6 +52,7 @@ const sino = s.revision.grupos.every((g) => g.o[0].t === 'Sí' && g.o.length ===
         g.forEach((x) => { const li = nuevo('li', x.dataset.nota || '', ul); if (x.dataset.href) { li.append(' '); const a = nuevo('a', x.dataset.ancla || 'Ver más', li) as HTMLAnchorElement; a.href = x.dataset.href; } });
         lista.append(caja);
       });
+      if (imprimir) imprimir.hidden = !hay;
       if (!hay) nuevo('p', m.length >= Number(f.dataset.total) && f.dataset.bien ? f.dataset.bien : f.dataset.vacio!, lista);
       const d = m.map((x) => x.dataset.m).filter(Boolean) as string[];
       const c = com.value.trim();
@@ -91,6 +95,18 @@ const sino = s.revision.grupos.every((g) => g.o[0].t === 'Sí' && g.o.length ===
   .rv-comuna input { min-height: 48px; padding: 0 0.8rem; border: 2px solid var(--marino); border-radius: 6px; background: #fff; color: var(--marino); font: inherit; font-weight: 500; width: 100%; }
   .rv .btn-primario { justify-content: center; text-align: center; }
   .rv-nota { font-size: 0.9375rem; }
+  .rv-imprimir { min-height: 48px; border: 2px solid var(--marino); border-radius: 6px; background: transparent; color: var(--marino); font: inherit; font-weight: 700; cursor: pointer; }
+  .rv-imprimir:hover { background: var(--marino); color: var(--crema); }
+  /* Al imprimir desde esta página sale solo la lista de pendientes. */
+  @media print {
+    body:has(.rv-imprimir:not([hidden])) *:not(:has(.rv-pega)):not(.rv-pega):not(.rv-pega *) { display: none !important; }
+    .rv-pega .rv-comuna input { border: 0; border-bottom: 1px solid; }
+    .rv-pega .btn-primario, .rv-pega .rv-nota, .rv-pega .rv-imprimir { display: none !important; }
+    .rv.rv { display: block; } .rv-pega { position: static; } .rv-g { break-inside: avoid; }
+    .rv-pega:has(.rv-imprimir)::before { content: 'Pendientes eléctricos del edificio · cablevivo.cl'; font-weight: 700; font-size: 1.25rem; }
+    /* El papel no lleva fondos: los títulos van en color, no en blanco. */
+    .rv .rv-g h3 { background: none; color: inherit; border-bottom: 1px solid; } .rv .rv-urgente h3 { color: #a3261a; }
+  }
   @media (min-width: 900px) { .rv { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } .rv-pega { position: sticky; top: 1.5rem; } }
   @media (max-width: 899px) { .rv-res { border-top: 2px solid var(--marino); } }
 </style>

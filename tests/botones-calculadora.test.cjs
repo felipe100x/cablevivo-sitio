@@ -550,7 +550,7 @@ test('F1.4: botón de impresión/PDF y ficha oculta en pantalla; sin PNG por can
   assert.match(css, /@media print \{/);
   // En impresión el resto colapsa (display:none) y solo la ficha se re-muestra:
   // visibility:hidden dejaba las páginas en blanco del artículo (PDF de 15 págs).
-  assert.match(css, /body \* \{ display: none !important; \}/);
+  assert.match(css, /:where\(body:has\(#calc-impresion, #solar-impresion\)\) \* \{ display: none !important; \}/);
   assert.match(css, /#calc-impresion, #calc-impresion \*, #solar-impresion, #solar-impresion \* \{ display: block !important; \}/);
   assert.doesNotMatch(css, /body \* \{ visibility: hidden; \}/);
 });
