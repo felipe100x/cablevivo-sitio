@@ -96,12 +96,12 @@
       try { window.localStorage.removeItem(CLAVE_GUARDADO); } catch (e) { /* sin almacenamiento */ }
       actualizarGuardadoUI('Valores guardados borrados de este dispositivo.');
     });
-    restaurarGuardado();
-
     // Enlace compartible con valores (27 dic 2026, Opus item 8): los
     // parametros de la URL mandan sobre lo guardado, con lista cerrada y
     // rangos validados; parametro invalido se ignora y queda el valor
-    // de siempre. Sin parametros, nada cambia.
+    // de siempre. Sin parametros, nada cambia. Con parametros no se
+    // restaura lo guardado (30 dic 2026): mezclarlos cambiaba el
+    // resultado del enlace (por ejemplo, con aluminio guardado).
     const CLAVES_ENLACE = ['U','sistema','tramo','modo','prioridad','I','Iarranque','P','L','S','material','tempC','cosPhi','limiteTramo','limiteTotal'];
     const ENUM_ENLACE = {
       U: ['120','127','208','220','230','380','400','480'],
@@ -122,13 +122,16 @@
     }
     (function aplicarParametrosUrl() {
       let params;
-      try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+      try { params = new URLSearchParams(window.location.search); } catch (e) { restaurarGuardado(); return; }
       const aplicados = {};
       for (const clave of CLAVES_ENLACE) {
         const valor = params.get(clave);
         if (valor !== null && valorEnlaceValido(clave, valor)) { estado[clave] = valor; aplicados[clave] = valor; }
       }
-      if (!Object.keys(aplicados).length) return;
+      if (!Object.keys(aplicados).length) { restaurarGuardado(); return; }
+      let hayGuardado = false;
+      try { hayGuardado = !!window.localStorage.getItem(CLAVE_GUARDADO); } catch (e) { hayGuardado = false; }
+      actualizarGuardadoUI(hayGuardado ? 'Ves los datos del enlace. Tus valores guardados siguen en este dispositivo.' : '');
       for (const el of registrados) {
         const key = el.dataset.estado;
         if (!Object.prototype.hasOwnProperty.call(aplicados, key)) continue;

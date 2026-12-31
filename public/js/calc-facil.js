@@ -22,7 +22,23 @@
   function solar(op, motor) {
     return motor.estimarSolar({ consumo: op.kwh * op.cubrir, potenciaW: 550, hsp: op.hsp, margen: true });
   }
-  var api = { cable: cable, solar: solar };
+  /* Datos que vienen en la dirección (portada o «Copiar enlace»), con las
+     mismas claves del cálculo completo. Devuelve null si no hay datos o si
+     no se pueden mostrar enteros en las tres preguntas (otra tensión,
+     trifásico, aluminio, cables o distancias fuera de la lista). */
+  var CABLES = ['1.5', '2.5', '4', '6', '10', '16'];
+  var FIJOS = { U: '220', sistema: 'monofasico', material: 'cobre', modo: 'corriente', tempC: '20' };
+  function deEnlace(texto) {
+    var q = new URLSearchParams(texto);
+    if (!q.has('I') && !q.has('L') && !q.has('S')) return null;
+    for (var k in FIJOS) if (q.has(k) && q.get(k) !== FIJOS[k]) return null;
+    // Un valor inválido se ignora y queda el del ejemplo, igual que en el cálculo completo.
+    var dato = function (c, max, ejemplo) { var x = Number(String(q.get(c)).replace(',', '.')); return x > 0 && x <= max ? x : ejemplo; };
+    var watts = Math.round(dato('I', 1000, 10) * V * 1000) / 1000, metros = dato('L', 100000, 80), s = q.get('S');
+    if (watts < 110 || watts > 8800 || watts % 110 || metros < 2 || metros > 150 || metros % 1 || s === '25' || s === '35') return null;
+    return { watts: watts, metros: metros, cable: s === 'desconocida' ? 0 : CABLES.indexOf(s) < 0 ? 2.5 : Number(s) };
+  }
+  var api = { cable: cable, solar: solar, deEnlace: deEnlace };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   raiz.CalcFacil = api;
 
@@ -34,7 +50,7 @@
   var poner = function (s, t) { var e = $(s); if (e && e.textContent !== t) e.textContent = t; };
   var elegido = function (nombre) { return form.querySelector('input[name="' + nombre + '"]:checked'); };
   var barra = document.querySelector('[data-barra-resultado]');
-  var aviso, ultimo = {};
+  var aviso, ultimo = {}, tocado = false;
   var SINTOMA = {
     luces: 'Las luces se ven débiles y pueden parpadear.', enchufes: 'Lo que enchufes al final rinde menos y se puede calentar.',
     cocina: 'La cocina calienta más lento.', termo: 'El agua demora más en calentarse.', lavadora: 'El motor se esfuerza y se puede calentar.',
@@ -122,7 +138,7 @@
 
   form.addEventListener('submit', function (e) { e.preventDefault(); });
   form.addEventListener('input', function (e) {
-    var t = e.target;
+    var t = e.target; tocado = true;
     if (t.name === 'equipo') { form.watts.value = t.getAttribute('data-watts'); relleno(form.watts); }
     if (t.name === 'casa') { form.kwh.value = t.value; relleno(form.kwh); }
     if (t.name === 'kwh') form.querySelectorAll('input[name="casa"]').forEach(function (c) { c.checked = c.value === t.value; });
@@ -145,10 +161,16 @@
     var e = document.getElementById(id); if (!e) return;
     e.value = valor; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
   }
+  function conDatosPropios() {
+    if (/[?&](?:I|P|L|S|U)=/.test(location.search)) return true;
+    try { return !!localStorage.getItem('cablevivo-calc-caida-v1'); } catch (e) { return false; }
+  }
   $('[data-cf-completo]').addEventListener('click', function () {
     if (!completo) return;
     completo.open = true;
     var o = ultimo.op; if (!o) return;
+    // El ejemplo no pisa datos guardados ni los que trajo un enlace.
+    if (tipo === 'caida' && !tocado && conDatosPropios()) return;
     if (tipo === 'caida') { escribir('calc-I', (o.watts / V).toFixed(1)); escribir('calc-Iarranque', ''); escribir('calc-L', o.metros); if (o.cable) escribir('calc-S', String(o.cable)); }
     if (tipo === 'solar') { escribir('solar-consumo', Math.round(o.kwh * o.cubrir)); escribir('solar-comuna', ultimo.ciudad); }
     if (tipo === 'seccion') {
@@ -172,6 +194,14 @@
     var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.target === form) dentro = x.isIntersecting; else aLaVista = x.isIntersecting; }); marcar(); }, { rootMargin: '0px 0px -70px 0px', threshold: 0.35 });
     var io2 = new IntersectionObserver(function (es) { dentro = es[es.length - 1].isIntersecting; marcar(); });
     io.observe($('[data-cf-veredicto]')); io2.observe(form);
+  }
+  // Lo elegido en la portada o en un enlace manda sobre el ejemplo. Se
+  // escribe sin disparar eventos: abrir un enlace no es usar la calculadora.
+  var inicio = tipo === 'caida' ? deEnlace(location.search) : null;
+  if (inicio) {
+    form.watts.value = inicio.watts; form.metros.value = inicio.metros;
+    form.querySelector('input[name="cable"][value="' + inicio.cable + '"]').checked = true;
+    form.querySelector('input[name="equipo"][value="' + (inicio.watts === 2200 ? 'bomba' : 'otro') + '"]').checked = true;
   }
   form.querySelectorAll('input[type="range"]').forEach(relleno);
   if (raiz.SeccionCable || raiz.CalculadoraSolar) pintar(); else raiz.addEventListener('load', pintar);

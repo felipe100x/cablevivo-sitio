@@ -5,9 +5,10 @@
 // legible y ninguna URL cambia. esbuild ya viene con astro/vite.
 import { readdir, readFile, writeFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { transform } from 'esbuild';
 
-const raiz = new URL('../dist/js/', import.meta.url).pathname;
+const raiz = fileURLToPath(new URL('../dist/js/', import.meta.url));
 
 async function* js(dir) {
   for (const e of await readdir(dir, { withFileTypes: true })) {

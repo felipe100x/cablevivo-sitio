@@ -85,6 +85,7 @@
     const finalSvg = raiz.querySelector('[data-vp-final-svg]');
     const resultado = raiz.querySelector('[data-vp-resultado]');
     const veredicto = raiz.querySelector('[data-vp-veredicto]');
+    const enlace = raiz.querySelector('.vista-previa-enlace');
     let seccion = 2.5;
     const fmt = (n) => n.toFixed(1).replace('.', ',');
     const fmtSeccion = (n) => String(n).replace('.', ',');
@@ -104,6 +105,9 @@
       raiz.style.setProperty('--vp-grosor', `${2 + seccion}px`);
       raiz.style.setProperty('--vp-ritmo', `${Math.max(0.9, 2.4 - porcentaje / 8)}s`);
       raiz.dataset.estado = porcentaje <= 3 ? 'cumple' : 'supera';
+      // La calculadora recibe lo elegido aquí (30 dic 2026): sin esto abría
+      // siempre con el ejemplo de 2,5 mm².
+      enlace.search = new URLSearchParams({ I: '10', L: String(largo), S: String(seccion) }).toString();
     }
 
     distancia.addEventListener('input', actualizar);
@@ -115,5 +119,7 @@
       });
     });
     actualizar();
+    // Al volver atrás, el navegador repone la distancia después de este script.
+    window.addEventListener('pageshow', actualizar);
   })();
 </script>
