@@ -12,7 +12,7 @@ const { tipo } = Astro.props;
 const equipos = [
   ['luces', 'Luces', 440], ['enchufes', 'Enchufes', 3520], ['cocina', 'Cocina u horno', 6600],
   ['termo', 'Termo eléctrico', 2200], ['lavadora', 'Lavadora o secadora', 2420], ['aire', 'Aire acondicionado', 1540],
-  ['bomba', 'Bomba de agua', 2200], ['cargador', 'Cargador de auto', 7040], ['otro', 'Otra cosa', 1100],
+  ['bomba', 'Bomba de agua', 1870], ['cargador', 'Cargador de auto', 7040], ['otro', 'Otra cosa', 1100],
 ] as const;
 const cables = [1.5, 2.5, 4, 6, 10, 16];
 const casas = [
@@ -20,7 +20,7 @@ const casas = [
   ['300', 'Casa familiar', 'Cuatro personas'], ['500', 'Casa grande', 'Con aire o piscina'],
 ] as const;
 const parte = tipo === 'caida' ? 'bomba' : 'enchufes';
-const watts = tipo === 'caida' ? 2200 : 3520;
+const watts = tipo === 'caida' ? 1870 : 3520; // 1.870 W de motor = los 10 A de la portada
 const metros = tipo === 'caida' ? 80 : 20;
 const num = (n: number) => String(n).replace('.', ',');
 ---
@@ -31,6 +31,7 @@ const num = (n: number) => String(n).replace('.', ',');
   </svg>
   <div class="cf-caja">
     <form class="cf-preguntas" data-cf-form>
+      {tipo === 'caida' && <p class="cf-nota" data-cf-enlace hidden><strong>Tu enlace trae datos que estas tres preguntas no muestran.</strong> El resultado con tus datos está en el <a href="#calculo-completo">cálculo completo</a>; lo de aquí es un ejemplo.</p>}
       {tipo !== 'solar' && (
         <>
           <fieldset>
@@ -138,7 +139,7 @@ const num = (n: number) => String(n).replace('.', ',');
         </svg>
       )}
       <div class="cf-veredicto" data-cf-veredicto data-nivel={tipo === 'caida' ? 'mal' : 'bien'}>
-        {tipo === 'caida' && <><p class="cf-sello" data-cf-sello>Le falta fuerza</p><p class="cf-numero"><span data-cf-antes>Llegan</span> <strong data-cf-numero>209</strong> <span data-cf-despues>de 220 volts</span></p><p data-cf-texto>El cable es muy delgado para 80 metros. La bomba puede partir lento, calentarse y durar menos.</p><p class="cf-hacer" data-cf-hacer>Cámbialo por uno de 6 mm². Así llegarían 215 volts.</p></>}
+        {tipo === 'caida' && <><p class="cf-sello" data-cf-sello>Le falta fuerza</p><p class="cf-numero"><span data-cf-antes>Llegan</span> <strong data-cf-numero>209</strong> <span data-cf-despues>de 220 volts</span></p><p data-cf-texto>El cable es muy delgado para 80 metros. La bomba puede partir lento, calentarse y durar menos. Al partir, el motor pide más corriente por un momento: eso no está sumado aquí.</p><p class="cf-hacer" data-cf-hacer>Con estos datos, uno de 6 mm² perdería menos: llegarían cerca de 215 volts. Antes de cambiarlo, un instalador debe confirmar el consumo real, el recorrido y el automático.</p></>}
         {tipo === 'seccion' && <><p class="cf-sello" data-cf-sello>Tu cable</p><p class="cf-numero"><span data-cf-antes>Compra de</span> <strong data-cf-numero>2,5</strong> <span data-cf-despues>mm² o más grueso</span></p><p data-cf-texto>Para enchufes la norma chilena no permite menos que esto.</p><p class="cf-hacer" data-cf-hacer>Pídelo así en la ferretería: «cable de cobre de 2,5 milímetros».</p></>}
         {tipo === 'solar' && <><p class="cf-sello" data-cf-sello>Tu techo</p><p class="cf-numero"><span data-cf-antes>Necesitas</span> <strong data-cf-numero>5</strong> <span data-cf-despues>paneles</span></p><p data-cf-texto>Ocupan unos 13 m² de techo y producen cerca de 348 kWh al mes.</p><p class="cf-hacer" data-cf-hacer>Calculado con paneles de 550 watts, sin sombras y mirando al norte.</p></>}
       </div>
@@ -153,7 +154,7 @@ const num = (n: number) => String(n).replace('.', ',');
       </div>
       <p class="cf-nota">{tipo === 'solar'
         ? 'Es una estimación: el instalador confirma techo, sombras y conexión. Cuánto ahorras depende de la hora en que usas la luz.'
-        : 'Es una estimación para cable de cobre en 220 volts. El cable final y el automático los define un instalador autorizado. No trabajes con la luz conectada.'}</p>
+        : 'Es una estimación para cable de cobre en 220 volts. En bombas, aire acondicionado y lavadora ya se suma la corriente extra que pide un motor en marcha. El cable final y el automático los define un instalador autorizado. No trabajes con la luz conectada.'}</p>
       <p class="sr-only" role="status" data-cf-aviso></p>
     </div>
   </div>

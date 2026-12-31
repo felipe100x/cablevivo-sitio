@@ -3,10 +3,13 @@
 (function (raiz) {
   'use strict';
   var V = 220;
+  /* Los motores piden más corriente que otros equipos con los mismos watts:
+     mismo factor de potencia (0,85) que trae el cálculo completo. */
+  var MOTOR = { bomba: 0.85, aire: 0.85, lavadora: 0.85 };
   function n(x, d) { return x.toLocaleString('es-CL', { maximumFractionDigits: d == null ? 1 : d }); }
   /* Cable: evalúa el que hay (si se sabe) y el que conviene. */
   function cable(op, motor) {
-    var corriente = op.watts / V;
+    var corriente = op.watts / (V * (MOTOR[op.equipo] || 1));
     var r = motor.evaluar({ corriente: corriente, largo: op.metros, tipo: op.equipo === 'luces' ? 'iluminacion' : 'enchufes', metodo: op.metodo || 'a1', conductores: 3, temperatura: 30, caidaMax: 3 });
     var actual = null;
     r.filas.forEach(function (f) { if (f.seccion === op.cable) actual = f; });
@@ -34,11 +37,20 @@
     for (var k in FIJOS) if (q.has(k) && q.get(k) !== FIJOS[k]) return null;
     // Un valor inválido se ignora y queda el del ejemplo, igual que en el cálculo completo.
     var dato = function (c, max, ejemplo) { var x = Number(String(q.get(c)).replace(',', '.')); return x > 0 && x <= max ? x : ejemplo; };
-    var watts = Math.round(dato('I', 1000, 10) * V * 1000) / 1000, metros = dato('L', 100000, 80), s = q.get('S');
+    var amperes = dato('I', 1000, 10), equipo = 'otro', watts = Math.round(amperes * V * 1000) / 1000, metros = dato('L', 100000, 80), s = q.get('S');
+    // Los 10 A de la portada son de una bomba. La corriente de un motor
+    // llega con un decimal: se busca el consumo que la produce.
+    var motor = amperes * V * MOTOR.bomba, cerca = Math.round(motor / 110) * 110;
+    if (amperes === 10 || (watts % 110 && Math.abs(motor - cerca) < 10)) { equipo = 'bomba'; watts = cerca; }
     if (watts < 110 || watts > 8800 || watts % 110 || metros < 2 || metros > 150 || metros % 1 || s === '25' || s === '35') return null;
-    return { watts: watts, metros: metros, cable: s === 'desconocida' ? 0 : CABLES.indexOf(s) < 0 ? 2.5 : Number(s) };
+    return { equipo: equipo, watts: watts, metros: metros, cable: s === 'desconocida' ? 0 : CABLES.indexOf(s) < 0 ? 2.5 : Number(s) };
   }
-  var api = { cable: cable, solar: solar, deEnlace: deEnlace };
+  /* Consumo elegido en la portada solar; null si no viene o no cabe. */
+  function consumoDeEnlace(texto, min, max, paso) {
+    var k = Number(new URLSearchParams(texto).get('consumo'));
+    return k >= min && k <= max && (k - min) % paso === 0 ? k : null;
+  }
+  var api = { cable: cable, solar: solar, deEnlace: deEnlace, consumoDeEnlace: consumoDeEnlace };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   raiz.CalcFacil = api;
 
@@ -76,17 +88,19 @@
     poner('[data-cf-watts]', n(op.watts, 0) + ' watts'); poner('[data-cf-metros]', op.metros + ' metros');
     var usado = r.actual || c || r.filas[r.filas.length - 1], llega = Math.max(0, V - usado.caida);
     var de = c ? n(c.seccion) + ' mm²' : 'más de 25 mm²';
-    var conLlega = c ? ' Así llegarían ' + n(V - c.caida, 0) + ' volts.' : '';
+    var conLlega = c ? 'Con estos datos, uno de ' + de + ' perdería menos: llegarían cerca de ' + n(V - c.caida, 0) + ' volts. ' : 'Con estos datos no basta un cable de 25 mm². ';
+    var confirma = 'Antes de cambiarlo, un instalador debe confirmar el consumo real, el recorrido y el automático.';
+    var parte = MOTOR[op.equipo] ? ' Al partir, el motor pide más corriente por un momento: eso no está sumado aquí.' : '';
     var nivel = r.actual ? r.nivel : 'bien';
     if (tipo === 'caida') {
       if (!r.actual) {
-        if (c) veredicto('bien', 'El cable que conviene', 'Usa uno de', n(c.seccion), 'mm²', 'Con ese cable le llegan ' + n(V - c.caida, 0) + ' de 220 volts, y no se calienta.', 'Si el tuyo es más delgado que eso, conviene cambiarlo.');
+        if (c) veredicto('bien', 'El cable que conviene', 'Usa uno de', n(c.seccion), 'mm²', 'Con ese cable le llegan ' + n(V - c.caida, 0) + ' de 220 volts y aguanta ese consumo.' + parte, 'Si el tuyo es más delgado, pide que lo revisen antes de seguir usándolo.');
         else veredicto('justo', 'Caso especial', 'Necesitas', 'más de 25', 'mm²', 'Es mucho consumo para esa distancia.', 'Este caso lo tiene que calcular un instalador autorizado.');
-      } else if (nivel === 'peligro') veredicto('mal', 'Peligro: se recalienta', 'Ese cable', 'no', 'aguanta', 'Es muy delgado para este consumo. Se puede recalentar dentro del muro y quemar.', 'No lo uses así. Cámbialo por uno de ' + de + '.' + conLlega);
-      else if (nivel === 'mal') veredicto('mal', 'Le falta fuerza', 'Llegan', n(llega, 0), 'de 220 volts', 'El cable es muy delgado para ' + op.metros + ' metros. ' + SINTOMA[op.equipo], 'Cámbialo por uno de ' + de + '.' + conLlega);
-      else if (nivel === 'justo') veredicto('justo', 'Llega justo', 'Llegan', n(llega, 0), 'de 220 volts', 'Funciona, pero pierde más fuerza de lo recomendado. ' + SINTOMA[op.equipo], 'Lo recomendable es uno de ' + de + '.' + conLlega);
-      else if (nivel === 'norma') veredicto('justo', 'La norma pide más', 'Llegan', n(llega, 0), 'de 220 volts', 'Le llega fuerza, pero en Chile los enchufes y equipos llevan cable de 2,5 mm² como mínimo.', 'Cámbialo por uno de ' + de + '.');
-      else veredicto('bien', 'Le llega bien', 'Llegan', n(llega, 0), 'de 220 volts', 'El cable alcanza para ese consumo y esa distancia.', 'No necesitas cambiar el cable por este motivo.');
+      } else if (nivel === 'peligro') veredicto('mal', 'Peligro: se recalienta', 'Ese cable', 'no', 'aguanta', 'Con estos datos, ese cable queda bajo lo que pide el consumo y se puede recalentar dentro del muro.', 'No conectes el equipo hasta que un instalador revise el cable y el automático.' + (c ? ' El cálculo da ' + de + '.' : ''));
+      else if (nivel === 'mal') veredicto('mal', 'Le falta fuerza', 'Llegan', n(llega, 0), 'de 220 volts', 'El cable es muy delgado para ' + op.metros + ' metros. ' + SINTOMA[op.equipo] + parte, conLlega + confirma);
+      else if (nivel === 'justo') veredicto('justo', 'Llega justo', 'Llegan', n(llega, 0), 'de 220 volts', 'Pierde más fuerza de lo recomendado. ' + SINTOMA[op.equipo] + parte, conLlega + confirma);
+      else if (nivel === 'norma') veredicto('justo', 'La norma pide más', 'Llegan', n(llega, 0), 'de 220 volts', 'Le llega fuerza, pero en Chile los enchufes y equipos llevan cable de 2,5 mm² como mínimo.', 'Con estos datos corresponde uno de ' + de + '. ' + confirma);
+      else veredicto('bien', 'Le llega bien', 'Llegan', n(llega, 0), 'de 220 volts', 'El cable alcanza para ese consumo y esa distancia.' + parte, 'Por la distancia no aparece un motivo para cambiarlo. Esto no revisa el estado del cable, sus conexiones ni el automático.');
     } else {
       if (!c) veredicto('justo', 'Caso especial', 'Necesitas', 'más de 25', 'mm²', 'Es mucho consumo para esa distancia.', 'Este caso lo tiene que calcular un instalador autorizado.');
       else veredicto('bien', 'Tu cable', 'Compra de', n(c.seccion), 'mm² o más grueso',
@@ -171,11 +185,11 @@
     var o = ultimo.op; if (!o) return;
     // El ejemplo no pisa datos guardados ni los que trajo un enlace.
     if (tipo === 'caida' && !tocado && conDatosPropios()) return;
-    if (tipo === 'caida') { escribir('calc-I', (o.watts / V).toFixed(1)); escribir('calc-Iarranque', ''); escribir('calc-L', o.metros); if (o.cable) escribir('calc-S', String(o.cable)); }
+    if (tipo === 'caida') { escribir('calc-I', ultimo.r.corriente.toFixed(1)); escribir('calc-Iarranque', ''); escribir('calc-L', o.metros); if (o.cable) escribir('calc-S', String(o.cable)); }
     if (tipo === 'solar') { escribir('solar-consumo', Math.round(o.kwh * o.cubrir)); escribir('solar-comuna', ultimo.ciudad); }
     if (tipo === 'seccion') {
       var t = document.querySelector('[data-calc-seccion]'), pon = function (s, v) { var e = t && t.querySelector(s); if (e) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } };
-      pon('[data-sc-corriente]', Math.ceil(o.watts / V)); pon('[data-sc-largo]', o.metros); pon('[data-sc-tipo]', o.equipo === 'luces' ? 'iluminacion' : 'enchufes'); pon('[data-sc-metodo]', o.metodo);
+      pon('[data-sc-corriente]', Math.ceil(ultimo.r.corriente)); pon('[data-sc-largo]', o.metros); pon('[data-sc-tipo]', o.equipo === 'luces' ? 'iluminacion' : 'enchufes'); pon('[data-sc-metodo]', o.metodo);
     }
   });
   // Un enlace con datos o a una parte del cálculo lo abre solo
@@ -201,7 +215,14 @@
   if (inicio) {
     form.watts.value = inicio.watts; form.metros.value = inicio.metros;
     form.querySelector('input[name="cable"][value="' + inicio.cable + '"]').checked = true;
-    form.querySelector('input[name="equipo"][value="' + (inicio.watts === 2200 ? 'bomba' : 'otro') + '"]').checked = true;
+    form.querySelector('input[name="equipo"][value="' + inicio.equipo + '"]').checked = true;
+  } else if (tipo === 'caida' && /[?&](?:I|P|L|S|U)=/.test(location.search)) {
+    // Trifásico, aluminio u otros datos que las tres preguntas no muestran.
+    $('[data-cf-enlace]').hidden = false;
+  }
+  if (tipo === 'solar') {
+    var kwhEnlace = consumoDeEnlace(location.search, Number(form.kwh.min), Number(form.kwh.max), Number(form.kwh.step));
+    if (kwhEnlace) { form.kwh.value = kwhEnlace; form.querySelectorAll('input[name="casa"]').forEach(function (c) { c.checked = Number(c.value) === kwhEnlace; }); }
   }
   form.querySelectorAll('input[type="range"]').forEach(relleno);
   if (raiz.SeccionCable || raiz.CalculadoraSolar) pintar(); else raiz.addEventListener('load', pintar);

@@ -22,12 +22,12 @@ test('F1: las tres páginas traen el modo fácil antes del cálculo completo, y 
   }
 });
 test('F2: el ejemplo escrito en el HTML es el que da el motor (se ve igual sin JS)', () => {
-  const c = CF.cable({ equipo: 'bomba', watts: 2200, metros: 80, cable: 2.5 }, Cable);
+  const c = CF.cable({ equipo: 'bomba', watts: 1870, metros: 80, cable: 2.5 }, Cable);
   assert.equal(Math.round(220 - c.actual.caida), 209);
   assert.equal(c.nivel, 'mal'); assert.equal(c.conviene.seccion, 6);
   assert.equal(Math.round(220 - c.conviene.caida), 215);
   const hc = leer('dist/calculadoras/caida-de-tension/index.html');
-  assert.match(hc, /data-cf-numero[^>]*>209</); assert.match(hc, /Cámbialo por uno de 6 mm²\. Así llegarían 215 volts/);
+  assert.match(hc, /data-cf-numero[^>]*>209</); assert.match(hc, /uno de 6 mm² perdería menos: llegarían cerca de 215 volts/);
   const s = CF.cable({ equipo: 'enchufes', watts: 3520, metros: 20, cable: 0, metodo: 'a1' }, Cable);
   assert.equal(s.conviene.seccion, 2.5); assert.equal(s.manda, 'minimo');
   assert.match(leer('dist/calculadoras/seccion-de-cable/index.html'), /data-cf-numero[^>]*>2,5</);

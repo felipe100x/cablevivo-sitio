@@ -28,7 +28,7 @@
     <span data-vps-detalle>Techo: unos 13 m² · generarían unos 348 kWh al mes en promedio.</span>
   </p>
   <p class="vista-previa-formula">Cada panel aporta 69,6 kWh/mes en Santiago (5,73 horas sol pico, con margen y pérdidas). Es un promedio anual: en invierno genera menos.</p>
-  <a class="vista-previa-enlace" href="/calculadoras/cuantos-paneles-solares/">Abrir la calculadora completa con tu comuna</a>
+  <a class="vista-previa-enlace" href="/calculadoras/cuantos-paneles-solares/">Seguir con este consumo y tu comuna</a>
 </div>
 
 <style>
@@ -60,6 +60,7 @@
     const panelesEl = raiz.querySelector('[data-vps-paneles]');
     const resultado = raiz.querySelector('[data-vps-resultado]');
     const detalle = raiz.querySelector('[data-vps-detalle]');
+    const enlace = raiz.querySelector('.vista-previa-enlace');
     const KWH_PANEL = 69.6; // 0,55 kW × 5,73 HSP × 0,92 × 30 × 0,80
     const fmt = (n, d = 0) => n.toFixed(d).replace('.', ',');
 
@@ -73,10 +74,12 @@
       panelesEl.innerHTML = '<span class="vp-solar-panel"></span>'.repeat(paneles);
       panelesEl.setAttribute('aria-label', `${paneles} paneles solares de 550 W`);
       resultado.textContent = `Necesitas ${paneles} ${paneles === 1 ? 'panel' : 'paneles'} de 550 W (${fmt(kwp, 2)} kWp).`;
+      enlace.search = new URLSearchParams({ consumo: String(kwh) });
       detalle.textContent = `Techo: unos ${techo} m² · generarían unos ${generacion} kWh al mes en promedio.`;
     }
 
     consumo.addEventListener('input', actualizar);
+    window.addEventListener('pageshow', actualizar);
     actualizar();
   })();
 </script>

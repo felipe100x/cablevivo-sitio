@@ -11,7 +11,7 @@ const Motor = require('../public/js/calculadora-caida-tension.js');
 
 test('TP1: las cuatro secciones y todas las distancias de la portada caben en la vista simple', () => {
   for (const S of [1.5, 2.5, 4, 6]) for (let L = 10; L <= 150; L += 5) {
-    assert.deepEqual(CF.deEnlace(`?I=10&L=${L}&S=${S}`), { watts: 2200, metros: L, cable: S });
+    assert.deepEqual(CF.deEnlace(`?I=10&L=${L}&S=${S}`), { equipo: 'bomba', watts: 1870, metros: L, cable: S });
   }
 });
 test('TP2: portada, vista simple y motor completo dan la misma tensión', () => {
@@ -19,7 +19,7 @@ test('TP2: portada, vista simple y motor completo dan la misma tensión', () => 
     const portada = 220 - (2 * 80 * 0.0172 * 10) / S;
     assert.equal(portada.toFixed(1), espera.toFixed(1));
     const d = CF.deEnlace(`?I=10&L=80&S=${S}`);
-    const simple = 220 - CF.cable({ equipo: 'bomba', ...d }, Cable).actual.caida;
+    const simple = 220 - CF.cable(d, Cable).actual.caida;
     assert.ok(Math.abs(simple - portada) < 0.5, `${S} mm²: ${simple} y ${portada}`);
     const m = Motor.caidaTension({ U: 220, sistema: 'monofasico', I: 10, L: 80, S, material: 'cobre', tempC: 20, cosPhi: 0.85 });
     assert.ok(Math.abs(m.uFinal - portada) < 0.05);
@@ -28,7 +28,7 @@ test('TP2: portada, vista simple y motor completo dan la misma tensión', () => 
 test('TP3: sin datos no cambia nada; un valor inválido deja el del ejemplo', () => {
   assert.equal(CF.deEnlace(''), null);
   assert.equal(CF.deEnlace('?utm_source=x'), null);
-  assert.deepEqual(CF.deEnlace('?L=-5&S=99&I=abc'), { watts: 2200, metros: 80, cable: 2.5 });
+  assert.deepEqual(CF.deEnlace('?L=-5&S=99&I=abc'), { equipo: 'bomba', watts: 1870, metros: 80, cable: 2.5 });
   assert.equal(CF.deEnlace('?S=desconocida').cable, 0);
 });
 test('TP4: lo que la vista simple no puede mostrar entero no se muestra a medias', () => {
