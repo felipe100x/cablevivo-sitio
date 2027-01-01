@@ -6,14 +6,14 @@ import type { Servicio } from '../data/servicios';
 interface Props { s: Servicio }
 const { s } = Astro.props;
 const wa = (t: string) => `https://wa.me/56944069154?text=${encodeURIComponent(t)}`;
-const numerar = s.revision.grupos.length > 1 && s.revision.grupos.length < 5;
-const sino = s.revision.grupos.every((g) => g.o[0].t === 'Sí' && g.o.length === 3);
+const r = s.revision!;
+const numerar = r.grupos.length > 1 && r.grupos.length < 5;
 ---
-<form class="cf-caja rv" data-rv data-saludo={s.saludo} data-vacio={s.revision.vacio} data-bien={s.revision.bien} data-total={s.revision.grupos.length} aria-labelledby="rv-t">
+<form class="cf-caja rv" data-rv data-saludo={s.saludo} data-vacio={r.vacio} data-bien={r.bien} data-total={r.grupos.length} aria-labelledby="rv-t">
   <div class="cf-preguntas">
-    <div><h2 id="rv-t">{s.revision.titulo}</h2><p class="rv-ayuda">{s.revision.ayuda}</p></div>
-    {s.revision.grupos.map((g, i) => (
-      <fieldset class={sino ? 'rv-sino' : undefined}>
+    <div><h2 id="rv-t">{r.titulo}</h2><p class="rv-ayuda">{r.ayuda}</p></div>
+    {r.grupos.map((g, i) => (
+      <fieldset>
         <legend>{numerar && <span>{i + 1}</span>}{g.p}</legend>
         <div class="rv-op">
           {g.o.map((o) => (
@@ -27,10 +27,9 @@ const sino = s.revision.grupos.every((g) => g.o[0].t === 'Sí' && g.o.length ===
     ))}
   </div>
   <div class="rv-res" id="rv-res"><div class="rv-pega">
-    <div role="status" aria-live="polite" data-lista><p>{s.revision.vacio}</p></div>
+    <div role="status" aria-live="polite" data-lista><p>{r.vacio}</p></div>
     <label class="rv-comuna">Tu comuna <input type="text" data-comuna autocomplete="address-level2" /></label>
     <a class="btn-primario" data-wa href={wa(s.saludo)}>Enviar por WhatsApp</a>
-    {s.slug === 'condominios' && <button type="button" class="rv-imprimir" data-imprimir hidden>Imprimir la lista para el comité</button>}
     <p class="rv-nota">Se abre WhatsApp con tu mensaje escrito. Puedes cambiarlo y sumar fotos antes de mandarlo.</p>
   </div></div>
 </form>
@@ -39,8 +38,6 @@ const sino = s.revision.grupos.every((g) => g.o[0].t === 'Sí' && g.o.length ===
   if (f) {
     const lista = f.querySelector<HTMLElement>('[data-lista]')!; const wa = f.querySelector<HTMLAnchorElement>('[data-wa]')!; const com = f.querySelector<HTMLInputElement>('[data-comuna]')!;
     const T: [string, string][] = [['urgente', 'Urgente'], ['pronto', 'Resuélvelo pronto'], ['planificar', 'Para planificar'], ['dato', 'Ten en cuenta']];
-    const imprimir = f.querySelector<HTMLButtonElement>('[data-imprimir]');
-    imprimir?.addEventListener('click', () => window.print());
     const pinta = () => {
       const m = [...f.querySelectorAll<HTMLInputElement>('.ficha input:checked')];
       lista.textContent = '';
@@ -52,7 +49,6 @@ const sino = s.revision.grupos.every((g) => g.o[0].t === 'Sí' && g.o.length ===
         g.forEach((x) => { const li = nuevo('li', x.dataset.nota || '', ul); if (x.dataset.href) { li.append(' '); const a = nuevo('a', x.dataset.ancla || 'Ver más', li) as HTMLAnchorElement; a.href = x.dataset.href; } });
         lista.append(caja);
       });
-      if (imprimir) imprimir.hidden = !hay;
       if (!hay) nuevo('p', m.length >= Number(f.dataset.total) && f.dataset.bien ? f.dataset.bien : f.dataset.vacio!, lista);
       const d = m.map((x) => x.dataset.m).filter(Boolean) as string[];
       const c = com.value.trim();
@@ -77,11 +73,6 @@ const sino = s.revision.grupos.every((g) => g.o[0].t === 'Sí' && g.o.length ===
   .rv-ayuda { margin: 0; }
   .rv .cf-preguntas { align-content: start; }
   .rv-op { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
-  .cf .rv-sino { display: grid; gap: 0.5rem 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--linea); border-radius: 0; }
-  .cf .rv-sino:last-of-type { border-bottom: 0; padding-bottom: 0; }
-  .cf .rv-sino legend { font-size: 1.0625rem; margin-bottom: 0.6rem; }
-  .rv-sino .rv-op { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 26rem; }
-  .rv-sino .ficha b { min-height: 44px; white-space: nowrap; padding-right: 0.4rem; }
   .rv-res { background: #fff; padding: clamp(1rem, 2.4vw, 1.75rem); scroll-margin-top: 5.5rem; }
   .rv-pega { display: grid; gap: 1rem; }
   .rv-res p { margin: 0; }

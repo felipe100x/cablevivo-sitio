@@ -4,6 +4,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Migas from '../../components/Migas.astro';
 import Revision from '../../components/Revision.astro';
+import DiagnosticoEdificio from '../../components/DiagnosticoEdificio.astro';
 import Foto from '../../components/Foto.astro';
 import Escena from '../../components/Escena.astro';
 import fs from 'node:fs';
@@ -33,7 +34,7 @@ const jsonLd = JSON.stringify({
       <p class="cf-bajada">{s.bajada}</p>
       <p class="hero-sello">✓ Instalador autorizado SEC clase A</p>
     </div><div class="servicio-dibujo viva"><Escena tema={s.escena} /></div></div>
-    <Revision s={s} />
+    {s.revision ? <Revision s={s} /> : <DiagnosticoEdificio />}
   </div>
   {s.slug === 'condominios' && (
     <aside class="cta-servicio" aria-labelledby="programa-titulo">

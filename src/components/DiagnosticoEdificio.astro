@@ -1,0 +1,105 @@
+---
+// Orientación para administradores (31 dic 2026). Las preguntas y las
+// reglas viven en src/lib/diagnostico-edificio.mjs; aquí solo la forma.
+// Nada se guarda ni se envía solo.
+import { PREGUNTAS, ficha } from '../lib/diagnostico-edificio.mjs';
+const PARTES: [string, string[]][] = [['Lo que pasa', ['motivo', 'pasa', 'alcance', 'cuando', 'frecuencia']], ['Tu condominio', ['tipo', 'unidades', 'edad', 'equipos', 'informe']]];
+---
+<form class="cf-caja rv edi" data-de aria-labelledby="rv-t">
+  <div class="cf-preguntas">
+    <div><h2 id="rv-t">¿Qué le pasa a tu edificio?</h2><p class="rv-ayuda">Marca lo que sepas y salta lo que no. Responde mirando desde afuera: no abras tableros ni toques nada.</p></div>
+    {PARTES.map(([titulo, ids]) => (
+      <section class="edi-parte">
+        <h3>{titulo}</h3>
+        {ids.map((id) => { const q = PREGUNTAS.find((x) => x.id === id)!; return (
+          <fieldset data-q={q.id} data-si={q.si} hidden={Boolean(q.si)}>
+            <legend>{q.p}{q.ayuda && <small>{q.ayuda}</small>}</legend>
+            <div class={`rv-op${q.o.every(([, t]) => t.length < 30) ? ' edi-corta' : ''}`}>
+              {q.o.map(([v, t]) => (
+                <label class="ficha ficha--texto"><input type={q.tipo === 'una' ? 'radio' : 'checkbox'} name={q.id} value={v} /><b>{t}</b></label>
+              ))}
+            </div>
+          </fieldset>
+        ); })}
+      </section>
+    ))}
+  </div>
+  <div class="rv-res" id="rv-res"><div class="rv-pega">
+    <div role="status" aria-live="polite" data-lista><p>Marca qué necesitas y qué ha pasado. Aquí aparece qué puede ser, qué revisar primero y qué hacer hoy.</p></div>
+    <label class="rv-comuna">Tu comuna <input type="text" data-comuna autocomplete="address-level2" /></label>
+    <a class="btn-primario" data-wa href={`https://wa.me/56944069154?text=${encodeURIComponent(ficha({}))}`}>Enviar por WhatsApp</a>
+    <button type="button" class="rv-imprimir" data-imprimir hidden>Imprimir la lista para el comité</button>
+    <p class="rv-nota">Se abre WhatsApp con tus respuestas ya escritas. Puedes cambiarlas y sumar fotos antes de mandarlas.</p>
+  </div></div>
+</form>
+<script>
+  import { PRIORIDAD, deducir, ficha, hayFalla } from '../lib/diagnostico-edificio.mjs';
+  const f = document.querySelector<HTMLFormElement>('[data-de]');
+  if (f) {
+    const q = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!;
+    const lista = q('[data-lista]'); const vacio = lista.innerHTML; const imprimir = q<HTMLButtonElement>('[data-imprimir]');
+    const marcas = () => [...f.querySelectorAll<HTMLInputElement>('.ficha input')];
+    const leer = () => {
+      const r: Record<string, any> = { pasa: [], equipos: [] };
+      marcas().filter((x) => x.checked).forEach((x) => { if (x.type === 'radio') r[x.name] = x.value; else r[x.name].push(x.value); });
+      return r;
+    };
+    const nuevo = (e: string, t: string, a: HTMLElement) => { const x = document.createElement(e); x.textContent = t; a.append(x); return x; };
+    let antes = '';
+    const pinta = () => {
+      const r = leer(); const d = deducir(r); const falla = hayFalla(r);
+      f.querySelectorAll<HTMLElement>('[data-si]').forEach((x) => { x.hidden = !falla; });
+      q<HTMLAnchorElement>('[data-wa]').href = `https://wa.me/56944069154?text=${encodeURIComponent(ficha(r, q<HTMLInputElement>('[data-comuna]').value))}`;
+      imprimir.hidden = !d.algo;
+      const ahora = JSON.stringify(d); if (ahora === antes) return; antes = ahora;
+      if (!d.algo) { lista.innerHTML = vacio; return; }
+      lista.textContent = ''; lista.scrollTop = 0;
+      const cinta = nuevo('p', PRIORIDAD[d.nivel as keyof typeof PRIORIDAD], lista); cinta.className = `edi-nivel rv-${d.nivel}`;
+      if (d.sinFalla) nuevo('p', 'No aparece una falla en lo que marcaste. Eso no asegura que la instalación esté bien: hay cosas que solo se ven midiendo.', lista).className = 'edi-sin';
+      const urgente = d.nivel === 'urgente';
+      const B: [string, any[], string][] = [['Qué puede ser', d.puede, 'ul'], ['Qué revisar primero', d.revisar, 'ol'], ['Para cotizar, mándanos', d.mandar, 'ul']];
+      B.splice(urgente ? 0 : 1, 0, ['Qué hacer hoy', d.hoy, 'ul']);
+      B.filter(([, x]) => x.length).forEach(([t, x, e]) => {
+        const c = document.createElement('div'); c.className = 'edi-b'; nuevo('h3', t, c); const ul = nuevo(e, '', c);
+        x.forEach((i) => { const li = nuevo('li', i.t, ul); if (i.href) { li.append(' '); const a = nuevo('a', i.ancla, li) as HTMLAnchorElement; a.href = i.href; if (/^http/.test(i.href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } } });
+        lista.append(c);
+      });
+      if (d.nota) nuevo('p', d.nota, lista).className = 'rv-nota';
+    };
+    const barra = document.querySelector<HTMLElement>('.bm-cotiza');
+    f.addEventListener('change', (e) => {
+      const x = e.target as HTMLInputElement;
+      // «Nada de esto» y las fallas se excluyen entre sí.
+      if (x.name === 'pasa' && x.checked) marcas().forEach((y) => { if (y.name === 'pasa' && y !== x && (x.value === 'nada' || y.value === 'nada')) y.checked = false; });
+      pinta(); if (barra) barra.textContent = deducir(leer()).algo ? 'Ver qué hacer' : 'Cotiza tu visita';
+    });
+    q('[data-comuna]').addEventListener('input', pinta); f.addEventListener('submit', (e) => e.preventDefault());
+    imprimir.addEventListener('click', () => window.print());
+    pinta();
+  }
+</script>
+<style is:global>
+  .cf .edi [hidden] { display: none; }
+  .edi-parte { display: grid; gap: 1.4rem; }
+  .edi-parte + .edi-parte { border-top: 2px solid var(--marino); padding-top: 1.4rem; }
+  .cf .edi-parte > h3 { margin: 0; font-size: 1.25rem; }
+  .cf .edi legend { font-size: 1.0625rem; display: block; }
+  .edi legend small { display: block; font-size: 0.9375rem; font-weight: 500; }
+  .edi .rv-op { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); }
+  /* En el celular, las respuestas cortas van de a dos: la mitad de largo. */
+  @media (max-width: 899px) { .edi .edi-corta { grid-template-columns: repeat(2, minmax(0, 1fr)); } .edi .edi-corta .ficha b { padding-right: 0.4rem; font-size: 0.9375rem; } }
+  .edi .ficha b { min-height: 52px; }
+  .edi [data-lista] { display: grid; gap: 0.9rem; }
+  .rv-res .edi-nivel { padding: 0.6rem 0.9rem; border-radius: 6px; border: 2px solid var(--marino); font-weight: 800; font-size: 1.125rem; }
+  .rv-res .edi-nivel.rv-urgente { background: #a3261a; border-color: #a3261a; color: #fff; }
+  .rv-res .edi-nivel.rv-pronto { background: var(--dorado); }
+  .edi-b h3 { margin: 0 0 0.35rem; font-size: 1.0625rem; }
+  .edi-b ul, .edi-b ol { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.4rem; }
+  .edi-b li { margin: 0; }
+  /* La respuesta se desliza sola y el botón queda siempre a la vista. */
+  @media (min-width: 900px) { .edi .rv-pega { max-height: calc(100vh - 3rem); grid-template-rows: minmax(0, 1fr); } .edi [data-lista] { overflow-y: auto; align-content: start; padding-bottom: 0.75rem; border-bottom: 1px solid var(--linea); } }
+  @media print {
+    body:has(.edi), body:has(.edi) .cf, body:has(.edi) main { min-height: 0; margin: 0; padding: 0; } .edi [data-lista] { border-bottom: 0; }
+    .rv-pega .edi-nivel.edi-nivel { background: none; color: inherit; } .edi .rv-pega { max-height: none; } .edi [data-lista] { overflow: visible; } .edi-b { break-inside: avoid; }
+  }
+</style>

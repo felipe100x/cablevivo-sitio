@@ -12,20 +12,12 @@ export interface Grupo { p: string; tipo: 'una' | 'varias'; o: Opcion[] }
 export interface Servicio {
   slug: string; corto: string; menu: string; escena: string; titulo: string; desc: string; h1: string; bajada: string;
   saludo: string;
-  revision: { titulo: string; ayuda: string; vacio: string; bien: string; grupos: Grupo[] };
+  revision?: { titulo: string; ayuda: string; vacio: string; bien: string; grupos: Grupo[] };
   secciones: { h: string; p?: string[]; l?: string[]; pasos?: string[] }[];
   faq: [string, string][];
   guias: [string, string][];
   fuentes: { t: string; href: string }[];
 }
-
-const SINO = (p: string, corto: string, n: Nivel, nota: string): Grupo => ({
-  p, tipo: 'una', o: [
-    { t: 'Sí' },
-    { t: 'No', m: corto, n, nota },
-    { t: 'No sé', m: `${corto} (por confirmar)`, n: 'dato', nota: `Por averiguar: ${corto}.` },
-  ],
-});
 
 const CHILEATIENDE = 'https://www.chileatiende.gob.cl/fichas/2656-declaracion-de-instalaciones-a-traves-de-e-declarador';
 const DS8 = 'https://www.sec.cl/reglamento-de-seguridad-de-las-instalaciones-de-consumo-de-energia-electrica-decreto-08/';
@@ -38,22 +30,7 @@ export const SERVICIOS: Servicio[] = [
     h1: 'Mantención eléctrica para condominios y edificios',
     bajada: 'Revisamos los espacios comunes y te entregamos un informe con fotos que dice qué es urgente, qué puede esperar y qué se propone. Listo para llevarlo al comité.',
     saludo: 'Hola Felipe, administro un condominio y quiero cotizar una revisión eléctrica.',
-    revision: {
-      titulo: 'Revisa tu edificio en 2 minutos',
-      ayuda: 'Responde mirando desde afuera. No abras tableros ni toques nada.',
-      vacio: 'Responde y aquí se arma tu lista de pendientes, ordenada por urgencia.',
-      bien: 'Con lo que respondiste no aparece nada pendiente. Aun así, una revisión con mediciones encuentra lo que no se ve desde afuera.',
-      grupos: [
-        SINO('¿La sala eléctrica está con llave y sin cosas guardadas?', 'la sala eléctrica no está con llave o tiene cosas guardadas', 'urgente', 'Despeja la sala eléctrica y ciérrala con llave. Guardar cosas ahí es riesgo de incendio y estorba en una emergencia.'),
-        SINO('¿Los tableros están sin olor a quemado, sin zumbido y sin marcas oscuras?', 'hay olor a quemado, zumbido o marcas oscuras en un tablero', 'urgente', 'Olor, zumbido o marcas oscuras indican calor en una conexión. Que nadie lo toque y pide una revisión cuanto antes.'),
-        SINO('¿Las luces de emergencia encienden cuando se corta la luz?', 'hay luces de emergencia que no encienden', 'urgente', 'Las luces de emergencia tienen que encender solas. Anota piso y ubicación de las que fallan.'),
-        SINO('¿Pasan meses sin que salte un automático de los espacios comunes?', 'salta seguido un automático de los espacios comunes', 'pronto', 'Un automático que salta seguido está avisando de una sobrecarga o una falla. No se arregla poniendo uno más grande.'),
-        SINO('¿Las bombas de agua parten sin cortes ni alarmas?', 'las bombas de agua tienen cortes o alarmas', 'pronto', 'Conviene revisar el tablero de las bombas antes de que el edificio quede sin agua.'),
-        SINO('¿Cada automático tiene escrito qué corta?', 'hay tableros sin rotular', 'planificar', 'Rotular los tableros es rápido y evita cortar el circuito equivocado en una emergencia.'),
-        SINO('¿Tienen un informe eléctrico de este año?', 'no hay informe eléctrico de este año', 'planificar', 'Sin informe no hay con qué comparar. Es el punto de partida de la mantención.'),
-        SINO('¿Guardan los planos eléctricos del edificio?', 'no están los planos eléctricos', 'planificar', 'Busca los planos con la inmobiliaria o en el archivo del condominio. Acortan cualquier reparación.'),
-      ],
-    },
+    // Sus preguntas se cruzan entre sí: viven en src/lib/diagnostico-edificio.mjs.
     secciones: [
       { h: 'Qué revisamos', l: ['Tableros generales y de cada piso: conexiones, protecciones, limpieza y rotulado.', 'Luces de emergencia, pasillos, escaleras y accesos.', 'Tablero y control de la sala de bombas.', 'Estacionamientos: iluminación, enchufes y capacidad para cargadores de autos.'] },
       { h: 'Qué recibe el comité', p: ['Un informe donde cada punto lleva foto, ubicación, urgencia y propuesta, escrito para alguien que no sabe de electricidad. Aparte va la cotización separada por partidas, para que puedan aprobar todo o partir por lo urgente.'] },
